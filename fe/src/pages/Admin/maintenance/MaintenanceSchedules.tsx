@@ -382,30 +382,16 @@ function ChecklistCriteriaEditor({
   };
 
   return (
-    <div className="space-y-2" data-tour="maintenance-sched-checklist">
+    <div className="space-y-2.5" data-tour="maintenance-sched-checklist">
       <div className="flex items-center justify-between gap-2">
         <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
           <CheckSquare className="w-3.5 h-3.5 text-orange-600" />
           Bộ tiêu chí kiểm tra ({items.length} tiêu chí được chọn) <span className="text-rose-500">*</span>
         </label>
-        {!addingOpen && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setAddingOpen(true);
-              setErrorMsg(null);
-            }}
-            className="h-7 text-[11px] gap-1 border-dashed border-primary/50 text-primary hover:bg-primary/5 cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" /> Thêm tiêu chí
-          </Button>
-        )}
       </div>
 
       {/* Danh sách từng tiêu chí trên từng dòng riêng */}
-      <div className="rounded-lg border border-border/80 bg-background divide-y divide-border/60 max-h-[310px] overflow-y-auto">
+      <div className="rounded-lg border border-border/80 bg-background divide-y divide-border/60 max-h-[290px] overflow-y-auto">
         {displayRows.map((row) => (
           <div
             key={row.label}
@@ -438,10 +424,23 @@ function ChecklistCriteriaEditor({
         ))}
       </div>
 
-      {/* Chỉ hiện ô nhập khi bấm "Thêm tiêu chí" */}
-      {addingOpen && (
-        <div className="p-2.5 rounded-lg border border-primary/30 bg-primary/5 space-y-2">
-          <div className="flex items-center gap-2">
+      {/* Hàng thêm tiêu chí ở phía dưới: bấm để hiện ô nhập cùng hàng với nút Thêm tiêu chí */}
+      {!addingOpen ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setAddingOpen(true);
+            setErrorMsg(null);
+          }}
+          className="w-full h-8 text-xs gap-1.5 border-dashed border-primary/50 text-primary hover:bg-primary/5 cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" /> Thêm tiêu chí
+        </Button>
+      ) : (
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1.5">
             <Input
               autoFocus
               value={newCriteria}
@@ -453,26 +452,38 @@ function ChecklistCriteriaEditor({
                 if (e.key === "Enter") {
                   e.preventDefault();
                   handleAdd();
+                } else if (e.key === "Escape") {
+                  setAddingOpen(false);
+                  setNewCriteria("");
+                  setErrorMsg(null);
                 }
               }}
-              placeholder="Nhập tên tiêu chí mới (VD: Kiểm tra đèn LED bảng chỉ dẫn)"
-              className="h-8 text-xs bg-background flex-1"
+              placeholder="Nhập nội dung tiêu chí mới..."
+              className={`h-8 text-xs bg-background flex-1 ${
+                errorMsg ? "border-rose-500 focus-visible:ring-rose-500" : ""
+              }`}
             />
-            <Button type="button" size="sm" onClick={handleAdd} className="h-8 text-xs px-3 cursor-pointer">
-              Thêm
-            </Button>
             <Button
               type="button"
               size="sm"
+              onClick={handleAdd}
+              className="h-8 text-xs px-2.5 gap-1 shrink-0 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Thêm tiêu chí
+            </Button>
+            <Button
+              type="button"
+              size="icon"
               variant="ghost"
               onClick={() => {
                 setAddingOpen(false);
                 setNewCriteria("");
                 setErrorMsg(null);
               }}
-              className="h-8 text-xs px-2 cursor-pointer"
+              title="Đóng ô nhập"
+              className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground cursor-pointer"
             >
-              Huỷ
+              <X className="w-3.5 h-3.5" />
             </Button>
           </div>
           {errorMsg && (
