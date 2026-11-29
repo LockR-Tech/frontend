@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { getDroneStatusLabel } from "~/lib/drone-status";
 import { AppLoading } from "~/components/ui/app-loading";
-import { useTranslation, Trans } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import {
   CalendarClock,
@@ -123,8 +123,8 @@ const getLifecycleBadge = (status?: string | null) => {
   switch (status) {
     case "ONGOING":
       return (
-        <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-300 text-[11px] font-semibold">
-          Đang diễn ra
+        <Badge variant="outline" className="bg-emerald-50 text-emerald-800 border-emerald-300 text-[11px] font-semibold">
+          Đang hiệu lực
         </Badge>
       );
     case "ENDED":
@@ -136,7 +136,7 @@ const getLifecycleBadge = (status?: string | null) => {
     default:
       return (
         <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 text-[11px] font-semibold">
-          Sắp diễn ra
+          Chưa bắt đầu
         </Badge>
       );
   }
@@ -233,11 +233,11 @@ function ScheduleGeneralInfoCard({
           </span>
         </div>
 
-        {/* Hạn kiểm tra */}
+        {/* Thời gian hiệu lực (Ngày bắt đầu -> Ngày kết thúc) */}
         <div className="flex items-center justify-between gap-2">
-          <span className="text-muted-foreground font-medium shrink-0">Hạn kiểm tra:</span>
+          <span className="text-muted-foreground font-medium shrink-0">Ngày bắt đầu:</span>
           <span className="font-mono font-semibold text-foreground text-right">
-            {formatDateOnly(schedule.nextDueAt)}
+            {formatDateOnly(schedule.startDate ?? schedule.nextDueAt)}
           </span>
         </div>
 
@@ -246,6 +246,14 @@ function ScheduleGeneralInfoCard({
           <span className="text-muted-foreground font-medium shrink-0">Ngày kết thúc:</span>
           <span className="font-mono font-semibold text-foreground text-right">
             {schedule.endDate ? formatDateOnly(schedule.endDate) : "Không giới hạn"}
+          </span>
+        </div>
+
+        {/* Hạn kỳ kiểm tra kế tiếp */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground font-medium shrink-0">Hạn kỳ kiểm tra:</span>
+          <span className="font-mono font-semibold text-foreground text-right">
+            {schedule.lifecycleStatus === "ENDED" ? "Không lặp thêm" : formatDateOnly(schedule.nextDueAt)}
           </span>
         </div>
 
@@ -1112,6 +1120,14 @@ export function MaintenanceSchedules() {
 
   const getRemainingDaysInfo = (s: MaintenanceScheduleResponse) => {
     if (s.lifecycleStatus === "ENDED") return null;
+    if (s.lifecycleStatus === "UPCOMING") {
+      const startDiff = daysUntil(s.startDate ?? s.nextDueAt);
+      if (startDiff === null || startDiff <= 0) return null;
+      return {
+        text: startDiff === 1 ? "Bắt đầu vào ngày mai" : `Bắt đầu sau ${startDiff} ngày`,
+        isOverdue: false,
+      };
+    }
     const diffDays = daysUntil(s.nextDueAt);
     if (diffDays === null) return null;
     if (diffDays < 0) {
@@ -1121,12 +1137,12 @@ export function MaintenanceSchedules() {
       };
     }
     if (diffDays === 0) {
-      return { text: t("admin.maintenance.schedules.remaining.dueToday"), isOverdue: true };
+      return { text: "Đến hạn kiểm tra hôm nay", isOverdue: true };
     }
     if (diffDays === 1) {
-      return { text: t("admin.maintenance.schedules.remaining.oneDayLeft"), isOverdue: false };
+      return { text: "Kỳ kiểm tra tiếp theo: còn 1 ngày", isOverdue: false };
     }
-    return { text: t("admin.maintenance.schedules.remaining.daysLeft", { days: diffDays }), isOverdue: false };
+    return { text: `Kỳ kiểm tra tiếp theo: còn ${diffDays} ngày`, isOverdue: false };
   };
 
   const getPriorityBadge = (p?: string | null) => {
@@ -1255,14 +1271,14 @@ export function MaintenanceSchedules() {
             }}
             className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
               filterStatus === "ONGOING"
-                ? "bg-amber-50 border-amber-400 ring-1 ring-amber-300"
-                : "bg-card border-border/70 hover:border-amber-300"
+                ? "bg-emerald-50 border-emerald-400 ring-1 ring-emerald-300"
+                : "bg-card border-border/70 hover:border-emerald-300"
             }`}
           >
-            <span className="text-amber-800 font-medium flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5 text-amber-600" /> Đang diễn ra
+            <span className="text-emerald-800 font-medium flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Đang hiệu lực
             </span>
-            <span className="text-lg font-bold text-amber-700 mt-0.5 block">{ongoingCount}</span>
+            <span className="text-lg font-bold text-emerald-700 mt-0.5 block">{ongoingCount}</span>
           </button>
 
           <button
@@ -1278,7 +1294,7 @@ export function MaintenanceSchedules() {
             }`}
           >
             <span className="text-blue-800 font-medium flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-blue-600" /> Sắp diễn ra
+              <Calendar className="w-3.5 h-3.5 text-blue-600" /> Chưa bắt đầu
             </span>
             <span className="text-lg font-bold text-blue-700 mt-0.5 block">{upcomingCount}</span>
           </button>
@@ -1357,8 +1373,8 @@ export function MaintenanceSchedules() {
               className="h-8 rounded-md border px-2 text-xs bg-background border-border/80 font-medium"
             >
               <option value="ALL">Tất cả trạng thái ({totalFilteredAll})</option>
-              <option value="ONGOING">Đang diễn ra ({ongoingCount})</option>
-              <option value="UPCOMING">Sắp diễn ra ({upcomingCount})</option>
+              <option value="ONGOING">Đang hiệu lực ({ongoingCount})</option>
+              <option value="UPCOMING">Chưa bắt đầu ({upcomingCount})</option>
               <option value="ENDED">Đã kết thúc ({endedCount})</option>
             </select>
           </div>
@@ -1576,27 +1592,35 @@ export function MaintenanceSchedules() {
                       </p>
                     </div>
 
-                    {/* Cột 2: Chu kỳ & Thời hạn */}
+                    {/* Cột 2: Chu kỳ & Thời gian hiệu lực */}
                     <div className="space-y-1 sm:border-l sm:border-border/60 sm:pl-3">
                       <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold block">
-                        Chu kỳ & Thời hạn
+                        Hiệu lực & Chu kỳ
                       </span>
-                      <p className="text-foreground font-medium">
-                        {(s.intervalDays ?? 0) <= 0 ? (
-                          <strong>Kiểm tra 1 lần</strong>
-                        ) : (
-                          <Trans
-                            i18nKey="admin.maintenance.schedules.list.interval"
-                            values={{ days: s.intervalDays }}
-                            components={{ b: <strong /> }}
-                          />
-                        )}
+                      <p className="text-[11px] text-muted-foreground">
+                        Hiệu lực:{" "}
+                        <span className="font-mono font-semibold text-foreground">
+                          {formatDateOnly(s.startDate ?? s.nextDueAt)}
+                        </span>
+                        {" → "}
+                        <span className="font-mono font-semibold text-foreground">
+                          {s.endDate ? formatDateOnly(s.endDate) : "Không giới hạn"}
+                        </span>
                       </p>
                       <p className="text-[11px] text-muted-foreground">
-                        Đến hạn: <span className="font-mono font-semibold text-foreground">{formatDateOnly(s.nextDueAt)}</span>
-                        {s.endDate && (
+                        {(s.intervalDays ?? 0) <= 0 ? (
+                          <strong className="text-foreground">Kiểm tra 1 lần</strong>
+                        ) : (
                           <>
-                            {" · "}Kết thúc: <span className="font-mono font-semibold text-foreground">{formatDateOnly(s.endDate)}</span>
+                            Lặp <strong className="text-foreground">{s.intervalDays} ngày/lần</strong>
+                            {s.lifecycleStatus !== "ENDED" && (
+                              <>
+                                {" · "}Kỳ tới:{" "}
+                                <span className="font-mono font-semibold text-foreground">
+                                  {formatDateOnly(s.nextDueAt)}
+                                </span>
+                              </>
+                            )}
                           </>
                         )}
                       </p>
