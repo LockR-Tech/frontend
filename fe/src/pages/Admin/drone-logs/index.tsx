@@ -48,6 +48,7 @@ import type { DroneOrderTracking } from '~/stores/apis/admin/droneOrders';
 import { formatDateTime } from '~/lib/datetime';
 import { describeDroneCommLog, isDroneCommLogError } from '~/lib/droneCommLogMessage';
 import { LidTestModeCard } from './LidTestModeCard';
+import { ServoTestCard } from './ServoTestCard';
 
 type Device = 'DRONE' | 'LOCKER' | 'BACKEND';
 
@@ -65,6 +66,7 @@ const BACKEND_SENT_EVENTS = new Set([
   'CLOSE_LID_REQUESTED',
   'DROP_PHASE_STARTED',
   'DROP_REPORT_TIMEOUT',
+  'SERVO_TEST_REQUESTED',
 ]);
 
 function normalizeDevice(value: string | null | undefined): Device | null {
@@ -112,6 +114,9 @@ const EVENT_TONE: Record<string, string> = {
   LID_CLOSE_FAILED: "bg-red-700",
   DROP_REPORT_TIMEOUT: "bg-red-700",
   PARCEL_RELEASE_FAILED: "bg-red-700",
+  SERVO_TEST_REQUESTED: "bg-indigo-600",
+  SERVO_TEST_COMPLETED: "bg-teal-600",
+  SERVO_TEST_FAILED: "bg-red-700",
   SAFETY_ABORT: "bg-red-700",
 };
 
@@ -127,6 +132,9 @@ const EVENT_FILTER_TYPES = [
   "DROP_PHASE_COMPLETED",
   "DROP_REPORT_TIMEOUT",
   "PARCEL_RELEASE_FAILED",
+  "SERVO_TEST_REQUESTED",
+  "SERVO_TEST_COMPLETED",
+  "SERVO_TEST_FAILED",
   "LID_TEST_HOLD",
   "CLOSE_LID_REQUESTED",
   "LID_CLOSE_ACCEPTED",
@@ -626,13 +634,19 @@ export default function DroneLogsPage() {
       />
       </div>
 
-      {/* Chế độ thử nắp trượt theo mã ArUco (bật/tắt) */}
-      <LidTestModeCard
-        lockerLabel={(id) => {
-          const code = lockerById.get(id)?.code;
-          return t('admin.droneLogs.locker', { label: code ? code : `#${id}` });
-        }}
-      />
+      {/* Chế độ thử nắp trượt theo mã ArUco & nút xoay thử servo trên drone */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <LidTestModeCard
+          lockerLabel={(id) => {
+            const code = lockerById.get(id)?.code;
+            return t('admin.droneLogs.locker', { label: code ? code : `#${id}` });
+          }}
+        />
+        <ServoTestCard
+          drones={dronesRes?.data ?? []}
+          onSent={() => void refetchLogs()}
+        />
+      </div>
 
       {/* Filter Card */}
       <Card data-tour="drone-logs-filters">

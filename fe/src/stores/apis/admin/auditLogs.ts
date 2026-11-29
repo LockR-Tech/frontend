@@ -17,7 +17,20 @@ export interface ActionLogEntry {
   actorRoles: string | null;
   /** Mã hành động ổn định, vd LOCKER_MAINTENANCE_ON — dịch ở admin.auditLogs.actions.<mã>. */
   action: string;
-  targetType: "LOCKER" | "BOX" | "DRONE" | "USER" | string | null;
+  targetType:
+    | "LOCKER"
+    | "BOX"
+    | "DRONE"
+    | "USER"
+    | "REPORT"
+    | "SCHEDULE"
+    | "DEVICE"
+    | "INSTALLATION"
+    | "RECOVERY"
+    | "DRONE_ORDER"
+    | "DRONE_DELIVERY"
+    | string
+    | null;
   targetId: number | null;
   targetLabel: string | null;
   lockerId: number | null;

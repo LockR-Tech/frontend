@@ -39,6 +39,7 @@ import type { AssistantConversationView } from "~/stores/apis/admin/knowledge";
 import type { LockerReportResponse } from "~/stores/apis/admin/lockerOps";
 import { ConversationDetailSheet } from "../../knowledge/ConversationDetailSheet";
 import { PaymentDetailModal } from "../../payments/components/PaymentDetailModal";
+import { ActionLogPanel } from "../../audit-logs/components/ActionLogPanel";
 import { UserLoyaltySection } from "./UserLoyaltySection";
 
 const PAGE_SIZE = 10;
@@ -53,6 +54,7 @@ const TAB_IDS = [
   "reports",
   "notifications",
   "assistant",
+  "audit",
 ] as const;
 type TabId = (typeof TAB_IDS)[number];
 
@@ -626,6 +628,9 @@ export function UserActivityTabs({ userId }: { userId: number }) {
         </TabsContent>
         <TabsContent value="assistant" className="mt-4" data-tour="user-panel-assistant">
           <AssistantPanel userId={userId} />
+        </TabsContent>
+        <TabsContent value="audit" className="mt-4">
+          <ActionLogPanel scope={{ actorUserId: userId }} />
         </TabsContent>
       </Tabs>
       <PaymentDetailModal paymentId={paymentId} onClose={() => setPaymentId(null)} />

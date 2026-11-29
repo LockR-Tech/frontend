@@ -161,6 +161,22 @@ export function describeDroneCommLog(log: DroneLockerCommLog): string {
       if (payload?.releaseMethod !== 'SERVO') return i18n.t('admin.droneLogs.message.dropPhaseCompleted');
       return [i18n.t('admin.droneLogs.message.dropPhaseCompletedServo'), ...servoReleaseParts(payload)].join(' · ');
     }
+    case 'SERVO_TEST_REQUESTED':
+      if (log.errorMessage && log.errorMessage.trim()) {
+        return translateRawMessage(log.errorMessage);
+      }
+      return i18n.t('admin.droneLogs.message.servoTestRequested');
+    case 'SERVO_TEST_COMPLETED': {
+      const payload = parseDroneCommLogPayload(log);
+      const parts = servoReleaseParts(payload);
+      if (parts.length > 0) {
+        return [i18n.t('admin.droneLogs.message.servoTestCompleted'), ...parts].join(' · ');
+      }
+      if (log.errorMessage && log.errorMessage.trim()) {
+        return translateRawMessage(log.errorMessage);
+      }
+      return i18n.t('admin.droneLogs.message.servoTestCompleted');
+    }
     case 'CLOSE_LID_REQUESTED':
       return log.retryCount > 0
         ? i18n.t('admin.droneLogs.message.closeLidRetry', { n: log.retryCount })

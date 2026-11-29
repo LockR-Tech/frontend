@@ -108,6 +108,7 @@ import {
 import { useWebSocket } from "~/hooks/useWebSocket";
 import { ReportPhotoGroups } from "./ReportPhotoGroups";
 import { InspectionChecklistResults } from "./InspectionChecklistResults";
+import { ActionLogPanel } from "../audit-logs/components/ActionLogPanel";
 
 export interface TechnicianSummary {
   id: number;
@@ -1874,6 +1875,12 @@ export default function TechnicianDetailPage() {
 
             {/* TAB 2: ACTIVITY TIMELINE */}
             <TabsContent value="timeline" className="space-y-4 pt-1">
+              {Number.isFinite(techId) && techId > 0 && (
+                <ActionLogPanel
+                  scope={{ actorUserId: techId }}
+                  title={t("admin.auditLogs.panelTitle")}
+                />
+              )}
               <Card className="border border-border/80 shadow-xs" data-tour="tech-detail-timeline">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm font-semibold flex items-center gap-2">

@@ -12,10 +12,10 @@ import type { ActionLogEntry } from "~/stores/apis/admin/auditLogs";
 
 /** Nhóm màu theo hành động: bật bảo trì / khoá / xoá (đỏ cam), kích hoạt / mở lại (xanh), còn lại (xám xanh). */
 function actionTone(action: string): string {
-  if (/DELETED|LOCKED|DISABLED|FAULT|OUT_OF_SERVICE|MAINTENANCE|DEACTIVATED|UNASSIGNED/.test(action)) {
+  if (/DELETED|LOCKED|DISABLED|FAULT|OUT_OF_SERVICE|MAINTENANCE|DEACTIVATED|UNASSIGNED|REJECTED|FAILED|TIMEOUT|ERROR|OFFLINE|SHIFT_ENDED|CANCELED|DECLINED|DROP_INCIDENT/.test(action)) {
     return "bg-amber-500/10 text-amber-800 border-amber-500/30 dark:text-amber-300";
   }
-  if (/ACTIVATED|ENABLED|BACK_IN_SERVICE|ASSIGNED|CREATED/.test(action)) {
+  if (/ACTIVATED|ENABLED|BACK_IN_SERVICE|ASSIGNED|CREATED|RESOLVED|SUBMITTED|CLAIMED|SHIFT_STARTED|BOUND|RETURNED_TO_HUB|PICKUP_ACCEPTED|PICKUP_CONFIRMED|MISSION_ACCEPTED|LOADING_CONFIRMED|LAUNCHED|DELIVERY_COMPLETED|PARCEL_RETURNED/.test(action)) {
     return "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:text-emerald-300";
   }
   return "bg-sky-500/10 text-sky-700 border-sky-500/25 dark:text-sky-300";
@@ -48,9 +48,20 @@ function targetLink(row: ActionLogEntry): string | null {
     case "LOCKER":
       return row.targetId != null ? `/admin/lockers/${row.targetId}` : null;
     case "BOX":
+    case "DEVICE":
+    case "INSTALLATION":
       return row.lockerId != null ? `/admin/lockers/${row.lockerId}` : null;
+    case "REPORT":
+    case "SCHEDULE":
+      return row.lockerId != null ? `/admin/lockers/${row.lockerId}` : "/admin/maintenance";
+    case "RECOVERY":
+      return row.targetId != null ? `/admin/drone-incidents/${row.targetId}` : null;
     case "DRONE":
       return row.targetId != null ? `/admin/drones/${row.targetId}` : null;
+    case "DRONE_ORDER":
+      return row.targetId != null ? `/admin/drone-orders/${row.targetId}` : null;
+    case "DRONE_DELIVERY":
+      return "/admin/drone-orders";
     case "USER":
       return row.targetId != null ? `/admin/users/${row.targetId}` : null;
     default:
