@@ -405,7 +405,7 @@ function ChecklistCriteriaEditor({
       </div>
 
       {/* Danh sách từng tiêu chí trên từng dòng riêng */}
-      <div className="rounded-lg border border-border/80 bg-background divide-y divide-border/60 max-h-52 overflow-y-auto">
+      <div className="rounded-lg border border-border/80 bg-background divide-y divide-border/60 max-h-[310px] overflow-y-auto">
         {displayRows.map((row) => (
           <div
             key={row.label}
@@ -1590,10 +1590,10 @@ export function MaintenanceSchedules() {
           MODAL 0: THIẾT LẬP KẾ HOẠCH MỚI & CHỈNH SỬA KẾ HOẠCH (ĐỒNG BỘ 100%)
          ======================================================================== */}
       <Dialog open={!!planModal} onOpenChange={(open) => !open && !creating && !updatingSchedule && setPlanModal(null)}>
-        <DialogContent className="max-w-xl max-h-[88vh] overflow-y-auto">
+        <DialogContent className="w-[95vw] max-w-5xl p-5 gap-3 max-h-[92vh] overflow-y-auto lg:overflow-visible">
           {planModal && (
             <>
-              <DialogHeader>
+              <DialogHeader className="space-y-0.5 pb-2 border-b border-border/60">
                 <DialogTitle className="text-base font-bold flex items-center gap-2">
                   {planModal.kind === "kiosk" ? (
                     <Boxes className="w-4 h-4 text-orange-600" />
@@ -1613,251 +1613,258 @@ export function MaintenanceSchedules() {
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="space-y-4 py-1 text-xs" data-tour={planModal.mode === "create" ? "maintenance-sched-form" : "sched-edit-fields"}>
-                {/* Chọn thiết bị (chỉ khi tạo mới) */}
-                {planModal.mode === "create" && (
-                  <div className="space-y-1.5">
-                    <label className="font-semibold text-foreground block">
-                      {planModal.kind === "kiosk" ? "Trạm Kiosk" : "Thiết bị Drone"}{" "}
-                      <span className="text-rose-500">*</span>
-                    </label>
-                    {planModal.kind === "kiosk" ? (
-                      <>
+              <div
+                className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start py-1 text-xs"
+                data-tour={planModal.mode === "create" ? "maintenance-sched-form" : "sched-edit-fields"}
+              >
+                {/* CỘT TRÁI (7/12): THÔNG TIN KẾ HOẠCH */}
+                <div className="lg:col-span-7 space-y-3">
+                  {/* Chọn thiết bị (chỉ khi tạo mới) */}
+                  {planModal.mode === "create" && (
+                    <div className="space-y-1">
+                      <label className="font-semibold text-foreground block">
+                        {planModal.kind === "kiosk" ? "Trạm Kiosk" : "Thiết bị Drone"}{" "}
+                        <span className="text-rose-500">*</span>
+                      </label>
+                      {planModal.kind === "kiosk" ? (
+                        <>
+                          <select
+                            className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background font-medium ${
+                              planErrors.device ? "border-rose-500 ring-1 ring-rose-500/40" : "border-border/80"
+                            }`}
+                            value={planModal.lockerId}
+                            onChange={(e) => {
+                              clearPlanError("device");
+                              setPlanModal((p) => (p ? { ...p, lockerId: e.target.value ? Number(e.target.value) : "" } : p));
+                            }}
+                          >
+                            <option value="">-- Chọn trạm Kiosk --</option>
+                            {(allLockers.length > 0 ? allLockers : lockers).map((l: any) => {
+                              const id = l.id ?? l.lockerId;
+                              return (
+                                <option key={id} value={id}>
+                                  {l.name} ({l.code}){l.address ? ` — ${l.address}` : ""}
+                                </option>
+                              );
+                            })}
+                          </select>
+                          {planModal.lockerId && lockerMap.get(Number(planModal.lockerId)) && (
+                            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
+                              <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                              <span className="truncate">
+                                <strong>Địa chỉ:</strong>{" "}
+                                {lockerMap.get(Number(planModal.lockerId))?.address || noAddress}
+                              </span>
+                            </div>
+                          )}
+                        </>
+                      ) : (
                         <select
                           className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background font-medium ${
                             planErrors.device ? "border-rose-500 ring-1 ring-rose-500/40" : "border-border/80"
                           }`}
-                          value={planModal.lockerId}
+                          value={planModal.droneUnitId}
                           onChange={(e) => {
                             clearPlanError("device");
-                            setPlanModal((p) => (p ? { ...p, lockerId: e.target.value ? Number(e.target.value) : "" } : p));
+                            setPlanModal((p) => (p ? { ...p, droneUnitId: e.target.value ? Number(e.target.value) : "" } : p));
                           }}
                         >
-                          <option value="">-- Chọn trạm Kiosk --</option>
-                          {(allLockers.length > 0 ? allLockers : lockers).map((l: any) => {
-                            const id = l.id ?? l.lockerId;
-                            return (
-                              <option key={id} value={id}>
-                                {l.name} ({l.code}){l.address ? ` — ${l.address}` : ""}
-                              </option>
-                            );
-                          })}
+                          <option value="">-- Chọn thiết bị Drone --</option>
+                          {drones.map((d) => (
+                            <option key={d.id} value={d.id}>
+                              {d.code} ({getDroneStatusLabel(d.status)}) — {d.lockerName ?? `Tủ #${d.lockerId ?? "Chưa gán"}`}
+                            </option>
+                          ))}
                         </select>
-                        {planModal.lockerId && lockerMap.get(Number(planModal.lockerId)) && (
-                          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
-                            <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                            <span>
-                              <strong>Địa chỉ cơ sở:</strong>{" "}
-                              {lockerMap.get(Number(planModal.lockerId))?.address || noAddress}
-                            </span>
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <select
-                        className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background font-medium ${
-                          planErrors.device ? "border-rose-500 ring-1 ring-rose-500/40" : "border-border/80"
-                        }`}
-                        value={planModal.droneUnitId}
-                        onChange={(e) => {
-                          clearPlanError("device");
-                          setPlanModal((p) => (p ? { ...p, droneUnitId: e.target.value ? Number(e.target.value) : "" } : p));
-                        }}
-                      >
-                        <option value="">-- Chọn thiết bị Drone --</option>
-                        {drones.map((d) => (
-                          <option key={d.id} value={d.id}>
-                            {d.code} ({getDroneStatusLabel(d.status)}) — {d.lockerName ?? `Tủ #${d.lockerId ?? "Chưa gán"}`}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                    {planErrors.device && (
-                      <p className="text-[11px] text-rose-600 font-medium">{planErrors.device}</p>
-                    )}
-                  </div>
-                )}
-
-                {/* Tên kế hoạch */}
-                <div className="space-y-1">
-                  <label className="font-semibold text-foreground block">
-                    Tên kế hoạch kiểm tra <span className="text-rose-500">*</span>
-                  </label>
-                  <Input
-                    value={planModal.title}
-                    onChange={(e) => {
-                      clearPlanError("title");
-                      setPlanModal((p) => (p ? { ...p, title: e.target.value } : p));
-                    }}
-                    placeholder={
-                      planModal.kind === "kiosk"
-                        ? "VD: Kiểm tra định kỳ tủ Kiosk tháng"
-                        : "VD: Bảo dưỡng định kỳ Drone 14 ngày"
-                    }
-                    className={`h-9 text-xs ${
-                      planErrors.title ? "border-rose-500 focus-visible:ring-rose-500" : ""
-                    }`}
-                  />
-                  {planErrors.title && (
-                    <p className="text-[11px] text-rose-600 font-medium">{planErrors.title}</p>
-                  )}
-                </div>
-
-                {/* Lưới thông số chính: Chu kỳ, Ưu tiên, Ngày bắt đầu, Ngày kết thúc, KTV, Vị trí cụ thể (tuỳ chọn) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="font-semibold text-foreground block">
-                      Chu kỳ lặp (ngày) <span className="text-rose-500">*</span>
-                    </label>
-                    <Input
-                      type="number"
-                      min={planModal.mode === "create" ? 1 : 0}
-                      max={365}
-                      value={planModal.intervalDays}
-                      onChange={(e) => {
-                        clearPlanError("intervalDays");
-                        const raw = e.target.value;
-                        setPlanModal((p) =>
-                          p ? { ...p, intervalDays: raw === "" ? "" : Number(raw) } : p,
-                        );
-                      }}
-                      className={`h-9 text-xs ${
-                        planErrors.intervalDays ? "border-rose-500 focus-visible:ring-rose-500" : ""
-                      }`}
-                    />
-                    {planErrors.intervalDays && (
-                      <p className="text-[11px] text-rose-600 font-medium">{planErrors.intervalDays}</p>
-                    )}
-                  </div>
-
-                  <div className="space-y-1">
-                    <label className="font-semibold text-foreground block">
-                      Mức độ ưu tiên <span className="text-rose-500">*</span>
-                    </label>
-                    <select
-                      className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background ${
-                        planErrors.priority ? "border-rose-500 ring-1 ring-rose-500/40" : "border-border/80"
-                      }`}
-                      value={planModal.priority}
-                      onChange={(e) => {
-                        clearPlanError("priority");
-                        setPlanModal((p) =>
-                          p ? { ...p, priority: e.target.value as "NORMAL" | "HIGH" | "URGENT" | "" } : p,
-                        );
-                      }}
-                    >
-                      <option value="">-- Chọn mức ưu tiên --</option>
-                      <option value="NORMAL">Bình thường</option>
-                      <option value="HIGH">Cao</option>
-                      <option value="URGENT">Khẩn cấp</option>
-                    </select>
-                    {planErrors.priority && (
-                      <p className="text-[11px] text-rose-600 font-medium">{planErrors.priority}</p>
-                    )}
-                  </div>
-
-                  {/* Ngày bắt đầu / Hạn kiểm tra đầu tiên (KHÔNG có giờ bắt đầu & KHÔNG có khung giờ) */}
-                  <div className="space-y-1">
-                    <label className="font-semibold text-foreground flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                      {planModal.mode === "create" ? "Ngày bắt đầu kiểm tra" : "Ngày đến hạn kế tiếp"}{" "}
-                      <span className="text-rose-500">*</span>
-                    </label>
-                    <Input
-                      type="date"
-                      min={planModal.mode === "create" ? getTodayVnDateStr() : undefined}
-                      value={planModal.firstDueDate}
-                      onChange={(e) => {
-                        clearPlanError("firstDueDate");
-                        clearPlanError("endDate");
-                        setPlanModal((p) => (p ? { ...p, firstDueDate: e.target.value } : p));
-                      }}
-                      className={`h-9 text-xs ${
-                        planErrors.firstDueDate ? "border-rose-500 focus-visible:ring-rose-500" : ""
-                      }`}
-                    />
-                    {planErrors.firstDueDate && (
-                      <p className="text-[11px] text-rose-600 font-medium">{planErrors.firstDueDate}</p>
-                    )}
-                  </div>
-
-                  {/* Ngày kết thúc lịch */}
-                  <div className="space-y-1">
-                    <label className="font-semibold text-foreground flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-rose-600" />
-                      Ngày kết thúc lịch <span className="text-rose-500">*</span>
-                    </label>
-                    <Input
-                      type="date"
-                      min={planModal.firstDueDate || getTodayVnDateStr()}
-                      value={planModal.endDate}
-                      onChange={(e) => {
-                        clearPlanError("endDate");
-                        setPlanModal((p) => (p ? { ...p, endDate: e.target.value } : p));
-                      }}
-                      className={`h-9 text-xs ${
-                        planErrors.endDate ? "border-rose-500 focus-visible:ring-rose-500" : ""
-                      }`}
-                    />
-                    {planErrors.endDate && (
-                      <p className="text-[11px] text-rose-600 font-medium">{planErrors.endDate}</p>
-                    )}
-                  </div>
-
-                  {planModal.mode === "create" && (
-                    <div className="space-y-1">
-                      <label className="font-semibold text-foreground block">
-                        KTV phụ trách <span className="text-rose-500">*</span>
-                      </label>
-                      <select
-                        className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background ${
-                          planErrors.assignedTechnicianId
-                            ? "border-rose-500 ring-1 ring-rose-500/40"
-                            : "border-border/80"
-                        }`}
-                        value={planModal.assignedTechnicianId}
-                        onChange={(e) => {
-                          clearPlanError("assignedTechnicianId");
-                          setPlanModal((p) =>
-                            p ? { ...p, assignedTechnicianId: e.target.value ? Number(e.target.value) : "" } : p,
-                          );
-                        }}
-                      >
-                        <option value="">-- Chọn kỹ thuật viên phụ trách --</option>
-                        {(planModal.kind === "kiosk" ? technicians : droneTechnicians).map((tech: any) => (
-                          <option key={tech.id} value={tech.id}>
-                            {tech.fullName || tech.name || `KTV #${tech.id}`}
-                          </option>
-                        ))}
-                      </select>
-                      {planErrors.assignedTechnicianId && (
-                        <p className="text-[11px] text-rose-600 font-medium">{planErrors.assignedTechnicianId}</p>
+                      )}
+                      {planErrors.device && (
+                        <p className="text-[11px] text-rose-600 font-medium">{planErrors.device}</p>
                       )}
                     </div>
                   )}
 
-                  <div className={`space-y-1 ${planModal.mode === "edit" ? "sm:col-span-2" : ""}`}>
-                    <label className="font-semibold text-foreground flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-                      {planModal.kind === "kiosk"
-                        ? "Vị trí đặt tủ cụ thể (tuỳ chọn)"
-                        : "Vị trí bãi đáp / Khu vực bảo dưỡng (tuỳ chọn)"}
+                  {/* Tên kế hoạch */}
+                  <div className="space-y-1">
+                    <label className="font-semibold text-foreground block">
+                      Tên kế hoạch kiểm tra <span className="text-rose-500">*</span>
                     </label>
                     <Input
-                      value={planModal.locationNote}
-                      onChange={(e) => setPlanModal((p) => (p ? { ...p, locationNote: e.target.value } : p))}
+                      value={planModal.title}
+                      onChange={(e) => {
+                        clearPlanError("title");
+                        setPlanModal((p) => (p ? { ...p, title: e.target.value } : p));
+                      }}
                       placeholder={
                         planModal.kind === "kiosk"
-                          ? "VD: Tầng trệt sảnh A, cạnh thang máy"
-                          : "VD: Sân thượng khu B, bệ đáp số 2"
+                          ? "VD: Kiểm tra định kỳ tủ Kiosk tháng"
+                          : "VD: Bảo dưỡng định kỳ Drone 14 ngày"
                       }
-                      className="h-9 text-xs"
+                      className={`h-9 text-xs ${
+                        planErrors.title ? "border-rose-500 focus-visible:ring-rose-500" : ""
+                      }`}
                     />
+                    {planErrors.title && (
+                      <p className="text-[11px] text-rose-600 font-medium">{planErrors.title}</p>
+                    )}
+                  </div>
+
+                  {/* Lưới thông số chính: 2 cột gọn gàng */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="font-semibold text-foreground block">
+                        Chu kỳ lặp (ngày) <span className="text-rose-500">*</span>
+                      </label>
+                      <Input
+                        type="number"
+                        min={planModal.mode === "create" ? 1 : 0}
+                        max={365}
+                        value={planModal.intervalDays}
+                        onChange={(e) => {
+                          clearPlanError("intervalDays");
+                          const raw = e.target.value;
+                          setPlanModal((p) =>
+                            p ? { ...p, intervalDays: raw === "" ? "" : Number(raw) } : p,
+                          );
+                        }}
+                        className={`h-9 text-xs ${
+                          planErrors.intervalDays ? "border-rose-500 focus-visible:ring-rose-500" : ""
+                        }`}
+                      />
+                      {planErrors.intervalDays && (
+                        <p className="text-[11px] text-rose-600 font-medium">{planErrors.intervalDays}</p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-foreground block">
+                        Mức độ ưu tiên <span className="text-rose-500">*</span>
+                      </label>
+                      <select
+                        className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background ${
+                          planErrors.priority ? "border-rose-500 ring-1 ring-rose-500/40" : "border-border/80"
+                        }`}
+                        value={planModal.priority}
+                        onChange={(e) => {
+                          clearPlanError("priority");
+                          setPlanModal((p) =>
+                            p ? { ...p, priority: e.target.value as "NORMAL" | "HIGH" | "URGENT" | "" } : p,
+                          );
+                        }}
+                      >
+                        <option value="">-- Chọn mức ưu tiên --</option>
+                        <option value="NORMAL">Bình thường</option>
+                        <option value="HIGH">Cao</option>
+                        <option value="URGENT">Khẩn cấp</option>
+                      </select>
+                      {planErrors.priority && (
+                        <p className="text-[11px] text-rose-600 font-medium">{planErrors.priority}</p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-foreground flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5 text-blue-600" />
+                        {planModal.mode === "create" ? "Ngày bắt đầu kiểm tra" : "Ngày đến hạn kế tiếp"}{" "}
+                        <span className="text-rose-500">*</span>
+                      </label>
+                      <Input
+                        type="date"
+                        min={planModal.mode === "create" ? getTodayVnDateStr() : undefined}
+                        value={planModal.firstDueDate}
+                        onChange={(e) => {
+                          clearPlanError("firstDueDate");
+                          clearPlanError("endDate");
+                          setPlanModal((p) => (p ? { ...p, firstDueDate: e.target.value } : p));
+                        }}
+                        className={`h-9 text-xs ${
+                          planErrors.firstDueDate ? "border-rose-500 focus-visible:ring-rose-500" : ""
+                        }`}
+                      />
+                      {planErrors.firstDueDate && (
+                        <p className="text-[11px] text-rose-600 font-medium">{planErrors.firstDueDate}</p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="font-semibold text-foreground flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5 text-rose-600" />
+                        Ngày kết thúc lịch <span className="text-rose-500">*</span>
+                      </label>
+                      <Input
+                        type="date"
+                        min={planModal.firstDueDate || getTodayVnDateStr()}
+                        value={planModal.endDate}
+                        onChange={(e) => {
+                          clearPlanError("endDate");
+                          setPlanModal((p) => (p ? { ...p, endDate: e.target.value } : p));
+                        }}
+                        className={`h-9 text-xs ${
+                          planErrors.endDate ? "border-rose-500 focus-visible:ring-rose-500" : ""
+                        }`}
+                      />
+                      {planErrors.endDate && (
+                        <p className="text-[11px] text-rose-600 font-medium">{planErrors.endDate}</p>
+                      )}
+                    </div>
+
+                    {planModal.mode === "create" && (
+                      <div className="space-y-1">
+                        <label className="font-semibold text-foreground block">
+                          KTV phụ trách <span className="text-rose-500">*</span>
+                        </label>
+                        <select
+                          className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background ${
+                            planErrors.assignedTechnicianId
+                              ? "border-rose-500 ring-1 ring-rose-500/40"
+                              : "border-border/80"
+                          }`}
+                          value={planModal.assignedTechnicianId}
+                          onChange={(e) => {
+                            clearPlanError("assignedTechnicianId");
+                            setPlanModal((p) =>
+                              p ? { ...p, assignedTechnicianId: e.target.value ? Number(e.target.value) : "" } : p,
+                            );
+                          }}
+                        >
+                          <option value="">-- Chọn kỹ thuật viên phụ trách --</option>
+                          {(planModal.kind === "kiosk" ? technicians : droneTechnicians).map((tech: any) => (
+                            <option key={tech.id} value={tech.id}>
+                              {tech.fullName || tech.name || `KTV #${tech.id}`}
+                            </option>
+                          ))}
+                        </select>
+                        {planErrors.assignedTechnicianId && (
+                          <p className="text-[11px] text-rose-600 font-medium">{planErrors.assignedTechnicianId}</p>
+                        )}
+                      </div>
+                    )}
+
+                    <div className={`space-y-1 ${planModal.mode === "edit" ? "sm:col-span-2" : ""}`}>
+                      <label className="font-semibold text-foreground flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+                        {planModal.kind === "kiosk"
+                          ? "Vị trí đặt tủ cụ thể (tuỳ chọn)"
+                          : "Vị trí bãi đáp / Khu vực (tuỳ chọn)"}
+                      </label>
+                      <Input
+                        value={planModal.locationNote}
+                        onChange={(e) => setPlanModal((p) => (p ? { ...p, locationNote: e.target.value } : p))}
+                        placeholder={
+                          planModal.kind === "kiosk"
+                            ? "VD: Tầng trệt sảnh A, cạnh thang máy"
+                            : "VD: Sân thượng khu B, bệ đáp số 2"
+                        }
+                        className="h-9 text-xs"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                {/* Bộ tiêu chí kiểm định: từng dòng riêng + nút Thêm tiêu chí (bắt buộc tối thiểu 1) */}
-                <div className="pt-2 border-t border-border/60 space-y-1.5" data-tour="sched-edit-checklist">
+                {/* CỘT PHẢI (5/12): BỘ TIÊU CHÍ KIỂM ĐỊNH */}
+                <div
+                  className="lg:col-span-5 p-3.5 rounded-xl bg-muted/25 border border-border/70 space-y-2"
+                  data-tour="sched-edit-checklist"
+                >
                   <ChecklistCriteriaEditor
                     kind={planModal.kind}
                     items={planModal.checklistItems}
