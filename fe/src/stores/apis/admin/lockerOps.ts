@@ -269,6 +269,7 @@ export interface MaintenanceScheduleResponse {
   pendingReportId?: number | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+  startDate?: string | null;
   endDate?: string | null;
   lifecycleStatus?: ScheduleLifecycleStatus | string | null;
   awaitingAdminReview?: boolean | null;
