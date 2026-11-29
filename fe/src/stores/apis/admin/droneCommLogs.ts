@@ -436,6 +436,16 @@ export const droneCommLogsApi = baseApi.injectEndpoints({
       query: () => '/api/admin/drone-locker-logs/lid-test',
       providesTags: ['DroneOrder'],
     }),
+
+    /// Admin gửi lệnh xoay thử servo nhả hàng xuống Pi drone (ghi nhận vào nhật ký giao tiếp).
+    triggerServoTest: builder.mutation({
+      query: (body: ServoTestRequest) => ({
+        url: '/api/admin/drone-locker-logs/servo-test',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['DroneOrder'],
+    }),
   }),
 });
 
@@ -446,7 +456,19 @@ export const {
   useGetOrderCommLogsQuery,
   useGetActiveDroneSessionsQuery,
   useGetLidTestStatusQuery,
+  useTriggerServoTestMutation,
 } = droneCommLogsApi as any;
+
+export interface ServoTestRequest {
+  droneId: string;
+  holdSeconds?: number;
+}
+
+export interface ServoTestCommandResult {
+  commandId: string;
+  sessionId: string;
+  droneId: string;
+}
 
 export interface LidTestTargetView {
   markerId: number;

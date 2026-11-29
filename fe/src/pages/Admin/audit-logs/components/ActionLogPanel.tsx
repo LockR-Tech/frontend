@@ -14,13 +14,13 @@ export function ActionLogPanel({
   scope,
   title,
 }: {
-  scope: Pick<ActionLogParams, "lockerId" | "targetType" | "targetId">;
+  scope: Pick<ActionLogParams, "lockerId" | "targetType" | "targetId" | "actorUserId">;
   title?: string;
 }) {
   const { t } = useTranslation();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const scopeKey = `${scope.lockerId ?? ""}|${scope.targetType ?? ""}|${scope.targetId ?? ""}`;
+  const scopeKey = `${scope.lockerId ?? ""}|${scope.targetType ?? ""}|${scope.targetId ?? ""}|${scope.actorUserId ?? ""}`;
   useEffect(() => setPage(0), [scopeKey]);
 
   const { data, isFetching, refetch } = useGetActionLogsQuery(
