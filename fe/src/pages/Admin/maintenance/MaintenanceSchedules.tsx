@@ -32,7 +32,6 @@ import {
   X,
   FileWarning,
   ClipboardCheck,
-  Lock,
 } from "lucide-react";
 import { formatDateTime, parseBackendDateTime } from "~/lib/datetime";
 import {
@@ -1472,7 +1471,7 @@ export function MaintenanceSchedules() {
                       </div>
                     </div>
 
-                    {/* NHÓM HÀNH ĐỘNG */}
+                    {/* NHÓM HÀNH ĐỘNG (chỉ hiển thị các nút có hiệu lực) */}
                     <div
                       className="flex items-center gap-1.5 flex-wrap"
                       data-tour={index === 0 ? "maintenance-sched-first-actions" : undefined}
@@ -1498,61 +1497,48 @@ export function MaintenanceSchedules() {
                         <Info className="w-3.5 h-3.5 text-blue-600" /> Chi tiết & Lịch sử
                       </Button>
 
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={locked || s.lifecycleStatus === "ENDED"}
-                        className={`h-8 text-xs gap-1 font-medium ${
-                          locked || s.lifecycleStatus === "ENDED"
-                            ? "opacity-50 cursor-not-allowed"
-                            : !s.assignedTechnicianId
-                              ? "border-amber-300 text-amber-800 bg-amber-50/70 hover:bg-amber-100 cursor-pointer"
-                              : "border-border text-foreground hover:bg-muted/80 cursor-pointer"
-                        }`}
-                        onClick={() => handleOpenAssignModal(s)}
-                        data-tour={index === 0 ? "maintenance-sched-first-assign" : undefined}
-                        title={
-                          locked
-                            ? "Không thể đổi KTV khi đang có KTV kiểm tra hoặc chờ nghiệm thu"
-                            : s.assignedTechnicianId
-                              ? "Đổi kỹ thuật viên phụ trách"
-                              : "Phân công kỹ thuật viên"
-                        }
-                      >
-                        {locked ? (
-                          <Lock className="w-3.5 h-3.5 text-muted-foreground" />
-                        ) : (
+                      {!locked && s.lifecycleStatus !== "ENDED" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className={`h-8 text-xs gap-1 font-medium cursor-pointer ${
+                            !s.assignedTechnicianId
+                              ? "border-amber-300 text-amber-800 bg-amber-50/70 hover:bg-amber-100"
+                              : "border-border text-foreground hover:bg-muted/80"
+                          }`}
+                          onClick={() => handleOpenAssignModal(s)}
+                          data-tour={index === 0 ? "maintenance-sched-first-assign" : undefined}
+                          title={s.assignedTechnicianId ? "Đổi kỹ thuật viên phụ trách" : "Phân công kỹ thuật viên"}
+                        >
                           <UserCheck className="w-3.5 h-3.5 text-amber-600" />
-                        )}
-                        {s.assignedTechnicianId ? "Đổi KTV" : "Phân công"}
-                      </Button>
+                          {s.assignedTechnicianId ? "Đổi KTV" : "Phân công"}
+                        </Button>
+                      )}
 
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={s.lifecycleStatus === "ENDED"}
-                        className="h-8 text-xs border-border text-foreground hover:bg-muted/80 cursor-pointer disabled:opacity-50"
-                        onClick={() => openEditModal(s)}
-                        data-tour={index === 0 ? "maintenance-sched-first-edit" : undefined}
-                        title="Chỉnh sửa kế hoạch"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </Button>
+                      {s.lifecycleStatus !== "ENDED" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 text-xs border-border text-foreground hover:bg-muted/80 cursor-pointer"
+                          onClick={() => openEditModal(s)}
+                          data-tour={index === 0 ? "maintenance-sched-first-edit" : undefined}
+                          title="Chỉnh sửa kế hoạch"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </Button>
+                      )}
 
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={locked || s.lifecycleStatus === "ENDED"}
-                        className="h-8 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                        onClick={() => setDeleteConfirm({ id: s.id, title: s.title })}
-                        title={
-                          locked
-                            ? "Không thể xoá lịch khi đang có KTV tiến hành kiểm tra hoặc chờ nghiệm thu"
-                            : "Xoá kế hoạch"
-                        }
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
+                      {!locked && s.lifecycleStatus !== "ENDED" && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 cursor-pointer"
+                          onClick={() => setDeleteConfirm({ id: s.id, title: s.title })}
+                          title="Xoá kế hoạch"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </Button>
+                      )}
                     </div>
                   </div>
 
@@ -1631,16 +1617,18 @@ export function MaintenanceSchedules() {
                       <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold block">
                         KTV phụ trách
                       </span>
-                      {s.assignedTechnicianId ? (
+                      {locked || s.lifecycleStatus === "ENDED" ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50/70 text-blue-800 border border-blue-200/80">
+                          <UserCheck className="w-3 h-3 text-blue-600" />
+                          {s.assignedTechnicianId
+                            ? s.assignedTechnicianName ?? `KTV #${s.assignedTechnicianId}`
+                            : "Chưa phân công"}
+                        </span>
+                      ) : s.assignedTechnicianId ? (
                         <button
                           type="button"
-                          disabled={locked || s.lifecycleStatus === "ENDED"}
                           onClick={() => handleOpenAssignModal(s)}
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors ${
-                            locked || s.lifecycleStatus === "ENDED"
-                              ? "bg-muted text-muted-foreground border-border cursor-not-allowed"
-                              : "bg-blue-50 text-blue-700 hover:bg-blue-100 border-blue-200 cursor-pointer"
-                          }`}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors bg-blue-50 text-blue-700 hover:bg-blue-100 border-blue-200 cursor-pointer"
                         >
                           <UserCheck className="w-3 h-3" />
                           {s.assignedTechnicianName ?? `KTV #${s.assignedTechnicianId}`}
@@ -1648,9 +1636,8 @@ export function MaintenanceSchedules() {
                       ) : (
                         <button
                           type="button"
-                          disabled={locked || s.lifecycleStatus === "ENDED"}
                           onClick={() => handleOpenAssignModal(s)}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 cursor-pointer"
                         >
                           <UserPlus className="w-3 h-3 text-amber-600" />
                           Chưa phân công
@@ -2666,26 +2653,24 @@ export function MaintenanceSchedules() {
                 </div>
               </div>
 
-              {/* Footer Modal chi tiết: KHÔNG có nút "Ghi nhận kiểm tra"; khoá Xoá & Đổi KTV nếu đang kiểm tra */}
+              {/* Footer Modal chi tiết: chỉ hiển thị các nút đang có hiệu lực */}
               <DialogFooter className="pt-2 border-t">
                 <div className="flex items-center justify-between w-full gap-2 flex-wrap" data-tour="sched-detail-actions">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={isScheduleLocked(selectedSchedule) || selectedSchedule.lifecycleStatus === "ENDED"}
-                    className="text-xs text-rose-600 hover:bg-rose-50 border-rose-200 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                    title={
-                      isScheduleLocked(selectedSchedule)
-                        ? "Không thể xoá lịch khi đang có KTV tiến hành kiểm tra hoặc chờ nghiệm thu"
-                        : undefined
-                    }
-                    onClick={() => {
-                      setDeleteConfirm({ id: selectedSchedule.id, title: selectedSchedule.title });
-                      setSelectedSchedule(null);
-                    }}
-                  >
-                    <Trash2 className="w-3.5 h-3.5 mr-1" /> Xoá lịch
-                  </Button>
+                  <div>
+                    {!isScheduleLocked(selectedSchedule) && selectedSchedule.lifecycleStatus !== "ENDED" && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-xs text-rose-600 hover:bg-rose-50 border-rose-200 cursor-pointer"
+                        onClick={() => {
+                          setDeleteConfirm({ id: selectedSchedule.id, title: selectedSchedule.title });
+                          setSelectedSchedule(null);
+                        }}
+                      >
+                        <Trash2 className="w-3.5 h-3.5 mr-1" /> Xoá lịch
+                      </Button>
+                    )}
+                  </div>
 
                   <div className="flex items-center gap-2">
                     <Button
@@ -2696,38 +2681,35 @@ export function MaintenanceSchedules() {
                     >
                       Đóng
                     </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={selectedSchedule.lifecycleStatus === "ENDED"}
-                      className="text-xs gap-1 cursor-pointer disabled:opacity-45"
-                      onClick={() => {
-                        const target = selectedSchedule;
-                        setSelectedSchedule(null);
-                        openEditModal(target);
-                      }}
-                    >
-                      <Pencil className="w-3.5 h-3.5 mr-0.5" /> Sửa lịch
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={isScheduleLocked(selectedSchedule) || selectedSchedule.lifecycleStatus === "ENDED"}
-                      className="border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 text-xs gap-1 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                      title={
-                        isScheduleLocked(selectedSchedule)
-                          ? "Không thể đổi KTV khi đang có KTV tiến hành kiểm tra hoặc chờ nghiệm thu"
-                          : undefined
-                      }
-                      onClick={() => {
-                        const target = selectedSchedule;
-                        setSelectedSchedule(null);
-                        handleOpenAssignModal(target);
-                      }}
-                    >
-                      <UserCheck className="w-3.5 h-3.5 mr-0.5 text-amber-600" />
-                      {selectedSchedule.assignedTechnicianId ? "Đổi KTV" : "Phân công"}
-                    </Button>
+                    {selectedSchedule.lifecycleStatus !== "ENDED" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="text-xs gap-1 cursor-pointer"
+                        onClick={() => {
+                          const target = selectedSchedule;
+                          setSelectedSchedule(null);
+                          openEditModal(target);
+                        }}
+                      >
+                        <Pencil className="w-3.5 h-3.5 mr-0.5" /> Sửa lịch
+                      </Button>
+                    )}
+                    {!isScheduleLocked(selectedSchedule) && selectedSchedule.lifecycleStatus !== "ENDED" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 text-xs gap-1 cursor-pointer"
+                        onClick={() => {
+                          const target = selectedSchedule;
+                          setSelectedSchedule(null);
+                          handleOpenAssignModal(target);
+                        }}
+                      >
+                        <UserCheck className="w-3.5 h-3.5 mr-0.5 text-amber-600" />
+                        {selectedSchedule.assignedTechnicianId ? "Đổi KTV" : "Phân công"}
+                      </Button>
+                    )}
                   </div>
                 </div>
               </DialogFooter>
