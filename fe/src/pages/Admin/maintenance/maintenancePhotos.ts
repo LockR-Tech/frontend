@@ -189,6 +189,9 @@ export function parseChecklistResults(raw?: string | null): ParsedChecklistResul
             label: String(it.label),
             result: String(it.result).toUpperCase() as InspectionItemVerdict,
             note: typeof it.note === "string" && it.note.trim() ? it.note.trim() : null,
+            photoUrls: Array.isArray(it.photoUrls)
+              ? it.photoUrls.filter((u): u is string => typeof u === "string" && u.trim().length > 0)
+              : undefined,
           }));
         if (items.length > 0) return { kind: "items", items };
       }
@@ -197,6 +200,19 @@ export function parseChecklistResults(raw?: string | null): ParsedChecklistResul
     }
   }
   return { kind: "text", text };
+}
+
+/** Chuẩn hoá chuỗi tiếng Việt (bỏ dấu, chữ thường, gộp khoảng trắng) để kiểm tra trùng/chứa tiêu chí. */
+export function normalizeViCriteria(raw: string): string {
+  return raw
+    .trim()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "d")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 // ---- Giờ hẹn lịch định kỳ: admin chọn theo giờ VN, backend lưu LocalDateTime UTC ----
