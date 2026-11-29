@@ -235,7 +235,10 @@ export interface MaintenanceScheduleRequest {
   locationNote?: string;
   scheduledTimeSlot?: string;
   putInMaintenance?: boolean;
+  endDate?: string;
 }
+
+export type ScheduleLifecycleStatus = "ONGOING" | "UPCOMING" | "ENDED";
 
 export interface MaintenanceScheduleResponse {
   id: number;
@@ -266,6 +269,23 @@ export interface MaintenanceScheduleResponse {
   pendingReportId?: number | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+  endDate?: string | null;
+  lifecycleStatus?: ScheduleLifecycleStatus | string | null;
+  awaitingAdminReview?: boolean | null;
+  latestLogId?: number | null;
+  inspectionInProgress?: boolean | null;
+  pendingReportStatus?: string | null;
+}
+
+export interface PagedMaintenanceSchedulesResponse {
+  content: MaintenanceScheduleResponse[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  ongoingCount: number;
+  upcomingCount: number;
+  endedCount: number;
 }
 
 export type InspectionItemVerdict = "PASS" | "FAIL" | "NA";
@@ -275,6 +295,7 @@ export interface InspectionItemResult {
   label: string;
   result: InspectionItemVerdict;
   note?: string | null;
+  photoUrls?: string[];
 }
 
 export interface CompleteScheduleRequest {
@@ -314,6 +335,14 @@ export interface MaintenanceInspectionLogResponse {
   checklistResults?: string | null;
   createdReportId?: number | null;
   createdAt: string;
+  createdReportStatus?: string | null;
+  adminReviewerId?: number | null;
+  adminReviewerName?: string | null;
+  adminStatus?: "PASSED" | "FAILED" | string | null;
+  adminNote?: string | null;
+  adminPhotoUrls?: string[];
+  adminChecklistResults?: string | null;
+  adminReviewedAt?: string | null;
 }
 
 export interface DroneMaintenanceHistoryResponse {
@@ -836,9 +865,30 @@ export const lockerOpsApi = baseApi.injectEndpoints({
     // L5 — bảo trì phòng ngừa (lịch kiểm tra định kỳ), dùng bởi MaintenanceSchedules.tsx
     getMaintenanceSchedules: builder.query<
       ApiResponse<MaintenanceScheduleResponse[]>,
-      void
+      { target?: 'LOCKER' | 'DRONE'; status?: string } | void
     >({
-      query: () => '/api/maintenance/schedules',
+      query: (params) => ({
+        url: '/api/maintenance/schedules',
+        params: params || undefined,
+      }),
+      providesTags: [{ type: TAG, id: 'schedules' }],
+    }),
+
+    getPagedMaintenanceSchedules: builder.query<
+      ApiResponse<PagedMaintenanceSchedulesResponse>,
+      {
+        target?: 'LOCKER' | 'DRONE';
+        status?: 'ALL' | 'ONGOING' | 'UPCOMING' | 'ENDED' | string;
+        technicianId?: number;
+        search?: string;
+        page?: number;
+        size?: number;
+      }
+    >({
+      query: (params) => ({
+        url: '/api/admin/lockers/schedules/paged',
+        params,
+      }),
       providesTags: [{ type: TAG, id: 'schedules' }],
     }),
 
@@ -1169,6 +1219,7 @@ export const {
   useGetReportLogsQuery,
   useAddReportLogMutation,
   useGetMaintenanceSchedulesQuery,
+  useGetPagedMaintenanceSchedulesQuery,
   useCreateMaintenanceScheduleMutation,
   useUpdateMaintenanceScheduleMutation,
   useAssignTechnicianToScheduleMutation,
