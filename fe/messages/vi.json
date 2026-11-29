@@ -5052,7 +5052,7 @@
           "changeTechTooltip": "Bấm để đổi KTV phụ trách",
           "unassignedTooltip": "Chưa gán kỹ thuật viên — Bấm để gán ngay",
           "assignNow": "Chưa gán (Gán ngay)",
-          "lastDone": "Lần trước:",
+          "lastDone": "Lần gần nhất:",
           "notInspected": "Chưa kiểm tra",
           "changeTechTitle": "Thay đổi KTV phụ trách",
           "assignTechTitle": "Gán KTV phụ trách cho lịch này",
