@@ -537,6 +537,26 @@ const getTodayVnDateStr = (): string => {
   return parts;
 };
 
+/** Số ngày tối đa cho chu kỳ lặp = (ngày kết thúc - ngày bắt đầu) + 1. */
+const calcMaxIntervalDays = (startDateStr: string, endDateStr: string): number | null => {
+  if (!startDateStr || !endDateStr) return null;
+  const s = new Date(`${startDateStr}T00:00:00Z`).getTime();
+  const e = new Date(`${endDateStr}T00:00:00Z`).getTime();
+  if (!Number.isFinite(s) || !Number.isFinite(e) || e < s) return null;
+  return Math.round((e - s) / DAY_MS) + 1;
+};
+
+const PLAN_FIELD_LABELS: Record<PlanFormErrorKey, (kind: "kiosk" | "drone") => string> = {
+  device: (kind) => (kind === "kiosk" ? "Trạm Kiosk" : "Thiết bị Drone"),
+  title: () => "Tên kế hoạch kiểm tra",
+  intervalDays: () => "Chu kỳ lặp (ngày)",
+  priority: () => "Mức độ ưu tiên",
+  firstDueDate: () => "Ngày bắt đầu kiểm tra",
+  endDate: () => "Ngày kết thúc lịch",
+  assignedTechnicianId: () => "KTV phụ trách",
+  checklistItems: () => "Bộ tiêu chí kiểm tra",
+};
+
 export function MaintenanceSchedules() {
   const { t } = useTranslation();
   const noAddress = t("admin.maintenance.schedules.noAddress");
@@ -803,6 +823,48 @@ export function MaintenanceSchedules() {
     });
   };
 
+  /** Kiểm tra tức thời quan hệ giữa Ngày bắt đầu, Ngày kết thúc và Chu kỳ lặp ngay lúc người dùng nhập. */
+  const syncDateAndIntervalErrors = (nextForm: PlanFormState) => {
+    const todayStr = getTodayVnDateStr();
+    const minInterval = nextForm.mode === "create" ? 1 : 0;
+    const maxRange = calcMaxIntervalDays(nextForm.firstDueDate, nextForm.endDate);
+
+    setPlanErrors((prev) => {
+      const next: PlanFormErrors = { ...prev };
+
+      // 1. Ngày bắt đầu
+      if (nextForm.mode === "create" && nextForm.firstDueDate && nextForm.firstDueDate < todayStr) {
+        next.firstDueDate = "Ngày bắt đầu không được nhỏ hơn ngày hôm nay.";
+      } else if (nextForm.firstDueDate) {
+        delete next.firstDueDate;
+      }
+
+      // 2. Ngày kết thúc
+      if (nextForm.firstDueDate && nextForm.endDate && nextForm.endDate < nextForm.firstDueDate) {
+        next.endDate = "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu kiểm tra.";
+      } else if (nextForm.endDate) {
+        delete next.endDate;
+      }
+
+      // 3. Chu kỳ lặp so với khoảng (ngày kết thúc - ngày bắt đầu + 1)
+      if (nextForm.intervalDays !== "") {
+        const val = Number(nextForm.intervalDays);
+        if (!Number.isInteger(val) || val < minInterval || val > 365) {
+          next.intervalDays =
+            nextForm.mode === "create"
+              ? "Chu kỳ lặp phải là số nguyên từ 1 đến 365 ngày."
+              : "Chu kỳ lặp phải là số nguyên từ 0 đến 365 ngày.";
+        } else if (maxRange !== null && val > maxRange) {
+          next.intervalDays = `Chu kỳ lặp tối đa ${maxRange} ngày (theo khoảng ngày bắt đầu – ngày kết thúc đã chọn).`;
+        } else {
+          delete next.intervalDays;
+        }
+      }
+
+      return next;
+    });
+  };
+
   const validatePlanModal = (form: PlanFormState): PlanFormErrors => {
     const errors: PlanFormErrors = {};
     const todayStr = getTodayVnDateStr();
@@ -820,19 +882,6 @@ export function MaintenanceSchedules() {
 
     if (!form.title.trim()) {
       errors.title = "Vui lòng nhập tên kế hoạch kiểm tra.";
-    }
-
-    const minInterval = form.mode === "create" ? 1 : 0;
-    if (
-      form.intervalDays === "" ||
-      !Number.isInteger(form.intervalDays) ||
-      form.intervalDays < minInterval ||
-      form.intervalDays > 365
-    ) {
-      errors.intervalDays =
-        form.mode === "create"
-          ? "Chu kỳ lặp phải là số nguyên từ 1 đến 365 ngày."
-          : "Chu kỳ lặp phải là số nguyên từ 0 đến 365 ngày.";
     }
 
     if (!form.priority) {
@@ -854,6 +903,22 @@ export function MaintenanceSchedules() {
       errors.endDate = "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu kiểm tra.";
     }
 
+    const minInterval = form.mode === "create" ? 1 : 0;
+    const maxRange = calcMaxIntervalDays(form.firstDueDate, form.endDate);
+    if (
+      form.intervalDays === "" ||
+      !Number.isInteger(form.intervalDays) ||
+      form.intervalDays < minInterval ||
+      form.intervalDays > 365
+    ) {
+      errors.intervalDays =
+        form.mode === "create"
+          ? "Chu kỳ lặp phải là số nguyên từ 1 đến 365 ngày."
+          : "Chu kỳ lặp phải là số nguyên từ 0 đến 365 ngày.";
+    } else if (maxRange !== null && form.intervalDays > maxRange) {
+      errors.intervalDays = `Chu kỳ lặp tối đa ${maxRange} ngày (theo khoảng ngày bắt đầu – ngày kết thúc đã chọn).`;
+    }
+
     if (form.checklistItems.length === 0) {
       errors.checklistItems = "Vui lòng chọn hoặc thêm ít nhất 1 tiêu chí kiểm tra.";
     }
@@ -865,8 +930,16 @@ export function MaintenanceSchedules() {
     if (!planModal) return;
     const errors = validatePlanModal(planModal);
     setPlanErrors(errors);
-    if (Object.keys(errors).length > 0) {
-      toast.error("Vui lòng kiểm tra lại các trường bắt buộc trong biểu mẫu.");
+    const errorKeys = Object.keys(errors) as PlanFormErrorKey[];
+    if (errorKeys.length > 0) {
+      if (errorKeys.length === 1) {
+        toast.error(errors[errorKeys[0]]);
+      } else {
+        const fieldNames = errorKeys.map((k) => PLAN_FIELD_LABELS[k](planModal.kind)).join(", ");
+        toast.error(`Vui lòng nhập/kiểm tra lại: ${fieldNames}.`, {
+          description: errors[errorKeys[0]],
+        });
+      }
       return;
     }
 
@@ -1720,6 +1793,9 @@ export function MaintenanceSchedules() {
                   </div>
 
                   {/* Lưới thông số chính: 2 cột gọn gàng */}
+                  {(() => {
+                    const maxRangeDays = calcMaxIntervalDays(planModal.firstDueDate, planModal.endDate);
+                    return (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
                       <label className="font-semibold text-foreground block">
@@ -1728,22 +1804,35 @@ export function MaintenanceSchedules() {
                       <Input
                         type="number"
                         min={planModal.mode === "create" ? 1 : 0}
-                        max={365}
+                        max={maxRangeDays != null ? Math.min(365, maxRangeDays) : 365}
                         value={planModal.intervalDays}
                         onChange={(e) => {
-                          clearPlanError("intervalDays");
                           const raw = e.target.value;
-                          setPlanModal((p) =>
-                            p ? { ...p, intervalDays: raw === "" ? "" : Number(raw) } : p,
-                          );
+                          const nextForm: PlanFormState = {
+                            ...planModal,
+                            intervalDays: raw === "" ? "" : Number(raw),
+                          };
+                          setPlanModal(nextForm);
+                          if (raw === "") {
+                            setPlanErrors((prev) => ({
+                              ...prev,
+                              intervalDays: "Vui lòng nhập chu kỳ lặp (ngày).",
+                            }));
+                          } else {
+                            syncDateAndIntervalErrors(nextForm);
+                          }
                         }}
                         className={`h-9 text-xs ${
                           planErrors.intervalDays ? "border-rose-500 focus-visible:ring-rose-500" : ""
                         }`}
                       />
-                      {planErrors.intervalDays && (
+                      {planErrors.intervalDays ? (
                         <p className="text-[11px] text-rose-600 font-medium">{planErrors.intervalDays}</p>
-                      )}
+                      ) : maxRangeDays != null ? (
+                        <p className="text-[11px] text-muted-foreground">
+                          Chu kỳ lặp tối đa <strong className="text-foreground">{maxRangeDays} ngày</strong> theo khoảng thời gian đã chọn.
+                        </p>
+                      ) : null}
                     </div>
 
                     <div className="space-y-1">
@@ -1783,9 +1872,9 @@ export function MaintenanceSchedules() {
                         min={planModal.mode === "create" ? getTodayVnDateStr() : undefined}
                         value={planModal.firstDueDate}
                         onChange={(e) => {
-                          clearPlanError("firstDueDate");
-                          clearPlanError("endDate");
-                          setPlanModal((p) => (p ? { ...p, firstDueDate: e.target.value } : p));
+                          const nextForm: PlanFormState = { ...planModal, firstDueDate: e.target.value };
+                          setPlanModal(nextForm);
+                          syncDateAndIntervalErrors(nextForm);
                         }}
                         className={`h-9 text-xs ${
                           planErrors.firstDueDate ? "border-rose-500 focus-visible:ring-rose-500" : ""
@@ -1806,8 +1895,9 @@ export function MaintenanceSchedules() {
                         min={planModal.firstDueDate || getTodayVnDateStr()}
                         value={planModal.endDate}
                         onChange={(e) => {
-                          clearPlanError("endDate");
-                          setPlanModal((p) => (p ? { ...p, endDate: e.target.value } : p));
+                          const nextForm: PlanFormState = { ...planModal, endDate: e.target.value };
+                          setPlanModal(nextForm);
+                          syncDateAndIntervalErrors(nextForm);
                         }}
                         className={`h-9 text-xs ${
                           planErrors.endDate ? "border-rose-500 focus-visible:ring-rose-500" : ""
@@ -1869,6 +1959,8 @@ export function MaintenanceSchedules() {
                       />
                     </div>
                   </div>
+                    );
+                  })()}
                 </div>
 
                 {/* CỘT PHẢI (5/12): BỘ TIÊU CHÍ KIỂM ĐỊNH */}
