@@ -386,7 +386,7 @@ function ChecklistCriteriaEditor({
       <div className="flex items-center justify-between gap-2">
         <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
           <CheckSquare className="w-3.5 h-3.5 text-orange-600" />
-          Bộ tiêu chí kiểm tra ({items.length} tiêu chí được chọn)
+          Bộ tiêu chí kiểm tra ({items.length} tiêu chí được chọn) <span className="text-rose-500">*</span>
         </label>
         {!addingOpen && (
           <Button
@@ -494,15 +494,37 @@ interface PlanFormState {
   lockerId: number | "";
   droneUnitId: number | "";
   title: string;
-  intervalDays: number;
+  intervalDays: number | "";
   assignedTechnicianId: number | "";
-  priority: "NORMAL" | "HIGH" | "URGENT";
+  priority: "NORMAL" | "HIGH" | "URGENT" | "";
   firstDueDate: string;
   endDate: string;
   locationNote: string;
   checklistItems: string[];
   originalDueDate?: string;
 }
+
+type PlanFormErrorKey =
+  | "device"
+  | "title"
+  | "intervalDays"
+  | "priority"
+  | "firstDueDate"
+  | "endDate"
+  | "assignedTechnicianId"
+  | "checklistItems";
+
+type PlanFormErrors = Partial<Record<PlanFormErrorKey, string>>;
+
+const getTodayVnDateStr = (): string => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  return parts;
+};
 
 export function MaintenanceSchedules() {
   const { t } = useTranslation();
@@ -645,6 +667,14 @@ export function MaintenanceSchedules() {
 
   // ---- Modal states ----
   const [planModal, setPlanModal] = useState<PlanFormState | null>(null);
+  const [planErrors, setPlanErrors] = useState<PlanFormErrors>({});
+  const clearPlanError = (key: PlanFormErrorKey) =>
+    setPlanErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null);
   const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceScheduleResponse | null>(null);
   const [inspectingSchedule, setInspectingSchedule] = useState<MaintenanceScheduleResponse | null>(null);
@@ -722,6 +752,7 @@ export function MaintenanceSchedules() {
   // ---- Mở Modal Thiết lập kế hoạch mới / Sửa kế hoạch (đồng bộ UI & logic) ----
   const openCreateModal = () => {
     const kind = subTab;
+    setPlanErrors({});
     setPlanModal({
       mode: "create",
       kind,
@@ -742,6 +773,7 @@ export function MaintenanceSchedules() {
     const kind = isDroneSchedule(s) ? "drone" : "kiosk";
     const dueWall = backendToVnWallClock(s.nextDueAt);
     const endWall = backendToVnWallClock(s.endDate);
+    setPlanErrors({});
     setPlanModal({
       mode: "edit",
       kind,
@@ -760,42 +792,77 @@ export function MaintenanceSchedules() {
     });
   };
 
+  const validatePlanModal = (form: PlanFormState): PlanFormErrors => {
+    const errors: PlanFormErrors = {};
+    const todayStr = getTodayVnDateStr();
+
+    if (form.mode === "create") {
+      if (form.kind === "kiosk" && !form.lockerId) {
+        errors.device = "Vui lòng chọn trạm Kiosk cần thiết lập lịch.";
+      } else if (form.kind === "drone" && !form.droneUnitId) {
+        errors.device = "Vui lòng chọn thiết bị Drone cần thiết lập lịch.";
+      }
+      if (!form.assignedTechnicianId) {
+        errors.assignedTechnicianId = "Vui lòng chọn kỹ thuật viên phụ trách.";
+      }
+    }
+
+    if (!form.title.trim()) {
+      errors.title = "Vui lòng nhập tên kế hoạch kiểm tra.";
+    }
+
+    const minInterval = form.mode === "create" ? 1 : 0;
+    if (
+      form.intervalDays === "" ||
+      !Number.isInteger(form.intervalDays) ||
+      form.intervalDays < minInterval ||
+      form.intervalDays > 365
+    ) {
+      errors.intervalDays =
+        form.mode === "create"
+          ? "Chu kỳ lặp phải là số nguyên từ 1 đến 365 ngày."
+          : "Chu kỳ lặp phải là số nguyên từ 0 đến 365 ngày.";
+    }
+
+    if (!form.priority) {
+      errors.priority = "Vui lòng chọn mức độ ưu tiên.";
+    }
+
+    if (!form.firstDueDate) {
+      errors.firstDueDate =
+        form.mode === "create"
+          ? "Vui lòng chọn ngày bắt đầu kiểm tra."
+          : "Vui lòng chọn ngày đến hạn kế tiếp.";
+    } else if (form.mode === "create" && form.firstDueDate < todayStr) {
+      errors.firstDueDate = "Ngày bắt đầu không được nhỏ hơn ngày hôm nay.";
+    }
+
+    if (!form.endDate) {
+      errors.endDate = "Vui lòng chọn ngày kết thúc lịch.";
+    } else if (form.firstDueDate && form.endDate < form.firstDueDate) {
+      errors.endDate = "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu kiểm tra.";
+    }
+
+    if (form.checklistItems.length === 0) {
+      errors.checklistItems = "Vui lòng chọn hoặc thêm ít nhất 1 tiêu chí kiểm tra.";
+    }
+
+    return errors;
+  };
+
   const submitPlanModal = async () => {
     if (!planModal) return;
-    const trimmedTitle = planModal.title.trim();
-    if (!trimmedTitle) {
-      toast.error("Vui lòng nhập tên kế hoạch kiểm tra.");
-      return;
-    }
-    if (planModal.mode === "create") {
-      if (planModal.kind === "kiosk" && !planModal.lockerId) {
-        toast.error("Vui lòng chọn trạm Kiosk cần thiết lập lịch.");
-        return;
-      }
-      if (planModal.kind === "drone" && !planModal.droneUnitId) {
-        toast.error("Vui lòng chọn thiết bị Drone cần thiết lập lịch.");
-        return;
-      }
-    }
-    if (!Number.isInteger(planModal.intervalDays) || planModal.intervalDays < 0 || planModal.intervalDays > 365) {
-      toast.error(t("admin.maintenance.schedules.toast.intervalRange"));
-      return;
-    }
-    if (planModal.checklistItems.length === 0) {
-      toast.error("Vui lòng chọn ít nhất 1 tiêu chí kiểm tra.");
-      return;
-    }
-    if (planModal.firstDueDate && planModal.endDate && planModal.endDate < planModal.firstDueDate) {
-      toast.error("Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu kiểm tra.");
+    const errors = validatePlanModal(planModal);
+    setPlanErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      toast.error("Vui lòng kiểm tra lại các trường bắt buộc trong biểu mẫu.");
       return;
     }
 
-    const firstDueUtc = planModal.firstDueDate
-      ? vnWallClockToBackendUtc(planModal.firstDueDate, "00:00")
-      : undefined;
-    const endDateUtc = planModal.endDate
-      ? vnWallClockToBackendUtc(planModal.endDate, "23:59")
-      : undefined;
+    const trimmedTitle = planModal.title.trim();
+    const intervalVal = Number(planModal.intervalDays);
+    const firstDueUtc = vnWallClockToBackendUtc(planModal.firstDueDate, "00:00");
+    const endDateUtc = vnWallClockToBackendUtc(planModal.endDate, "23:59");
 
     try {
       if (planModal.mode === "create") {
@@ -804,9 +871,9 @@ export function MaintenanceSchedules() {
             ? { lockerId: Number(planModal.lockerId) }
             : { droneUnitId: Number(planModal.droneUnitId) }),
           title: trimmedTitle,
-          intervalDays: planModal.intervalDays,
-          assignedTechnicianId: planModal.assignedTechnicianId ? Number(planModal.assignedTechnicianId) : undefined,
-          priority: planModal.priority,
+          intervalDays: intervalVal,
+          assignedTechnicianId: Number(planModal.assignedTechnicianId),
+          priority: planModal.priority || "NORMAL",
           checklist: planModal.checklistItems.join("\n"),
           firstDueDate: firstDueUtc,
           endDate: endDateUtc,
@@ -819,8 +886,8 @@ export function MaintenanceSchedules() {
           id: planModal.scheduleId,
           data: {
             title: trimmedTitle,
-            intervalDays: planModal.intervalDays,
-            priority: planModal.priority,
+            intervalDays: intervalVal,
+            priority: planModal.priority || "NORMAL",
             checklist: planModal.checklistItems.join("\n"),
             locationNote: planModal.locationNote.trim(),
             ...(dueChanged && firstDueUtc ? { firstDueDate: firstDueUtc } : {}),
@@ -831,6 +898,7 @@ export function MaintenanceSchedules() {
           description: t("admin.maintenance.schedules.toast.updatedDesc", { title: trimmedTitle }),
         });
       }
+      setPlanErrors({});
       setPlanModal(null);
     } catch (err: any) {
       toast.error(planModal.mode === "create" ? "Không thể tạo kế hoạch kiểm tra" : "Không thể cập nhật kế hoạch", {
@@ -1556,11 +1624,14 @@ export function MaintenanceSchedules() {
                     {planModal.kind === "kiosk" ? (
                       <>
                         <select
-                          className="w-full h-9 rounded-md border px-2.5 text-xs bg-background border-border/80 font-medium"
+                          className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background font-medium ${
+                            planErrors.device ? "border-rose-500 ring-1 ring-rose-500/40" : "border-border/80"
+                          }`}
                           value={planModal.lockerId}
-                          onChange={(e) =>
-                            setPlanModal((p) => (p ? { ...p, lockerId: e.target.value ? Number(e.target.value) : "" } : p))
-                          }
+                          onChange={(e) => {
+                            clearPlanError("device");
+                            setPlanModal((p) => (p ? { ...p, lockerId: e.target.value ? Number(e.target.value) : "" } : p));
+                          }}
                         >
                           <option value="">-- Chọn trạm Kiosk --</option>
                           {(allLockers.length > 0 ? allLockers : lockers).map((l: any) => {
@@ -1584,11 +1655,14 @@ export function MaintenanceSchedules() {
                       </>
                     ) : (
                       <select
-                        className="w-full h-9 rounded-md border px-2.5 text-xs bg-background border-border/80 font-medium"
+                        className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background font-medium ${
+                          planErrors.device ? "border-rose-500 ring-1 ring-rose-500/40" : "border-border/80"
+                        }`}
                         value={planModal.droneUnitId}
-                        onChange={(e) =>
-                          setPlanModal((p) => (p ? { ...p, droneUnitId: e.target.value ? Number(e.target.value) : "" } : p))
-                        }
+                        onChange={(e) => {
+                          clearPlanError("device");
+                          setPlanModal((p) => (p ? { ...p, droneUnitId: e.target.value ? Number(e.target.value) : "" } : p));
+                        }}
                       >
                         <option value="">-- Chọn thiết bị Drone --</option>
                         {drones.map((d) => (
@@ -1597,6 +1671,9 @@ export function MaintenanceSchedules() {
                           </option>
                         ))}
                       </select>
+                    )}
+                    {planErrors.device && (
+                      <p className="text-[11px] text-rose-600 font-medium">{planErrors.device}</p>
                     )}
                   </div>
                 )}
@@ -1608,17 +1685,25 @@ export function MaintenanceSchedules() {
                   </label>
                   <Input
                     value={planModal.title}
-                    onChange={(e) => setPlanModal((p) => (p ? { ...p, title: e.target.value } : p))}
+                    onChange={(e) => {
+                      clearPlanError("title");
+                      setPlanModal((p) => (p ? { ...p, title: e.target.value } : p));
+                    }}
                     placeholder={
                       planModal.kind === "kiosk"
                         ? "VD: Kiểm tra định kỳ tủ Kiosk tháng"
                         : "VD: Bảo dưỡng định kỳ Drone 14 ngày"
                     }
-                    className="h-9 text-xs"
+                    className={`h-9 text-xs ${
+                      planErrors.title ? "border-rose-500 focus-visible:ring-rose-500" : ""
+                    }`}
                   />
+                  {planErrors.title && (
+                    <p className="text-[11px] text-rose-600 font-medium">{planErrors.title}</p>
+                  )}
                 </div>
 
-                {/* Lưới thông số chính: Chu kỳ, Ưu tiên, KTV (khi tạo), Vị trí cụ thể */}
+                {/* Lưới thông số chính: Chu kỳ, Ưu tiên, Ngày bắt đầu, Ngày kết thúc, KTV, Vị trí cụ thể (tuỳ chọn) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
                     <label className="font-semibold text-foreground block">
@@ -1626,87 +1711,137 @@ export function MaintenanceSchedules() {
                     </label>
                     <Input
                       type="number"
-                      min={0}
+                      min={planModal.mode === "create" ? 1 : 0}
                       max={365}
                       value={planModal.intervalDays}
                       onChange={(e) => {
-                        const val = Number(e.target.value);
-                        setPlanModal((p) => (p ? { ...p, intervalDays: Number.isFinite(val) ? val : 0 } : p));
+                        clearPlanError("intervalDays");
+                        const raw = e.target.value;
+                        setPlanModal((p) =>
+                          p ? { ...p, intervalDays: raw === "" ? "" : Number(raw) } : p,
+                        );
                       }}
-                      className="h-9 text-xs"
+                      className={`h-9 text-xs ${
+                        planErrors.intervalDays ? "border-rose-500 focus-visible:ring-rose-500" : ""
+                      }`}
                     />
+                    {planErrors.intervalDays && (
+                      <p className="text-[11px] text-rose-600 font-medium">{planErrors.intervalDays}</p>
+                    )}
                   </div>
 
                   <div className="space-y-1">
-                    <label className="font-semibold text-foreground block">Mức độ ưu tiên</label>
+                    <label className="font-semibold text-foreground block">
+                      Mức độ ưu tiên <span className="text-rose-500">*</span>
+                    </label>
                     <select
-                      className="w-full h-9 rounded-md border px-2.5 text-xs bg-background border-border/80"
+                      className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background ${
+                        planErrors.priority ? "border-rose-500 ring-1 ring-rose-500/40" : "border-border/80"
+                      }`}
                       value={planModal.priority}
-                      onChange={(e) =>
-                        setPlanModal((p) => (p ? { ...p, priority: e.target.value as "NORMAL" | "HIGH" | "URGENT" } : p))
-                      }
+                      onChange={(e) => {
+                        clearPlanError("priority");
+                        setPlanModal((p) =>
+                          p ? { ...p, priority: e.target.value as "NORMAL" | "HIGH" | "URGENT" | "" } : p,
+                        );
+                      }}
                     >
+                      <option value="">-- Chọn mức ưu tiên --</option>
                       <option value="NORMAL">Bình thường</option>
                       <option value="HIGH">Cao</option>
                       <option value="URGENT">Khẩn cấp</option>
                     </select>
+                    {planErrors.priority && (
+                      <p className="text-[11px] text-rose-600 font-medium">{planErrors.priority}</p>
+                    )}
                   </div>
 
                   {/* Ngày bắt đầu / Hạn kiểm tra đầu tiên (KHÔNG có giờ bắt đầu & KHÔNG có khung giờ) */}
                   <div className="space-y-1">
                     <label className="font-semibold text-foreground flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                      {planModal.mode === "create" ? "Ngày bắt đầu kiểm tra" : "Ngày đến hạn kế tiếp"}
+                      {planModal.mode === "create" ? "Ngày bắt đầu kiểm tra" : "Ngày đến hạn kế tiếp"}{" "}
+                      <span className="text-rose-500">*</span>
                     </label>
                     <Input
                       type="date"
+                      min={planModal.mode === "create" ? getTodayVnDateStr() : undefined}
                       value={planModal.firstDueDate}
-                      onChange={(e) => setPlanModal((p) => (p ? { ...p, firstDueDate: e.target.value } : p))}
-                      className="h-9 text-xs"
+                      onChange={(e) => {
+                        clearPlanError("firstDueDate");
+                        clearPlanError("endDate");
+                        setPlanModal((p) => (p ? { ...p, firstDueDate: e.target.value } : p));
+                      }}
+                      className={`h-9 text-xs ${
+                        planErrors.firstDueDate ? "border-rose-500 focus-visible:ring-rose-500" : ""
+                      }`}
                     />
+                    {planErrors.firstDueDate && (
+                      <p className="text-[11px] text-rose-600 font-medium">{planErrors.firstDueDate}</p>
+                    )}
                   </div>
 
                   {/* Ngày kết thúc lịch */}
                   <div className="space-y-1">
                     <label className="font-semibold text-foreground flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 text-rose-600" />
-                      Ngày kết thúc lịch (tuỳ chọn)
+                      Ngày kết thúc lịch <span className="text-rose-500">*</span>
                     </label>
                     <Input
                       type="date"
-                      min={planModal.firstDueDate || undefined}
+                      min={planModal.firstDueDate || getTodayVnDateStr()}
                       value={planModal.endDate}
-                      onChange={(e) => setPlanModal((p) => (p ? { ...p, endDate: e.target.value } : p))}
-                      className="h-9 text-xs"
+                      onChange={(e) => {
+                        clearPlanError("endDate");
+                        setPlanModal((p) => (p ? { ...p, endDate: e.target.value } : p));
+                      }}
+                      className={`h-9 text-xs ${
+                        planErrors.endDate ? "border-rose-500 focus-visible:ring-rose-500" : ""
+                      }`}
                     />
+                    {planErrors.endDate && (
+                      <p className="text-[11px] text-rose-600 font-medium">{planErrors.endDate}</p>
+                    )}
                   </div>
 
                   {planModal.mode === "create" && (
                     <div className="space-y-1">
-                      <label className="font-semibold text-foreground block">KTV phụ trách</label>
+                      <label className="font-semibold text-foreground block">
+                        KTV phụ trách <span className="text-rose-500">*</span>
+                      </label>
                       <select
-                        className="w-full h-9 rounded-md border px-2.5 text-xs bg-background border-border/80"
+                        className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background ${
+                          planErrors.assignedTechnicianId
+                            ? "border-rose-500 ring-1 ring-rose-500/40"
+                            : "border-border/80"
+                        }`}
                         value={planModal.assignedTechnicianId}
-                        onChange={(e) =>
+                        onChange={(e) => {
+                          clearPlanError("assignedTechnicianId");
                           setPlanModal((p) =>
                             p ? { ...p, assignedTechnicianId: e.target.value ? Number(e.target.value) : "" } : p,
-                          )
-                        }
+                          );
+                        }}
                       >
-                        <option value="">-- Chưa phân công --</option>
+                        <option value="">-- Chọn kỹ thuật viên phụ trách --</option>
                         {(planModal.kind === "kiosk" ? technicians : droneTechnicians).map((tech: any) => (
                           <option key={tech.id} value={tech.id}>
                             {tech.fullName || tech.name || `KTV #${tech.id}`}
                           </option>
                         ))}
                       </select>
+                      {planErrors.assignedTechnicianId && (
+                        <p className="text-[11px] text-rose-600 font-medium">{planErrors.assignedTechnicianId}</p>
+                      )}
                     </div>
                   )}
 
                   <div className={`space-y-1 ${planModal.mode === "edit" ? "sm:col-span-2" : ""}`}>
                     <label className="font-semibold text-foreground flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-                      {planModal.kind === "kiosk" ? "Vị trí đặt tủ cụ thể" : "Vị trí bãi đáp / Khu vực bảo dưỡng"}
+                      {planModal.kind === "kiosk"
+                        ? "Vị trí đặt tủ cụ thể (tuỳ chọn)"
+                        : "Vị trí bãi đáp / Khu vực bảo dưỡng (tuỳ chọn)"}
                     </label>
                     <Input
                       value={planModal.locationNote}
@@ -1721,13 +1856,22 @@ export function MaintenanceSchedules() {
                   </div>
                 </div>
 
-                {/* Bộ tiêu chí kiểm định: từng dòng riêng + nút Thêm tiêu chí (không còn textarea & không còn SOP) */}
-                <div className="pt-2 border-t border-border/60" data-tour="sched-edit-checklist">
+                {/* Bộ tiêu chí kiểm định: từng dòng riêng + nút Thêm tiêu chí (bắt buộc tối thiểu 1) */}
+                <div className="pt-2 border-t border-border/60 space-y-1.5" data-tour="sched-edit-checklist">
                   <ChecklistCriteriaEditor
                     kind={planModal.kind}
                     items={planModal.checklistItems}
-                    onChange={(next) => setPlanModal((p) => (p ? { ...p, checklistItems: next } : p))}
+                    onChange={(next) => {
+                      if (next.length > 0) clearPlanError("checklistItems");
+                      setPlanModal((p) => (p ? { ...p, checklistItems: next } : p));
+                    }}
                   />
+                  {planErrors.checklistItems && (
+                    <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      {planErrors.checklistItems}
+                    </p>
+                  )}
                 </div>
               </div>
 
