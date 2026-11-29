@@ -1403,83 +1403,87 @@ export function MaintenanceSchedules() {
               const canAdminRecord = Boolean(s.awaitingAdminReview);
               const pendingClosed = isReportClosed(s.pendingReportStatus);
 
+              const accentBorder =
+                s.lifecycleStatus === "ENDED"
+                  ? "border-l-slate-300"
+                  : s.lifecycleStatus === "UPCOMING"
+                    ? "border-l-blue-500"
+                    : canAdminRecord
+                      ? "border-l-emerald-500"
+                      : remInfo?.isOverdue || (s.pendingReportId != null && !pendingClosed)
+                        ? "border-l-rose-500"
+                        : "border-l-emerald-500";
+
               return (
                 <div
                   key={s.id}
                   data-tour={index === 0 ? "maintenance-sched-first" : undefined}
-                  className="rounded-xl border border-border/90 bg-card shadow-2xs hover:border-primary/40 transition-all overflow-hidden"
+                  className={`rounded-xl border border-border/80 border-l-[3.5px] ${accentBorder} bg-card shadow-2xs hover:shadow-sm hover:border-border transition-all overflow-hidden`}
                 >
-                  {/* HÀNG TRÊN: TIÊU ĐỀ & BADGE TRẠNG THÁI */}
-                  <div className="px-4 py-3 flex items-start justify-between gap-3 flex-wrap bg-muted/20 border-b border-border/70">
+                  {/* HÀNG TRÊN: TIÊU ĐỀ + THIẾT BỊ/ĐỊA CHỈ + NHÓM NÚT HÀNH ĐỘNG */}
+                  <div className="px-4 py-3 flex items-start justify-between gap-4 flex-wrap">
                     <div className="space-y-1.5 min-w-[260px] flex-1">
+                      {/* Dòng 1: Tên kế hoạch + trạng thái hiệu lực + ưu tiên (chỉ nổi bật khi Cao/Khẩn cấp) */}
                       <div className="flex items-center gap-2 flex-wrap">
                         <button
                           type="button"
                           onClick={() => setSelectedSchedule(s)}
-                          className="font-bold text-sm text-foreground hover:text-primary cursor-pointer text-left transition-colors"
+                          className="font-bold text-[15px] leading-snug text-foreground hover:text-primary cursor-pointer text-left transition-colors"
                         >
                           {s.title}
                         </button>
                         {getLifecycleBadge(s.lifecycleStatus)}
-                        {s.priority && getPriorityBadge(s.priority)}
-                        {remInfo && (
-                          <Badge
-                            variant="outline"
-                            className={`text-[11px] font-semibold flex items-center gap-1 ${
-                              remInfo.isOverdue
-                                ? "bg-rose-50 text-rose-700 border-rose-200"
-                                : "bg-sky-50 text-sky-700 border-sky-200"
-                            }`}
-                          >
-                            <Hourglass className="w-3 h-3" />
-                            {remInfo.text}
-                          </Badge>
-                        )}
+                        {s.priority && s.priority !== "NORMAL" && getPriorityBadge(s.priority)}
                         {canAdminRecord && (
-                          <Badge
-                            variant="outline"
-                            className="bg-emerald-50 text-emerald-800 border-emerald-300 text-[11px] font-semibold flex items-center gap-1"
-                          >
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
                             <ClipboardCheck className="w-3 h-3" />
-                            KTV đã kiểm tra · Chờ QTV ghi nhận
-                          </Badge>
+                            Chờ QTV ghi nhận
+                          </span>
                         )}
-                        {s.lastResult && (
-                          <Badge
-                            variant="outline"
-                            className={`text-[10px] font-semibold ${INSPECTION_STATUS_META[s.lastResult]?.cls ?? ""}`}
-                          >
-                            Kết quả gần nhất: {INSPECTION_STATUS_META[s.lastResult]?.label ?? s.lastResult}
-                          </Badge>
-                        )}
-                        {s.pendingReportId != null && (
+                      </div>
+
+                      {/* Dòng 2: Thiết bị (link) & Địa chỉ rộng rãi không bị cắt ngắn */}
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
+                        {isDrone ? (
                           <Link
-                            to={`/admin/maintenance?reportId=${s.pendingReportId}`}
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-semibold transition-colors ${
-                              pendingClosed
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                                : "bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100"
-                            }`}
+                            to="/admin/drones"
+                            className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline shrink-0"
                           >
-                            <FileWarning className="w-3 h-3" />
-                            {pendingClosed
-                              ? `Phiếu sự cố RPT-${s.pendingReportId} (Đã xử lý)`
-                              : `Phiếu sự cố RPT-${s.pendingReportId}`}
-                            <ExternalLink className="w-2.5 h-2.5" />
+                            <Plane className="w-3.5 h-3.5" />
+                            {s.droneCode ?? `Drone #${s.droneUnitId}`}
                           </Link>
+                        ) : s.lockerId ? (
+                          <Link
+                            to={`/admin/lockers/${s.lockerId}`}
+                            className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline shrink-0"
+                          >
+                            <Boxes className="w-3.5 h-3.5" />
+                            {s.lockerName ?? `Kiosk #${s.lockerId}`}
+                            {s.lockerCode ? ` (${s.lockerCode})` : ""}
+                          </Link>
+                        ) : (
+                          <span className="font-semibold text-foreground">{s.lockerName ?? "—"}</span>
                         )}
+                        <span className="text-border">•</span>
+                        <span className="inline-flex items-center gap-1 min-w-0">
+                          <MapPin className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                          <span className="truncate">
+                            {s.address || noAddress}
+                            {s.locationNote ? ` · ${s.locationNote}` : ""}
+                          </span>
+                        </span>
                       </div>
                     </div>
 
                     {/* NHÓM HÀNH ĐỘNG (chỉ hiển thị các nút có hiệu lực) */}
                     <div
-                      className="flex items-center gap-1.5 flex-wrap"
+                      className="flex items-center gap-1.5 shrink-0 self-center"
                       data-tour={index === 0 ? "maintenance-sched-first-actions" : undefined}
                     >
                       {canAdminRecord && (
                         <Button
                           size="sm"
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white h-8 text-xs gap-1 cursor-pointer font-semibold shadow-2xs"
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white h-8 text-xs gap-1.5 cursor-pointer font-semibold shadow-2xs"
                           onClick={() => openInspectionModal(s)}
                           data-tour={index === 0 ? "maintenance-sched-first-inspect" : undefined}
                         >
@@ -1490,7 +1494,7 @@ export function MaintenanceSchedules() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="border-border text-foreground hover:bg-muted/80 h-8 text-xs gap-1 cursor-pointer"
+                        className="border-border/90 text-foreground hover:bg-muted/70 h-8 text-xs gap-1.5 cursor-pointer"
                         onClick={() => setSelectedSchedule(s)}
                         data-tour={index === 0 ? "maintenance-sched-first-detail" : undefined}
                       >
@@ -1501,10 +1505,10 @@ export function MaintenanceSchedules() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className={`h-8 text-xs gap-1 font-medium cursor-pointer ${
+                          className={`h-8 text-xs gap-1.5 font-medium cursor-pointer ${
                             !s.assignedTechnicianId
                               ? "border-amber-300 text-amber-800 bg-amber-50/70 hover:bg-amber-100"
-                              : "border-border text-foreground hover:bg-muted/80"
+                              : "border-border/90 text-foreground hover:bg-muted/70"
                           }`}
                           onClick={() => handleOpenAssignModal(s)}
                           data-tour={index === 0 ? "maintenance-sched-first-assign" : undefined}
@@ -1519,7 +1523,7 @@ export function MaintenanceSchedules() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-8 text-xs border-border text-foreground hover:bg-muted/80 cursor-pointer"
+                          className="h-8 w-8 p-0 text-xs border-border/90 text-muted-foreground hover:text-foreground hover:bg-muted/70 cursor-pointer"
                           onClick={() => openEditModal(s)}
                           data-tour={index === 0 ? "maintenance-sched-first-edit" : undefined}
                           title="Chỉnh sửa kế hoạch"
@@ -1532,7 +1536,7 @@ export function MaintenanceSchedules() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-8 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 cursor-pointer"
+                          className="h-8 w-8 p-0 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 cursor-pointer"
                           onClick={() => setDeleteConfirm({ id: s.id, title: s.title })}
                           title="Xoá kế hoạch"
                         >
@@ -1542,120 +1546,132 @@ export function MaintenanceSchedules() {
                     </div>
                   </div>
 
-                  {/* HÀNG DƯỚI: THÔNG TIN THIẾT BỊ, ĐỊA ĐIỂM, HẠN, KTV, LẦN GẦN NHẤT */}
-                  <div className="px-4 py-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs bg-background">
-                    {/* Cột 1: Thiết bị & Địa chỉ */}
-                    <div className="space-y-1">
-                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold block">
-                        {isDrone ? "Thiết bị Drone" : "Trạm Kiosk"}
+                  {/* HÀNG DƯỚI: 4 CỘT THÔNG SỐ CÂN ĐỐI (12-COL GRID) */}
+                  <div className="px-4 py-2.5 bg-muted/25 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs">
+                    {/* Cột 1 (4/12): Thời gian hiệu lực & chu kỳ */}
+                    <div className="lg:col-span-4 space-y-0.5">
+                      <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                        Thời gian hiệu lực
                       </span>
-                      <div className="flex items-center gap-1.5 font-semibold">
-                        {isDrone ? (
-                          <Link
-                            to="/admin/drones"
-                            className="inline-flex items-center gap-1 text-blue-700 hover:underline"
-                          >
-                            <Plane className="w-3.5 h-3.5 shrink-0" />
-                            {s.droneCode ?? `Drone #${s.droneUnitId}`}
-                          </Link>
-                        ) : s.lockerId ? (
-                          <Link
-                            to={`/admin/lockers/${s.lockerId}`}
-                            className="inline-flex items-center gap-1 text-emerald-700 hover:underline"
-                          >
-                            <Boxes className="w-3.5 h-3.5 shrink-0" />
-                            {s.lockerName ?? `Kiosk #${s.lockerId}`}
-                            {s.lockerCode ? ` (${s.lockerCode})` : ""}
-                          </Link>
-                        ) : (
-                          <span>{s.lockerName ?? "—"}</span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-muted-foreground truncate" title={s.address || noAddress}>
-                        <MapPin className="w-3 h-3 inline mr-0.5 text-teal-600" />
-                        {s.address || noAddress}
-                        {s.locationNote ? ` · ${s.locationNote}` : ""}
+                      <p className="font-semibold text-foreground tabular-nums">
+                        {formatDateOnly(s.startDate ?? s.nextDueAt)}
+                        <span className="mx-1.5 text-muted-foreground font-normal">→</span>
+                        {s.endDate ? formatDateOnly(s.endDate) : "Không giới hạn"}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {(s.intervalDays ?? 0) <= 0
+                          ? "Kiểm tra 1 lần"
+                          : `Chu kỳ ${s.intervalDays} ngày/lần`}
+                        {" · "}
+                        {(s.checklistItems?.length ?? 0)} tiêu chí
                       </p>
                     </div>
 
-                    {/* Cột 2: Chu kỳ & Thời gian hiệu lực */}
-                    <div className="space-y-1 sm:border-l sm:border-border/60 sm:pl-3">
-                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold block">
-                        Hiệu lực & Chu kỳ
+                    {/* Cột 2 (3/12): Kỳ kiểm tra tiếp theo / Hạn */}
+                    <div className="lg:col-span-3 space-y-0.5 lg:border-l lg:border-border/60 lg:pl-3">
+                      <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                        Kỳ kiểm tra tiếp theo
                       </span>
-                      <p className="text-[11px] text-muted-foreground">
-                        Hiệu lực:{" "}
-                        <span className="font-mono font-semibold text-foreground">
-                          {formatDateOnly(s.startDate ?? s.nextDueAt)}
-                        </span>
-                        {" → "}
-                        <span className="font-mono font-semibold text-foreground">
-                          {s.endDate ? formatDateOnly(s.endDate) : "Không giới hạn"}
-                        </span>
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        {(s.intervalDays ?? 0) <= 0 ? (
-                          <strong className="text-foreground">Kiểm tra 1 lần</strong>
-                        ) : (
-                          <>
-                            Lặp <strong className="text-foreground">{s.intervalDays} ngày/lần</strong>
-                            {s.lifecycleStatus !== "ENDED" && (
-                              <>
-                                {" · "}Kỳ tới:{" "}
-                                <span className="font-mono font-semibold text-foreground">
-                                  {formatDateOnly(s.nextDueAt)}
-                                </span>
-                              </>
+                      {s.lifecycleStatus === "ENDED" ? (
+                        <p className="text-muted-foreground font-medium">Không lặp thêm</p>
+                      ) : (
+                        <>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-semibold text-foreground tabular-nums">
+                              {formatDateOnly(s.nextDueAt)}
+                            </span>
+                            {remInfo && (
+                              <span
+                                className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                                  remInfo.isOverdue
+                                    ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                    : "bg-sky-50 text-sky-700 border border-sky-200"
+                                }`}
+                              >
+                                <Hourglass className="w-2.5 h-2.5" />
+                                {remInfo.text}
+                              </span>
                             )}
-                          </>
-                        )}
-                      </p>
+                          </div>
+                          {s.pendingReportId != null && (
+                            <Link
+                              to={`/admin/maintenance?reportId=${s.pendingReportId}`}
+                              className={`inline-flex items-center gap-1 text-[11px] font-semibold hover:underline mt-0.5 ${
+                                pendingClosed ? "text-emerald-700" : "text-rose-700"
+                              }`}
+                            >
+                              <FileWarning className="w-3 h-3" />
+                              {pendingClosed
+                                ? `RPT-${s.pendingReportId} (Đã xử lý)`
+                                : `Phiếu sự cố RPT-${s.pendingReportId}`}
+                              <ExternalLink className="w-2.5 h-2.5" />
+                            </Link>
+                          )}
+                        </>
+                      )}
                     </div>
 
-                    {/* Cột 3: KTV phụ trách */}
-                    <div className="space-y-1 lg:border-l lg:border-border/60 lg:pl-3">
-                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold block">
+                    {/* Cột 3 (2/12): KTV phụ trách */}
+                    <div className="lg:col-span-2 space-y-1 lg:border-l lg:border-border/60 lg:pl-3">
+                      <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold block">
                         KTV phụ trách
                       </span>
                       {locked || s.lifecycleStatus === "ENDED" ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50/70 text-blue-800 border border-blue-200/80">
-                          <UserCheck className="w-3 h-3 text-blue-600" />
-                          {s.assignedTechnicianId
-                            ? s.assignedTechnicianName ?? `KTV #${s.assignedTechnicianId}`
-                            : "Chưa phân công"}
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                          <UserCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                          <span className="truncate">
+                            {s.assignedTechnicianId
+                              ? s.assignedTechnicianName ?? `KTV #${s.assignedTechnicianId}`
+                              : "Chưa phân công"}
+                          </span>
                         </span>
                       ) : s.assignedTechnicianId ? (
                         <button
                           type="button"
                           onClick={() => handleOpenAssignModal(s)}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors bg-blue-50 text-blue-700 hover:bg-blue-100 border-blue-200 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline cursor-pointer max-w-full"
+                          title="Bấm để đổi KTV phụ trách"
                         >
-                          <UserCheck className="w-3 h-3" />
-                          {s.assignedTechnicianName ?? `KTV #${s.assignedTechnicianId}`}
+                          <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">
+                            {s.assignedTechnicianName ?? `KTV #${s.assignedTechnicianId}`}
+                          </span>
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => handleOpenAssignModal(s)}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:underline cursor-pointer"
                         >
-                          <UserPlus className="w-3 h-3 text-amber-600" />
+                          <UserPlus className="w-3.5 h-3.5 shrink-0" />
                           Chưa phân công
                         </button>
                       )}
                     </div>
 
-                    {/* Cột 4: Lần gần nhất & Tiêu chí */}
-                    <div className="space-y-1 sm:border-l sm:border-border/60 sm:pl-3">
-                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold block">
+                    {/* Cột 4 (3/12): Lần gần nhất + Kết quả gần nhất */}
+                    <div className="lg:col-span-3 space-y-0.5 lg:border-l lg:border-border/60 lg:pl-3">
+                      <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold block">
                         Lần gần nhất
                       </span>
-                      <p className="font-mono text-[11px] font-medium text-foreground">
-                        {s.lastDoneAt ? formatDateTime(s.lastDoneAt) : "Chưa có lượt kiểm tra"}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        {(s.checklistItems?.length ?? 0)} tiêu chí kiểm định
-                      </p>
+                      {s.lastDoneAt ? (
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-medium text-foreground tabular-nums">
+                            {formatDateTime(s.lastDoneAt)}
+                          </span>
+                          {s.lastResult && (
+                            <span
+                              className={`inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] font-semibold ${
+                                INSPECTION_STATUS_META[s.lastResult]?.cls ?? ""
+                              }`}
+                            >
+                              {INSPECTION_STATUS_META[s.lastResult]?.label ?? s.lastResult}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <p className="text-muted-foreground">Chưa kiểm tra</p>
+                      )}
                     </div>
                   </div>
                 </div>
