@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { getDroneStatusLabel } from "~/lib/drone-status";
 import { AppLoading } from "~/components/ui/app-loading";
 import { useTranslation, Trans } from "react-i18next";
@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   ShieldCheck,
   Hourglass,
-  Image as ImageIcon,
   ExternalLink,
   Calendar,
   AlertTriangle,
@@ -25,15 +24,15 @@ import {
   Filter,
   CheckSquare,
   Wrench,
-  Sparkles,
-  ClipboardList,
   UserPlus,
   MapPin,
-  Building2,
   Navigation,
   DoorOpen,
-  Luggage,
   Pencil,
+  X,
+  FileWarning,
+  ClipboardCheck,
+  Lock,
 } from "lucide-react";
 import { formatDateTime, parseBackendDateTime } from "~/lib/datetime";
 import {
@@ -58,18 +57,7 @@ import {
   DialogFooter,
 } from "~/components/ui/dialog";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "~/components/ui/alert-dialog";
-import { Textarea } from "~/components/ui/textarea";
-import {
-  useGetMaintenanceSchedulesQuery,
+  useGetPagedMaintenanceSchedulesQuery,
   useGetLockerStatsQuery,
   useGetLockerLayoutQuery,
   useCreateMaintenanceScheduleMutation,
@@ -78,11 +66,10 @@ import {
   useCompleteMaintenanceScheduleMutation,
   useDeleteMaintenanceScheduleMutation,
   useGetScheduleInspectionLogsQuery,
-  useGetDroneMaintenanceHistoryQuery,
   type MaintenanceScheduleResponse,
-  type MaintenanceInspectionLogResponse,
   type CompleteScheduleRequest,
   type InspectionItemVerdict,
+  type InspectionItemResult,
 } from "~/stores/apis/admin/lockerOps";
 import { useGetAllUsersQuery } from "~/stores/apis/admin/users";
 import { useGetAllLockersQuery } from "~/stores/apis/admin/lockers";
@@ -92,67 +79,506 @@ import {
   INSPECTION_STATUS_META,
   backendToVnWallClock,
   vnWallClockToBackendUtc,
+  parseChecklistResults,
+  normalizeViCriteria,
 } from "./maintenancePhotos";
 import { InspectionChecklistResults } from "./InspectionChecklistResults";
 import { DeleteReasonDialog } from "~/components/shared/data-table";
-
-/** Checklist soạn mỗi dòng một mục; server tách theo dòng hoặc ';' nên không cho dùng ';' trong mục. */
-const parseChecklistLines = (text: string) =>
-  Array.from(new Set(text.split("\n").map((line) => line.trim()).filter(Boolean)));
+import { StandalonePagination } from "~/components/shared/data-table/DataTablePagination";
+import { PhotoPicker } from "~/components/shared/media";
+import { isHandledUploadError, useImageUpload } from "~/hooks/useImageUpload";
+import { getMediaErrorMessage } from "~/lib/media";
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 
-/** Số ngày (làm tròn lên) từ bây giờ tới mốc backend (UTC); null khi không có/không hợp lệ. */
 const daysUntil = (value?: string | null): number | null => {
   const target = parseBackendDateTime(value);
   return target ? Math.ceil((target.getTime() - Date.now()) / DAY_MS) : null;
 };
 
-// `value` gửi lên API (giữ nguyên); `labelKey` là khoá i18n, dịch lúc render
-const TIME_SLOT_OPTIONS = [
-  { value: "08:00 - 11:30", labelKey: "admin.maintenance.schedules.timeSlot.morning" },
-  { value: "13:30 - 17:00", labelKey: "admin.maintenance.schedules.timeSlot.afternoon" },
-  { value: "18:00 - 21:00", labelKey: "admin.maintenance.schedules.timeSlot.evening" },
-  { value: "08:00 - 17:00", labelKey: "admin.maintenance.schedules.timeSlot.office" },
-  { value: "Khung giờ linh hoạt", labelKey: "admin.maintenance.schedules.timeSlot.flexible" },
-];
+const formatDateOnly = (value?: string | null): string => {
+  const wall = backendToVnWallClock(value);
+  if (!wall?.date) return "—";
+  const [y, m, d] = wall.date.split("-");
+  return `${d}/${m}/${y}`;
+};
+
+const isReportClosed = (status?: string | null) =>
+  status === "RESOLVED" || status === "REJECTED" || status === "CLOSED";
 
 const INSPECTION_VERDICTS: InspectionItemVerdict[] = ["PASS", "FAIL", "NA"];
 
-// Nhãn trạng thái ô khi chọn ô hỏng trong biên bản KHÔNG ĐẠT (khoá i18n, dịch lúc render)
-const CELL_STATUS_LABEL_KEYS: Record<string, string> = {
-  AVAILABLE: "admin.lockers.detail.boxStatus.available",
-  RESERVED: "admin.lockers.cell.reserved",
-  OCCUPIED: "admin.lockers.detail.boxStatus.occupied",
-  FAULT: "admin.lockers.boxStatus.fault",
-  OUT_OF_SERVICE: "admin.lockers.boxStatus.outOfService",
-  CLEANING: "admin.maintenance.ui.cellStatus.cleaning",
+const defaultChecklist = (t: TFunction, kind: "kiosk" | "drone"): string[] =>
+  t(`admin.maintenance.schedules.defaultChecklist.${kind}`)
+    .split("\n")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+type LifecycleFilter = "ALL" | "ONGOING" | "UPCOMING" | "ENDED";
+
+const isDroneSchedule = (s: { title?: string; lockerId?: number | null; droneUnitId?: number | null }) =>
+  s.droneUnitId != null || s.lockerId == null || /^\[DRONE-/i.test(s.title || "");
+
+const getLifecycleBadge = (status?: string | null) => {
+  switch (status) {
+    case "ONGOING":
+      return (
+        <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-300 text-[11px] font-semibold">
+          Đang diễn ra
+        </Badge>
+      );
+    case "ENDED":
+      return (
+        <Badge variant="outline" className="bg-slate-100 text-slate-600 border-slate-300 text-[11px] font-semibold">
+          Đã kết thúc
+        </Badge>
+      );
+    default:
+      return (
+        <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 text-[11px] font-semibold">
+          Sắp diễn ra
+        </Badge>
+      );
+  }
 };
 
-// Checklist mẫu điền sẵn vào ô soạn theo ngôn ngữ đang dùng; lưu lên API đúng chữ admin để lại.
-const defaultChecklist = (t: TFunction, kind: "kiosk" | "drone"): string[] =>
-  t(`admin.maintenance.schedules.defaultChecklist.${kind}`).split("\n");
+/** Thẻ thông tin chung của lịch kiểm tra — dùng đồng bộ cho cả Modal "Ghi nhận kiểm tra" và Modal "Chi tiết & Lịch sử". */
+function ScheduleGeneralInfoCard({
+  schedule,
+  noAddress,
+  fallbackAddress,
+  showInspectionTimestamp = false,
+  onNavigateClose,
+}: {
+  schedule: MaintenanceScheduleResponse;
+  noAddress: string;
+  fallbackAddress?: string | null;
+  showInspectionTimestamp?: boolean;
+  onNavigateClose?: () => void;
+}) {
+  const { t } = useTranslation();
+  const isDrone = isDroneSchedule(schedule);
+  const resolvedAddress = schedule.address || fallbackAddress || null;
+
+  return (
+    <div
+      className="p-3.5 rounded-xl bg-muted/40 border border-border/80 space-y-2 text-xs"
+      data-tour="sched-inspect-place"
+    >
+      <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-border/60">
+        <span className="font-semibold text-foreground flex items-center gap-1.5">
+          {isDrone ? (
+            <Plane className="w-3.5 h-3.5 text-blue-600" />
+          ) : (
+            <Boxes className="w-3.5 h-3.5 text-emerald-600" />
+          )}
+          Thông tin chung kế hoạch
+        </span>
+        {getLifecycleBadge(schedule.lifecycleStatus)}
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+        {/* Thiết bị (link trực tiếp) */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground font-medium shrink-0">
+            {isDrone ? "Thiết bị Drone" : "Trạm Kiosk"}:
+          </span>
+          {isDrone ? (
+            <Link
+              to="/admin/drones"
+              onClick={onNavigateClose}
+              className="font-semibold text-blue-700 hover:underline inline-flex items-center gap-1 text-right"
+            >
+              {schedule.droneCode ?? `Drone #${schedule.droneUnitId}`}
+              <ExternalLink className="w-3 h-3 shrink-0" />
+            </Link>
+          ) : schedule.lockerId ? (
+            <Link
+              to={`/admin/lockers/${schedule.lockerId}`}
+              onClick={onNavigateClose}
+              className="font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1 text-right"
+            >
+              {schedule.lockerName ?? `Kiosk #${schedule.lockerId}`}
+              {schedule.lockerCode ? ` (${schedule.lockerCode})` : ""}
+              <ExternalLink className="w-3 h-3 shrink-0" />
+            </Link>
+          ) : (
+            <span className="font-semibold text-foreground text-right">
+              {schedule.lockerName ?? "—"}
+            </span>
+          )}
+        </div>
+
+        {/* KTV thực hiện / phụ trách (gộp trong ô thông tin chung, không cho select) */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground font-medium shrink-0 flex items-center gap-1">
+            <UserCheck className="w-3.5 h-3.5 text-blue-600" />
+            KTV phụ trách:
+          </span>
+          <span className="font-semibold text-foreground text-right">
+            {schedule.assignedTechnicianName ??
+              (schedule.assignedTechnicianId
+                ? t("admin.maintenance.schedules.labels.techNumber", { id: schedule.assignedTechnicianId })
+                : t("common.unassigned"))}
+          </span>
+        </div>
+
+        {/* Chu kỳ */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground font-medium shrink-0">Chu kỳ lặp:</span>
+          <span className="font-semibold text-foreground text-right">
+            {(schedule.intervalDays ?? 0) <= 0
+              ? t("admin.lockers.maintenanceDialog.oneTimeOption")
+              : t("admin.maintenance.schedules.labels.everyDays", { days: schedule.intervalDays })}
+          </span>
+        </div>
+
+        {/* Hạn kiểm tra */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground font-medium shrink-0">Hạn kiểm tra:</span>
+          <span className="font-mono font-semibold text-foreground text-right">
+            {formatDateOnly(schedule.nextDueAt)}
+          </span>
+        </div>
+
+        {/* Ngày kết thúc lịch */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground font-medium shrink-0">Ngày kết thúc:</span>
+          <span className="font-mono font-semibold text-foreground text-right">
+            {schedule.endDate ? formatDateOnly(schedule.endDate) : "Không giới hạn"}
+          </span>
+        </div>
+
+        {/* Lần gần nhất */}
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-muted-foreground font-medium shrink-0">Lần gần nhất:</span>
+          <span className="font-mono font-medium text-foreground text-right">
+            {schedule.lastDoneAt ? formatDateTime(schedule.lastDoneAt) : "Chưa kiểm tra"}
+          </span>
+        </div>
+      </div>
+
+      {/* Địa chỉ & vị trí cụ thể */}
+      <div className="pt-2 border-t border-border/60 space-y-1.5">
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-muted-foreground font-medium shrink-0 flex items-center gap-1">
+            <MapPin className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+            {isDrone ? "Trạm đáp / Cơ sở:" : "Địa chỉ cơ sở:"}
+          </span>
+          <div className="text-right">
+            <span className="font-medium text-foreground">
+              {isDrone && schedule.lockerName
+                ? `${schedule.lockerName}${schedule.lockerCode ? ` (${schedule.lockerCode})` : ""}${resolvedAddress ? ` · ${resolvedAddress}` : ""}`
+                : resolvedAddress || noAddress}
+            </span>
+            {resolvedAddress && (
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  `${resolvedAddress} ${schedule.lockerName || ""}`,
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="ml-2 inline-flex items-center gap-0.5 text-[11px] text-blue-600 hover:underline"
+              >
+                <ExternalLink className="w-3 h-3" /> Bản đồ
+              </a>
+            )}
+          </div>
+        </div>
+
+        {schedule.locationNote && (
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-muted-foreground font-medium shrink-0 flex items-center gap-1">
+              <Navigation className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+              Vị trí cụ thể:
+            </span>
+            <span className="font-semibold text-indigo-800 text-right">{schedule.locationNote}</span>
+          </div>
+        )}
+
+        {showInspectionTimestamp && (
+          <div className="flex items-center justify-between pt-1.5 border-t border-border/50 text-[11px]">
+            <span className="text-muted-foreground flex items-center gap-1">
+              <Clock className="w-3 h-3 text-blue-600" />
+              Thời điểm quản trị viên ghi nhận:
+            </span>
+            <span className="font-mono font-bold text-foreground">{formatDateTime(new Date())}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Trình chỉnh sửa bộ tiêu chí từng dòng riêng + nút "Thêm tiêu chí" + validate không rỗng & không trùng/chứa (có/không dấu, hoa/thường). */
+function ChecklistCriteriaEditor({
+  kind,
+  items,
+  onChange,
+}: {
+  kind: "kiosk" | "drone";
+  items: string[];
+  onChange: (next: string[]) => void;
+}) {
+  const { t } = useTranslation();
+  const presets = useMemo(() => defaultChecklist(t, kind), [t, kind]);
+  const [addingOpen, setAddingOpen] = useState(false);
+  const [newCriteria, setNewCriteria] = useState("");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Giữ tất cả tiêu chí cơ bản + các tiêu chí tuỳ chỉnh đã thêm để hiển thị thành từng dòng riêng
+  const displayRows = useMemo(() => {
+    const rows: { label: string; isPreset: boolean; checked: boolean }[] = [];
+    const selectedSet = new Set(items);
+    const presetNorms = new Set(presets.map(normalizeViCriteria));
+
+    for (const p of presets) {
+      rows.push({ label: p, isPreset: true, checked: selectedSet.has(p) });
+    }
+    for (const it of items) {
+      if (!presetNorms.has(normalizeViCriteria(it))) {
+        rows.push({ label: it, isPreset: false, checked: true });
+      }
+    }
+    return rows;
+  }, [presets, items]);
+
+  const togglePreset = (label: string) => {
+    if (items.includes(label)) {
+      onChange(items.filter((i) => i !== label));
+    } else {
+      onChange([...items, label]);
+    }
+  };
+
+  const removeCustom = (label: string) => {
+    onChange(items.filter((i) => i !== label));
+  };
+
+  const handleAdd = () => {
+    const trimmed = newCriteria.trim();
+    if (!trimmed) {
+      setErrorMsg("Vui lòng nhập nội dung tiêu chí (không được để trống).");
+      return;
+    }
+    if (trimmed.includes(";")) {
+      setErrorMsg("Tiêu chí không được chứa dấu chấm phẩy (;).");
+      return;
+    }
+    const normNew = normalizeViCriteria(trimmed);
+    const allExisting = Array.from(new Set([...presets, ...items]));
+    const conflict = allExisting.find((ex) => {
+      const normEx = normalizeViCriteria(ex);
+      return normEx.includes(normNew) || normNew.includes(normEx);
+    });
+    if (conflict) {
+      setErrorMsg(`Tiêu chí bị trùng hoặc chứa nội dung tiêu chí đã có: "${conflict}".`);
+      return;
+    }
+    onChange([...items, trimmed]);
+    setNewCriteria("");
+    setErrorMsg(null);
+    setAddingOpen(false);
+  };
+
+  return (
+    <div className="space-y-2" data-tour="maintenance-sched-checklist">
+      <div className="flex items-center justify-between gap-2">
+        <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+          <CheckSquare className="w-3.5 h-3.5 text-orange-600" />
+          Bộ tiêu chí kiểm tra ({items.length} tiêu chí được chọn)
+        </label>
+        {!addingOpen && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setAddingOpen(true);
+              setErrorMsg(null);
+            }}
+            className="h-7 text-[11px] gap-1 border-dashed border-primary/50 text-primary hover:bg-primary/5 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" /> Thêm tiêu chí
+          </Button>
+        )}
+      </div>
+
+      {/* Danh sách từng tiêu chí trên từng dòng riêng */}
+      <div className="rounded-lg border border-border/80 bg-background divide-y divide-border/60 max-h-52 overflow-y-auto">
+        {displayRows.map((row) => (
+          <div
+            key={row.label}
+            className={`flex items-center justify-between gap-2 px-3 py-2 text-xs transition-colors ${
+              row.checked ? "bg-emerald-50/35" : "bg-muted/20 text-muted-foreground"
+            }`}
+          >
+            <label className="flex items-center gap-2.5 flex-1 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={row.checked}
+                onChange={() => (row.isPreset ? togglePreset(row.label) : removeCustom(row.label))}
+                className="h-3.5 w-3.5 rounded accent-emerald-600 cursor-pointer"
+              />
+              <span className={row.checked ? "text-foreground font-medium" : "line-through text-muted-foreground"}>
+                {row.label}
+              </span>
+            </label>
+            {!row.isPreset && (
+              <button
+                type="button"
+                onClick={() => removeCustom(row.label)}
+                className="p-1 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded cursor-pointer"
+                title="Xoá tiêu chí này"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Chỉ hiện ô nhập khi bấm "Thêm tiêu chí" */}
+      {addingOpen && (
+        <div className="p-2.5 rounded-lg border border-primary/30 bg-primary/5 space-y-2">
+          <div className="flex items-center gap-2">
+            <Input
+              autoFocus
+              value={newCriteria}
+              onChange={(e) => {
+                setNewCriteria(e.target.value);
+                if (errorMsg) setErrorMsg(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleAdd();
+                }
+              }}
+              placeholder="Nhập tên tiêu chí mới (VD: Kiểm tra đèn LED bảng chỉ dẫn)"
+              className="h-8 text-xs bg-background flex-1"
+            />
+            <Button type="button" size="sm" onClick={handleAdd} className="h-8 text-xs px-3 cursor-pointer">
+              Thêm
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setAddingOpen(false);
+                setNewCriteria("");
+                setErrorMsg(null);
+              }}
+              className="h-8 text-xs px-2 cursor-pointer"
+            >
+              Huỷ
+            </Button>
+          </div>
+          {errorMsg && (
+            <p className="text-[11px] text-rose-600 font-medium flex items-center gap-1">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              {errorMsg}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface PlanFormState {
+  mode: "create" | "edit";
+  kind: "kiosk" | "drone";
+  scheduleId?: number;
+  lockerId: number | "";
+  droneUnitId: number | "";
+  title: string;
+  intervalDays: number;
+  assignedTechnicianId: number | "";
+  priority: "NORMAL" | "HIGH" | "URGENT";
+  firstDueDate: string;
+  endDate: string;
+  locationNote: string;
+  checklistItems: string[];
+  originalDueDate?: string;
+}
 
 export function MaintenanceSchedules() {
   const { t } = useTranslation();
   const noAddress = t("admin.maintenance.schedules.noAddress");
-  // "Khung giờ linh hoạt" được lưu nguyên văn lên API — chỉ dịch lúc hiển thị
-  const displayTimeSlot = (slot: string) =>
-    slot === "Khung giờ linh hoạt" ? t("admin.maintenance.schedules.timeSlot.flexible") : slot;
-  const { data, isLoading } = useGetMaintenanceSchedulesQuery();
+
+  const [searchParams] = useSearchParams();
+  const subTabParam = searchParams.get("subTab");
+  const [subTab, setSubTab] = useState<"kiosk" | "drone">(
+    subTabParam === "drone" ? "drone" : "kiosk",
+  );
+  useEffect(() => {
+    if (subTabParam === "kiosk" || subTabParam === "drone") {
+      setSubTab(subTabParam);
+    }
+  }, [subTabParam]);
+
+  // Bộ lọc & phân trang (đồng bộ BE + FE cho cả Kiosk và Drone)
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [filterStatus, setFilterStatus] = useState<LifecycleFilter>("ALL");
+  const [filterTechnician, setFilterTechnician] = useState<number | "ALL">("ALL");
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim());
+      setPage(0);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Reset bộ lọc trang khi đổi tab Kiosk / Drone
+  const handleSwitchSubTab = (next: "kiosk" | "drone") => {
+    setSubTab(next);
+    setFilterTechnician("ALL");
+    setFilterStatus("ALL");
+    setPage(0);
+  };
+
+  const targetParam = subTab === "kiosk" ? "LOCKER" : "DRONE";
+  const { data: pagedData, isLoading, isFetching } = useGetPagedMaintenanceSchedulesQuery({
+    target: targetParam,
+    status: filterStatus,
+    technicianId: filterTechnician === "ALL" ? undefined : filterTechnician,
+    search: debouncedSearch || undefined,
+    page,
+    size: pageSize,
+  });
+
+  // Đếm nhanh cho 2 tab header
+  const { data: kioskCountData } = useGetPagedMaintenanceSchedulesQuery({
+    target: "LOCKER",
+    status: "ALL",
+    page: 0,
+    size: 1,
+  });
+  const { data: droneCountData } = useGetPagedMaintenanceSchedulesQuery({
+    target: "DRONE",
+    status: "ALL",
+    page: 0,
+    size: 1,
+  });
+
   const { data: statsData } = useGetLockerStatsQuery();
   const { data: allLockersData } = useGetAllLockersQuery({ page: 0, size: 200 });
   const { data: usersData } = useGetAllUsersQuery({ page: 0, size: 1000 });
+  const { data: dronesData } = useGetDronesQuery();
+
   const [createSchedule, { isLoading: creating }] = useCreateMaintenanceScheduleMutation();
   const [updateSchedule, { isLoading: updatingSchedule }] = useUpdateMaintenanceScheduleMutation();
   const [completeSchedule, { isLoading: completing }] = useCompleteMaintenanceScheduleMutation();
   const [assignTechnician, { isLoading: isAssigningTech }] = useAssignTechnicianToScheduleMutation();
   const [deleteSchedule] = useDeleteMaintenanceScheduleMutation();
 
-  const [assigningSchedule, setAssigningSchedule] = useState<MaintenanceScheduleResponse | null>(null);
-  const [selectedTechToAssign, setSelectedTechToAssign] = useState<number | "">("");
-
-  const schedules = data?.data ?? [];
+  const drones = useMemo(() => dronesData?.data ?? [], [dronesData]);
   const lockers = statsData?.data ?? [];
   const allLockers: any[] = useMemo(() => {
     const raw = allLockersData?.data as any;
@@ -175,161 +601,102 @@ export function MaintenanceSchedules() {
     return map;
   }, [allLockers, lockers]);
 
-  // Danh sách KTV Kiosk (chỉ lọc KTV phụ trách Kiosk, không lấy KTV bảo dưỡng Drone)
   const technicians = useMemo(() => {
     const raw = usersData?.data as unknown;
-    const list: any[] = Array.isArray(raw)
-      ? raw
-      : (raw as { content?: any[] })?.content ?? [];
+    const list: any[] = Array.isArray(raw) ? raw : (raw as { content?: any[] })?.content ?? [];
     return list.filter((u) => {
       const roles: string[] = u.roles ?? [];
-      return (
-        roles.includes("LOCKER_TECHNICIAN") ||
-        roles.includes("ROLE_LOCKER_TECHNICIAN")
-      );
+      return roles.includes("LOCKER_TECHNICIAN") || roles.includes("ROLE_LOCKER_TECHNICIAN");
     });
   }, [usersData]);
 
-  // Lịch Drone chỉ được giao cho KTV Drone; không dùng chung danh sách KTV tủ.
   const droneTechnicians = useMemo(() => {
     const raw = usersData?.data as unknown;
-    const list: any[] = Array.isArray(raw)
-      ? raw
-      : (raw as { content?: any[] })?.content ?? [];
+    const list: any[] = Array.isArray(raw) ? raw : (raw as { content?: any[] })?.content ?? [];
     return list.filter((u) => {
       const roles: string[] = u.roles ?? [];
       return roles.includes("DRONE_TECHNICIAN") || roles.includes("ROLE_DRONE_TECHNICIAN");
     });
   }, [usersData]);
 
-  const [searchParams] = useSearchParams();
-  const subTabParam = searchParams.get("subTab");
-  const [subTab, setSubTab] = useState<"kiosk" | "drone">(
-    subTabParam === "drone" ? "drone" : "kiosk",
-  );
-  useEffect(() => {
-    if (subTabParam === "kiosk" || subTabParam === "drone") {
-      setSubTab(subTabParam);
-    }
-  }, [subTabParam]);
+  const paged = pagedData?.data;
+  const rawPageItems = paged?.content ?? [];
 
-  // Bộ lọc tìm kiếm & trạng thái
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterStatus, setFilterStatus] = useState<"ALL" | "DUE" | "OVERDUE" | "UPCOMING">("ALL");
-  const [filterTechnician, setFilterTechnician] = useState<number | "ALL">("ALL");
-
-  // Kiosk Form State mở rộng: bổ sung địa điểm cụ thể và thời gian chi tiết
-  const [lockerId, setLockerId] = useState<number | "">("");
-  const [title, setTitle] = useState("");
-  const [intervalDays, setIntervalDays] = useState(30);
-  const [assignedTechnicianId, setAssignedTechnicianId] = useState<number | "">("");
-  const [priority, setPriority] = useState<"NORMAL" | "HIGH" | "URGENT">("NORMAL");
-  const [firstDueDate, setFirstDueDate] = useState("");
-  const [firstDueTime, setFirstDueTime] = useState("09:00");
-  const [locationNote, setLocationNote] = useState("");
-  const [scheduledTimeSlot, setScheduledTimeSlot] = useState("08:00 - 11:30");
-  const [description, setDescription] = useState("");
-  const [checklistText, setChecklistText] = useState(() => defaultChecklist(t, "kiosk").join("\n"));
-  const checklistLines = useMemo(() => parseChecklistLines(checklistText), [checklistText]);
-
-  // Drone form state
-  const [selectedDroneId, setSelectedDroneId] = useState("");
-  const { data: dronesData } = useGetDronesQuery();
-  const drones = useMemo(() => dronesData?.data ?? [], [dronesData]);
-  const [droneTitle, setDroneTitle] = useState("");
-  const [droneIntervalDays, setDroneIntervalDays] = useState(14);
-  const [droneAssignedTechnicianId, setDroneAssignedTechnicianId] = useState<number | "">("");
-  const [dronePriority, setDronePriority] = useState<"NORMAL" | "HIGH" | "URGENT">("NORMAL");
-  const [droneFirstDueDate, setDroneFirstDueDate] = useState("");
-  const [droneFirstDueTime, setDroneFirstDueTime] = useState("09:00");
-  const [droneLocationNote, setDroneLocationNote] = useState("");
-  const [droneScheduledTimeSlot, setDroneScheduledTimeSlot] = useState("08:00 - 11:30");
-  const [droneDescription, setDroneDescription] = useState("");
-  const [droneChecklistText, setDroneChecklistText] = useState(() => defaultChecklist(t, "drone").join("\n"));
-  const droneChecklistLines = useMemo(() => parseChecklistLines(droneChecklistText), [droneChecklistText]);
-
-  // Modal states
-  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null);
-  const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceScheduleResponse | null>(null);
-  const [inspectingSchedule, setInspectingSchedule] = useState<MaintenanceScheduleResponse | null>(null);
-  const [enlargedPhoto, setEnlargedPhoto] = useState<string | null>(null);
-
-  // Sửa lịch (PUT /api/admin/lockers/schedules/{id}); đổi KTV dùng hộp thoại phân công riêng
-  const [editingSchedule, setEditingSchedule] = useState<MaintenanceScheduleResponse | null>(null);
-  const [editForm, setEditForm] = useState({
-    title: "",
-    intervalDays: 30,
-    priority: "NORMAL",
-    description: "",
-    checklistText: "",
-    locationNote: "",
-    scheduledTimeSlot: "",
-    dueDate: "",
-    dueTime: "",
-  });
-  const [editOriginalDue, setEditOriginalDue] = useState<{ date: string; time: string } | null>(null);
-
-  // Modal Nghiệm thu Form State
-  const [inspectTechId, setInspectTechId] = useState<number | "">("");
-  const [inspectNote, setInspectNote] = useState("");
-  const [inspectPhotos, setInspectPhotos] = useState<string>("");
-  // Lịch có checklist: chấm từng mục PASS/FAIL/NA (mặc định chưa chọn)
-  const [inspectItems, setInspectItems] = useState<Record<string, { result: InspectionItemVerdict | null; note: string }>>({});
-  // Lịch không có checklist: chọn thẳng Đạt / Không đạt
-  const [inspectVerdict, setInspectVerdict] = useState<"PASSED" | "FAILED" | null>(null);
-  const [faultBoxId, setFaultBoxId] = useState<number | "">("");
-  const [faultReason, setFaultReason] = useState("");
-
-  // Query logs cho schedule đang được xem chi tiết
-  const { data: inspectionLogsData, isLoading: isLoadingLogs } = useGetScheduleInspectionLogsQuery(
-    selectedSchedule?.id ?? 0,
-    { skip: !selectedSchedule }
-  );
-  const inspectionLogs = inspectionLogsData?.data ?? [];
-  const { data: droneHistoryData, isLoading: isLoadingDroneHistory } = useGetDroneMaintenanceHistoryQuery(
-    selectedSchedule?.droneUnitId ?? 0,
-    { skip: !selectedSchedule?.droneUnitId }
-  );
-  const droneHistory = droneHistoryData?.data;
-
-  // Lịch drone gắn droneUnitId. Lịch drone cũ từng bị lưu kèm lockerId với tiêu đề "[DRONE-xx] …".
-  const isDroneSchedule = (s: { title?: string; lockerId?: number | null; droneUnitId?: number | null }) =>
-    s.droneUnitId != null || s.lockerId == null || /^\[DRONE-/i.test(s.title || "");
-
-  // Hạn, vị trí, ca và KTV lấy thẳng từ server; chỉ bổ sung địa chỉ/cửa hàng từ danh sách tủ
-  const effectiveSchedules = useMemo(() => {
-    return schedules.map((s) => {
-      // Fallback cho backend cũ: danh sách Drone đã có lockerId/lockerName từ drone_units.
-      // Nhờ vậy vị trí bãi đáp vẫn hiển thị trước khi locker-service được reload.
-      const droneInfo = s.droneUnitId != null
-        ? drones.find((d) => d.id === s.droneUnitId || d.code === s.droneCode)
-        : null;
+  const activeSchedules = useMemo(() => {
+    return rawPageItems.map((s) => {
+      const droneInfo =
+        s.droneUnitId != null ? drones.find((d) => d.id === s.droneUnitId || d.code === s.droneCode) : null;
       const linkedLockerId = s.lockerId ?? droneInfo?.lockerId ?? null;
       const lockerInfo = linkedLockerId
         ? lockerMap.get(linkedLockerId)
-        : (s.lockerCode ? lockerMap.get(s.lockerCode) : null);
-
-      // Không tự điền địa chỉ: tủ chưa có địa chỉ thì hiển thị "Chưa có địa chỉ"
-      const resolvedAddress = s.address || lockerInfo?.address || null;
-      // Chỉ hiện tên cửa hàng khi danh sách tủ thực sự trả về
-      const resolvedStoreName: string | null = lockerInfo?.storeName || null;
-
+        : s.lockerCode
+          ? lockerMap.get(s.lockerCode)
+          : null;
       return {
         ...s,
         lockerId: linkedLockerId ?? s.lockerId,
         lockerName: s.lockerName ?? droneInfo?.lockerName ?? lockerInfo?.name ?? null,
         lockerCode: s.lockerCode ?? lockerInfo?.code ?? null,
-        address: resolvedAddress,
-        storeName: resolvedStoreName,
+        address: s.address || lockerInfo?.address || null,
+        storeName: lockerInfo?.storeName || null,
       };
     });
-  }, [schedules, lockerMap, drones]);
+  }, [rawPageItems, lockerMap, drones]);
 
-  // ---- Biên bản kiểm tra đang mở ----
+  // ---- Modal states ----
+  const [planModal, setPlanModal] = useState<PlanFormState | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<{ id: number; title: string } | null>(null);
+  const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceScheduleResponse | null>(null);
+  const [inspectingSchedule, setInspectingSchedule] = useState<MaintenanceScheduleResponse | null>(null);
+  const [assigningSchedule, setAssigningSchedule] = useState<MaintenanceScheduleResponse | null>(null);
+  const [selectedTechToAssign, setSelectedTechToAssign] = useState<number | "">("");
+  const [enlargedPhoto, setEnlargedPhoto] = useState<string | null>(null);
+
+  // ---- Modal Nghiệm thu (Admin xác nhận biên bản KTV) ----
+  const [inspectNote, setInspectNote] = useState("");
+  const [inspectPhotoFiles, setInspectPhotoFiles] = useState<File[]>([]);
+  const {
+    upload: uploadInspectPhotos,
+    items: inspectUploadItems,
+    isUploading: isUploadingInspectPhotos,
+    reset: resetInspectUpload,
+  } = useImageUpload("REPORT_EVIDENCE");
+  const [inspectItems, setInspectItems] = useState<
+    Record<string, { result: InspectionItemVerdict | null; note: string }>
+  >({});
+  const [inspectVerdict, setInspectVerdict] = useState<"PASSED" | "FAILED" | null>(null);
+  const [faultBoxId, setFaultBoxId] = useState<number | "">("");
+  const [faultReason, setFaultReason] = useState("");
+
+  // Query logs cho schedule đang xem chi tiết HOẶC đang ghi nhận kiểm tra (để hiện kết quả KTV)
+  const activeLogScheduleId = selectedSchedule?.id ?? inspectingSchedule?.id ?? 0;
+  const { data: inspectionLogsData, isLoading: isLoadingLogs } = useGetScheduleInspectionLogsQuery(
+    activeLogScheduleId,
+    { skip: activeLogScheduleId === 0 },
+  );
+  const inspectionLogs = inspectionLogsData?.data ?? [];
+
+  // Biên bản gần nhất của KTV (chưa được Admin duyệt, hoặc bản ghi mới nhất)
+  const latestKtvLog = useMemo(() => {
+    if (!inspectingSchedule) return null;
+    return inspectionLogs.find((l) => !l.adminReviewedAt) ?? inspectionLogs[0] ?? null;
+  }, [inspectingSchedule, inspectionLogs]);
+
+  const ktvChecklistMap = useMemo(() => {
+    const map = new Map<string, InspectionItemResult>();
+    const parsed = parseChecklistResults(latestKtvLog?.checklistResults);
+    if (parsed?.kind === "items") {
+      for (const item of parsed.items) {
+        map.set(item.label, item);
+      }
+    }
+    return map;
+  }, [latestKtvLog]);
+
+  // Biên bản kiểm tra Admin đang chấm
   const inspectChecklist = inspectingSchedule?.checklistItems ?? [];
   const inspectHasChecklist = inspectChecklist.length > 0;
   const inspectUnanswered = inspectChecklist.filter((label) => !inspectItems[label]?.result).length;
-  // Một mục FAIL ⇒ KHÔNG ĐẠT (server cũng suy như vậy); còn mục chưa chấm ⇒ chưa có kết luận
   const inspectOutcome: "PASSED" | "FAILED" | null = inspectHasChecklist
     ? inspectChecklist.some((label) => inspectItems[label]?.result === "FAIL")
       ? "FAILED"
@@ -337,7 +704,7 @@ export function MaintenanceSchedules() {
         ? "PASSED"
         : null
     : inspectVerdict;
-  // Chỉ lịch của tủ mới mở phiếu + báo ô hỏng khi KHÔNG ĐẠT
+
   const inspectLockerId =
     inspectingSchedule && !isDroneSchedule(inspectingSchedule) ? inspectingSchedule.lockerId : null;
   const { data: inspectLayoutData } = useGetLockerLayoutQuery(inspectLockerId ?? 0, {
@@ -345,251 +712,139 @@ export function MaintenanceSchedules() {
   });
   const inspectCells = inspectLayoutData?.data?.cells ?? [];
 
-  const kioskSchedules = useMemo(
-    () =>
-      effectiveSchedules
-        .filter((s) => !isDroneSchedule(s))
-        .sort((a, b) => {
-          // Phiếu bảo trì đột xuất (intervalDays === 0) mới tạo hiển thị trước để Admin/KTV thấy ngay
-          const adHocA = (a.intervalDays ?? 0) <= 0 ? 1 : 0;
-          const adHocB = (b.intervalDays ?? 0) <= 0 ? 1 : 0;
-          if (adHocA !== adHocB) return adHocB - adHocA;
-          if (adHocA === 1) {
-            const createdA = parseBackendDateTime(a.createdAt)?.getTime() ?? 0;
-            const createdB = parseBackendDateTime(b.createdAt)?.getTime() ?? 0;
-            return createdB - createdA;
-          }
-          return 0;
-        }),
-    [effectiveSchedules]
-  );
+  const isScheduleLocked = (s: MaintenanceScheduleResponse) =>
+    Boolean(
+      s.inspectionInProgress ||
+        s.awaitingAdminReview ||
+        (s.pendingReportId != null && !isReportClosed(s.pendingReportStatus)),
+    );
 
-  const droneSchedules = useMemo(
-    () => effectiveSchedules
-      .filter((s) => isDroneSchedule(s))
-      .sort((a, b) => {
-        // Hoạt động gần nhất đứng trước: ưu tiên lần hoàn tất gần nhất,
-        // sau đó đến thời điểm cập nhật hồ sơ lịch.
-        const activityAt = (schedule: MaintenanceScheduleResponse) => {
-          const lastDone = parseBackendDateTime(schedule.lastDoneAt)?.getTime() ?? 0;
-          const created = parseBackendDateTime(schedule.createdAt)?.getTime() ?? 0;
-          return lastDone || created;
-        };
-        return activityAt(b) - activityAt(a);
-      }),
-    [effectiveSchedules]
-  );
-
-  // Thống kê KPIs cho Kiosk
-  const kioskStats = useMemo(() => {
-    let dueCount = 0;
-    let overdueCount = 0;
-    let healthyCount = 0;
-
-    kioskSchedules.forEach((s) => {
-      const diffDays = daysUntil(s.nextDueAt);
-      if (diffDays === null) return;
-      if (diffDays < 0) {
-        overdueCount++;
-      } else if (diffDays <= 1 || s.due) {
-        dueCount++;
-      } else {
-        healthyCount++;
-      }
-    });
-
-    const total = kioskSchedules.length;
-    const complianceRate = total > 0 ? Math.round(((total - overdueCount) / total) * 100) : 100;
-
-    return { total, dueCount, overdueCount, healthyCount, complianceRate };
-  }, [kioskSchedules]);
-
-  const droneStats = useMemo(() => {
-    let dueCount = 0;
-    let overdueCount = 0;
-    let healthyCount = 0;
-
-    droneSchedules.forEach((s) => {
-      const diffDays = daysUntil(s.nextDueAt);
-      if (diffDays === null) return;
-      if (diffDays < 0) overdueCount++;
-      else if (diffDays <= 1 || s.due) dueCount++;
-      else healthyCount++;
-    });
-
-    const total = droneSchedules.length;
-    const complianceRate = total > 0 ? Math.round(((total - overdueCount) / total) * 100) : 100;
-    return { total, dueCount, overdueCount, healthyCount, complianceRate };
-  }, [droneSchedules]);
-
-  // Bộ lọc danh sách kế hoạch Kiosk
-  const filteredKioskSchedules = useMemo(() => {
-    return kioskSchedules.filter((s) => {
-      // 1. Tìm kiếm từ khóa: hỗ trợ tìm theo tên kế hoạch, tên Kiosk, mã tủ, KTV, địa chỉ, cửa hàng, vị trí đặt tủ
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchTitle = s.title.toLowerCase().includes(q);
-        const matchLockerName = (s.lockerName || "").toLowerCase().includes(q);
-        const matchLockerCode = (s.lockerCode || "").toLowerCase().includes(q);
-        const matchTech = (s.assignedTechnicianName || "").toLowerCase().includes(q);
-        const matchAddress = (s.address || "").toLowerCase().includes(q);
-        const matchStore = (s.storeName || "").toLowerCase().includes(q);
-        const matchLocNote = (s.locationNote || "").toLowerCase().includes(q);
-        if (!matchTitle && !matchLockerName && !matchLockerCode && !matchTech && !matchAddress && !matchStore && !matchLocNote) return false;
-      }
-
-      // 2. Lọc theo KTV
-      if (filterTechnician !== "ALL") {
-        if (s.assignedTechnicianId !== filterTechnician) return false;
-      }
-
-      // 3. Lọc theo trạng thái
-      const diffDays = filterStatus !== "ALL" ? daysUntil(s.nextDueAt) : null;
-      if (diffDays !== null) {
-        if (filterStatus === "OVERDUE") {
-          return diffDays < 0;
-        } else if (filterStatus === "DUE") {
-          return diffDays >= 0 && (diffDays <= 1 || s.due === true);
-        } else if (filterStatus === "UPCOMING") {
-          return diffDays > 1;
-        }
-      }
-
-      return true;
-    });
-  }, [kioskSchedules, searchQuery, filterTechnician, filterStatus]);
-
-  const activeSchedules = subTab === "kiosk" ? filteredKioskSchedules : droneSchedules;
-
-  // Bấm mục mẫu ⇒ thêm/bỏ đúng một dòng trong checklist đang soạn
-  const toggleChecklist = (item: string) => {
-    setChecklistText((prev) => {
-      const lines = parseChecklistLines(prev);
-      return (lines.includes(item) ? lines.filter((i) => i !== item) : [...lines, item]).join("\n");
+  // ---- Mở Modal Thiết lập kế hoạch mới / Sửa kế hoạch (đồng bộ UI & logic) ----
+  const openCreateModal = () => {
+    const kind = subTab;
+    setPlanModal({
+      mode: "create",
+      kind,
+      lockerId: "",
+      droneUnitId: "",
+      title: "",
+      intervalDays: kind === "kiosk" ? 30 : 14,
+      assignedTechnicianId: "",
+      priority: "NORMAL",
+      firstDueDate: "",
+      endDate: "",
+      locationNote: "",
+      checklistItems: defaultChecklist(t, kind),
     });
   };
 
-  const toggleDroneChecklist = (item: string) => {
-    setDroneChecklistText((prev) => {
-      const lines = parseChecklistLines(prev);
-      return (lines.includes(item) ? lines.filter((i) => i !== item) : [...lines, item]).join("\n");
+  const openEditModal = (s: MaintenanceScheduleResponse) => {
+    const kind = isDroneSchedule(s) ? "drone" : "kiosk";
+    const dueWall = backendToVnWallClock(s.nextDueAt);
+    const endWall = backendToVnWallClock(s.endDate);
+    setPlanModal({
+      mode: "edit",
+      kind,
+      scheduleId: s.id,
+      lockerId: s.lockerId ?? "",
+      droneUnitId: s.droneUnitId ?? "",
+      title: s.title ?? "",
+      intervalDays: s.intervalDays ?? (kind === "kiosk" ? 30 : 14),
+      assignedTechnicianId: s.assignedTechnicianId ?? "",
+      priority: (s.priority as "NORMAL" | "HIGH" | "URGENT") || "NORMAL",
+      firstDueDate: dueWall?.date ?? "",
+      endDate: endWall?.date ?? "",
+      locationNote: s.locationNote ?? "",
+      checklistItems: s.checklistItems && s.checklistItems.length > 0 ? [...s.checklistItems] : [],
+      originalDueDate: dueWall?.date ?? "",
     });
   };
 
-  const create = async () => {
-    if (subTab === "kiosk") {
-      if (!lockerId || !title.trim()) {
-        toast.error(t("admin.maintenance.schedules.toast.missingKioskInfo"), {
-          description: t("admin.maintenance.schedules.toast.missingKioskInfoDesc"),
-        });
+  const submitPlanModal = async () => {
+    if (!planModal) return;
+    const trimmedTitle = planModal.title.trim();
+    if (!trimmedTitle) {
+      toast.error("Vui lòng nhập tên kế hoạch kiểm tra.");
+      return;
+    }
+    if (planModal.mode === "create") {
+      if (planModal.kind === "kiosk" && !planModal.lockerId) {
+        toast.error("Vui lòng chọn trạm Kiosk cần thiết lập lịch.");
         return;
       }
-
-      if (checklistLines.some((line) => line.includes(";"))) {
-        toast.error(t("admin.maintenance.schedules.toast.invalidChecklist"), {
-          description: t("admin.maintenance.schedules.toast.invalidChecklistDesc"),
-        });
+      if (planModal.kind === "drone" && !planModal.droneUnitId) {
+        toast.error("Vui lòng chọn thiết bị Drone cần thiết lập lịch.");
         return;
       }
+    }
+    if (!Number.isInteger(planModal.intervalDays) || planModal.intervalDays < 0 || planModal.intervalDays > 365) {
+      toast.error(t("admin.maintenance.schedules.toast.intervalRange"));
+      return;
+    }
+    if (planModal.checklistItems.length === 0) {
+      toast.error("Vui lòng chọn ít nhất 1 tiêu chí kiểm tra.");
+      return;
+    }
+    if (planModal.firstDueDate && planModal.endDate && planModal.endDate < planModal.firstDueDate) {
+      toast.error("Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu kiểm tra.");
+      return;
+    }
 
-      // Admin chọn giờ VN; backend so nextDueAt với now() UTC ⇒ đổi sang UTC trước khi gửi
-      const finalFirstDueDate = firstDueDate ? vnWallClockToBackendUtc(firstDueDate, firstDueTime) : undefined;
+    const firstDueUtc = planModal.firstDueDate
+      ? vnWallClockToBackendUtc(planModal.firstDueDate, "00:00")
+      : undefined;
+    const endDateUtc = planModal.endDate
+      ? vnWallClockToBackendUtc(planModal.endDate, "23:59")
+      : undefined;
 
-      const createdResp = await act(
-        () =>
-          createSchedule({
-            lockerId: Number(lockerId),
-            title: title.trim(),
-            intervalDays,
-            assignedTechnicianId: assignedTechnicianId ? Number(assignedTechnicianId) : undefined,
-            priority,
-            description: description.trim() || undefined,
-            checklist: checklistLines.length > 0 ? checklistLines.join("\n") : undefined,
-            firstDueDate: finalFirstDueDate,
-            locationNote: locationNote.trim() || undefined,
-            scheduledTimeSlot: scheduledTimeSlot || undefined,
-          }).unwrap(),
-        {
-          title: t("admin.maintenance.schedules.toast.createKioskSuccess"),
-          desc: t("admin.maintenance.schedules.toast.createKioskSuccessDesc", { days: intervalDays }),
-        },
-        {
-          title: t("admin.maintenance.schedules.toast.createKioskFailed"),
-          desc: t("admin.maintenance.schedules.toast.checkInfoRetry"),
-        },
-      );
-      // Lỗi ⇒ giữ nguyên form để sửa và gửi lại
-      if (!createdResp) return;
-
-      setTitle("");
-      setLockerId("");
-      setIntervalDays(30);
-      setAssignedTechnicianId("");
-      setPriority("NORMAL");
-      setDescription("");
-      setLocationNote("");
-      setScheduledTimeSlot("08:00 - 11:30");
-      setFirstDueDate("");
-      setFirstDueTime("09:00");
-      setChecklistText(defaultChecklist(t, "kiosk").join("\n"));
-    } else {
-      const drone = drones.find((d) => String(d.id) === selectedDroneId);
-      if (!drone || !droneTitle.trim()) {
-        toast.error(t("admin.maintenance.schedules.toast.missingDroneInfo"), {
-          description: t("admin.maintenance.schedules.toast.missingDroneInfoDesc"),
+    try {
+      if (planModal.mode === "create") {
+        await createSchedule({
+          ...(planModal.kind === "kiosk"
+            ? { lockerId: Number(planModal.lockerId) }
+            : { droneUnitId: Number(planModal.droneUnitId) }),
+          title: trimmedTitle,
+          intervalDays: planModal.intervalDays,
+          assignedTechnicianId: planModal.assignedTechnicianId ? Number(planModal.assignedTechnicianId) : undefined,
+          priority: planModal.priority,
+          checklist: planModal.checklistItems.join("\n"),
+          firstDueDate: firstDueUtc,
+          endDate: endDateUtc,
+          locationNote: planModal.locationNote.trim() || undefined,
+        }).unwrap();
+        toast.success("Đã thiết lập kế hoạch kiểm tra định kỳ thành công.");
+      } else if (planModal.scheduleId) {
+        const dueChanged = planModal.firstDueDate !== "" && planModal.firstDueDate !== planModal.originalDueDate;
+        await updateSchedule({
+          id: planModal.scheduleId,
+          data: {
+            title: trimmedTitle,
+            intervalDays: planModal.intervalDays,
+            priority: planModal.priority,
+            checklist: planModal.checklistItems.join("\n"),
+            locationNote: planModal.locationNote.trim(),
+            ...(dueChanged && firstDueUtc ? { firstDueDate: firstDueUtc } : {}),
+            ...(endDateUtc ? { endDate: endDateUtc } : {}),
+          },
+        }).unwrap();
+        toast.success(t("admin.maintenance.schedules.toast.updated"), {
+          description: t("admin.maintenance.schedules.toast.updatedDesc", { title: trimmedTitle }),
         });
-        return;
       }
-      if (droneChecklistLines.some((line) => line.includes(";"))) {
-        toast.error(t("admin.maintenance.schedules.toast.invalidChecklist"), {
-          description: t("admin.maintenance.schedules.toast.invalidChecklistDesc"),
-        });
-        return;
-      }
-      const createdDrone = await act(
-        () =>
-          createSchedule({
-            droneUnitId: drone.id,
-            title: droneTitle.trim(),
-            intervalDays: droneIntervalDays,
-            assignedTechnicianId: droneAssignedTechnicianId === "" ? undefined : Number(droneAssignedTechnicianId),
-            priority: dronePriority,
-            description: droneDescription.trim() || undefined,
-            checklist: droneChecklistLines.length > 0 ? droneChecklistLines.join("\n") : undefined,
-            firstDueDate: droneFirstDueDate ? vnWallClockToBackendUtc(droneFirstDueDate, droneFirstDueTime) : undefined,
-            locationNote: droneLocationNote.trim() || undefined,
-            scheduledTimeSlot: droneScheduledTimeSlot || undefined,
-          }).unwrap(),
-        {
-          title: t("admin.maintenance.schedules.toast.createDroneSuccess"),
-          desc: t("admin.maintenance.schedules.toast.createDroneSuccessDesc", { days: droneIntervalDays, code: drone.code }),
-        },
-        {
-          title: t("admin.maintenance.schedules.toast.createDroneFailed"),
-          desc: t("admin.maintenance.schedules.toast.checkInfo"),
-        },
-      );
-      // Lỗi ⇒ giữ nguyên form để sửa và gửi lại
-      if (!createdDrone) return;
-
-      setDroneTitle("");
-      setDroneIntervalDays(14);
-      setDroneAssignedTechnicianId("");
-      setDronePriority("NORMAL");
-      setDroneFirstDueDate("");
-      setDroneFirstDueTime("09:00");
-      setDroneLocationNote("");
-      setDroneScheduledTimeSlot("08:00 - 11:30");
-      setDroneDescription("");
-      setDroneChecklistText(defaultChecklist(t, "drone").join("\n"));
+      setPlanModal(null);
+    } catch (err: any) {
+      toast.error(planModal.mode === "create" ? "Không thể tạo kế hoạch kiểm tra" : "Không thể cập nhật kế hoạch", {
+        description: err?.data?.message || err?.message || "Vui lòng kiểm tra lại thông tin.",
+      });
     }
   };
 
+  // ---- Mở Modal Ghi nhận kiểm tra (Admin xác minh kết quả KTV) ----
   const openInspectionModal = (s: MaintenanceScheduleResponse) => {
     setInspectingSchedule(s);
-    setInspectTechId(s.assignedTechnicianId || "");
     setInspectNote("");
-    setInspectPhotos("");
+    setInspectPhotoFiles([]);
+    resetInspectUpload();
     setInspectItems({});
     setInspectVerdict(null);
     setFaultBoxId("");
@@ -611,21 +866,29 @@ export function MaintenanceSchedules() {
       return;
     }
     if (!inspectOutcome) {
-      toast.error(t("admin.maintenance.schedules.toast.noOutcome"), { description: t("admin.maintenance.schedules.toast.noOutcomeDesc") });
+      toast.error(t("admin.maintenance.schedules.toast.noOutcome"), {
+        description: t("admin.maintenance.schedules.toast.noOutcomeDesc"),
+      });
       return;
     }
-    const photoList = inspectPhotos
-      .split("\n")
-      .map((p) => p.trim())
-      .filter((p) => p.startsWith("http"));
-    const failed = inspectOutcome === "FAILED";
 
+    let uploadedUrls: string[] = [];
+    if (inspectPhotoFiles.length > 0) {
+      try {
+        const uploaded = await uploadInspectPhotos(inspectPhotoFiles);
+        uploadedUrls = uploaded.map((a) => a.secureUrl).filter((u): u is string => Boolean(u));
+      } catch (err) {
+        if (!isHandledUploadError(err)) {
+          toast.error("Tải ảnh lên thất bại", {
+            description: getMediaErrorMessage(err, "Vui lòng thử lại."),
+          });
+        }
+        return;
+      }
+    }
+
+    const failed = inspectOutcome === "FAILED";
     const payload: CompleteScheduleRequest = {
-      technicianId: inspectTechId ? Number(inspectTechId) : undefined,
-      technicianName: inspectTechId
-        ? [...technicians, ...droneTechnicians].find((tech) => tech.id === Number(inspectTechId))?.fullName
-        : undefined,
-      // Có checklist ⇒ gửi từng mục, server tự suy kết quả; không có ⇒ gửi status cũ
       ...(inspectHasChecklist
         ? {
             items: inspectChecklist.map((label) => ({
@@ -636,7 +899,7 @@ export function MaintenanceSchedules() {
           }
         : { status: inspectOutcome }),
       note: inspectNote.trim() || undefined,
-      photoUrls: photoList.length > 0 ? photoList : undefined,
+      photoUrls: uploadedUrls.length > 0 ? uploadedUrls : undefined,
       faultBoxId: failed && faultBoxId !== "" ? Number(faultBoxId) : undefined,
       faultReason: failed ? faultReason.trim() || undefined : undefined,
     };
@@ -646,20 +909,17 @@ export function MaintenanceSchedules() {
       const updated = res.data;
       if (updated?.lastResult === "FAILED" && updated.pendingReportId) {
         toast.warning(t("admin.maintenance.schedules.toast.recordedFailed", { title: inspectingSchedule.title }), {
-          // Ô đã có phiếu mở ⇒ server gộp vào phiếu đó thay vì mở phiếu mới
-          description: t("admin.maintenance.schedules.toast.recordedFailedPendingDesc", { id: updated.pendingReportId }),
+          description: t("admin.maintenance.schedules.toast.recordedFailedPendingDesc", {
+            id: updated.pendingReportId,
+          }),
         });
       } else {
-        toast.success(
-          updated?.lastResult === "FAILED"
-            ? t("admin.maintenance.schedules.toast.recordedFailed", { title: inspectingSchedule.title })
-            : t("admin.maintenance.schedules.toast.recordedPassed", { title: inspectingSchedule.title }),
-          { description: t("admin.maintenance.schedules.toast.nextDueDesc", { date: formatDateTime(updated?.nextDueAt) }) },
-        );
+        toast.success("Đã ghi nhận kết quả nghiệm thu kiểm tra định kỳ.");
       }
       setInspectingSchedule(null);
+      setInspectPhotoFiles([]);
+      resetInspectUpload();
     } catch (err: any) {
-      // Giữ hộp thoại để sửa (CHECKLIST_INCOMPLETE, FAULT_BOX_NOT_IN_LOCKER, SCHEDULE_PENDING_REPORT…)
       toast.error(t("admin.maintenance.schedules.toast.saveInspectionFailed"), {
         description: err?.data?.message || err?.message || t("admin.maintenance.schedules.toast.checkInfo"),
       });
@@ -667,6 +927,10 @@ export function MaintenanceSchedules() {
   };
 
   const handleOpenAssignModal = (s: MaintenanceScheduleResponse) => {
+    if (isScheduleLocked(s)) {
+      toast.warning("Lịch đang có kỹ thuật viên thực hiện/chờ nghiệm thu, không thể đổi KTV lúc này.");
+      return;
+    }
     setAssigningSchedule(s);
     setSelectedTechToAssign(s.assignedTechnicianId ?? "");
   };
@@ -680,186 +944,72 @@ export function MaintenanceSchedules() {
       : null;
 
     try {
-      await assignTechnician({
-        id: assigningSchedule.id,
-        technicianId: techId,
-      }).unwrap();
+      await assignTechnician({ id: assigningSchedule.id, technicianId: techId }).unwrap();
       toast.success(
         techId === null
           ? t("admin.maintenance.schedules.toast.unassigned")
-          : t("admin.maintenance.schedules.toast.assigned", { name: techName })
+          : t("admin.maintenance.schedules.toast.assigned", { name: techName }),
       );
       setAssigningSchedule(null);
     } catch (err: any) {
-      // Giữ hộp thoại mở để chọn lại (VD TECHNICIAN_ROLE_REQUIRED: lịch drone cần KTV drone)
       toast.error(t("admin.maintenance.schedules.toast.assignFailed"), {
         description: err?.data?.message || err?.message || t("common.pleaseRetry"),
       });
     }
   };
 
-  const openEditModal = (s: MaintenanceScheduleResponse) => {
-    const due = backendToVnWallClock(s.nextDueAt);
-    setEditOriginalDue(due);
-    setEditForm({
-      title: s.title ?? "",
-      intervalDays: s.intervalDays ?? 30,
-      priority: s.priority || "NORMAL",
-      description: s.description ?? "",
-      checklistText: (s.checklistItems ?? []).join("\n"),
-      locationNote: s.locationNote ?? "",
-      scheduledTimeSlot: s.scheduledTimeSlot ?? "",
-      dueDate: due?.date ?? "",
-      dueTime: due?.time ?? "09:00",
-    });
-    setEditingSchedule(s);
-  };
-
-  const submitEdit = async () => {
-    if (!editingSchedule) return;
-    const title = editForm.title.trim();
-    if (!title) {
-      toast.error(t("admin.maintenance.schedules.toast.planNameRequired"));
-      return;
-    }
-    if (!Number.isInteger(editForm.intervalDays) || editForm.intervalDays < 0 || editForm.intervalDays > 365) {
-      toast.error(t("admin.maintenance.schedules.toast.intervalRange"));
-      return;
-    }
-    const lines = parseChecklistLines(editForm.checklistText);
-    if (lines.some((line) => line.includes(";"))) {
-      toast.error(t("admin.maintenance.schedules.toast.invalidChecklist"), {
-        description: t("admin.maintenance.schedules.toast.invalidChecklistDesc"),
-      });
-      return;
-    }
-    // Chỉ gửi hạn mới khi admin đổi ngày/giờ — gửi lại sẽ reset nhắc hạn phía server
-    const dueChanged =
-      editForm.dueDate !== "" &&
-      (editForm.dueDate !== editOriginalDue?.date || editForm.dueTime !== editOriginalDue?.time);
-    const firstDueDate = dueChanged ? vnWallClockToBackendUtc(editForm.dueDate, editForm.dueTime) : undefined;
-    if (dueChanged && !firstDueDate) {
-      toast.error(t("admin.maintenance.schedules.toast.invalidNextDue"));
-      return;
-    }
-
-    try {
-      await updateSchedule({
-        id: editingSchedule.id,
-        data: {
-          title,
-          intervalDays: editForm.intervalDays,
-          priority: editForm.priority,
-          description: editForm.description.trim(),
-          checklist: lines.join("\n"),
-          locationNote: editForm.locationNote.trim(),
-          scheduledTimeSlot: editForm.scheduledTimeSlot,
-          ...(firstDueDate ? { firstDueDate } : {}),
-        },
-      }).unwrap();
-      toast.success(t("admin.maintenance.schedules.toast.updated"), { description: t("admin.maintenance.schedules.toast.updatedDesc", { title }) });
-      setEditingSchedule(null);
-    } catch (err: any) {
-      // Giữ hộp thoại để sửa lại
-      toast.error(t("admin.maintenance.schedules.toast.updateFailed"), {
-        description: err?.data?.message || err?.message || t("admin.maintenance.schedules.toast.checkInfo"),
-      });
-    }
-  };
-
-  const act = async (
-    fn: () => Promise<unknown>,
-    ok: { title: string; desc?: string },
-    fail: { title: string; desc?: string },
-  ) => {
-    try {
-      const res = await fn();
-      toast.success(ok.title, { description: ok.desc });
-      return res;
-    } catch (err: any) {
-      toast.error(fail.title, {
-        description: err?.data?.message || err?.message || fail.desc || t("admin.maintenance.schedules.toast.actionFailed"),
-      });
-      return null;
-    }
-  };
-
-  const getRemainingDaysInfo = (nextDueAtStr?: string | null) => {
-    const diffDays = daysUntil(nextDueAtStr);
+  const getRemainingDaysInfo = (s: MaintenanceScheduleResponse) => {
+    if (s.lifecycleStatus === "ENDED") return null;
+    const diffDays = daysUntil(s.nextDueAt);
     if (diffDays === null) return null;
-
     if (diffDays < 0) {
       return {
         text: t("admin.maintenance.schedules.remaining.overdueDays", { days: Math.abs(diffDays) }),
         isOverdue: true,
-        days: diffDays,
-      };
-    } else if (diffDays === 0) {
-      return {
-        text: t("admin.maintenance.schedules.remaining.dueToday"),
-        isOverdue: true,
-        days: 0,
-      };
-    } else if (diffDays === 1) {
-      return {
-        text: t("admin.maintenance.schedules.remaining.oneDayLeft"),
-        isOverdue: false,
-        days: 1,
-      };
-    } else {
-      return {
-        text: t("admin.maintenance.schedules.remaining.daysLeft", { days: diffDays }),
-        isOverdue: false,
-        days: diffDays,
       };
     }
+    if (diffDays === 0) {
+      return { text: t("admin.maintenance.schedules.remaining.dueToday"), isOverdue: true };
+    }
+    if (diffDays === 1) {
+      return { text: t("admin.maintenance.schedules.remaining.oneDayLeft"), isOverdue: false };
+    }
+    return { text: t("admin.maintenance.schedules.remaining.daysLeft", { days: diffDays }), isOverdue: false };
   };
 
   const getPriorityBadge = (p?: string | null) => {
     switch (p) {
       case "URGENT":
-        return <Badge className="bg-rose-100 text-rose-800 border-rose-300 text-[10px]">{t("admin.maintenance.schedules.priority.urgent")}</Badge>;
+        return (
+          <Badge className="bg-rose-100 text-rose-800 border-rose-300 text-[10px]">
+            {t("admin.maintenance.schedules.priority.urgent")}
+          </Badge>
+        );
       case "HIGH":
-        return <Badge className="bg-amber-100 text-amber-800 border-amber-300 text-[10px]">{t("admin.maintenance.schedules.priority.high")}</Badge>;
+        return (
+          <Badge className="bg-amber-100 text-amber-800 border-amber-300 text-[10px]">
+            {t("admin.maintenance.schedules.priority.high")}
+          </Badge>
+        );
       default:
-        return <Badge variant="outline" className="text-[10px] text-muted-foreground">{t("admin.maintenance.schedules.priority.normal")}</Badge>;
+        return (
+          <Badge variant="outline" className="text-[10px] text-muted-foreground">
+            {t("admin.maintenance.schedules.priority.normal")}
+          </Badge>
+        );
     }
   };
 
-  const getStatusBadge = (status?: string | null) => {
-    switch (status) {
-      case "PASSED":
-        return (
-          <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-semibold">
-            {t("admin.maintenance.ui.inspection.passed")}
-          </Badge>
-        );
-      case "ATTENTION":
-        return (
-          <Badge className="bg-amber-50 text-amber-700 border-amber-200 text-xs font-semibold">
-            {t("admin.maintenance.ui.inspection.attention")}
-          </Badge>
-        );
-      case "DEFECT_DETECTED":
-        return (
-          <Badge className="bg-rose-50 text-rose-700 border-rose-200 text-xs font-semibold">
-            {t("admin.maintenance.ui.inspection.defect")}
-          </Badge>
-        );
-      case "FAILED":
-        return (
-          <Badge className="bg-rose-100 text-rose-800 border-rose-300 text-xs font-semibold">
-            {t("admin.maintenance.ui.inspection.failed")}
-          </Badge>
-        );
-      default:
-        return <Badge variant="outline" className="text-xs">{t("admin.maintenance.ui.inspection.recorded")}</Badge>;
-    }
-  };
+  const totalKioskCount = kioskCountData?.data?.totalElements ?? 0;
+  const totalDroneCount = droneCountData?.data?.totalElements ?? 0;
+  const ongoingCount = paged?.ongoingCount ?? 0;
+  const upcomingCount = paged?.upcomingCount ?? 0;
+  const endedCount = paged?.endedCount ?? 0;
+  const totalFilteredAll = ongoingCount + upcomingCount + endedCount;
 
   return (
     <Card className="border border-border/80 shadow-xs">
-      <CardHeader className="pb-3">
+      <CardHeader className="pb-3 border-b border-border/60">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <CardTitle className="text-base flex items-center gap-2">
@@ -871,1066 +1021,945 @@ export function MaintenanceSchedules() {
             </CardDescription>
           </div>
 
-          {/* Sub-Tabs Phân tách Kiosk và Drone */}
-          <div className="flex items-center gap-1.5 p-1 bg-muted rounded-lg border border-border/60" data-tour="maintenance-sched-subtabs">
-            <button
-              type="button"
-              onClick={() => setSubTab("kiosk")}
-              data-tour="maintenance-sched-subtab-kiosk"
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Sub-Tabs Phân tách Kiosk và Drone */}
+            <div
+              className="flex items-center gap-1.5 p-1 bg-muted rounded-lg border border-border/60"
+              data-tour="maintenance-sched-subtabs"
+            >
+              <button
+                type="button"
+                onClick={() => handleSwitchSubTab("kiosk")}
+                data-tour="maintenance-sched-subtab-kiosk"
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  subTab === "kiosk"
+                    ? "bg-background text-foreground shadow-xs border border-border/80"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Boxes className="w-3.5 h-3.5 text-orange-500" />
+                <span>Kiosk ({totalKioskCount})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSwitchSubTab("drone")}
+                data-tour="maintenance-sched-subtab-drone"
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  subTab === "drone"
+                    ? "bg-background text-foreground shadow-xs border border-border/80"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Plane className="w-3.5 h-3.5 text-blue-500" />
+                <span>Drone ({totalDroneCount})</span>
+              </button>
+            </div>
+
+            {/* Nút mở Modal Thiết lập kế hoạch mới */}
+            <Button
+              size="sm"
+              onClick={openCreateModal}
+              data-tour={subTab === "kiosk" ? "maintenance-sched-create" : "maintenance-sched-drone-create"}
+              className={`h-9 text-xs gap-1.5 text-white cursor-pointer shadow-xs ${
                 subTab === "kiosk"
-                  ? "bg-background text-foreground shadow-xs border border-border/80"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "bg-orange-600 hover:bg-orange-700"
+                  : "bg-blue-600 hover:bg-blue-700"
               }`}
             >
-              <Boxes className="w-3.5 h-3.5 text-orange-500" />
-              <span>{t("admin.maintenance.schedules.header.kioskTab", { count: kioskSchedules.length })}</span>
-              <Badge variant="outline" className="text-[9px] px-1 py-0 bg-orange-50 text-orange-700 border-orange-200">
-                {t("admin.maintenance.schedules.header.kioskTabBadge")}
-              </Badge>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab("drone")}
-              data-tour="maintenance-sched-subtab-drone"
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
-                subTab === "drone"
-                  ? "bg-background text-foreground shadow-xs border border-border/80"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Plane className="w-3.5 h-3.5 text-blue-500" />
-              <span>{t("admin.maintenance.schedules.header.droneTab", { count: droneSchedules.length })}</span>
-              <Badge variant="outline" className="text-[9px] px-1 py-0 bg-blue-50 text-blue-700 border-blue-200">
-                {t("admin.maintenance.schedules.header.droneTabBadge")}
-              </Badge>
-            </button>
+              <Plus className="w-4 h-4" />
+              Thiết lập kế hoạch mới
+            </Button>
           </div>
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4">
-        {/* THANH KPI THỐNG KÊ KIỂM TRA ĐỊNH KỲ KIOSK */}
-        {subTab === "kiosk" && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-muted/30 border border-border/60 text-xs" data-tour="maintenance-sched-kpis">
-            <div className="p-2.5 rounded-lg bg-background border border-border/60">
-              <span className="text-muted-foreground block font-medium">{t("admin.maintenance.schedules.kpi.kioskTotal")}</span>
-              <span className="text-lg font-bold text-foreground mt-0.5 block">{kioskStats.total}</span>
-              <span className="text-[10px] text-muted-foreground">{t("admin.maintenance.schedules.kpi.kioskTotalHint")}</span>
-            </div>
-            <div className="p-2.5 rounded-lg bg-background border border-border/60">
-              <span className="text-muted-foreground block font-medium flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-amber-600" /> {t("admin.maintenance.schedules.kpi.dueToday")}
-              </span>
-              <span className="text-lg font-bold text-amber-600 mt-0.5 block">{kioskStats.dueCount}</span>
-              <span className="text-[10px] text-muted-foreground">{t("admin.maintenance.schedules.kpi.kioskDueHint")}</span>
-            </div>
-            <div className="p-2.5 rounded-lg bg-background border border-border/60">
-              <span className="text-muted-foreground block font-medium flex items-center gap-1">
-                <AlertTriangle className="w-3.5 h-3.5 text-rose-600" /> {t("admin.maintenance.schedules.kpi.overdue")}
-              </span>
-              <span className="text-lg font-bold text-rose-600 mt-0.5 block">{kioskStats.overdueCount}</span>
-              <span className="text-[10px] text-muted-foreground">{t("admin.maintenance.schedules.kpi.kioskOverdueHint")}</span>
-            </div>
-            <div className="p-2.5 rounded-lg bg-background border border-border/60">
-              <span className="text-muted-foreground block font-medium flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> {t("admin.maintenance.schedules.kpi.onTimeRate")}
-              </span>
-              <span className="text-lg font-bold text-emerald-600 mt-0.5 block">{kioskStats.complianceRate}%</span>
-              <span className="text-[10px] text-muted-foreground">{t("admin.maintenance.schedules.kpi.kioskOnTimeHint")}</span>
-            </div>
-          </div>
-        )}
+      <CardContent className="space-y-4 pt-4">
+        {/* THANH THỐNG KÊ THEO TRẠNG THÁI VÒNG ĐỜI (CẢ KIOSK VÀ DRONE) */}
+        <div
+          className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"
+          data-tour={subTab === "kiosk" ? "maintenance-sched-kpis" : "maintenance-sched-drone-kpis"}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setFilterStatus("ALL");
+              setPage(0);
+            }}
+            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              filterStatus === "ALL"
+                ? "bg-primary/5 border-primary/50 ring-1 ring-primary/30"
+                : "bg-card border-border/70 hover:border-border"
+            }`}
+          >
+            <span className="text-muted-foreground font-medium block">Tất cả kế hoạch</span>
+            <span className="text-lg font-bold text-foreground mt-0.5 block">{totalFilteredAll}</span>
+          </button>
 
-        {/* SUBTAB 1: PHẦN KIOSK - FORM TẠO LỊCH MỞ RỘNG */}
-        {subTab === "kiosk" && (
-          <div className="p-3.5 rounded-xl bg-orange-50/40 border border-orange-200/70 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-orange-950 flex items-center gap-1.5">
-                <Plus className="w-4 h-4 text-orange-600" /> {t("admin.maintenance.schedules.form.kioskTitle")}
-              </span>
-              <span className="text-[11px] text-orange-800">{t("admin.maintenance.schedules.form.recommendedInterval")}</span>
-            </div>
+          <button
+            type="button"
+            onClick={() => {
+              setFilterStatus("ONGOING");
+              setPage(0);
+            }}
+            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              filterStatus === "ONGOING"
+                ? "bg-amber-50 border-amber-400 ring-1 ring-amber-300"
+                : "bg-card border-border/70 hover:border-amber-300"
+            }`}
+          >
+            <span className="text-amber-800 font-medium flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5 text-amber-600" /> Đang diễn ra
+            </span>
+            <span className="text-lg font-bold text-amber-700 mt-0.5 block">{ongoingCount}</span>
+          </button>
 
-            {/* Preview thông tin địa chỉ Kiosk khi được chọn */}
-            {lockerId && (
-              (() => {
-                const targetLocker = lockerMap.get(Number(lockerId));
-                return (
-                  <div className="p-2.5 rounded-lg bg-emerald-50/90 border border-emerald-200 text-xs flex items-center justify-between gap-2 text-emerald-950 flex-wrap">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span className="font-semibold">{t("admin.maintenance.schedules.form.selectedAddress")}</span>
-                      <span className="text-emerald-900 font-medium">
-                        {targetLocker?.address || noAddress}
-                      </span>
-                      {targetLocker?.storeName && (
-                        <Badge variant="outline" className="text-[10px] bg-white text-emerald-800 border-emerald-300">
-                          🏢 {targetLocker.storeName}
-                        </Badge>
-                      )}
-                    </div>
-                    <span className="text-[11px] text-emerald-700 italic">
-                      {t("admin.maintenance.schedules.form.addressAttachNote")}
-                    </span>
-                  </div>
-                );
-              })()
-            )}
+          <button
+            type="button"
+            onClick={() => {
+              setFilterStatus("UPCOMING");
+              setPage(0);
+            }}
+            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              filterStatus === "UPCOMING"
+                ? "bg-blue-50 border-blue-400 ring-1 ring-blue-300"
+                : "bg-card border-border/70 hover:border-blue-300"
+            }`}
+          >
+            <span className="text-blue-800 font-medium flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-blue-600" /> Sắp diễn ra
+            </span>
+            <span className="text-lg font-bold text-blue-700 mt-0.5 block">{upcomingCount}</span>
+          </button>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-tour="maintenance-sched-form">
-              {/* Chọn Kiosk */}
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] text-muted-foreground font-semibold">
-                  {t("admin.maintenance.schedules.form.kioskDevice")} <span className="text-rose-500">*</span>
-                </label>
-                <select
-                  className="h-9 rounded-md border px-2 text-xs bg-background border-border/80 font-medium"
-                  value={lockerId}
-                  onChange={(e) => setLockerId(e.target.value ? Number(e.target.value) : "")}
-                >
-                  <option value="">{t("admin.maintenance.schedules.form.selectKiosk")}</option>
-                  {(allLockers.length > 0 ? allLockers : lockers).map((l: any) => {
-                    const id = l.id ?? l.lockerId;
-                    const addr = l.address || "";
-                    return (
-                      <option key={id} value={id}>
-                        {l.name} ({l.code}){addr ? ` — 📍 ${addr}` : ""}
-                      </option>
-                    );
-                  })}
-                </select>
-                {lockerId && lockerMap.get(Number(lockerId)) && (
-                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-teal-50 border border-teal-200 text-xs text-teal-900 mt-0.5">
-                    <MapPin className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                    <span>
-                      <strong>{t("admin.maintenance.schedules.labels.baseLocation")}</strong>{" "}
-                      {lockerMap.get(Number(lockerId))?.address || noAddress}
-                      {lockerMap.get(Number(lockerId))?.storeName ? ` · ${lockerMap.get(Number(lockerId))?.storeName}` : ""}
-                    </span>
-                  </div>
-                )}
-              </div>
+          <button
+            type="button"
+            onClick={() => {
+              setFilterStatus("ENDED");
+              setPage(0);
+            }}
+            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              filterStatus === "ENDED"
+                ? "bg-slate-100 border-slate-400 ring-1 ring-slate-300"
+                : "bg-card border-border/70 hover:border-slate-300"
+            }`}
+          >
+            <span className="text-slate-700 font-medium flex items-center gap-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-slate-500" /> Đã kết thúc
+            </span>
+            <span className="text-lg font-bold text-slate-700 mt-0.5 block">{endedCount}</span>
+          </button>
+        </div>
 
-              {/* Tên Kế hoạch */}
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] text-muted-foreground font-semibold">
-                  {t("admin.maintenance.schedules.form.planName")} <span className="text-rose-500">*</span>
-                </label>
-                <Input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder={t("admin.maintenance.schedules.form.kioskPlanPlaceholder")}
-                  className="h-9 text-xs"
-                />
-              </div>
-
-              {/* KTV Phụ Trách */}
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] text-muted-foreground font-semibold">
-                  {t("admin.maintenance.schedules.form.technician")}
-                </label>
-                <select
-                  className="h-9 rounded-md border px-2 text-xs bg-background border-border/80"
-                  value={assignedTechnicianId}
-                  onChange={(e) => setAssignedTechnicianId(e.target.value ? Number(e.target.value) : "")}
-                >
-                  <option value="">{t("admin.maintenance.schedules.form.unassignedWaiting")}</option>
-                  {technicians.map((tech) => (
-                    <option key={tech.id} value={tech.id}>
-                      {tech.fullName} ({t("admin.maintenance.schedules.labels.techNumber", { id: tech.id })})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Chu kỳ ngày */}
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] text-muted-foreground font-semibold">
-                  {t("admin.maintenance.schedules.form.intervalDays")} <span className="text-rose-500">*</span>
-                </label>
-                <Input
-                  type="number"
-                  min={1}
-                  max={365}
-                  value={intervalDays}
-                  onChange={(e) => setIntervalDays(Number(e.target.value) || 1)}
-                  className="h-9 text-xs"
-                />
-              </div>
-
-              {/* Mức độ ưu tiên */}
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] text-muted-foreground font-semibold">{t("admin.maintenance.schedules.form.priority")}</label>
-                <select
-                  className="h-9 rounded-md border px-2 text-xs bg-background border-border/80"
-                  value={priority}
-                  onChange={(e) => setPriority(e.target.value as any)}
-                >
-                  <option value="NORMAL">{t("admin.maintenance.schedules.form.priorityNormalStation")}</option>
-                  <option value="HIGH">{t("admin.maintenance.schedules.form.priorityHighStation")}</option>
-                  <option value="URGENT">{t("admin.maintenance.schedules.form.priorityUrgentStation")}</option>
-                </select>
-              </div>
-
-              {/* Vị trí đặt tủ cụ thể (Floor / Zone / Spot) */}
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] text-muted-foreground font-semibold flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-emerald-600" />
-                  {t("admin.maintenance.schedules.form.locationInBuilding")}
-                </label>
-                <Input
-                  value={locationNote}
-                  onChange={(e) => setLocationNote(e.target.value)}
-                  placeholder={t("admin.maintenance.schedules.form.locationPlaceholder")}
-                  className="h-9 text-xs"
-                />
-              </div>
-
-              {/* Ngày bắt đầu kiểm tra đầu tiên */}
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] text-muted-foreground font-semibold flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-blue-600" />
-                  {t("admin.maintenance.schedules.form.firstDueDate")}
-                </label>
-                <Input
-                  type="date"
-                  value={firstDueDate}
-                  onChange={(e) => setFirstDueDate(e.target.value)}
-                  className="h-9 text-xs"
-                />
-              </div>
-
-              {/* Giờ bắt đầu cụ thể */}
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] text-muted-foreground font-semibold flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-blue-600" />
-                  {t("admin.maintenance.schedules.form.firstDueTime")}
-                </label>
-                <Input
-                  type="time"
-                  value={firstDueTime}
-                  onChange={(e) => setFirstDueTime(e.target.value)}
-                  className="h-9 text-xs"
-                />
-              </div>
-
-              {/* Khung giờ / Ca kiểm tra khuyến nghị */}
-              <div className="flex flex-col gap-1">
-                <label className="text-[11px] text-muted-foreground font-semibold flex items-center gap-1">
-                  <Hourglass className="w-3 h-3 text-amber-600" />
-                  {t("admin.maintenance.schedules.form.timeSlot")}
-                </label>
-                <select
-                  className="h-9 rounded-md border px-2 text-xs bg-background border-border/80"
-                  value={scheduledTimeSlot}
-                  onChange={(e) => setScheduledTimeSlot(e.target.value)}
-                >
-                  <option value="08:00 - 11:30">{t("admin.maintenance.schedules.timeSlot.morningOffPeak")}</option>
-                  <option value="13:30 - 17:00">{t("admin.maintenance.schedules.timeSlot.afternoon")}</option>
-                  <option value="18:00 - 21:00">{t("admin.maintenance.schedules.timeSlot.evening")}</option>
-                  <option value="08:00 - 17:00">{t("admin.maintenance.schedules.timeSlot.office")}</option>
-                  <option value="Khung giờ linh hoạt">{t("admin.maintenance.schedules.timeSlot.flexible")}</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Checklist: mỗi dòng một mục, KTV chấm Đạt / Không đạt / Không áp dụng từng mục */}
-            <div className="space-y-1.5 pt-1" data-tour="maintenance-sched-checklist">
-              <label className="text-[11px] text-muted-foreground font-semibold flex items-center gap-1">
-                <CheckSquare className="w-3.5 h-3.5 text-orange-600" />
-                {t("admin.maintenance.schedules.form.checklistLabel", { count: checklistLines.length })}
-              </label>
-              <Textarea
-                rows={Math.min(8, Math.max(3, checklistLines.length + 1))}
-                value={checklistText}
-                onChange={(e) => setChecklistText(e.target.value)}
-                placeholder={t("admin.maintenance.schedules.form.checklistPlaceholder")}
-                className="text-xs bg-background"
-              />
-              <p className="text-[10px] text-muted-foreground">{t("admin.maintenance.schedules.form.quickToggle")}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {defaultChecklist(t, "kiosk").map((item) => {
-                  const isChecked = checklistLines.includes(item);
-                  return (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => toggleChecklist(item)}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
-                        isChecked
-                          ? "bg-orange-100 text-orange-900 border-orange-300 font-semibold"
-                          : "bg-background text-muted-foreground border-border/80 hover:border-orange-300"
-                      }`}
-                    >
-                      {isChecked ? "✓ " : "+ "}
-                      {item}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Hướng dẫn chi tiết SOP */}
-            <div className="flex flex-col gap-1">
-              <label className="text-[11px] text-muted-foreground font-semibold">
-                {t("admin.maintenance.schedules.form.sopLabel")}
-              </label>
+        {/* BỘ LỌC TÌM KIẾM, KTV VÀ TRẠNG THÁI (ÁP DỤNG CHO CẢ KIOSK VÀ DRONE) */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-2.5 p-2.5 rounded-xl bg-muted/30 border border-border/70"
+          data-tour="maintenance-sched-filters"
+        >
+          <div className="flex items-center gap-2 flex-1 min-w-60">
+            <div className="relative flex-1">
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder={t("admin.maintenance.schedules.form.sopPlaceholder")}
-                className="h-9 text-xs"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={
+                  subTab === "kiosk"
+                    ? "Tìm theo tên kế hoạch, mã tủ, địa chỉ, KTV..."
+                    : "Tìm theo tên kế hoạch, mã Drone, trạm đáp, KTV..."
+                }
+                className="h-8 pl-8 text-xs bg-background"
               />
             </div>
+            {searchQuery && (
+              <Button variant="ghost" size="sm" onClick={() => setSearchQuery("")} className="h-8 text-xs px-2">
+                Xoá
+              </Button>
+            )}
+          </div>
 
-            <div className="flex justify-end pt-1">
-              <Button
-                onClick={create}
-                disabled={creating}
-                data-tour="maintenance-sched-create"
-                className="h-9 text-xs bg-orange-600 hover:bg-orange-700 text-white gap-1.5"
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-1.5 text-xs">
+              <Filter className="w-3.5 h-3.5 text-muted-foreground" />
+              <select
+                value={filterTechnician}
+                onChange={(e) => {
+                  setFilterTechnician(e.target.value === "ALL" ? "ALL" : Number(e.target.value));
+                  setPage(0);
+                }}
+                className="h-8 rounded-md border px-2 text-xs bg-background border-border/80"
               >
-                <Plus className="w-4 h-4" /> {creating ? t("admin.maintenance.schedules.form.creating") : t("admin.maintenance.schedules.form.createKiosk")}
-              </Button>
+                <option value="ALL">Tất cả KTV phụ trách</option>
+                {(subTab === "kiosk" ? technicians : droneTechnicians).map((tech: any) => (
+                  <option key={tech.id} value={tech.id}>
+                    {tech.fullName || tech.name || `KTV #${tech.id}`}
+                  </option>
+                ))}
+              </select>
             </div>
+
+            <select
+              value={filterStatus}
+              onChange={(e) => {
+                setFilterStatus(e.target.value as LifecycleFilter);
+                setPage(0);
+              }}
+              className="h-8 rounded-md border px-2 text-xs bg-background border-border/80 font-medium"
+            >
+              <option value="ALL">Tất cả trạng thái ({totalFilteredAll})</option>
+              <option value="ONGOING">Đang diễn ra ({ongoingCount})</option>
+              <option value="UPCOMING">Sắp diễn ra ({upcomingCount})</option>
+              <option value="ENDED">Đã kết thúc ({endedCount})</option>
+            </select>
           </div>
-        )}
+        </div>
 
-        {/* SUBTAB 2: PHẦN DRONE */}
-        {subTab === "drone" && (
-          <div className="space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-blue-50/40 border border-blue-200/80 text-xs" data-tour="maintenance-sched-drone-kpis">
-              <div className="p-2.5 rounded-lg bg-background border border-blue-200/80">
-                <span className="text-blue-900/70 block font-medium">{t("admin.maintenance.schedules.kpi.droneTotal")}</span>
-                <span className="text-lg font-bold text-blue-950 mt-0.5 block">{droneStats.total}</span>
-                <span className="text-[10px] text-muted-foreground">{t("admin.maintenance.schedules.kpi.droneTotalHint")}</span>
-              </div>
-              <div className="p-2.5 rounded-lg bg-background border border-blue-200/80">
-                <span className="text-blue-900/70 block font-medium flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5 text-blue-600" /> {t("admin.maintenance.schedules.kpi.dueToday")}
-                </span>
-                <span className="text-lg font-bold text-blue-600 mt-0.5 block">{droneStats.dueCount}</span>
-                <span className="text-[10px] text-muted-foreground">{t("admin.maintenance.schedules.kpi.droneDueHint")}</span>
-              </div>
-              <div className="p-2.5 rounded-lg bg-background border border-blue-200/80">
-                <span className="text-blue-900/70 block font-medium flex items-center gap-1">
-                  <AlertTriangle className="w-3.5 h-3.5 text-rose-600" /> {t("admin.maintenance.schedules.kpi.overdue")}
-                </span>
-                <span className="text-lg font-bold text-rose-600 mt-0.5 block">{droneStats.overdueCount}</span>
-                <span className="text-[10px] text-muted-foreground">{t("admin.maintenance.schedules.kpi.droneOverdueHint")}</span>
-              </div>
-              <div className="p-2.5 rounded-lg bg-background border border-blue-200/80">
-                <span className="text-blue-900/70 block font-medium flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> {t("admin.maintenance.schedules.kpi.onTimeRate")}
-                </span>
-                <span className="text-lg font-bold text-emerald-600 mt-0.5 block">{droneStats.complianceRate}%</span>
-                <span className="text-[10px] text-muted-foreground">{t("admin.maintenance.schedules.kpi.droneOnTimeHint")}</span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-end gap-2 p-3 rounded-lg bg-blue-50/40 border border-blue-200/80" data-tour="maintenance-sched-drone-form">
-              <div className="w-full flex items-center justify-between gap-3 pb-1 border-b border-blue-200/80">
-                <span className="text-xs font-bold text-blue-950 flex items-center gap-1.5">
-                  <Plane className="w-4 h-4 text-blue-600" /> {t("admin.maintenance.schedules.form.droneTitle")}
-                </span>
-                <span className="text-[11px] text-blue-800">{t("admin.maintenance.schedules.form.recommendedInterval")}</span>
-              </div>
-              <div className="w-full p-2 rounded-md bg-amber-50 border border-amber-300 text-[11px] text-amber-900 flex items-start gap-1.5 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-200">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-600" />
-                <span>
-                  <Trans i18nKey="admin.maintenance.schedules.form.droneWarning" components={{ b: <strong /> }} />
-                </span>
-              </div>
-              <div className="flex flex-col gap-1 w-36">
-                <label className="text-xs text-blue-950 font-medium">{t("admin.maintenance.schedules.form.droneDevice")} <span className="text-rose-500">*</span></label>
-                <select
-                  className="h-9 rounded-md border px-2 text-xs bg-background border-border/80"
-                  value={selectedDroneId}
-                  onChange={(e) => setSelectedDroneId(e.target.value)}
-                >
-                  <option value="">{t("admin.maintenance.schedules.form.selectDrone")}</option>
-                  {drones.map((d) => (
-                    <option key={d.id} value={String(d.id)}>
-                      {d.code} ({getDroneStatusLabel(d.status)}) - 📍 {d.lockerName ?? t("admin.maintenance.schedules.labels.lockerNumber", { id: d.lockerId ?? t("admin.maintenance.schedules.form.notAssigned") })}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex flex-col gap-1 flex-1 min-w-48">
-                <label className="text-xs text-blue-950 font-medium">{t("admin.maintenance.schedules.form.planName")} <span className="text-rose-500">*</span></label>
-                <Input
-                  value={droneTitle}
-                  onChange={(e) => setDroneTitle(e.target.value)}
-                  placeholder={t("admin.maintenance.schedules.form.dronePlanPlaceholder")}
-                  className="h-9 text-xs"
-                />
-              </div>
-              <div className="flex flex-col gap-1 w-36">
-                <label className="text-xs text-blue-950 font-medium">{t("admin.maintenance.schedules.form.intervalDays")} <span className="text-rose-500">*</span></label>
-                <Input
-                  type="number"
-                  min={1}
-                  max={180}
-                  value={droneIntervalDays}
-                  onChange={(e) => setDroneIntervalDays(Number(e.target.value) || 1)}
-                  className="h-9 text-xs"
-                />
-              </div>
-              <div className="flex flex-col gap-1 min-w-44">
-                <label className="text-xs text-blue-950 font-medium">{t("admin.maintenance.schedules.form.technician")}</label>
-                <select
-                  className="h-9 rounded-md border px-2 text-xs bg-background border-border/80"
-                  value={droneAssignedTechnicianId}
-                  onChange={(e) => setDroneAssignedTechnicianId(e.target.value ? Number(e.target.value) : "")}
-                >
-                  <option value="">{t("common.unassigned")}</option>
-                  {droneTechnicians.map((tech: any) => (
-                    <option key={tech.id} value={tech.id}>{tech.fullName || tech.name || t("admin.maintenance.schedules.labels.droneTechNumber", { id: tech.id })}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex flex-col gap-1 w-36">
-                <label className="text-xs text-muted-foreground font-medium">{t("admin.maintenance.schedules.form.priority")}</label>
-                <select
-                  className="h-9 rounded-md border px-2 text-xs bg-background border-border/80"
-                  value={dronePriority}
-                  onChange={(e) => setDronePriority(e.target.value as "NORMAL" | "HIGH" | "URGENT")}
-                >
-                  <option value="NORMAL">{t("admin.maintenance.schedules.priority.normal")}</option>
-                  <option value="HIGH">{t("admin.maintenance.schedules.priority.high")}</option>
-                  <option value="URGENT">{t("admin.maintenance.schedules.priority.urgent")}</option>
-                </select>
-              </div>
-              <div className="flex flex-col gap-1 w-36">
-                <label className="text-xs text-muted-foreground font-medium flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-blue-600" /> {t("admin.maintenance.schedules.form.firstDueDate")}
-                </label>
-                <Input
-                  type="date"
-                  value={droneFirstDueDate}
-                  onChange={(e) => setDroneFirstDueDate(e.target.value)}
-                  className="h-9 text-xs"
-                />
-              </div>
-              <div className="flex flex-col gap-1 w-32">
-                <label className="text-xs text-muted-foreground font-medium flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-blue-600" /> {t("admin.maintenance.schedules.form.startTime")}
-                </label>
-                <Input
-                  type="time"
-                  value={droneFirstDueTime}
-                  onChange={(e) => setDroneFirstDueTime(e.target.value)}
-                  className="h-9 text-xs"
-                />
-              </div>
-              <div className="flex flex-col gap-1 flex-1 min-w-52">
-                <label className="text-xs text-muted-foreground font-medium flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-blue-600" /> {t("admin.maintenance.schedules.form.droneLocation")}
-                </label>
-                <Input
-                  value={droneLocationNote}
-                  onChange={(e) => setDroneLocationNote(e.target.value)}
-                  placeholder={t("admin.maintenance.schedules.form.droneLocationPlaceholder")}
-                  className="h-9 text-xs"
-                />
-              </div>
-              <div className="flex flex-col gap-1 w-44">
-                <label className="text-xs text-muted-foreground font-medium">{t("admin.maintenance.schedules.form.droneTimeSlot")}</label>
-                <select
-                  className="h-9 rounded-md border px-2 text-xs bg-background border-border/80"
-                  value={droneScheduledTimeSlot}
-                  onChange={(e) => setDroneScheduledTimeSlot(e.target.value)}
-                >
-                  <option value="08:00 - 11:30">{t("admin.maintenance.schedules.timeSlot.morning")}</option>
-                  <option value="13:30 - 17:00">{t("admin.maintenance.schedules.timeSlot.afternoon")}</option>
-                  <option value="18:00 - 21:00">{t("admin.maintenance.schedules.timeSlot.evening")}</option>
-                  <option value="08:00 - 17:00">{t("admin.maintenance.schedules.timeSlot.office")}</option>
-                  <option value="Khung giờ linh hoạt">{t("admin.maintenance.schedules.timeSlot.flexible")}</option>
-                </select>
-              </div>
-              <div className="w-full flex flex-col gap-1">
-                <label className="text-xs text-muted-foreground font-medium flex items-center gap-1">
-                  <CheckSquare className="w-3.5 h-3.5 text-blue-600" />
-                  {t("admin.maintenance.schedules.form.droneChecklist", { count: droneChecklistLines.length })}
-                </label>
-                <textarea
-                  rows={5}
-                  value={droneChecklistText}
-                  onChange={(e) => setDroneChecklistText(e.target.value)}
-                  className="w-full rounded-md border px-2.5 py-2 text-xs bg-background border-border/80 resize-y"
-                  placeholder={t("admin.maintenance.schedules.form.droneChecklistPlaceholder")}
-                />
-                <p className="text-[10px] text-muted-foreground">{t("admin.maintenance.schedules.form.quickToggle")}</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {defaultChecklist(t, "drone").map((item) => {
-                    const isChecked = droneChecklistLines.includes(item);
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => toggleDroneChecklist(item)}
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
-                          isChecked
-                            ? "bg-blue-100 text-blue-800 border-blue-300"
-                            : "bg-background text-muted-foreground border-border/80 hover:bg-blue-50 hover:text-blue-700"
-                        }`}
-                      >
-                        {isChecked ? "✓ " : "+ "}{item}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="w-full flex flex-col gap-1">
-                <label className="text-xs text-muted-foreground font-medium">
-                  {t("admin.maintenance.schedules.form.droneSop")}
-                </label>
-                <Input
-                  value={droneDescription}
-                  onChange={(e) => setDroneDescription(e.target.value)}
-                  placeholder={t("admin.maintenance.schedules.form.droneSopPlaceholder")}
-                  className="h-9 text-xs"
-                />
-              </div>
-              <Button onClick={create} disabled={creating} data-tour="maintenance-sched-drone-create" className="ml-auto h-9 text-xs bg-blue-600 hover:bg-blue-700 text-white gap-1.5">
-                <Plus className="w-4 h-4" /> {creating ? t("admin.maintenance.schedules.form.creating") : t("admin.maintenance.schedules.form.createDrone")}
-              </Button>
-            </div>
-          </div>
-        )}
-
-        {/* BỘ LỌC VÀ TÌM KIẾM CHO PHẦN KIOSK */}
-        {subTab === "kiosk" && (
-          <div className="flex flex-wrap items-center justify-between gap-2.5 p-2 rounded-lg bg-muted/20 border border-border/60" data-tour="maintenance-sched-filters">
-            <div className="flex items-center gap-2 flex-1 min-w-64">
-              <div className="relative flex-1">
-                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t("admin.maintenance.schedules.filter.searchPlaceholder")}
-                  className="h-8 pl-8 text-xs bg-background"
-                />
-              </div>
-              {searchQuery && (
-                <Button variant="ghost" size="sm" onClick={() => setSearchQuery("")} className="h-8 text-xs px-2">
-                  {t("admin.maintenance.schedules.filter.clear")}
-                </Button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              {/* Lọc theo KTV */}
-              <div className="flex items-center gap-1 text-xs">
-                <Filter className="w-3.5 h-3.5 text-muted-foreground" />
-                <select
-                  value={filterTechnician}
-                  onChange={(e) => setFilterTechnician(e.target.value === "ALL" ? "ALL" : Number(e.target.value))}
-                  className="h-8 rounded-md border px-2 text-xs bg-background border-border/80"
-                >
-                  <option value="ALL">{t("admin.maintenance.schedules.filter.allTechnicians")}</option>
-                  {technicians.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.fullName}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Lọc theo Trạng thái */}
-              <div className="flex items-center gap-1 text-xs">
-                <select
-                  value={filterStatus}
-                  onChange={(e) => setFilterStatus(e.target.value as any)}
-                  className="h-8 rounded-md border px-2 text-xs bg-background border-border/80"
-                >
-                  <option value="ALL">{t("admin.maintenance.schedules.filter.allStatuses")}</option>
-                  <option value="OVERDUE">{t("admin.maintenance.schedules.filter.overdue")}</option>
-                  <option value="DUE">{t("admin.maintenance.schedules.filter.due")}</option>
-                  <option value="UPCOMING">{t("admin.maintenance.schedules.filter.upcoming")}</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* DANH SÁCH CÁC KẾ HOẠCH BẢO TRÌ */}
+        {/* DANH SÁCH CÁC KẾ HOẠCH BẢO TRÌ (CARD RÕ RÀNG, PHÂN CHIA SẮC NÉT) */}
         {isLoading ? (
-          <AppLoading size={80} message={t("admin.maintenance.schedules.list.loading")} className="py-6" />
+          <AppLoading size={80} message={t("admin.maintenance.schedules.list.loading")} className="py-8" />
         ) : activeSchedules.length === 0 ? (
-          <div className="py-8 text-center space-y-1.5">
-            <CalendarClock className="w-8 h-8 text-muted-foreground/40 mx-auto" />
-            <p className="text-sm font-medium text-foreground">
+          <div className="py-10 text-center space-y-1.5 rounded-xl border border-dashed border-border/80 bg-muted/10">
+            <CalendarClock className="w-9 h-9 text-muted-foreground/40 mx-auto" />
+            <p className="text-sm font-semibold text-foreground">
               {subTab === "kiosk"
-                ? t("admin.maintenance.schedules.list.emptyKiosk")
-                : t("admin.maintenance.schedules.list.emptyDrone")}
+                ? "Không có kế hoạch kiểm tra Kiosk nào phù hợp"
+                : "Không có kế hoạch kiểm tra Drone nào phù hợp"}
             </p>
             <p className="text-xs text-muted-foreground">
-              {t("admin.maintenance.schedules.list.emptyHint")}
+              Thử thay đổi bộ lọc trạng thái hoặc nhấn "Thiết lập kế hoạch mới" để tạo lịch.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-border/60">
+          <div className={`space-y-3 transition-opacity ${isFetching ? "opacity-70" : "opacity-100"}`}>
             {activeSchedules.map((s, index) => {
-              const remInfo = getRemainingDaysInfo(s.nextDueAt);
+              const remInfo = getRemainingDaysInfo(s);
+              const isDrone = isDroneSchedule(s);
+              const locked = isScheduleLocked(s);
+              const canAdminRecord = Boolean(s.awaitingAdminReview);
+              const pendingClosed = isReportClosed(s.pendingReportStatus);
+
               return (
                 <div
                   key={s.id}
-                  className="py-3 flex items-center justify-between gap-3 flex-wrap hover:bg-muted/20 px-2 rounded-lg transition-colors"
+                  data-tour={index === 0 ? "maintenance-sched-first" : undefined}
+                  className="rounded-xl border border-border/90 bg-card shadow-2xs hover:border-primary/40 transition-all overflow-hidden"
                 >
-                  <div className="flex-1 min-w-[280px]" data-tour={index === 0 ? "maintenance-sched-first" : undefined}>
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <p
-                        className="font-semibold text-sm text-foreground hover:text-primary cursor-pointer transition-colors"
+                  {/* HÀNG TRÊN: TIÊU ĐỀ & BADGE TRẠNG THÁI */}
+                  <div className="px-4 py-3 flex items-start justify-between gap-3 flex-wrap bg-muted/20 border-b border-border/70">
+                    <div className="space-y-1.5 min-w-[260px] flex-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedSchedule(s)}
+                          className="font-bold text-sm text-foreground hover:text-primary cursor-pointer text-left transition-colors"
+                        >
+                          {s.title}
+                        </button>
+                        {getLifecycleBadge(s.lifecycleStatus)}
+                        {s.priority && getPriorityBadge(s.priority)}
+                        {remInfo && (
+                          <Badge
+                            variant="outline"
+                            className={`text-[11px] font-semibold flex items-center gap-1 ${
+                              remInfo.isOverdue
+                                ? "bg-rose-50 text-rose-700 border-rose-200"
+                                : "bg-sky-50 text-sky-700 border-sky-200"
+                            }`}
+                          >
+                            <Hourglass className="w-3 h-3" />
+                            {remInfo.text}
+                          </Badge>
+                        )}
+                        {canAdminRecord && (
+                          <Badge
+                            variant="outline"
+                            className="bg-emerald-50 text-emerald-800 border-emerald-300 text-[11px] font-semibold flex items-center gap-1"
+                          >
+                            <ClipboardCheck className="w-3 h-3" />
+                            KTV đã kiểm tra · Chờ QTV ghi nhận
+                          </Badge>
+                        )}
+                        {s.lastResult && (
+                          <Badge
+                            variant="outline"
+                            className={`text-[10px] font-semibold ${INSPECTION_STATUS_META[s.lastResult]?.cls ?? ""}`}
+                          >
+                            Kết quả gần nhất: {INSPECTION_STATUS_META[s.lastResult]?.label ?? s.lastResult}
+                          </Badge>
+                        )}
+                        {s.pendingReportId != null && (
+                          <Link
+                            to={`/admin/maintenance?reportId=${s.pendingReportId}`}
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-semibold transition-colors ${
+                              pendingClosed
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                                : "bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100"
+                            }`}
+                          >
+                            <FileWarning className="w-3 h-3" />
+                            {pendingClosed
+                              ? `Phiếu sự cố RPT-${s.pendingReportId} (Đã xử lý)`
+                              : `Phiếu sự cố RPT-${s.pendingReportId}`}
+                            <ExternalLink className="w-2.5 h-2.5" />
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* NHÓM HÀNH ĐỘNG */}
+                    <div
+                      className="flex items-center gap-1.5 flex-wrap"
+                      data-tour={index === 0 ? "maintenance-sched-first-actions" : undefined}
+                    >
+                      {canAdminRecord && (
+                        <Button
+                          size="sm"
+                          className="bg-emerald-600 hover:bg-emerald-700 text-white h-8 text-xs gap-1 cursor-pointer font-semibold shadow-2xs"
+                          onClick={() => openInspectionModal(s)}
+                          data-tour={index === 0 ? "maintenance-sched-first-inspect" : undefined}
+                        >
+                          <Check className="w-3.5 h-3.5" /> Ghi nhận kiểm tra
+                        </Button>
+                      )}
+
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-border text-foreground hover:bg-muted/80 h-8 text-xs gap-1 cursor-pointer"
                         onClick={() => setSelectedSchedule(s)}
+                        data-tour={index === 0 ? "maintenance-sched-first-detail" : undefined}
                       >
-                        {s.title}
-                      </p>
+                        <Info className="w-3.5 h-3.5 text-blue-600" /> Chi tiết & Lịch sử
+                      </Button>
 
-                      {s.priority && getPriorityBadge(s.priority)}
-
-                      {s.due && (
-                        <Badge className="bg-rose-50 text-rose-700 border-rose-200 text-xs font-semibold" variant="outline">
-                          {t("admin.maintenance.schedules.list.dueBadge")}
-                        </Badge>
-                      )}
-                      {remInfo && (
-                        <Badge
-                          className={`text-[11px] font-semibold flex items-center gap-1 ${
-                            remInfo.isOverdue
-                              ? "bg-rose-50 text-rose-700 border-rose-200 font-bold"
-                              : "bg-blue-50 text-blue-700 border-blue-200"
-                          }`}
-                          variant="outline"
-                        >
-                          <Hourglass className="w-3 h-3" />
-                          <span>{remInfo.text}</span>
-                        </Badge>
-                      )}
-                      {isDroneSchedule(s) ? (
-                        <Badge className="bg-blue-50 text-blue-700 border-blue-200 text-[10px] font-medium" variant="outline">
-                          {t("admin.maintenance.schedules.labels.droneFleet")}
-                        </Badge>
-                      ) : (
-                        <Badge className="bg-orange-50 text-orange-700 border-orange-200 text-[10px] font-medium" variant="outline">
-                          {t("admin.maintenance.schedules.labels.kioskStation")}
-                        </Badge>
-                      )}
-                      {s.lastResult && (
-                        <Badge variant="outline" className={`text-[10px] font-semibold ${INSPECTION_STATUS_META[s.lastResult]?.cls ?? ""}`}>
-                          {t("admin.maintenance.schedules.list.lastResult", { result: INSPECTION_STATUS_META[s.lastResult]?.label ?? s.lastResult })}
-                        </Badge>
-                      )}
-                      {s.pendingReportId != null && (
-                        <Badge
-                          variant="outline"
-                          className="text-[10px] font-semibold bg-rose-50 text-rose-700 border-rose-200"
-                          title={t("admin.maintenance.schedules.list.pendingReportTooltip")}
-                        >
-                          {t("admin.maintenance.schedules.list.pendingReport", { id: s.pendingReportId })}
-                        </Badge>
-                      )}
-                    </div>
-
-                    {/* HÀNG 2: THÔNG TIN THIẾT BỊ, ĐỊA ĐIỂM CƠ SỞ & VỊ TRÍ ĐẶT TRẠM */}
-                    <div className="flex items-center gap-2 text-xs mt-1.5 flex-wrap">
-                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">
-                        <Boxes className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        {isDroneSchedule(s)
-                          ? (s.droneCode ? `Drone ${s.droneCode}` : t("admin.maintenance.schedules.labels.droneDevice"))
-                          : `${s.lockerName ?? `Kiosk #${s.lockerId}`}${s.lockerCode ? ` (${s.lockerCode})` : ""}`}
-                      </span>
-
-                      {isDroneSchedule(s) && (s.lockerName || s.lockerCode || s.address) && (
-                        <span
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-900 bg-indigo-50 px-2.5 py-1 rounded border border-indigo-300"
-                          title={t("admin.maintenance.schedules.list.landingPadTooltip")}
-                        >
-                          <MapPin className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                          <span className="text-indigo-700">{t("admin.maintenance.schedules.list.landingPad")}</span>
-                          <strong>
-                            {s.lockerName ?? t("admin.maintenance.schedules.labels.lockerNumber", { id: s.lockerId })}
-                            {s.lockerCode ? ` (${s.lockerCode})` : ""}
-                          </strong>
-                        </span>
-                      )}
-
-                      {/* Địa điểm cơ sở: lấy từ địa chỉ tủ; chưa có thì ghi rõ */}
-                      {(!isDroneSchedule(s) || Boolean(s.address)) && (
-                        <span
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-900 bg-teal-50 px-2.5 py-1 rounded border border-teal-300 shadow-sm"
-                          title={t("admin.maintenance.schedules.list.baseLocationTooltip", { address: s.address || noAddress })}
-                        >
-                          <MapPin className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                          <span className="text-teal-700 font-medium">{t("admin.maintenance.schedules.list.location")}</span>
-                          <strong className={s.address ? "" : "italic font-medium text-muted-foreground"}>{s.address || noAddress}</strong>
-                        </span>
-                      )}
-
-                      {s.storeName && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-                          <Building2 className="w-3 h-3 text-slate-600 shrink-0" />
-                          {s.storeName}
-                        </span>
-                      )}
-
-                      {s.locationNote && (
-                        <span className="text-xs font-medium text-indigo-900 bg-indigo-50 px-2.5 py-1 rounded border border-indigo-200 flex items-center gap-1.5" title={s.locationNote}>
-                          <Navigation className="w-3 h-3 text-indigo-600 shrink-0" />
-                          <span className="text-indigo-700">{t("admin.maintenance.schedules.list.position")}</span>
-                          <strong>{s.locationNote}</strong>
-                        </span>
-                      )}
-                    </div>
-
-                    {/* HÀNG 3: THỜI GIAN CỤ THỂ, KHUNG GIỜ VÀ PHÂN CÔNG KTV */}
-                    <div className="text-xs text-muted-foreground mt-1.5 flex items-center gap-2 flex-wrap">
-                      <span className="inline-flex items-center gap-1 font-medium text-blue-950 bg-blue-50/80 px-2 py-0.5 rounded border border-blue-200">
-                        <Clock className="w-3 h-3 text-blue-600 shrink-0" />
-                        <span>{t("admin.maintenance.schedules.list.dueAt")}</span>
-                        <span className="font-mono font-bold text-foreground">
-                          {formatDateTime(s.nextDueAt)}
-                        </span>
-                      </span>
-
-                      {s.scheduledTimeSlot && (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-300">
-                          <span>{t("admin.maintenance.schedules.list.shift")}</span>
-                          <strong>{displayTimeSlot(s.scheduledTimeSlot)}</strong>
-                        </span>
-                      )}
-
-                      <span>·</span>
-                      <span>
-                        {(s.intervalDays ?? 0) <= 0 ? (
-                          <strong>{t("admin.lockers.maintenanceDialog.oneTimeOption")}</strong>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={locked || s.lifecycleStatus === "ENDED"}
+                        className={`h-8 text-xs gap-1 font-medium ${
+                          locked || s.lifecycleStatus === "ENDED"
+                            ? "opacity-50 cursor-not-allowed"
+                            : !s.assignedTechnicianId
+                              ? "border-amber-300 text-amber-800 bg-amber-50/70 hover:bg-amber-100 cursor-pointer"
+                              : "border-border text-foreground hover:bg-muted/80 cursor-pointer"
+                        }`}
+                        onClick={() => handleOpenAssignModal(s)}
+                        data-tour={index === 0 ? "maintenance-sched-first-assign" : undefined}
+                        title={
+                          locked
+                            ? "Không thể đổi KTV khi đang có KTV kiểm tra hoặc chờ nghiệm thu"
+                            : s.assignedTechnicianId
+                              ? "Đổi kỹ thuật viên phụ trách"
+                              : "Phân công kỹ thuật viên"
+                        }
+                      >
+                        {locked ? (
+                          <Lock className="w-3.5 h-3.5 text-muted-foreground" />
                         ) : (
-                          <Trans i18nKey="admin.maintenance.schedules.list.interval" values={{ days: s.intervalDays }} components={{ b: <strong /> }} />
+                          <UserCheck className="w-3.5 h-3.5 text-amber-600" />
                         )}
-                      </span>
+                        {s.assignedTechnicianId ? "Đổi KTV" : "Phân công"}
+                      </Button>
 
-                      <span>·</span>
-                      <span className="inline-flex items-center gap-1.5">
-                        {t("admin.maintenance.schedules.list.technician")}{" "}
-                        {s.assignedTechnicianId ? (
-                          <button
-                            type="button"
-                            onClick={() => handleOpenAssignModal(s)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 cursor-pointer transition-colors"
-                            title={t("admin.maintenance.schedules.list.changeTechTooltip")}
-                          >
-                            <UserCheck className="w-3 h-3 text-blue-600" />
-                            {s.assignedTechnicianName ?? t("admin.maintenance.schedules.labels.techNumber", { id: s.assignedTechnicianId })}
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleOpenAssignModal(s)}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 cursor-pointer transition-colors animate-pulse"
-                            title={t("admin.maintenance.schedules.list.unassignedTooltip")}
-                          >
-                            <UserPlus className="w-3 h-3 text-amber-600" />
-                            {t("admin.maintenance.schedules.list.assignNow")}
-                          </button>
-                        )}
-                      </span>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={s.lifecycleStatus === "ENDED"}
+                        className="h-8 text-xs border-border text-foreground hover:bg-muted/80 cursor-pointer disabled:opacity-50"
+                        onClick={() => openEditModal(s)}
+                        data-tour={index === 0 ? "maintenance-sched-first-edit" : undefined}
+                        title="Chỉnh sửa kế hoạch"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </Button>
 
-                      {isDroneSchedule(s) && !s.lastDoneAt && (
-                        <>
-                          <span>·</span>
-                          <span className="text-[11px]">
-                            {t("admin.maintenance.schedules.list.lastDone")} <span className="font-medium text-muted-foreground">{t("admin.maintenance.schedules.list.notInspected")}</span>
-                          </span>
-                        </>
-                      )}
-                      {isDroneSchedule(s) && s.createdAt && (
-                        <>
-                          <span>·</span>
-                          <span className="text-[11px]">
-                            {t("common.createdAtTime")}: <span className="font-mono">{formatDateTime(s.createdAt)}</span>
-                          </span>
-                        </>
-                      )}
-                      {s.lastDoneAt && (
-                        <>
-                          <span>·</span>
-                          <span className="text-[11px]">
-                            {t("admin.maintenance.schedules.list.lastDone")} <span className="font-mono">{formatDateTime(s.lastDoneAt)}</span>
-                          </span>
-                        </>
-                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={locked || s.lifecycleStatus === "ENDED"}
+                        className="h-8 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                        onClick={() => setDeleteConfirm({ id: s.id, title: s.title })}
+                        title={
+                          locked
+                            ? "Không thể xoá lịch khi đang có KTV tiến hành kiểm tra hoặc chờ nghiệm thu"
+                            : "Xoá kế hoạch"
+                        }
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2" data-tour={index === 0 ? "maintenance-sched-first-actions" : undefined}>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className={`h-8 text-xs gap-1 cursor-pointer font-medium ${
-                        !s.assignedTechnicianId
-                          ? "border-amber-300 text-amber-800 bg-amber-50/70 hover:bg-amber-100"
-                          : "border-border text-foreground hover:bg-muted/80"
-                      }`}
-                      onClick={() => handleOpenAssignModal(s)}
-                      data-tour={index === 0 ? "maintenance-sched-first-assign" : undefined}
-                      title={s.assignedTechnicianId ? t("admin.maintenance.schedules.list.changeTechTitle") : t("admin.maintenance.schedules.list.assignTechTitle")}
-                    >
-                      <UserCheck className="w-3.5 h-3.5 mr-0.5 text-amber-600" />
-                      {s.assignedTechnicianId ? t("admin.maintenance.schedules.labels.changeTech") : t("admin.maintenance.schedules.labels.assignTech")}
-                    </Button>
+                  {/* HÀNG DƯỚI: THÔNG TIN THIẾT BỊ, ĐỊA ĐIỂM, HẠN, KTV, LẦN GẦN NHẤT */}
+                  <div className="px-4 py-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs bg-background">
+                    {/* Cột 1: Thiết bị & Địa chỉ */}
+                    <div className="space-y-1">
+                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold block">
+                        {isDrone ? "Thiết bị Drone" : "Trạm Kiosk"}
+                      </span>
+                      <div className="flex items-center gap-1.5 font-semibold">
+                        {isDrone ? (
+                          <Link
+                            to="/admin/drones"
+                            className="inline-flex items-center gap-1 text-blue-700 hover:underline"
+                          >
+                            <Plane className="w-3.5 h-3.5 shrink-0" />
+                            {s.droneCode ?? `Drone #${s.droneUnitId}`}
+                          </Link>
+                        ) : s.lockerId ? (
+                          <Link
+                            to={`/admin/lockers/${s.lockerId}`}
+                            className="inline-flex items-center gap-1 text-emerald-700 hover:underline"
+                          >
+                            <Boxes className="w-3.5 h-3.5 shrink-0" />
+                            {s.lockerName ?? `Kiosk #${s.lockerId}`}
+                            {s.lockerCode ? ` (${s.lockerCode})` : ""}
+                          </Link>
+                        ) : (
+                          <span>{s.lockerName ?? "—"}</span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-muted-foreground truncate" title={s.address || noAddress}>
+                        <MapPin className="w-3 h-3 inline mr-0.5 text-teal-600" />
+                        {s.address || noAddress}
+                        {s.locationNote ? ` · ${s.locationNote}` : ""}
+                      </p>
+                    </div>
 
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="border-border text-foreground hover:bg-muted/80 h-8 text-xs gap-1 cursor-pointer"
-                      onClick={() => setSelectedSchedule(s)}
-                      data-tour={index === 0 ? "maintenance-sched-first-detail" : undefined}
-                    >
-                      <Info className="w-3.5 h-3.5 mr-0.5 text-blue-600" /> {t("admin.maintenance.schedules.list.detailHistory")}
-                    </Button>
+                    {/* Cột 2: Chu kỳ & Thời hạn */}
+                    <div className="space-y-1 sm:border-l sm:border-border/60 sm:pl-3">
+                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold block">
+                        Chu kỳ & Thời hạn
+                      </span>
+                      <p className="text-foreground font-medium">
+                        {(s.intervalDays ?? 0) <= 0 ? (
+                          <strong>Kiểm tra 1 lần</strong>
+                        ) : (
+                          <Trans
+                            i18nKey="admin.maintenance.schedules.list.interval"
+                            values={{ days: s.intervalDays }}
+                            components={{ b: <strong /> }}
+                          />
+                        )}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        Đến hạn: <span className="font-mono font-semibold text-foreground">{formatDateOnly(s.nextDueAt)}</span>
+                        {s.endDate && (
+                          <>
+                            {" · "}Kết thúc: <span className="font-mono font-semibold text-foreground">{formatDateOnly(s.endDate)}</span>
+                          </>
+                        )}
+                      </p>
+                    </div>
 
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="border-emerald-300 text-emerald-700 hover:bg-emerald-50 h-8 text-xs gap-1 cursor-pointer font-medium"
-                      onClick={() => openInspectionModal(s)}
-                      data-tour={index === 0 ? "maintenance-sched-first-inspect" : undefined}
-                      disabled={s.pendingReportId != null}
-                      title={
-                        s.pendingReportId != null
-                          ? t("admin.maintenance.schedules.list.pendingInspectTooltip", { id: s.pendingReportId })
-                          : undefined
-                      }
-                    >
-                      <Check className="w-3.5 h-3.5 mr-1" /> {t("admin.maintenance.schedules.list.recordInspection")}
-                    </Button>
+                    {/* Cột 3: KTV phụ trách */}
+                    <div className="space-y-1 lg:border-l lg:border-border/60 lg:pl-3">
+                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold block">
+                        KTV phụ trách
+                      </span>
+                      {s.assignedTechnicianId ? (
+                        <button
+                          type="button"
+                          disabled={locked || s.lifecycleStatus === "ENDED"}
+                          onClick={() => handleOpenAssignModal(s)}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors ${
+                            locked || s.lifecycleStatus === "ENDED"
+                              ? "bg-muted text-muted-foreground border-border cursor-not-allowed"
+                              : "bg-blue-50 text-blue-700 hover:bg-blue-100 border-blue-200 cursor-pointer"
+                          }`}
+                        >
+                          <UserCheck className="w-3 h-3" />
+                          {s.assignedTechnicianName ?? `KTV #${s.assignedTechnicianId}`}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={locked || s.lifecycleStatus === "ENDED"}
+                          onClick={() => handleOpenAssignModal(s)}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-300 cursor-pointer disabled:opacity-50"
+                        >
+                          <UserPlus className="w-3 h-3 text-amber-600" />
+                          Chưa phân công
+                        </button>
+                      )}
+                    </div>
 
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 text-xs border-border text-foreground hover:bg-muted/80 cursor-pointer"
-                      onClick={() => openEditModal(s)}
-                      data-tour={index === 0 ? "maintenance-sched-first-edit" : undefined}
-                      title={t("admin.maintenance.schedules.list.editTooltip")}
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </Button>
-
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 cursor-pointer"
-                      onClick={() => setDeleteConfirm({ id: s.id, title: s.title })}
-                      title={t("admin.maintenance.schedules.list.deleteTooltip")}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
+                    {/* Cột 4: Lần gần nhất & Tiêu chí */}
+                    <div className="space-y-1 sm:border-l sm:border-border/60 sm:pl-3">
+                      <span className="text-[10px] uppercase tracking-wide text-muted-foreground font-semibold block">
+                        Lần gần nhất
+                      </span>
+                      <p className="font-mono text-[11px] font-medium text-foreground">
+                        {s.lastDoneAt ? formatDateTime(s.lastDoneAt) : "Chưa có lượt kiểm tra"}
+                      </p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {(s.checklistItems?.length ?? 0)} tiêu chí kiểm định
+                      </p>
+                    </div>
                   </div>
                 </div>
               );
             })}
           </div>
         )}
+
+        {/* PHÂN TRANG BACKEND */}
+        {paged && paged.totalElements > 0 && (
+          <StandalonePagination
+            pageIndex={paged.page}
+            pageSize={paged.size}
+            pageCount={Math.max(1, paged.totalPages)}
+            totalRows={paged.totalElements}
+            onPageChange={(nextPage) => setPage(nextPage)}
+            onPageSizeChange={(nextSize) => {
+              setPageSize(nextSize);
+              setPage(0);
+            }}
+            className="border-t border-border/60 pt-3 pb-0 px-0"
+          />
+        )}
       </CardContent>
 
-      {/* MODAL 1: GHI NHẬN / NGHIỆM THU KIỂM TRA ĐỊNH KỲ */}
-      <Dialog open={!!inspectingSchedule} onOpenChange={(open) => !open && setInspectingSchedule(null)}>
-        <DialogContent className="max-w-xl max-h-[85vh] overflow-y-auto">
+      {/* ========================================================================
+          MODAL 0: THIẾT LẬP KẾ HOẠCH MỚI & CHỈNH SỬA KẾ HOẠCH (ĐỒNG BỘ 100%)
+         ======================================================================== */}
+      <Dialog open={!!planModal} onOpenChange={(open) => !open && !creating && !updatingSchedule && setPlanModal(null)}>
+        <DialogContent className="max-w-xl max-h-[88vh] overflow-y-auto">
+          {planModal && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-base font-bold flex items-center gap-2">
+                  {planModal.kind === "kiosk" ? (
+                    <Boxes className="w-4 h-4 text-orange-600" />
+                  ) : (
+                    <Plane className="w-4 h-4 text-blue-600" />
+                  )}
+                  {planModal.mode === "create"
+                    ? planModal.kind === "kiosk"
+                      ? "Thiết lập kế hoạch kiểm tra Kiosk mới"
+                      : "Thiết lập kế hoạch bảo trì Drone mới"
+                    : "Chỉnh sửa kế hoạch kiểm tra định kỳ"}
+                </DialogTitle>
+                <DialogDescription className="text-xs">
+                  {planModal.mode === "create"
+                    ? "Cấu hình thiết bị, chu kỳ, ngày kết thúc và bộ tiêu chí kiểm định."
+                    : "Cập nhật thông số kế hoạch và bộ tiêu chí. Đổi KTV phụ trách dùng nút Đổi KTV riêng."}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4 py-1 text-xs" data-tour={planModal.mode === "create" ? "maintenance-sched-form" : "sched-edit-fields"}>
+                {/* Chọn thiết bị (chỉ khi tạo mới) */}
+                {planModal.mode === "create" && (
+                  <div className="space-y-1.5">
+                    <label className="font-semibold text-foreground block">
+                      {planModal.kind === "kiosk" ? "Trạm Kiosk" : "Thiết bị Drone"}{" "}
+                      <span className="text-rose-500">*</span>
+                    </label>
+                    {planModal.kind === "kiosk" ? (
+                      <>
+                        <select
+                          className="w-full h-9 rounded-md border px-2.5 text-xs bg-background border-border/80 font-medium"
+                          value={planModal.lockerId}
+                          onChange={(e) =>
+                            setPlanModal((p) => (p ? { ...p, lockerId: e.target.value ? Number(e.target.value) : "" } : p))
+                          }
+                        >
+                          <option value="">-- Chọn trạm Kiosk --</option>
+                          {(allLockers.length > 0 ? allLockers : lockers).map((l: any) => {
+                            const id = l.id ?? l.lockerId;
+                            return (
+                              <option key={id} value={id}>
+                                {l.name} ({l.code}){l.address ? ` — ${l.address}` : ""}
+                              </option>
+                            );
+                          })}
+                        </select>
+                        {planModal.lockerId && lockerMap.get(Number(planModal.lockerId)) && (
+                          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
+                            <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                            <span>
+                              <strong>Địa chỉ cơ sở:</strong>{" "}
+                              {lockerMap.get(Number(planModal.lockerId))?.address || noAddress}
+                            </span>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <select
+                        className="w-full h-9 rounded-md border px-2.5 text-xs bg-background border-border/80 font-medium"
+                        value={planModal.droneUnitId}
+                        onChange={(e) =>
+                          setPlanModal((p) => (p ? { ...p, droneUnitId: e.target.value ? Number(e.target.value) : "" } : p))
+                        }
+                      >
+                        <option value="">-- Chọn thiết bị Drone --</option>
+                        {drones.map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {d.code} ({getDroneStatusLabel(d.status)}) — {d.lockerName ?? `Tủ #${d.lockerId ?? "Chưa gán"}`}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                )}
+
+                {/* Tên kế hoạch */}
+                <div className="space-y-1">
+                  <label className="font-semibold text-foreground block">
+                    Tên kế hoạch kiểm tra <span className="text-rose-500">*</span>
+                  </label>
+                  <Input
+                    value={planModal.title}
+                    onChange={(e) => setPlanModal((p) => (p ? { ...p, title: e.target.value } : p))}
+                    placeholder={
+                      planModal.kind === "kiosk"
+                        ? "VD: Kiểm tra định kỳ tủ Kiosk tháng"
+                        : "VD: Bảo dưỡng định kỳ Drone 14 ngày"
+                    }
+                    className="h-9 text-xs"
+                  />
+                </div>
+
+                {/* Lưới thông số chính: Chu kỳ, Ưu tiên, KTV (khi tạo), Vị trí cụ thể */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="font-semibold text-foreground block">
+                      Chu kỳ lặp (ngày) <span className="text-rose-500">*</span>
+                    </label>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={365}
+                      value={planModal.intervalDays}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setPlanModal((p) => (p ? { ...p, intervalDays: Number.isFinite(val) ? val : 0 } : p));
+                      }}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="font-semibold text-foreground block">Mức độ ưu tiên</label>
+                    <select
+                      className="w-full h-9 rounded-md border px-2.5 text-xs bg-background border-border/80"
+                      value={planModal.priority}
+                      onChange={(e) =>
+                        setPlanModal((p) => (p ? { ...p, priority: e.target.value as "NORMAL" | "HIGH" | "URGENT" } : p))
+                      }
+                    >
+                      <option value="NORMAL">Bình thường</option>
+                      <option value="HIGH">Cao</option>
+                      <option value="URGENT">Khẩn cấp</option>
+                    </select>
+                  </div>
+
+                  {/* Ngày bắt đầu / Hạn kiểm tra đầu tiên (KHÔNG có giờ bắt đầu & KHÔNG có khung giờ) */}
+                  <div className="space-y-1">
+                    <label className="font-semibold text-foreground flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-blue-600" />
+                      {planModal.mode === "create" ? "Ngày bắt đầu kiểm tra" : "Ngày đến hạn kế tiếp"}
+                    </label>
+                    <Input
+                      type="date"
+                      value={planModal.firstDueDate}
+                      onChange={(e) => setPlanModal((p) => (p ? { ...p, firstDueDate: e.target.value } : p))}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+
+                  {/* Ngày kết thúc lịch */}
+                  <div className="space-y-1">
+                    <label className="font-semibold text-foreground flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-rose-600" />
+                      Ngày kết thúc lịch (tuỳ chọn)
+                    </label>
+                    <Input
+                      type="date"
+                      min={planModal.firstDueDate || undefined}
+                      value={planModal.endDate}
+                      onChange={(e) => setPlanModal((p) => (p ? { ...p, endDate: e.target.value } : p))}
+                      className="h-9 text-xs"
+                    />
+                  </div>
+
+                  {planModal.mode === "create" && (
+                    <div className="space-y-1">
+                      <label className="font-semibold text-foreground block">KTV phụ trách</label>
+                      <select
+                        className="w-full h-9 rounded-md border px-2.5 text-xs bg-background border-border/80"
+                        value={planModal.assignedTechnicianId}
+                        onChange={(e) =>
+                          setPlanModal((p) =>
+                            p ? { ...p, assignedTechnicianId: e.target.value ? Number(e.target.value) : "" } : p,
+                          )
+                        }
+                      >
+                        <option value="">-- Chưa phân công --</option>
+                        {(planModal.kind === "kiosk" ? technicians : droneTechnicians).map((tech: any) => (
+                          <option key={tech.id} value={tech.id}>
+                            {tech.fullName || tech.name || `KTV #${tech.id}`}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <div className={`space-y-1 ${planModal.mode === "edit" ? "sm:col-span-2" : ""}`}>
+                    <label className="font-semibold text-foreground flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+                      {planModal.kind === "kiosk" ? "Vị trí đặt tủ cụ thể" : "Vị trí bãi đáp / Khu vực bảo dưỡng"}
+                    </label>
+                    <Input
+                      value={planModal.locationNote}
+                      onChange={(e) => setPlanModal((p) => (p ? { ...p, locationNote: e.target.value } : p))}
+                      placeholder={
+                        planModal.kind === "kiosk"
+                          ? "VD: Tầng trệt sảnh A, cạnh thang máy"
+                          : "VD: Sân thượng khu B, bệ đáp số 2"
+                      }
+                      className="h-9 text-xs"
+                    />
+                  </div>
+                </div>
+
+                {/* Bộ tiêu chí kiểm định: từng dòng riêng + nút Thêm tiêu chí (không còn textarea & không còn SOP) */}
+                <div className="pt-2 border-t border-border/60" data-tour="sched-edit-checklist">
+                  <ChecklistCriteriaEditor
+                    kind={planModal.kind}
+                    items={planModal.checklistItems}
+                    onChange={(next) => setPlanModal((p) => (p ? { ...p, checklistItems: next } : p))}
+                  />
+                </div>
+              </div>
+
+              <DialogFooter className="gap-2 sm:gap-0 pt-3 border-t border-border/60">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="text-xs cursor-pointer"
+                  onClick={() => setPlanModal(null)}
+                  disabled={creating || updatingSchedule}
+                >
+                  Huỷ
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={submitPlanModal}
+                  data-tour="sched-edit-save"
+                  disabled={creating || updatingSchedule}
+                  className={`text-xs text-white gap-1.5 cursor-pointer ${
+                    planModal.kind === "kiosk" ? "bg-orange-600 hover:bg-orange-700" : "bg-blue-600 hover:bg-blue-700"
+                  }`}
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  {creating || updatingSchedule
+                    ? "Đang lưu..."
+                    : planModal.mode === "create"
+                      ? "Tạo kế hoạch"
+                      : "Lưu thay đổi"}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* ========================================================================
+          MODAL 1: GHI NHẬN KIỂM TRA (ADMIN XÁC MINH LẠI KẾT QUẢ KTV ĐÃ THỰC HIỆN)
+         ======================================================================== */}
+      <Dialog
+        open={!!inspectingSchedule}
+        onOpenChange={(open) => !open && !completing && !isUploadingInspectPhotos && setInspectingSchedule(null)}
+      >
+        <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto">
           {inspectingSchedule && (
             <>
               <DialogHeader>
                 <div className="flex items-center gap-2 mb-1">
                   <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs">
-                    {t("admin.maintenance.schedules.inspect.badge")}
+                    Nghiệm thu kiểm tra định kỳ
                   </Badge>
-                  {(inspectingSchedule.lockerName || inspectingSchedule.droneCode) && (
-                    <Badge variant="outline" className="text-xs">
-                      {isDroneSchedule(inspectingSchedule)
-                        ? (inspectingSchedule.droneCode ?? `Drone #${inspectingSchedule.droneUnitId}`)
-                        : inspectingSchedule.lockerName}
-                    </Badge>
-                  )}
                 </div>
                 <DialogTitle className="text-base font-bold text-foreground">
-                  {t("admin.maintenance.schedules.inspect.title")}
+                  Ghi nhận kiểm tra: {inspectingSchedule.title}
                 </DialogTitle>
                 <DialogDescription className="text-xs">
-                  {(inspectingSchedule.intervalDays ?? 0) <= 0
-                    ? `${inspectingSchedule.title} · ${t("admin.lockers.maintenanceDialog.oneTimeOption")}`
-                    : t("admin.maintenance.schedules.inspect.description", { title: inspectingSchedule.title, days: inspectingSchedule.intervalDays })}
+                  Đối chiếu kết quả kỹ thuật viên đã thực hiện và xác nhận lại từng tiêu chí kiểm định.
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="space-y-3.5 my-2 text-xs">
-                {/* Khối Địa điểm và Thời điểm ca kiểm tra */}
-                <div className="p-3 rounded-lg bg-muted/40 border border-border/70 space-y-1.5" data-tour="sched-inspect-place">
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground font-medium flex items-center gap-1">
-                      {isDroneSchedule(inspectingSchedule) ? (
-                        <Plane className="w-3.5 h-3.5 text-blue-600" />
-                      ) : (
-                        <Boxes className="w-3.5 h-3.5 text-emerald-600" />
-                      )}
-                      {isDroneSchedule(inspectingSchedule) ? t("admin.maintenance.schedules.inspect.droneDevice") : t("admin.maintenance.schedules.inspect.kioskDevice")}
-                    </span>
-                    <span className="font-semibold text-foreground text-right">
-                      {isDroneSchedule(inspectingSchedule)
-                        ? (inspectingSchedule.droneCode ?? `Drone #${inspectingSchedule.droneUnitId}`)
-                        : `${inspectingSchedule.lockerName ?? `Kiosk #${inspectingSchedule.lockerId}`}${inspectingSchedule.lockerCode ? ` (${inspectingSchedule.lockerCode})` : ""}`}
-                    </span>
-                  </div>
+              <div className="space-y-4 my-2 text-xs">
+                {/* Thông tin chung (đã gộp KTV phụ trách, KHÔNG còn select KTV) */}
+                <ScheduleGeneralInfoCard
+                  schedule={inspectingSchedule}
+                  noAddress={noAddress}
+                  fallbackAddress={lockerMap.get(inspectingSchedule.lockerId)?.address}
+                  showInspectionTimestamp
+                  onNavigateClose={() => setInspectingSchedule(null)}
+                />
 
-                  {!isDroneSchedule(inspectingSchedule) && <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground font-medium flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-teal-600" />
-                      {t("admin.maintenance.schedules.labels.baseLocation")}
-                    </span>
-                    <span className="font-bold text-teal-900 text-right">
-                      {inspectingSchedule.address || noAddress}
-                    </span>
-                  </div>}
-
-                  {isDroneSchedule(inspectingSchedule) &&
-                    (inspectingSchedule.lockerName || inspectingSchedule.lockerCode || inspectingSchedule.address) && (
-                      <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground font-medium flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-indigo-600" />
-                          {t("admin.maintenance.schedules.inspect.dronePosition")}
-                        </span>
-                        <span className="font-bold text-indigo-900 text-right">
-                          {inspectingSchedule.lockerName ?? t("admin.maintenance.schedules.labels.lockerNumber", { id: inspectingSchedule.lockerId })}
-                          {inspectingSchedule.lockerCode ? ` (${inspectingSchedule.lockerCode})` : ""}
-                          {inspectingSchedule.address ? ` · ${inspectingSchedule.address}` : ""}
+                {/* Tóm tắt biên bản KTV vừa nộp (ghi chú chung & ảnh chung KTV chụp) */}
+                {latestKtvLog && (
+                  <div className="p-3 rounded-xl bg-blue-50/50 border border-blue-200/80 space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="font-semibold text-blue-950 flex items-center gap-1.5">
+                        <UserCheck className="w-3.5 h-3.5 text-blue-600" />
+                        Kết quả KTV đã ghi nhận ({latestKtvLog.technicianName ?? "KTV"})
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <Badge
+                          variant="outline"
+                          className={`text-[10px] font-semibold ${INSPECTION_STATUS_META[latestKtvLog.status]?.cls ?? ""}`}
+                        >
+                          {INSPECTION_STATUS_META[latestKtvLog.status]?.label ?? latestKtvLog.status}
+                        </Badge>
+                        <span className="text-[11px] font-mono text-muted-foreground">
+                          {formatDateTime(latestKtvLog.createdAt)}
                         </span>
                       </div>
+                    </div>
+                    {latestKtvLog.note && (
+                      <p className="text-[11px] text-blue-900 bg-white/80 rounded-md px-2.5 py-1.5 border border-blue-100">
+                        <strong>Ghi chú KTV:</strong> {latestKtvLog.note}
+                      </p>
                     )}
-
-                  {inspectingSchedule.locationNote && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground font-medium flex items-center gap-1">
-                        <Navigation className="w-3.5 h-3.5 text-indigo-600" />
-                        {t("admin.maintenance.schedules.inspect.positionInBuilding")}
-                      </span>
-                      <span className="font-semibold text-foreground text-right">
-                        {inspectingSchedule.locationNote}
-                      </span>
-                    </div>
-                  )}
-
-                  {inspectingSchedule.scheduledTimeSlot && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground font-medium flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-amber-600" />
-                        {t("admin.maintenance.schedules.inspect.timeSlot")}
-                      </span>
-                      <span className="font-semibold text-amber-900 text-right">
-                        {displayTimeSlot(inspectingSchedule.scheduledTimeSlot)}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-between pt-1 border-t border-border/60 text-[11px]">
-                    <span className="text-muted-foreground flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-blue-600" />
-                      {t("admin.maintenance.schedules.inspect.inspectedAt")}
-                    </span>
-                    <span className="font-mono font-bold text-foreground">
-                      {formatDateTime(new Date())}
-                    </span>
+                    {latestKtvLog.photoUrls && latestKtvLog.photoUrls.length > 0 && (
+                      <div className="space-y-1">
+                        <span className="text-[11px] font-medium text-blue-900">Ảnh hiện trường KTV đã gửi:</span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {latestKtvLog.photoUrls.map((photo, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setEnlargedPhoto(photo)}
+                              className="relative w-12 h-12 rounded-lg overflow-hidden border border-blue-200 group cursor-pointer"
+                            >
+                              <img src={photo} alt={`Ảnh KTV ${idx + 1}`} className="w-full h-full object-cover" />
+                              <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                <ExternalLink className="w-3 h-3 text-white" />
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
+                )}
 
-                {/* Chọn KTV thực hiện */}
-                <div className="flex flex-col gap-1" data-tour="sched-inspect-tech">
-                  <label className="font-semibold text-foreground">{t("admin.maintenance.schedules.inspect.technician")}</label>
-                  <select
-                    className="h-9 rounded-md border px-2 text-xs bg-background border-border/80"
-                    value={inspectTechId}
-                    onChange={(e) => setInspectTechId(e.target.value ? Number(e.target.value) : "")}
-                  >
-                    <option value="">{t("admin.maintenance.schedules.inspect.selectTech")}</option>
-                    {(isDroneSchedule(inspectingSchedule) ? droneTechnicians : technicians).map((tech) => (
-                      <option key={tech.id} value={tech.id}>
-                        {tech.fullName} ({t("admin.maintenance.schedules.labels.techNumber", { id: tech.id })})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Kết quả: chấm từng mục checklist; lịch không có checklist thì chọn Đạt / Không đạt */}
+                {/* Đối chiếu từng mục: hiển thị kết quả KTV + Admin check lại từng mục */}
                 {inspectHasChecklist ? (
-                  <div className="space-y-1.5 p-3 rounded-lg bg-muted/30 border border-border/60" data-tour="sched-inspect-result">
+                  <div
+                    className="space-y-2 p-3 rounded-xl bg-muted/30 border border-border/70"
+                    data-tour="sched-inspect-result"
+                  >
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <span className="font-semibold text-foreground">
-                        {t("admin.maintenance.schedules.inspect.checklistProgress", {
-                          done: inspectChecklist.length - inspectUnanswered,
-                          total: inspectChecklist.length,
-                        })}
+                        Kiểm tra lại từng tiêu chí ({inspectChecklist.length - inspectUnanswered}/{inspectChecklist.length})
                       </span>
                       <span className="text-[10px] text-muted-foreground">
-                        {t("admin.maintenance.schedules.inspect.oneFailRule")}
+                        Chỉ cần 1 tiêu chí Không đạt ⇒ kết luận Không đạt
                       </span>
                     </div>
-                    <div className="divide-y divide-border/50">
+
+                    <div className="space-y-2">
                       {inspectChecklist.map((label) => {
                         const current = inspectItems[label];
+                        const ktvItem = ktvChecklistMap.get(label);
+                        const ktvMeta = ktvItem ? INSPECTION_ITEM_META[ktvItem.result] : null;
                         return (
-                          <div key={label} className="py-2 space-y-1.5">
-                            <div
-                              className={`flex items-start gap-2 ${
-                                inspectingSchedule && isDroneSchedule(inspectingSchedule)
-                                  ? "flex-col"
-                                  : "justify-between flex-wrap"
-                              }`}
-                            >
-                              <span className={current?.result ? "text-foreground font-medium" : "text-muted-foreground"}>
-                                {label}
-                              </span>
-                              <div className="flex gap-1 shrink-0 justify-start">
-                                {INSPECTION_VERDICTS.map((verdict) => (
-                                  <button
-                                    key={verdict}
-                                    type="button"
-                                    onClick={() => setInspectItem(label, { result: verdict })}
-                                    className={`px-2 py-0.5 rounded-md border text-[11px] font-semibold transition-all cursor-pointer ${
-                                      current?.result === verdict
-                                        ? `${INSPECTION_ITEM_META[verdict].cls} shadow-xs`
-                                        : "bg-background text-muted-foreground border-border/80 hover:border-foreground/30"
-                                    }`}
-                                  >
-                                    {INSPECTION_ITEM_META[verdict].label}
-                                  </button>
-                                ))}
+                          <div
+                            key={label}
+                            className="p-2.5 rounded-lg bg-background border border-border/70 space-y-2"
+                          >
+                            <div className="flex items-start justify-between gap-2 flex-wrap">
+                              <div className="space-y-1 flex-1 min-w-[180px]">
+                                <p className="font-semibold text-foreground">{label}</p>
+                                {ktvItem && (
+                                  <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
+                                    <span className="text-muted-foreground">KTV đánh giá:</span>
+                                    <Badge
+                                      variant="outline"
+                                      className={`text-[10px] font-semibold ${ktvMeta?.cls ?? ""}`}
+                                    >
+                                      {ktvMeta?.label ?? ktvItem.result}
+                                    </Badge>
+                                    {ktvItem.note && (
+                                      <span className="text-muted-foreground italic">— "{ktvItem.note}"</span>
+                                    )}
+                                  </div>
+                                )}
+                                {ktvItem?.photoUrls && ktvItem.photoUrls.length > 0 && (
+                                  <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                                    {ktvItem.photoUrls.map((url, pIdx) => (
+                                      <button
+                                        key={pIdx}
+                                        type="button"
+                                        onClick={() => setEnlargedPhoto(url)}
+                                        className="relative w-10 h-10 rounded-md overflow-hidden border border-border group cursor-pointer"
+                                      >
+                                        <img src={url} alt={`Ảnh mục ${pIdx + 1}`} className="w-full h-full object-cover" />
+                                        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                          <ExternalLink className="w-2.5 h-2.5 text-white" />
+                                        </div>
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Admin đánh giá lại */}
+                              <div className="flex flex-col items-end gap-1 shrink-0">
+                                <span className="text-[10px] text-muted-foreground font-medium">Quản trị viên xác nhận:</span>
+                                <div className="flex gap-1">
+                                  {INSPECTION_VERDICTS.map((verdict) => (
+                                    <button
+                                      key={verdict}
+                                      type="button"
+                                      onClick={() => setInspectItem(label, { result: verdict })}
+                                      className={`px-2 py-0.5 rounded-md border text-[11px] font-semibold transition-all cursor-pointer ${
+                                        current?.result === verdict
+                                          ? `${INSPECTION_ITEM_META[verdict].cls} shadow-xs`
+                                          : "bg-background text-muted-foreground border-border/80 hover:border-foreground/30"
+                                      }`}
+                                    >
+                                      {INSPECTION_ITEM_META[verdict].label}
+                                    </button>
+                                  ))}
+                                </div>
                               </div>
                             </div>
+
                             <Input
                               value={current?.note ?? ""}
                               onChange={(e) => setInspectItem(label, { note: e.target.value })}
-                              placeholder={t("admin.maintenance.schedules.inspect.itemNotePlaceholder")}
-                              className="h-7 text-[11px] bg-background"
+                              placeholder="Ghi chú xác nhận của quản trị viên (tuỳ chọn)..."
+                              className="h-7 text-[11px] bg-muted/20"
                             />
                           </div>
                         );
                       })}
                     </div>
+
                     <div className="flex items-center justify-between pt-2 border-t border-border/60">
-                      <span className="font-semibold text-foreground">{t("admin.maintenance.schedules.inspect.conclusion")}</span>
+                      <span className="font-semibold text-foreground">Kết luận của quản trị viên:</span>
                       {inspectOutcome ? (
-                        <Badge variant="outline" className={`text-xs font-semibold ${INSPECTION_STATUS_META[inspectOutcome].cls}`}>
+                        <Badge
+                          variant="outline"
+                          className={`text-xs font-semibold ${INSPECTION_STATUS_META[inspectOutcome].cls}`}
+                        >
                           {INSPECTION_STATUS_META[inspectOutcome].label}
                         </Badge>
                       ) : (
                         <span className="text-[11px] text-muted-foreground">
-                          {t("admin.maintenance.schedules.inspect.unansweredLeft", { count: inspectUnanswered })}
+                          Còn {inspectUnanswered} tiêu chí chưa chọn
                         </span>
                       )}
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-1" data-tour="sched-inspect-result">
-                    <label className="font-semibold text-foreground">{t("admin.maintenance.schedules.inspect.result")}</label>
-                    <p className="text-[11px] text-muted-foreground">{t("admin.maintenance.schedules.inspect.noChecklist")}</p>
+                  <div className="space-y-1.5" data-tour="sched-inspect-result">
+                    <label className="font-semibold text-foreground">Kết luận của quản trị viên</label>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
@@ -1941,7 +1970,7 @@ export function MaintenanceSchedules() {
                             : "bg-background text-muted-foreground hover:border-border"
                         }`}
                       >
-                        {t("admin.maintenance.schedules.inspect.pass")}
+                        Đạt yêu cầu
                       </button>
                       <button
                         type="button"
@@ -1952,177 +1981,111 @@ export function MaintenanceSchedules() {
                             : "bg-background text-muted-foreground hover:border-border"
                         }`}
                       >
-                        {t("admin.maintenance.schedules.inspect.fail")}
+                        Không đạt
                       </button>
                     </div>
                   </div>
                 )}
 
-                {/* Ghi chú biên bản */}
-                <div className="flex flex-col gap-1" data-tour="sched-inspect-note">
-                  <label className="font-semibold text-foreground">{t("admin.maintenance.schedules.inspect.note")}</label>
+                {/* Ghi chú tổng quát của Admin */}
+                <div className="space-y-1" data-tour="sched-inspect-note">
+                  <label className="font-semibold text-foreground">Ghi chú nghiệm thu của quản trị viên</label>
                   <textarea
-                    rows={3}
+                    rows={2}
                     value={inspectNote}
                     onChange={(e) => setInspectNote(e.target.value)}
-                    placeholder={t("admin.maintenance.schedules.inspect.notePlaceholder")}
+                    placeholder="Nhập nhận xét hoặc lưu ý khi nghiệm thu (tuỳ chọn)..."
                     className="w-full rounded-md border p-2 text-xs bg-background border-border/80 focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                 </div>
 
-                {/* Ảnh chụp hiện trường */}
-                <div className="flex flex-col gap-1" data-tour="sched-inspect-photos">
-                  <label className="font-semibold text-foreground">{t("admin.maintenance.schedules.inspect.photoUrls")}</label>
-                  <textarea
-                    rows={2}
-                    value={inspectPhotos}
-                    onChange={(e) => setInspectPhotos(e.target.value)}
-                    placeholder="https://example.com/photo1.jpg&#10;https://example.com/photo2.jpg"
-                    className="w-full rounded-md border p-2 text-xs bg-background border-border/80 font-mono text-[11px]"
+                {/* Upload ảnh minh chứng (dùng PhotoPicker chuẩn của hệ thống) */}
+                <div className="space-y-1.5" data-tour="sched-inspect-photos">
+                  <label className="font-semibold text-foreground block">Ảnh minh chứng nghiệm thu (tuỳ chọn)</label>
+                  <PhotoPicker
+                    value={inspectPhotoFiles}
+                    onChange={setInspectPhotoFiles}
+                    uploadItems={inspectUploadItems}
+                    maxFiles={6}
+                    disabled={completing || isUploadingInspectPhotos}
+                    hint="Tải ảnh trực tiếp lên hệ thống (tối đa 6 ảnh)."
                   />
                 </div>
 
-                {/* KHÔNG ĐẠT: lịch tủ ⇒ server mở phiếu tủ; lịch drone ⇒ drone chuyển Lỗi + phiếu Drone.
-                    Lịch drone vẫn có lockerId (tủ/bãi đáp liên kết) nên phải xét theo loại lịch, không theo lockerId. */}
-                {inspectOutcome === "FAILED" && (
-                  <div className="p-3 rounded-lg bg-rose-50/70 border border-rose-200 dark:bg-rose-950/30 dark:border-rose-900 space-y-2" data-tour="sched-inspect-fail">
-                    <p className="text-rose-900 dark:text-rose-200 font-semibold">
-                      {isDroneSchedule(inspectingSchedule)
-                        ? t("admin.maintenance.schedules.inspect.droneFailNotice")
-                        : t("admin.maintenance.schedules.inspect.kioskFailNotice")}
-                    </p>
-                    <p className="text-[11px] text-rose-700 dark:text-rose-300">
-                      {isDroneSchedule(inspectingSchedule)
-                        ? t("admin.maintenance.schedules.inspect.droneRouting")
-                        : inspectTechId
-                          ? t("admin.maintenance.schedules.inspect.routeSelectedTech")
-                          : inspectingSchedule.assignedTechnicianId
-                            ? t("admin.maintenance.schedules.inspect.routeScheduleTech", {
-                                name:
-                                  inspectingSchedule.assignedTechnicianName ??
-                                  t("admin.maintenance.schedules.labels.techNumber", { id: inspectingSchedule.assignedTechnicianId }),
-                              })
-                            : t("admin.maintenance.schedules.inspect.routeDefault")}
+                {/* Nếu Admin kết luận KHÔNG ĐẠT và KTV chưa mở phiếu sự cố */}
+                {inspectOutcome === "FAILED" && !latestKtvLog?.createdReportId && (
+                  <div
+                    className="p-3 rounded-lg bg-rose-50/70 border border-rose-200 space-y-2"
+                    data-tour="sched-inspect-fail"
+                  >
+                    <p className="text-rose-900 font-semibold">
+                      Hệ thống sẽ tự động mở phiếu sự cố theo tiêu chí không đạt và giao cho KTV phụ trách.
                     </p>
                     {inspectLockerId != null && (
-                      <div className="flex flex-col gap-2 pt-1">
-                        <div className="flex items-center justify-between">
-                          <label className="text-[11px] font-semibold text-rose-900 dark:text-rose-200">
-                            {t("admin.maintenance.schedules.inspect.selectFaultBox")}
-                          </label>
-                          {faultBoxId !== "" && (
-                            <button
-                              type="button"
-                              onClick={() => setFaultBoxId("")}
-                              className="text-[10px] text-muted-foreground hover:text-foreground underline cursor-pointer"
-                            >
-                              {t("admin.maintenance.schedules.inspect.clearFaultBox")}
-                            </button>
-                          )}
-                        </div>
-
-                        {/* Lưới chọn ô trực quan đồng bộ Mobile */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 rounded-lg bg-background border border-border/80 max-h-48 overflow-y-auto">
+                      <div className="space-y-1.5">
+                        <label className="text-[11px] font-semibold text-rose-900 block">
+                          Chọn ô bị lỗi (tuỳ chọn — bỏ trống nếu sự cố toàn tủ):
+                        </label>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 rounded-lg bg-background border border-border/80 max-h-40 overflow-y-auto">
                           <button
                             type="button"
                             onClick={() => setFaultBoxId("")}
-                            className={`p-2 rounded-md border text-left text-xs transition-all flex flex-col justify-between cursor-pointer ${
+                            className={`p-2 rounded-md border text-left text-xs cursor-pointer ${
                               faultBoxId === ""
-                                ? "bg-rose-50 border-rose-400 text-rose-950 font-semibold ring-1 ring-rose-400/50"
-                                : "bg-muted/30 border-border hover:bg-muted/60 text-muted-foreground"
+                                ? "bg-rose-50 border-rose-400 text-rose-950 font-semibold"
+                                : "bg-muted/30 border-border text-muted-foreground"
                             }`}
                           >
-                            <span className="text-[11px] font-bold">{t("admin.maintenance.schedules.inspect.wholeKiosk")}</span>
-                            <span className="text-[9px] mt-1 text-muted-foreground">{t("admin.maintenance.schedules.inspect.noSpecificBox")}</span>
+                            Toàn bộ tủ
                           </button>
-
-                          {inspectCells.map((c) => {
-                            const isSel = faultBoxId === c.id;
-                            const isXl = isXlCell(c);
-                            const isDrone = isDroneCell(c);
-                            const doorOpen = isDoorOpen(c);
-                            const statusLabel = getCellStatusLabel(c);
-                            const dotColor = getStatusDotColor(c.status);
-
-                            return (
-                              <button
-                                key={c.id}
-                                type="button"
-                                onClick={() => setFaultBoxId(c.id)}
-                                className={`p-2 rounded-md border text-left text-xs transition-all relative flex flex-col justify-between cursor-pointer ${
-                                  isSel
-                                    ? "bg-rose-50 border-rose-500 text-rose-950 font-bold ring-2 ring-rose-400 shadow-xs"
-                                    : doorOpen
-                                    ? "border-amber-400 bg-amber-50/40 hover:bg-amber-50/70 text-foreground"
-                                    : "border-border bg-card hover:bg-muted/40 text-foreground"
-                                }`}
-                              >
-                                <div className="flex items-center justify-between w-full">
-                                  <span className="font-bold text-xs flex items-center gap-1">
-                                    <span className={`w-2 h-2 rounded-full ${dotColor}`} />
-                                    #{c.boxNumber}
-                                  </span>
-                                  {isDrone && (
-                                    <Badge className="bg-indigo-600 text-white border-0 text-[8px] font-bold px-1 py-0 h-3.5">
-                                      Drone
-                                    </Badge>
-                                  )}
-                                  {isXl && (
-                                    <Badge className="bg-cyan-600 text-white border-0 text-[8px] font-bold px-1 py-0 h-3.5">
-                                      XL
-                                    </Badge>
-                                  )}
-                                </div>
-
-                                <div className="flex items-center justify-between w-full mt-1.5 text-[9px]">
-                                  <span className="truncate text-muted-foreground">{statusLabel}</span>
-                                  {doorOpen ? (
-                                    <span className="text-amber-700 font-bold flex items-center gap-0.5">
-                                      <DoorOpen className="w-2.5 h-2.5 animate-pulse" /> {t("admin.maintenance.schedules.inspect.doorOpen")}
-                                    </span>
-                                  ) : (
-                                    <span className="text-slate-400">{t("admin.maintenance.schedules.inspect.doorClosed")}</span>
-                                  )}
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        {/* Note để KTV / Admin nhìn vô biết ngay ô nào */}
-                        {faultBoxId !== "" ? (
-                          (() => {
-                            const selectedCell = inspectCells.find((c) => c.id === faultBoxId);
-                            if (!selectedCell) return null;
-                            return (
-                              <div className="p-2 rounded-md bg-rose-50/90 border border-rose-200 text-rose-900 dark:bg-rose-950/60 dark:border-rose-800 dark:text-rose-200 text-[11px] space-y-0.5">
-                                <p className="font-semibold flex items-center gap-1">
-                                  <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
-                                  {t("admin.maintenance.schedules.inspect.selectedBox", {
-                                    number: selectedCell.boxNumber,
-                                    type: getCellTypeLabel(selectedCell),
-                                    status: getCellStatusLabel(selectedCell),
-                                  })}
-                                  {isDoorOpen(selectedCell) && ` · ${t("admin.maintenance.schedules.inspect.doorOpenNow")}`}
-                                </p>
-                                <p className="text-[10px] text-rose-700 dark:text-rose-300">
-                                  {t("admin.maintenance.schedules.inspect.selectedBoxNotice", { number: selectedCell.boxNumber })}
-                                </p>
+                          {inspectCells.map((c) => (
+                            <button
+                              key={c.id}
+                              type="button"
+                              onClick={() => setFaultBoxId(c.id)}
+                              className={`p-2 rounded-md border text-left text-xs cursor-pointer ${
+                                faultBoxId === c.id
+                                  ? "bg-rose-50 border-rose-500 text-rose-950 font-bold ring-1 ring-rose-400"
+                                  : "border-border bg-card hover:bg-muted/40"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="font-bold flex items-center gap-1">
+                                  <span className={`w-2 h-2 rounded-full ${getStatusDotColor(c.status)}`} />
+                                  #{c.boxNumber}
+                                </span>
+                                {isDroneCell(c) && (
+                                  <Badge className="bg-indigo-600 text-white border-0 text-[8px] px-1 py-0 h-3.5">
+                                    Drone
+                                  </Badge>
+                                )}
+                                {isXlCell(c) && (
+                                  <Badge className="bg-cyan-600 text-white border-0 text-[8px] px-1 py-0 h-3.5">
+                                    XL
+                                  </Badge>
+                                )}
                               </div>
-                            );
-                          })()
-                        ) : (
-                          <p className="text-[10px] text-rose-700 dark:text-rose-300">
-                            {t("admin.maintenance.schedules.inspect.boxHint")}
-                          </p>
-                        )}
+                              <div className="text-[9px] text-muted-foreground mt-1 flex items-center justify-between">
+                                <span>{getCellStatusLabel(c)}</span>
+                                {isDoorOpen(c) && <DoorOpen className="w-2.5 h-2.5 text-amber-600" />}
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                        {faultBoxId !== "" && (() => {
+                          const selectedCell = inspectCells.find((c) => c.id === faultBoxId);
+                          return selectedCell ? (
+                            <p className="text-[11px] text-rose-800 font-medium">
+                              Ô #{selectedCell.boxNumber} ({getCellTypeLabel(selectedCell)}) sẽ chuyển sang trạng thái FAULT.
+                            </p>
+                          ) : null;
+                        })()}
                       </div>
                     )}
-                    {/* Server dùng faultReason cho cả phiếu tủ lẫn lý do lỗi của Drone */}
                     <Input
                       value={faultReason}
                       onChange={(e) => setFaultReason(e.target.value)}
-                      placeholder={t("admin.maintenance.schedules.inspect.faultReasonPlaceholder")}
+                      placeholder="Mô tả chi tiết lỗi phát hiện (tuỳ chọn)..."
                       className="h-8 text-xs bg-background"
                     />
                   </div>
@@ -2130,18 +2093,29 @@ export function MaintenanceSchedules() {
               </div>
 
               <DialogFooter className="gap-2 sm:gap-0 mt-3 pt-3 border-t border-border">
-                <Button variant="outline" size="sm" onClick={() => setInspectingSchedule(null)} className="text-xs">
-                  {t("common.cancelAction")}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setInspectingSchedule(null)}
+                  disabled={completing || isUploadingInspectPhotos}
+                  className="text-xs cursor-pointer"
+                >
+                  Huỷ
                 </Button>
                 <Button
                   size="sm"
                   onClick={submitInspection}
                   data-tour="sched-inspect-save"
-                  disabled={completing || !inspectOutcome || (inspectHasChecklist && inspectUnanswered > 0)}
-                  className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5"
+                  disabled={
+                    completing ||
+                    isUploadingInspectPhotos ||
+                    !inspectOutcome ||
+                    (inspectHasChecklist && inspectUnanswered > 0)
+                  }
+                  className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 cursor-pointer"
                 >
                   <Check className="w-3.5 h-3.5" />
-                  {completing ? t("common.saving") : t("admin.maintenance.schedules.inspect.save")}
+                  {completing || isUploadingInspectPhotos ? "Đang lưu..." : "Xác nhận ghi nhận kiểm tra"}
                 </Button>
               </DialogFooter>
             </>
@@ -2149,38 +2123,31 @@ export function MaintenanceSchedules() {
         </DialogContent>
       </Dialog>
 
-      {/* MODAL 2: CHI TIẾT KẾ HOẠCH & DANH SÁCH LỊCH SỬ KIỂM ĐỊNH THẬT TỪ BACKEND */}
+      {/* ========================================================================
+          MODAL 2: CHI TIẾT KẾ HOẠCH & LỊCH SỬ NGHIỆM THU
+          - Thông tin chung dùng chung UI với "Ghi nhận kiểm tra"
+          - Lịch sử hiển thị cả KTV + Admin (hoặc chưa ghi nhận từ Admin)
+          - Dòng FAIL hiện link "Đã mở phiếu sự cố RPT-..." ngay bên phải
+          - BỎ nút "Ghi nhận kiểm tra" và BỎ phần "Sự cố Drone đã xử lý"
+         ======================================================================== */}
       <Dialog open={!!selectedSchedule} onOpenChange={(open) => !open && setSelectedSchedule(null)}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto">
           {selectedSchedule && (
             <>
               <DialogHeader>
                 <div className="flex items-center gap-2 flex-wrap mb-1">
-                  {selectedSchedule.due && (
-                    <Badge className="bg-rose-50 text-rose-700 border-rose-200 text-xs font-semibold" variant="outline">
-                      {t("admin.maintenance.schedules.detail.dueBadge")}
-                    </Badge>
-                  )}
+                  {getLifecycleBadge(selectedSchedule.lifecycleStatus)}
                   {selectedSchedule.priority && getPriorityBadge(selectedSchedule.priority)}
-                  {isDroneSchedule(selectedSchedule) ? (
-                    <Badge className="bg-blue-50 text-blue-700 border-blue-200 text-xs font-semibold" variant="outline">
-                      {t("admin.maintenance.schedules.labels.droneFleet")}
-                    </Badge>
-                  ) : (
-                    <Badge className="bg-orange-50 text-orange-700 border-orange-200 text-xs font-semibold" variant="outline">
-                      {t("admin.maintenance.schedules.labels.kioskStation")}
-                    </Badge>
-                  )}
-                  {getRemainingDaysInfo(selectedSchedule.nextDueAt) && (
+                  {getRemainingDaysInfo(selectedSchedule) && (
                     <Badge
-                      className={`text-xs font-semibold ${
-                        getRemainingDaysInfo(selectedSchedule.nextDueAt)!.isOverdue
-                          ? "bg-rose-50 text-rose-700 border-rose-200"
-                          : "bg-blue-50 text-blue-700 border-blue-200"
-                      }`}
                       variant="outline"
+                      className={`text-xs font-semibold ${
+                        getRemainingDaysInfo(selectedSchedule)!.isOverdue
+                          ? "bg-rose-50 text-rose-700 border-rose-200"
+                          : "bg-sky-50 text-sky-700 border-sky-200"
+                      }`}
                     >
-                      {getRemainingDaysInfo(selectedSchedule.nextDueAt)!.text}
+                      {getRemainingDaysInfo(selectedSchedule)!.text}
                     </Badge>
                   )}
                 </div>
@@ -2188,364 +2155,300 @@ export function MaintenanceSchedules() {
                   {selectedSchedule.title}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
-                  {t("admin.maintenance.schedules.detail.description")}
+                  Thông tin tổng quan kế hoạch và lịch sử nghiệm thu kiểm tra định kỳ.
                 </DialogDescription>
               </DialogHeader>
 
               <div className="space-y-4 my-2">
-                {/* 4 THÔNG SỐ CỐT LÕI CỦA KẾ HOẠCH */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-muted/40 border border-border/70 text-xs" data-tour="sched-detail-params">
-                  <div>
-                    <span className="text-muted-foreground block font-medium">{t("admin.maintenance.schedules.detail.device")}</span>
-                    <span className="font-bold text-foreground mt-0.5 block truncate">
-                      {isDroneSchedule(selectedSchedule)
-                        ? (selectedSchedule.droneCode ?? t("admin.maintenance.schedules.labels.droneDevice"))
-                        : (selectedSchedule.lockerName ?? `Kiosk #${selectedSchedule.lockerId}`)}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground font-mono">
-                      {isDroneSchedule(selectedSchedule)
-                        ? t("admin.maintenance.schedules.detail.codeDroneFleet")
-                        : (selectedSchedule.lockerCode ? t("admin.maintenance.schedules.detail.code", { code: selectedSchedule.lockerCode }) : "")}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block font-medium">{t("admin.maintenance.schedules.detail.interval")}</span>
-                    <span className="font-bold text-foreground mt-0.5 block">
-                      {(selectedSchedule.intervalDays ?? 0) <= 0
-                        ? t("admin.lockers.maintenanceDialog.oneTimeOption")
-                        : t("admin.maintenance.schedules.labels.everyDays", { days: selectedSchedule.intervalDays })}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      {(selectedSchedule.intervalDays ?? 0) <= 0
-                        ? t("admin.lockers.maintenanceDialog.oneTimeOption")
-                        : t("admin.maintenance.schedules.detail.autoRepeat")}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block font-medium">{t("admin.maintenance.schedules.detail.nextDue")}</span>
-                    <span className="font-bold text-foreground mt-0.5 block font-mono text-[11px]">
-                      {formatDateTime(selectedSchedule.nextDueAt)}
-                    </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      {getRemainingDaysInfo(selectedSchedule.nextDueAt)?.text ?? ""}
-                    </span>
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground block font-medium">{t("admin.maintenance.schedules.detail.technician")}</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const target = selectedSchedule;
-                          setSelectedSchedule(null);
-                          handleOpenAssignModal(target);
-                        }}
-                        className="text-[10px] text-blue-600 hover:underline cursor-pointer font-medium"
-                      >
-                        {selectedSchedule.assignedTechnicianId ? t("admin.maintenance.schedules.labels.changeTech") : `+ ${t("admin.maintenance.schedules.labels.assignTech")}`}
-                      </button>
-                    </div>
-                    <span className="font-bold text-foreground mt-0.5 block truncate">
-                      {selectedSchedule.assignedTechnicianName ??
-                        (selectedSchedule.assignedTechnicianId
-                          ? t("admin.maintenance.schedules.labels.techNumber", { id: selectedSchedule.assignedTechnicianId })
-                          : t("common.unassigned"))}
-                    </span>
-                    <span className={`text-[10px] font-medium ${selectedSchedule.assignedTechnicianId ? "text-emerald-600" : "text-amber-600"}`}>
-                      {selectedSchedule.assignedTechnicianId ? t("admin.maintenance.schedules.detail.official") : t("admin.maintenance.schedules.detail.needsAssignment")}
-                    </span>
-                  </div>
+                {/* THÔNG TIN CHUNG ĐỒNG BỘ VỚI MODAL GHI NHẬN KIỂM TRA */}
+                <div data-tour="sched-detail-params">
+                  <ScheduleGeneralInfoCard
+                    schedule={selectedSchedule}
+                    noAddress={noAddress}
+                    fallbackAddress={lockerMap.get(selectedSchedule.lockerId)?.address}
+                    onNavigateClose={() => setSelectedSchedule(null)}
+                  />
                 </div>
 
-                {/* THẺ ĐỊA ĐIỂM & VỊ TRÍ ĐẶT TRẠM CHI TIẾT */}
-                <div className="p-3.5 rounded-xl bg-muted/40 border border-border/70 text-xs space-y-2.5" data-tour="sched-detail-location">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="font-bold text-foreground flex items-center gap-1.5 text-xs">
-                      <MapPin className="w-4 h-4 text-emerald-600 shrink-0" />
-                      {t("admin.maintenance.schedules.detail.locationTitle")}
+                {/* BỘ TIÊU CHÍ KIỂM ĐỊNH */}
+                {(selectedSchedule.checklistItems?.length ?? 0) > 0 && (
+                  <div
+                    className="p-3 rounded-xl bg-muted/20 border border-border/70 text-xs space-y-2"
+                    data-tour="sched-detail-checklist"
+                  >
+                    <span className="font-semibold text-foreground block">
+                      Bộ tiêu chí kiểm tra ({selectedSchedule.checklistItems!.length})
                     </span>
-                    {(selectedSchedule.address || lockerMap.get(selectedSchedule.lockerId)?.address) && (
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                          `${selectedSchedule.address || lockerMap.get(selectedSchedule.lockerId)?.address || ""} ${selectedSchedule.lockerName || ""}`
-                        )}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] text-blue-600 hover:underline cursor-pointer"
-                      >
-                        <ExternalLink className="w-3 h-3" /> {t("admin.maintenance.schedules.detail.googleMaps")}
-                      </a>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    <div className="p-2.5 rounded-lg bg-background border border-border/60 space-y-1">
-                      <span className="text-muted-foreground text-[11px] font-medium flex items-center gap-1">
-                        <Building2 className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                        {isDroneSchedule(selectedSchedule) ? t("admin.maintenance.schedules.detail.droneLinkedLocker") : t("admin.maintenance.schedules.detail.kioskAddress")}
-                      </span>
-                      <span className="font-semibold text-foreground block text-xs">
-                        {selectedSchedule.address || lockerMap.get(selectedSchedule.lockerId)?.address || noAddress}
-                      </span>
-                      {lockerMap.get(selectedSchedule.lockerId)?.storeName && (
-                        <span className="text-[11px] text-muted-foreground block">
-                          {t("admin.maintenance.schedules.detail.buildingStore")} <strong>{lockerMap.get(selectedSchedule.lockerId)?.storeName}</strong>
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="p-2.5 rounded-lg bg-background border border-border/60 space-y-1">
-                      <span className="text-muted-foreground text-[11px] font-medium flex items-center gap-1">
-                        <Navigation className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                        {isDroneSchedule(selectedSchedule) ? t("admin.maintenance.schedules.detail.droneLandingFromLocker") : t("admin.maintenance.schedules.detail.lockerPositionInBuilding")}
-                      </span>
-                      <span className="font-semibold text-foreground block text-xs">
-                        {isDroneSchedule(selectedSchedule)
-                          ? (selectedSchedule.lockerName
-                            ? `${selectedSchedule.lockerName}${selectedSchedule.lockerCode ? ` (${selectedSchedule.lockerCode})` : ""}`
-                            : t("admin.maintenance.schedules.detail.noLinkedLocker"))
-                          : (selectedSchedule.locationNote || t("admin.maintenance.schedules.detail.noLocationNote"))}
-                      </span>
-                      {selectedSchedule.scheduledTimeSlot && (
-                        <div className="pt-0.5">
-                          <span className="inline-flex items-center gap-1 text-[11px] text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-300 font-medium">
-                            <Clock className="w-3 h-3 text-amber-600 shrink-0" />
-                            {t("admin.maintenance.schedules.detail.recommendedSlot")} <strong>{displayTimeSlot(selectedSchedule.scheduledTimeSlot)}</strong>
+                    <div className="space-y-1">
+                      {selectedSchedule.checklistItems!.map((chk, idx) => (
+                        <div
+                          key={idx}
+                          className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-background border border-border/60 text-xs"
+                        >
+                          <span className="w-5 h-5 rounded-full bg-orange-100 text-orange-700 font-bold text-[10px] flex items-center justify-center shrink-0">
+                            {idx + 1}
                           </span>
+                          <span className="text-foreground font-medium">{chk}</span>
                         </div>
-                      )}
+                      ))}
                     </div>
-                  </div>
-                </div>
-
-                {/* HƯỚNG DẪN & CHECKLIST TIÊU CHUẨN NẾU CÓ */}
-                {(selectedSchedule.description || (selectedSchedule.checklistItems?.length ?? 0) > 0) && (
-                  <div className="p-3 rounded-xl bg-muted/20 border border-border/60 text-xs space-y-2" data-tour="sched-detail-checklist">
-                    {selectedSchedule.description && (
-                      <div>
-                        <span className="text-muted-foreground font-semibold block text-[11px]">
-                          {t("admin.maintenance.schedules.detail.sop")}
-                        </span>
-                        <p className="text-foreground mt-0.5">{selectedSchedule.description}</p>
-                      </div>
-                    )}
-                    {(selectedSchedule.checklistItems?.length ?? 0) > 0 && (
-                      <div>
-                        <span className="text-muted-foreground font-semibold block text-[11px] mb-1">
-                          {t("admin.maintenance.schedules.detail.checklistItems")}
-                        </span>
-                        <div className="flex flex-wrap gap-1">
-                          {selectedSchedule.checklistItems!.map((chk, idx) => (
-                            <span
-                              key={idx}
-                              className="px-2 py-0.5 rounded-md bg-background border border-border/70 text-[11px] text-foreground"
-                            >
-                              ✓ {chk}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 )}
 
-                {/* BẢNG LỊCH SỬ CÁC LẦN KIỂM ĐỊNH THỰC TẾ TRONG QUÁ KHỨ */}
-                <div className="space-y-2 pt-1" data-tour="sched-detail-history">
+                {/* LỊCH SỬ NGHIỆM THU: HIỂN THỊ CẢ KẾT QUẢ KTV & KẾT QUẢ QUẢN TRỊ VIÊN */}
+                <div className="space-y-2.5 pt-1" data-tour="sched-detail-history">
                   <div className="flex items-center justify-between">
-                    <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-blue-600" />
-                      {t("admin.maintenance.schedules.detail.historyTitle", { count: inspectionLogs.length })}
+                    <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                      <ClipboardCheck className="w-4 h-4 text-blue-600" />
+                      Lịch sử nghiệm thu ({inspectionLogs.length} lượt)
                     </h4>
                     {inspectionLogs.length > 0 && (
-                      <span className="text-[10px] text-muted-foreground">
-                        {t("admin.maintenance.schedules.detail.lastAt", { date: formatDateTime(inspectionLogs[0].createdAt) })}
+                      <span className="text-[11px] text-muted-foreground">
+                        Gần nhất: {formatDateTime(inspectionLogs[0].createdAt)}
                       </span>
                     )}
                   </div>
 
                   {isLoadingLogs ? (
                     <div className="py-8 text-center text-xs text-muted-foreground border border-dashed rounded-xl">
-                      {t("admin.maintenance.schedules.detail.loadingLogs")}
+                      Đang tải lịch sử nghiệm thu...
                     </div>
                   ) : inspectionLogs.length === 0 ? (
                     <div className="py-8 text-center text-xs text-muted-foreground border border-dashed rounded-xl bg-muted/10">
-                      {t("admin.maintenance.schedules.detail.noLogs")}
+                      Chưa có biên bản kiểm tra nào cho kế hoạch này.
                     </div>
                   ) : (
-                    <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
-                      {inspectionLogs.map((log) => {
-                        const statusMeta = INSPECTION_STATUS_META[log.status];
+                    <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                      {inspectionLogs.map((log, idx) => {
+                        const ktvStatusMeta = INSPECTION_STATUS_META[log.status];
+                        const adminStatusMeta = log.adminStatus ? INSPECTION_STATUS_META[log.adminStatus] : null;
+                        const reportClosed = isReportClosed(log.createdReportStatus);
+
                         return (
                           <div
                             key={log.id}
-                            className="p-3 rounded-xl border border-border/70 bg-card hover:border-border transition-colors space-y-2 text-xs"
+                            className="rounded-xl border border-border/80 bg-card overflow-hidden text-xs shadow-2xs"
                           >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex items-center gap-2">
-                                <Badge variant="outline" className={`font-semibold ${statusMeta?.cls ?? ""}`}>
-                                  {statusMeta?.label ?? log.status}
-                                </Badge>
-                                <span className="font-semibold text-foreground">
-                                  {log.technicianName ??
-                                    (log.technicianId
-                                      ? t("admin.maintenance.schedules.labels.techNumber", { id: log.technicianId })
-                                      : t("admin.maintenance.schedules.detail.unknownTech"))}
-                                </span>
-                              </div>
+                            {/* Header lượt kiểm tra */}
+                            <div className="px-3.5 py-2 bg-muted/40 border-b border-border/60 flex items-center justify-between gap-2 flex-wrap">
+                              <span className="font-bold text-foreground">
+                                Lần kiểm tra #{inspectionLogs.length - idx}
+                              </span>
                               <span className="text-[11px] font-mono text-muted-foreground">
                                 {formatDateTime(log.createdAt)}
                               </span>
                             </div>
 
-                            {log.note && (
-                              <p className="text-muted-foreground bg-muted/30 p-2 rounded-lg text-[11px] leading-relaxed">
-                                {log.note}
-                              </p>
-                            )}
-
-                            <InspectionChecklistResults raw={log.checklistResults} />
-
-                            {log.createdReportId && (
-                              <div className="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] flex items-center justify-between">
-                                <span>{t("admin.maintenance.schedules.detail.autoReportOpened")} <strong>RPT-{log.createdReportId}</strong></span>
-                              </div>
-                            )}
-
-                            {log.photoUrls && log.photoUrls.length > 0 && (
-                              <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                                {log.photoUrls.map((photo, idx) => (
-                                  <button
-                                    key={idx}
-                                    type="button"
-                                    onClick={() => setEnlargedPhoto(photo)}
-                                    className="relative w-12 h-12 rounded-lg overflow-hidden border border-border/70 group hover:opacity-90 cursor-pointer"
+                            <div className="p-3.5 space-y-3">
+                              {/* PHẦN 1: KẾT QUẢ KTV THỰC HIỆN */}
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between gap-2 flex-wrap">
+                                  <div className="flex items-center gap-1.5">
+                                    <UserCheck className="w-3.5 h-3.5 text-blue-600" />
+                                    <span className="font-semibold text-foreground">
+                                      Kết quả KTV:{" "}
+                                      {log.technicianName ??
+                                        (log.technicianId ? `KTV #${log.technicianId}` : "Không xác định")}
+                                    </span>
+                                  </div>
+                                  <Badge
+                                    variant="outline"
+                                    className={`text-[11px] font-semibold ${ktvStatusMeta?.cls ?? ""}`}
                                   >
-                                    <img
-                                      src={photo}
-                                      alt={t("common.photoNumber", { index: idx + 1 })}
-                                      className="w-full h-full object-cover"
-                                    />
-                                    <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                      <ExternalLink className="w-3 h-3 text-white" />
-                                    </div>
-                                  </button>
-                                ))}
+                                    {ktvStatusMeta?.label ?? log.status}
+                                  </Badge>
+                                </div>
+
+                                <InspectionChecklistResults
+                                  raw={log.checklistResults}
+                                  createdReportId={log.createdReportId}
+                                  createdReportStatus={log.createdReportStatus}
+                                  onPhotoClick={(url) => setEnlargedPhoto(url)}
+                                  onNavigateReport={() => setSelectedSchedule(null)}
+                                />
+
+                                {log.note && (
+                                  <p className="text-muted-foreground bg-muted/30 p-2 rounded-lg text-[11px] leading-relaxed">
+                                    <strong className="text-foreground">Ghi chú KTV:</strong> {log.note}
+                                  </p>
+                                )}
+
+                                {log.photoUrls && log.photoUrls.length > 0 && (
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    {log.photoUrls.map((photo, pIdx) => (
+                                      <button
+                                        key={pIdx}
+                                        type="button"
+                                        onClick={() => setEnlargedPhoto(photo)}
+                                        className="relative w-12 h-12 rounded-lg overflow-hidden border border-border/70 group cursor-pointer"
+                                      >
+                                        <img src={photo} alt={`Ảnh KTV ${pIdx + 1}`} className="w-full h-full object-cover" />
+                                        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                          <ExternalLink className="w-3 h-3 text-white" />
+                                        </div>
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
-                            )}
+
+                              {/* PHẦN 2: KẾT QUẢ ĐÁNH GIÁ CỦA QUẢN TRỊ VIÊN */}
+                              <div className="pt-3 border-t border-border/70 space-y-2">
+                                {log.adminReviewedAt ? (
+                                  <>
+                                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                                      <div className="flex items-center gap-1.5">
+                                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                                        <span className="font-semibold text-foreground">
+                                          Quản trị viên nghiệm thu:{" "}
+                                          {log.adminReviewerName ??
+                                            (log.adminReviewerId ? `Admin #${log.adminReviewerId}` : "Quản trị viên")}
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center gap-2">
+                                        {log.adminStatus && (
+                                          <Badge
+                                            variant="outline"
+                                            className={`text-[11px] font-semibold ${adminStatusMeta?.cls ?? ""}`}
+                                          >
+                                            {adminStatusMeta?.label ?? log.adminStatus}
+                                          </Badge>
+                                        )}
+                                        <span className="text-[11px] font-mono text-muted-foreground">
+                                          {formatDateTime(log.adminReviewedAt)}
+                                        </span>
+                                      </div>
+                                    </div>
+
+                                    <InspectionChecklistResults
+                                      raw={log.adminChecklistResults}
+                                      createdReportId={log.createdReportId}
+                                      createdReportStatus={log.createdReportStatus}
+                                      onPhotoClick={(url) => setEnlargedPhoto(url)}
+                                      onNavigateReport={() => setSelectedSchedule(null)}
+                                    />
+
+                                    {log.adminNote && (
+                                      <p className="text-muted-foreground bg-emerald-50/40 border border-emerald-200/70 p-2 rounded-lg text-[11px] leading-relaxed">
+                                        <strong className="text-emerald-900">Nhận xét QTV:</strong> {log.adminNote}
+                                      </p>
+                                    )}
+
+                                    {log.adminPhotoUrls && log.adminPhotoUrls.length > 0 && (
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        {log.adminPhotoUrls.map((photo, pIdx) => (
+                                          <button
+                                            key={pIdx}
+                                            type="button"
+                                            onClick={() => setEnlargedPhoto(photo)}
+                                            className="relative w-12 h-12 rounded-lg overflow-hidden border border-emerald-200 group cursor-pointer"
+                                          >
+                                            <img src={photo} alt={`Ảnh QTV ${pIdx + 1}`} className="w-full h-full object-cover" />
+                                            <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                              <ExternalLink className="w-3 h-3 text-white" />
+                                            </div>
+                                          </button>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </>
+                                ) : (
+                                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-200 text-amber-800 text-[11px] font-medium">
+                                    <Hourglass className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+                                    <span>Kết quả chưa được ghi nhận từ quản trị viên.</span>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Fallback link phiếu sự cố nếu bản ghi cũ không có JSON checklist */}
+                              {log.createdReportId != null && !parseChecklistResults(log.checklistResults) && (
+                                <Link
+                                  to={`/admin/maintenance?reportId=${log.createdReportId}`}
+                                  onClick={() => setSelectedSchedule(null)}
+                                  className={`p-2 rounded-lg border text-[11px] flex items-center justify-between font-semibold ${
+                                    reportClosed
+                                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                                      : "bg-rose-50 border-rose-200 text-rose-800"
+                                  }`}
+                                >
+                                  <span>
+                                    {reportClosed
+                                      ? `Phiếu sự cố RPT-${log.createdReportId} (Đã xử lý)`
+                                      : `Đã mở phiếu sự cố RPT-${log.createdReportId}`}
+                                  </span>
+                                  <ExternalLink className="w-3.5 h-3.5" />
+                                </Link>
+                              )}
+                            </div>
                           </div>
                         );
                       })}
                     </div>
                   )}
                 </div>
-
-                {isDroneSchedule(selectedSchedule) && (
-                  <div className="space-y-2 pt-2 border-t border-border/60">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                        <Wrench className="w-3.5 h-3.5 text-blue-600" />
-                        {t("admin.maintenance.schedules.detail.droneIncidents", { count: droneHistory?.resolvedIncidents.length ?? 0 })}
-                      </h4>
-                    </div>
-                    {isLoadingDroneHistory ? (
-                      <div className="py-5 text-center text-xs text-muted-foreground border border-dashed rounded-xl">
-                        {t("admin.maintenance.schedules.detail.loadingDroneHistory")}
-                      </div>
-                    ) : !droneHistory?.resolvedIncidents.length ? (
-                      <div className="py-5 text-center text-xs text-muted-foreground border border-dashed rounded-xl bg-muted/10">
-                        {t("admin.maintenance.schedules.detail.noDroneIncidents")}
-                      </div>
-                    ) : (
-                      <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                        {droneHistory.resolvedIncidents.map((report) => (
-                          <div key={report.id} className="p-3 rounded-xl border border-amber-200 bg-amber-50/40 space-y-1.5 text-xs">
-                            <div className="flex items-start justify-between gap-2">
-                              <div>
-                                <span className="font-semibold text-foreground">RPT-{report.id} · {report.title}</span>
-                                <Badge variant="outline" className="ml-2 text-[10px] bg-emerald-50 text-emerald-700 border-emerald-200">
-                                  {t("admin.maintenance.schedules.detail.resolved")}
-                                </Badge>
-                              </div>
-                              <span className="text-[11px] font-mono text-muted-foreground">
-                                {formatDateTime(report.resolvedAt ?? report.updatedAt ?? report.createdAt)}
-                              </span>
-                            </div>
-                            {report.description && (
-                              <p className="text-muted-foreground leading-relaxed">{report.description}</p>
-                            )}
-                            <p className="text-[11px] text-muted-foreground">
-                              {t("admin.maintenance.schedules.detail.resolvedBy")} <strong className="text-foreground">
-                                {report.assignedToUserId
-                                  ? t("admin.maintenance.schedules.labels.techNumber", { id: report.assignedToUserId })
-                                  : t("admin.maintenance.schedules.detail.undetermined")}
-                              </strong>
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
               </div>
 
+              {/* Footer Modal chi tiết: KHÔNG có nút "Ghi nhận kiểm tra"; khoá Xoá & Đổi KTV nếu đang kiểm tra */}
               <DialogFooter className="pt-2 border-t">
-                <div className="flex items-center justify-between w-full" data-tour="sched-detail-actions">
+                <div className="flex items-center justify-between w-full gap-2 flex-wrap" data-tour="sched-detail-actions">
                   <Button
                     variant="outline"
                     size="sm"
-                    className="text-xs text-rose-600 hover:bg-rose-50 border-rose-200"
+                    disabled={isScheduleLocked(selectedSchedule) || selectedSchedule.lifecycleStatus === "ENDED"}
+                    className="text-xs text-rose-600 hover:bg-rose-50 border-rose-200 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                    title={
+                      isScheduleLocked(selectedSchedule)
+                        ? "Không thể xoá lịch khi đang có KTV tiến hành kiểm tra hoặc chờ nghiệm thu"
+                        : undefined
+                    }
                     onClick={() => {
                       setDeleteConfirm({ id: selectedSchedule.id, title: selectedSchedule.title });
                       setSelectedSchedule(null);
                     }}
                   >
-                    <Trash2 className="w-3.5 h-3.5 mr-1" /> {t("admin.maintenance.schedules.detail.deleteSchedule")}
+                    <Trash2 className="w-3.5 h-3.5 mr-1" /> Xoá lịch
                   </Button>
+
                   <div className="flex items-center gap-2">
-                    <Button variant="outline" size="sm" className="text-xs" onClick={() => setSelectedSchedule(null)}>
-                      {t("button.close")}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs cursor-pointer"
+                      onClick={() => setSelectedSchedule(null)}
+                    >
+                      Đóng
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
-                      className="text-xs gap-1 cursor-pointer"
+                      disabled={selectedSchedule.lifecycleStatus === "ENDED"}
+                      className="text-xs gap-1 cursor-pointer disabled:opacity-45"
                       onClick={() => {
                         const target = selectedSchedule;
                         setSelectedSchedule(null);
                         openEditModal(target);
                       }}
                     >
-                      <Pencil className="w-3.5 h-3.5 mr-1" /> {t("admin.maintenance.schedules.detail.editSchedule")}
+                      <Pencil className="w-3.5 h-3.5 mr-0.5" /> Sửa lịch
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
-                      className="border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 text-xs gap-1 cursor-pointer"
+                      disabled={isScheduleLocked(selectedSchedule) || selectedSchedule.lifecycleStatus === "ENDED"}
+                      className="border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 text-xs gap-1 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                      title={
+                        isScheduleLocked(selectedSchedule)
+                          ? "Không thể đổi KTV khi đang có KTV tiến hành kiểm tra hoặc chờ nghiệm thu"
+                          : undefined
+                      }
                       onClick={() => {
                         const target = selectedSchedule;
                         setSelectedSchedule(null);
                         handleOpenAssignModal(target);
                       }}
                     >
-                      <UserCheck className="w-3.5 h-3.5 mr-1 text-amber-600" />
-                      {selectedSchedule.assignedTechnicianId ? t("admin.maintenance.schedules.labels.changeTech") : t("admin.maintenance.schedules.labels.assignTech")}
-                    </Button>
-                    <Button
-                      size="sm"
-                      className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1"
-                      onClick={() => {
-                        const target = selectedSchedule;
-                        setSelectedSchedule(null);
-                        openInspectionModal(target);
-                      }}
-                      disabled={selectedSchedule.pendingReportId != null}
-                      title={
-                        selectedSchedule.pendingReportId != null
-                          ? t("admin.maintenance.schedules.list.pendingInspectTooltip", { id: selectedSchedule.pendingReportId })
-                          : undefined
-                      }
-                    >
-                      <Check className="w-3.5 h-3.5 mr-1" /> {t("admin.maintenance.schedules.detail.inspectButton")}
+                      <UserCheck className="w-3.5 h-3.5 mr-0.5 text-amber-600" />
+                      {selectedSchedule.assignedTechnicianId ? "Đổi KTV" : "Phân công"}
                     </Button>
                   </div>
                 </div>
@@ -2555,73 +2458,42 @@ export function MaintenanceSchedules() {
         </DialogContent>
       </Dialog>
 
-      {/* DIALOG PHÂN CÔNG KỸ THUẬT VIÊN KIỂM TRA ĐỊNH KỲ */}
+      {/* DIALOG PHÂN CÔNG / ĐỔI KỸ THUẬT VIÊN */}
       <Dialog open={!!assigningSchedule} onOpenChange={(open) => !open && setAssigningSchedule(null)}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="text-base font-semibold flex items-center gap-2">
               <UserCheck className="w-5 h-5 text-amber-600" />
               {assigningSchedule && isDroneSchedule(assigningSchedule)
-                ? t("admin.maintenance.schedules.assign.droneTitle")
-                : t("admin.maintenance.schedules.assign.kioskTitle")}
+                ? "Phân công KTV bảo dưỡng Drone"
+                : "Phân công KTV kiểm tra Kiosk"}
             </DialogTitle>
             <DialogDescription className="text-xs">
-              {assigningSchedule && isDroneSchedule(assigningSchedule)
-                ? t("admin.maintenance.schedules.assign.droneDesc")
-                : t("admin.maintenance.schedules.assign.kioskDesc")}
+              Chọn kỹ thuật viên phụ trách thực hiện kế hoạch kiểm tra định kỳ này.
             </DialogDescription>
           </DialogHeader>
 
           {assigningSchedule && (
             <div className="space-y-4 py-2 text-xs">
               <div className="p-3 rounded-lg bg-muted/40 border border-border/70 space-y-1.5" data-tour="sched-assign-summary">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground font-medium">{t("admin.maintenance.schedules.assign.plan")}</span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground font-medium">Kế hoạch:</span>
                   <span className="font-semibold text-foreground text-right">{assigningSchedule.title}</span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground font-medium">
-                    {isDroneSchedule(assigningSchedule) ? t("admin.maintenance.schedules.assign.droneDevice") : t("admin.maintenance.schedules.assign.kioskStation")}
-                  </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground font-medium">Thiết bị:</span>
                   <span className="font-semibold text-foreground">
                     {isDroneSchedule(assigningSchedule)
-                      ? (assigningSchedule.droneCode ?? `Drone #${assigningSchedule.droneUnitId}`)
-                      : `${assigningSchedule.lockerName ?? `Kiosk #${assigningSchedule.lockerId}`}${assigningSchedule.lockerCode ? ` (${assigningSchedule.lockerCode})` : ""}`}
+                      ? assigningSchedule.droneCode ?? `Drone #${assigningSchedule.droneUnitId}`
+                      : `${assigningSchedule.lockerName ?? `Kiosk #${assigningSchedule.lockerId}`}${
+                          assigningSchedule.lockerCode ? ` (${assigningSchedule.lockerCode})` : ""
+                        }`}
                   </span>
                 </div>
-                {(assigningSchedule.address || lockerMap.get(assigningSchedule.lockerId)?.address) && (
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-muted-foreground font-medium shrink-0 flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-emerald-600" /> {t("admin.maintenance.schedules.assign.workAddress")}
-                    </span>
-                    <span className="text-foreground text-right font-medium text-[11px]">
-                      {assigningSchedule.address || lockerMap.get(assigningSchedule.lockerId)?.address}
-                    </span>
-                  </div>
-                )}
-                {assigningSchedule.locationNote && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground font-medium">{t("admin.maintenance.schedules.assign.lockerPosition")}</span>
-                    <span className="font-semibold text-indigo-700 text-right">📌 {assigningSchedule.locationNote}</span>
-                  </div>
-                )}
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground font-medium flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-blue-600" /> {t("admin.maintenance.schedules.assign.dueAndShift")}
-                  </span>
-                  <span className="text-foreground font-medium">
-                    {formatDateTime(assigningSchedule.nextDueAt)}
-                    {assigningSchedule.scheduledTimeSlot
-                      ? ` ${t("admin.maintenance.schedules.assign.shiftInline", { slot: displayTimeSlot(assigningSchedule.scheduledTimeSlot) })}`
-                      : ""}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1 border-t border-border/60">
-                  <span>{t("admin.maintenance.schedules.assign.interval")}</span>
-                  <span>
-                    {(assigningSchedule.intervalDays ?? 0) <= 0
-                      ? t("admin.lockers.maintenanceDialog.oneTimeOption")
-                      : t("admin.maintenance.schedules.labels.everyDays", { days: assigningSchedule.intervalDays })}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground font-medium">Hạn kiểm tra:</span>
+                  <span className="font-mono font-medium text-foreground">
+                    {formatDateOnly(assigningSchedule.nextDueAt)}
                   </span>
                 </div>
               </div>
@@ -2629,27 +2501,21 @@ export function MaintenanceSchedules() {
               <div className="space-y-1.5" data-tour="sched-assign-tech">
                 <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <Wrench className="w-3.5 h-3.5 text-orange-600" />
-                  {t("admin.maintenance.schedules.assign.selectTech")}
+                  Kỹ thuật viên phụ trách
                 </label>
                 <select
                   className="w-full h-9 rounded-md border border-border/80 px-3 text-xs bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500"
                   value={selectedTechToAssign}
                   onChange={(e) => setSelectedTechToAssign(e.target.value ? Number(e.target.value) : "")}
                 >
-                  <option value="">{t("admin.maintenance.schedules.assign.unassignOption")}</option>
+                  <option value="">-- Bỏ phân công --</option>
                   {(isDroneSchedule(assigningSchedule) ? droneTechnicians : technicians).map((tech: any) => (
                     <option key={tech.id} value={tech.id}>
-                      {tech.fullName || tech.name || t("admin.maintenance.schedules.labels.techNumber", { id: tech.id })} (
-                      {isDroneSchedule(assigningSchedule)
-                        ? t("admin.maintenance.schedules.labels.droneTech")
-                        : t("admin.maintenance.schedules.labels.techNumber", { id: tech.id })}
-                      ) {tech.phoneNumber ? `· ${tech.phoneNumber}` : ""}
+                      {tech.fullName || tech.name || `KTV #${tech.id}`}
+                      {tech.phoneNumber ? ` · ${tech.phoneNumber}` : ""}
                     </option>
                   ))}
                 </select>
-                <p className="text-[11px] text-muted-foreground italic">
-                  {t("admin.maintenance.schedules.assign.syncNote")}
-                </p>
               </div>
             </div>
           )}
@@ -2659,187 +2525,21 @@ export function MaintenanceSchedules() {
               type="button"
               variant="outline"
               size="sm"
-              className="text-xs"
+              className="text-xs cursor-pointer"
               onClick={() => setAssigningSchedule(null)}
               disabled={isAssigningTech}
             >
-              {t("button.cancel")}
+              Huỷ
             </Button>
             <Button
               type="button"
               size="sm"
-              className="text-xs bg-amber-600 hover:bg-amber-700 text-white font-medium"
+              className="text-xs bg-amber-600 hover:bg-amber-700 text-white font-medium cursor-pointer"
               onClick={handleSaveTechnicianAssignment}
               data-tour="sched-assign-save"
               disabled={isAssigningTech}
             >
-              {isAssigningTech ? t("common.saving") : t("admin.maintenance.schedules.assign.save")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* DIALOG SỬA KẾ HOẠCH KIỂM TRA ĐỊNH KỲ */}
-      <Dialog open={!!editingSchedule} onOpenChange={(open) => !open && !updatingSchedule && setEditingSchedule(null)}>
-        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-base font-semibold flex items-center gap-2">
-              <Pencil className="w-4 h-4 text-blue-600" />
-              {t("admin.maintenance.schedules.edit.title")}
-            </DialogTitle>
-            <DialogDescription className="text-xs">
-              {editingSchedule && (isDroneSchedule(editingSchedule)
-                ? `Drone ${editingSchedule.droneCode ?? `#${editingSchedule.droneUnitId}`}`
-                : `${editingSchedule.lockerName ?? `Kiosk #${editingSchedule.lockerId}`}${editingSchedule.lockerCode ? ` (${editingSchedule.lockerCode})` : ""}`)}
-              {` · ${t("admin.maintenance.schedules.edit.changeTechHint")}`}
-            </DialogDescription>
-          </DialogHeader>
-
-          {editingSchedule && (
-            <div className="space-y-3 py-1 text-xs" data-tour="sched-edit-fields">
-              <div className="flex flex-col gap-1">
-                <label className="font-semibold text-foreground">
-                  {t("admin.maintenance.schedules.edit.planName")} <span className="text-rose-500">*</span>
-                </label>
-                <Input
-                  value={editForm.title}
-                  onChange={(e) => setEditForm((f) => ({ ...f, title: e.target.value }))}
-                  className="h-9 text-xs"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="flex flex-col gap-1">
-                  <label className="font-semibold text-foreground">
-                    {t("admin.maintenance.schedules.edit.intervalDays")} <span className="text-rose-500">*</span>
-                  </label>
-                  <Input
-                    type="number"
-                    min={0}
-                    max={365}
-                    value={editForm.intervalDays}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setEditForm((f) => ({ ...f, intervalDays: Number.isFinite(val) ? val : 0 }));
-                    }}
-                    className="h-9 text-xs"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="font-semibold text-foreground">{t("admin.maintenance.schedules.form.priority")}</label>
-                  <select
-                    className="h-9 rounded-md border px-2 text-xs bg-background border-border/80"
-                    value={editForm.priority}
-                    onChange={(e) => setEditForm((f) => ({ ...f, priority: e.target.value }))}
-                  >
-                    {!["NORMAL", "HIGH", "URGENT"].includes(editForm.priority) && (
-                      <option value={editForm.priority}>{editForm.priority}</option>
-                    )}
-                    <option value="NORMAL">{t("admin.maintenance.schedules.priority.normal")}</option>
-                    <option value="HIGH">{t("admin.maintenance.schedules.priority.high")}</option>
-                    <option value="URGENT">{t("admin.maintenance.schedules.priority.urgent")}</option>
-                  </select>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="font-semibold text-foreground flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-blue-600" /> {t("admin.maintenance.schedules.edit.nextDue")}
-                  </label>
-                  <Input
-                    type="date"
-                    value={editForm.dueDate}
-                    onChange={(e) => setEditForm((f) => ({ ...f, dueDate: e.target.value }))}
-                    className="h-9 text-xs"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="font-semibold text-foreground flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-blue-600" /> {t("admin.maintenance.schedules.edit.timeVn")}
-                  </label>
-                  <Input
-                    type="time"
-                    value={editForm.dueTime}
-                    onChange={(e) => setEditForm((f) => ({ ...f, dueTime: e.target.value }))}
-                    className="h-9 text-xs"
-                  />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="font-semibold text-foreground">{t("admin.maintenance.schedules.form.timeSlot")}</label>
-                  <select
-                    className="h-9 rounded-md border px-2 text-xs bg-background border-border/80"
-                    value={editForm.scheduledTimeSlot}
-                    onChange={(e) => setEditForm((f) => ({ ...f, scheduledTimeSlot: e.target.value }))}
-                  >
-                    <option value="">{t("admin.maintenance.schedules.timeSlot.none")}</option>
-                    {editForm.scheduledTimeSlot &&
-                      !TIME_SLOT_OPTIONS.some((o) => o.value === editForm.scheduledTimeSlot) && (
-                        <option value={editForm.scheduledTimeSlot}>{editForm.scheduledTimeSlot}</option>
-                      )}
-                    {TIME_SLOT_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>{t(o.labelKey)}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label className="font-semibold text-foreground">
-                    {isDroneSchedule(editingSchedule) ? t("admin.maintenance.schedules.form.droneLocation") : t("admin.maintenance.schedules.edit.lockerPosition")}
-                  </label>
-                  <Input
-                    value={editForm.locationNote}
-                    onChange={(e) => setEditForm((f) => ({ ...f, locationNote: e.target.value }))}
-                    className="h-9 text-xs"
-                  />
-                </div>
-              </div>
-              {editingSchedule.pendingReportId != null && (
-                <p className="text-[11px] text-amber-700">
-                  {t("admin.maintenance.schedules.edit.pendingNote", { id: editingSchedule.pendingReportId })}
-                </p>
-              )}
-
-              <div className="flex flex-col gap-1" data-tour="sched-edit-checklist">
-                <label className="font-semibold text-foreground">
-                  {t("admin.maintenance.schedules.edit.checklist", { count: parseChecklistLines(editForm.checklistText).length })}
-                </label>
-                <Textarea
-                  rows={5}
-                  value={editForm.checklistText}
-                  onChange={(e) => setEditForm((f) => ({ ...f, checklistText: e.target.value }))}
-                  className="text-xs bg-background"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <label className="font-semibold text-foreground">{t("admin.maintenance.schedules.edit.sop")}</label>
-                <Textarea
-                  rows={2}
-                  value={editForm.description}
-                  onChange={(e) => setEditForm((f) => ({ ...f, description: e.target.value }))}
-                  className="text-xs bg-background"
-                />
-              </div>
-            </div>
-          )}
-
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="text-xs"
-              onClick={() => setEditingSchedule(null)}
-              disabled={updatingSchedule}
-            >
-              {t("button.cancel")}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              className="text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium"
-              onClick={submitEdit}
-              data-tour="sched-edit-save"
-              disabled={updatingSchedule || !editForm.title.trim()}
-            >
-              {updatingSchedule ? t("common.saving") : t("common.saveChanges")}
+              {isAssigningTech ? "Đang lưu..." : "Lưu phân công"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -2849,19 +2549,21 @@ export function MaintenanceSchedules() {
       <Dialog open={!!enlargedPhoto} onOpenChange={(open) => !open && setEnlargedPhoto(null)}>
         <DialogContent className="max-w-3xl p-2 bg-black/90 border-zinc-800 text-white">
           <DialogHeader className="p-2">
-            <DialogTitle className="text-sm font-medium text-zinc-300">
-              {t("admin.maintenance.schedules.photo.title")}
-            </DialogTitle>
+            <DialogTitle className="text-sm font-medium text-zinc-300">Ảnh minh chứng kiểm tra</DialogTitle>
           </DialogHeader>
           {enlargedPhoto && (
             <div className="flex items-center justify-center max-h-[75vh] overflow-hidden rounded-lg">
-              <img src={enlargedPhoto} alt={t("admin.maintenance.schedules.photo.enlargedAlt")} className="max-h-[75vh] w-auto object-contain rounded-md" />
+              <img
+                src={enlargedPhoto}
+                alt="Ảnh minh chứng"
+                className="max-h-[75vh] w-auto object-contain rounded-md"
+              />
             </div>
           )}
         </DialogContent>
       </Dialog>
 
-      {/* Xoá mềm lịch kiểm tra: bắt buộc lý do (ADR-0009) */}
+      {/* XOÁ MỀM LỊCH KIỂM TRA (BẮT BUỘC LÝ DO) */}
       <DeleteReasonDialog
         open={!!deleteConfirm}
         onOpenChange={(open) => !open && setDeleteConfirm(null)}
@@ -2870,18 +2572,17 @@ export function MaintenanceSchedules() {
         actionLabel={t("admin.maintenance.schedules.delete.confirm")}
         onConfirm={async (reason) => {
           if (!deleteConfirm) return;
-          await act(
-            () => deleteSchedule({ id: deleteConfirm.id, reason }).unwrap(),
-            {
-              title: t("admin.maintenance.schedules.toast.deleted"),
-              desc: t("admin.maintenance.schedules.toast.deletedDesc", { title: deleteConfirm.title }),
-            },
-            {
-              title: t("admin.maintenance.schedules.toast.deleteFailed"),
-              desc: t("admin.maintenance.schedules.toast.deleteFailedDesc"),
-            },
-          );
-          setDeleteConfirm(null);
+          try {
+            await deleteSchedule({ id: deleteConfirm.id, reason }).unwrap();
+            toast.success(t("admin.maintenance.schedules.toast.deleted"), {
+              description: t("admin.maintenance.schedules.toast.deletedDesc", { title: deleteConfirm.title }),
+            });
+            setDeleteConfirm(null);
+          } catch (err: any) {
+            toast.error(t("admin.maintenance.schedules.toast.deleteFailed"), {
+              description: err?.data?.message || err?.message || t("admin.maintenance.schedules.toast.deleteFailedDesc"),
+            });
+          }
         }}
       />
     </Card>
