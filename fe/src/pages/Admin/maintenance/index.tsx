@@ -79,7 +79,7 @@ import { MaintenanceSchedules } from "./MaintenanceSchedules";
 import type { TechnicianSummary } from "./technician-detail";
 import { AssignReportDialog } from "./AssignReportDialog";
 import { useGetPublicBusinessSettingsQuery } from "~/stores/apis/admin/businessSettings";
-import { cleanDescription, isDroneReport, INSPECTION_STATUS_META } from "./maintenancePhotos";
+import { cleanDescription, isDroneReport } from "./maintenancePhotos";
 import { ReportPhotoGroups } from "./ReportPhotoGroups";
 import { ResolveReportDialog } from "./ResolveReportDialog";
 import { SlaCountdownBadge } from "./SlaCountdownBadge";
@@ -97,7 +97,6 @@ import {
   useClearBoxFaultMutation,
   useGetDeviceStatusesQuery,
   useGetDroneMaintenanceHistoryQuery,
-  useGetAllInspectionLogsQuery,
   useDeleteReportMutation,
   useDeleteReportsBatchMutation,
   type LockerReportResponse,
@@ -238,11 +237,6 @@ export default function MaintenanceAdminPage() {
   const allReportsQuery = useGetAllAdminReportsQuery(undefined, { pollingInterval: 15000 });
   const schedulesQuery = useGetMaintenanceSchedulesQuery();
   const schedulesList = useMemo(() => schedulesQuery.data?.data ?? [], [schedulesQuery.data]);
-  // Mỗi lần kiểm tra định kỳ là một biên bản — lịch sử thật, không suy từ lastDoneAt của lịch
-  const inspectionLogsQuery = useGetAllInspectionLogsQuery();
-  const inspectionLogs = useMemo(() => inspectionLogsQuery.data?.data ?? [], [inspectionLogsQuery.data]);
-  const [historyFilter, setHistoryFilter] = useState<"ALL" | "INCIDENT" | "SCHEDULE">("ALL");
-  const [historyAsset, setHistoryAsset] = useState<"KIOSK" | "DRONE">("KIOSK");
 
   const [searchParams] = useSearchParams();
   const [pending, setPending] = useState<number | null>(null);
@@ -2345,231 +2339,9 @@ export default function MaintenanceAdminPage() {
           </Card>
         </TabsContent>
 
-        {/* TAB 3: LỊCH BẢO TRÌ & NHẬT KÝ */}
+        {/* TAB 3: LỊCH BẢO TRÌ ĐỊNH KỲ */}
         <TabsContent value="schedules" className="space-y-6">
           <MaintenanceSchedules />
-
-          {/* Nhật Ký Sửa Chữa & Bảo Trì Đã Hoàn Tất */}
-          {(() => {
-            const showDroneHistory = historyAsset === "DRONE";
-            const resolvedIncidentList = reportList.filter(
-              (r) => r.status === "RESOLVED" && (showDroneHistory ? isDroneReport(r) : !isDroneReport(r)),
-            );
-            // Biên bản kiểm tra định kỳ (mỗi lần một bản ghi, kể cả KHÔNG ĐẠT) — lịch drone gắn droneUnitId
-            const scheduleTitles = new Map(schedulesList.map((s) => [s.id, s.title]));
-            const completedInspectionList = inspectionLogs.filter((log) =>
-              showDroneHistory ? log.droneUnitId != null : log.droneUnitId == null,
-            );
-
-            interface UnifiedHistoryItem {
-              id: string;
-              type: "INCIDENT" | "SCHEDULE";
-              title: string;
-              target: string;
-              completedAt: string;
-              completedRawDate?: string;
-              technician: string;
-              badgeText: string;
-              /** Nhãn + màu kết quả thật (Đã hoàn tất / Đạt / Không đạt). */
-              resultLabel: string;
-              resultClass: string;
-              detailNote?: string;
-              originalReport?: LockerReportResponse;
-            }
-
-            const historyItems: UnifiedHistoryItem[] = [];
-
-            // 1. Thêm các phiếu sự cố đã giải quyết
-            resolvedIncidentList.forEach((r) => {
-              const rawDate = r.resolvedAt ?? r.updatedAt ?? r.createdAt;
-              historyItems.push({
-                id: `incident-${r.id}`,
-                type: "INCIDENT",
-                title: `RPT-${r.id} · ${r.title}`,
-                target: showDroneHistory
-                  ? `Drone: ${(r as any).droneCode ?? r.title ?? t("admin.maintenance.reports.flyingDevice")}`
-                  : `${r.lockerName ?? `Kiosk #${r.lockerId}`}${r.boxNumber ? ` · ${t("admin.maintenance.boxNumber", { number: r.boxNumber })}` : ""}`,
-                completedAt: formatDateTime(rawDate),
-                completedRawDate: rawDate,
-                // Người được giao phiếu, không có thì người đóng phiếu — không suy từ người báo
-                technician: (() => {
-                  const techId = r.assignedToUserId ?? r.resolvedByUserId;
-                  return techId ? userNames[techId] ?? t("admin.maintenance.technicianFallback", { id: techId }) : "—";
-                })(),
-                badgeText: t("admin.maintenance.history.incidentResolved"),
-                resultLabel: t("admin.maintenance.status.resolved"),
-                resultClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
-                detailNote: cleanDescription(r.description) || r.description,
-                originalReport: r,
-              });
-            });
-
-            // 2. Thêm từng lần kiểm tra định kỳ đã ghi biên bản (kết quả thật: Đạt / Không đạt)
-            completedInspectionList.forEach((log) => {
-              const isDrone = log.droneUnitId != null;
-              const meta = INSPECTION_STATUS_META[log.status];
-              const noteParts = [
-                log.note?.trim(),
-                log.createdReportId ? t("admin.maintenance.history.openedReport", { id: log.createdReportId }) : null,
-              ].filter(Boolean);
-              historyItems.push({
-                id: `inspection-${log.id}`,
-                type: "SCHEDULE",
-                title: scheduleTitles.get(log.scheduleId) ?? t("admin.maintenance.history.scheduleFallback", { id: log.scheduleId }),
-                target: isDrone
-                  ? `Drone: ${log.droneCode ?? `#${log.droneUnitId}`}`
-                  : t("admin.maintenance.labels.station", {
-                      name: `${log.lockerName ?? (log.lockerId ? `Kiosk #${log.lockerId}` : "Kiosk")}${log.lockerCode ? ` (${log.lockerCode})` : ""}`,
-                    }),
-                completedAt: formatDateTime(log.createdAt),
-                completedRawDate: log.createdAt,
-                technician: log.technicianName ?? (log.technicianId ? userNames[log.technicianId] ?? t("admin.maintenance.technicianFallback", { id: log.technicianId }) : "—"),
-                badgeText: isDrone ? t("admin.maintenance.history.droneMaintenance") : t("admin.maintenance.history.kioskInspection"),
-                resultLabel: meta?.label ?? log.status,
-                resultClass: meta?.cls ?? "bg-slate-50 text-slate-700 border-slate-200",
-                detailNote: noteParts.length > 0 ? noteParts.join(" ") : undefined,
-              });
-            });
-
-            // Sắp xếp lịch sử: Mới hoàn tất nhất lên đầu
-            historyItems.sort((a, b) => {
-              const tA = timestampOf(a.completedRawDate);
-              const tB = timestampOf(b.completedRawDate);
-              return tB - tA;
-            });
-
-            const filteredHistory =
-              historyFilter === "INCIDENT"
-                ? historyItems.filter((i) => i.type === "INCIDENT")
-                : historyFilter === "SCHEDULE"
-                  ? historyItems.filter((i) => i.type === "SCHEDULE")
-                  : historyItems;
-
-            return (
-              <Card className="border border-border/80 shadow-xs">
-                <CardHeader className="pb-3">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                        <History className="w-4 h-4 text-emerald-600" />
-                        {t("admin.maintenance.history.title")}
-                      </CardTitle>
-                      <CardDescription className="text-xs">
-                        {showDroneHistory
-                          ? t("admin.maintenance.history.descDrone")
-                          : t("admin.maintenance.history.descKiosk")}
-                      </CardDescription>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-end gap-2">
-                      {/* Bộ lọc tài sản: Kiosk hoặc Drone */}
-                      <div className="flex items-center gap-1.5 p-1 bg-muted/70 rounded-lg border border-border/60 text-xs" data-tour="maintenance-history-asset">
-                        <button
-                          type="button"
-                          onClick={() => { setHistoryAsset("KIOSK"); setHistoryFilter("ALL"); }}
-                          className={`px-2.5 py-1 rounded-md font-medium transition-all ${historyAsset === "KIOSK" ? "bg-background text-foreground shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground"}`}
-                        >
-                          📦 Kiosk
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => { setHistoryAsset("DRONE"); setHistoryFilter("ALL"); }}
-                          className={`px-2.5 py-1 rounded-md font-medium transition-all ${historyAsset === "DRONE" ? "bg-background text-blue-700 shadow-xs font-semibold" : "text-muted-foreground hover:text-foreground"}`}
-                        >
-                          ✈ Drone
-                        </button>
-                      </div>
-
-                      {/* Bộ lọc loại hồ sơ: Tất cả, Sự cố, Định kỳ */}
-                      <div className="flex items-center gap-1.5 p-1 bg-muted/70 rounded-lg border border-border/60 text-xs" data-tour="maintenance-history-type">
-                      <button
-                        type="button"
-                        onClick={() => setHistoryFilter("ALL")}
-                        className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                          historyFilter === "ALL"
-                            ? "bg-background text-foreground shadow-xs font-semibold"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {t("admin.maintenance.filters.statusAll", { count: historyItems.length })}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setHistoryFilter("INCIDENT")}
-                        className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                          historyFilter === "INCIDENT"
-                            ? "bg-background text-foreground shadow-xs font-semibold"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {t("admin.maintenance.history.filterIncident", { count: resolvedIncidentList.length })}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setHistoryFilter("SCHEDULE")}
-                        className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                          historyFilter === "SCHEDULE"
-                            ? "bg-background text-foreground shadow-xs font-semibold"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {t("admin.maintenance.history.filterSchedule", { count: completedInspectionList.length })}
-                      </button>
-                      </div>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent data-tour="maintenance-history-list">
-                  {filteredHistory.length === 0 ? (
-                    <p className="text-sm text-muted-foreground py-6 text-center">
-                      {t("admin.maintenance.history.empty")}
-                    </p>
-                  ) : (
-                    <div className="divide-y divide-border/60">
-                      {filteredHistory.map((item) => (
-                        <div
-                          key={item.id}
-                          className="py-3 flex items-start justify-between gap-4 flex-wrap hover:bg-muted/20 px-2 rounded-lg transition-colors"
-                        >
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <p className="font-semibold text-sm text-foreground">{item.title}</p>
-                              <Badge variant="outline" className={`text-xs font-medium ${item.resultClass}`}>
-                                {item.resultLabel}
-                              </Badge>
-                              <Badge
-                                variant="outline"
-                                className={
-                                  item.type === "INCIDENT"
-                                    ? "bg-amber-50 text-amber-700 border-amber-200 text-xs font-medium"
-                                    : "bg-blue-50 text-blue-700 border-blue-200 text-xs font-medium"
-                                }
-                              >
-                                {item.badgeText}
-                              </Badge>
-                            </div>
-                            <p className="text-xs text-muted-foreground">
-                              {t("admin.maintenance.labels.device")} <span className="font-medium text-foreground">{item.target}</span>
-                              {" · "}{t("admin.maintenance.labels.completedAt")} <span className="text-foreground font-mono font-medium">{item.completedAt}</span>
-                              {" · "}{t("admin.maintenance.history.owner")} <span className="text-foreground font-medium">{item.technician}</span>
-                            </p>
-                            {item.detailNote && (
-                              <p className="text-xs text-muted-foreground/90 italic">
-                                {t("admin.maintenance.history.record")} {item.detailNote}
-                              </p>
-                            )}
-                          </div>
-                          {item.type === "INCIDENT" && item.originalReport && (
-                            <RepairLogDialog reportId={item.originalReport.id} title={item.title} report={item.originalReport} />
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })()}
         </TabsContent>
       </Tabs>
 
