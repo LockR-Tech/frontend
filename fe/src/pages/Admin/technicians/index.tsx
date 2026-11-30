@@ -18,9 +18,9 @@ export default function TechniciansPage() {
       <TechniciansTab
         onAssignToTech={(techId, specialty) => {
           if (specialty === "DRONE") {
-            navigate(`/admin/maintenance?tab=drone&techId=${techId}`);
+            navigate(`/admin/drone-maintenance?techId=${techId}`);
           } else {
-            navigate(`/admin/maintenance?tab=kiosk&techId=${techId}`);
+            navigate(`/admin/kiosk-maintenance?techId=${techId}`);
           }
           toast.info(t("admin.maintenance.toast.showingTechIncidents", { name: `#${techId}` }));
         }}

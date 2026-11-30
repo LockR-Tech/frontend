@@ -211,6 +211,8 @@
       "promotions": "Khuyến mãi",
       "settings": "Cài đặt",
       "maintenance": "Bảo trì, sự cố thiết bị",
+      "kioskMaintenance": "Bảo trì & sự cố tủ",
+      "droneMaintenance": "Bảo trì & sự cố Drone",
       "technicians": "Đội ngũ KTV",
       "drones": "Đội bay",
       "droneOrders": "Hành trình drone",
@@ -5330,6 +5332,10 @@
       "page": {
         "title": "Bảo trì, sự cố thiết bị",
         "description": "Trung tâm điều hành kỹ thuật — Giám sát phần cứng Kiosk, quản lý bảo dưỡng pin & đội bay Drone",
+        "kioskTitle": "Bảo trì & sự cố tủ Kiosk",
+        "kioskDescription": "Giám sát sự cố phần cứng ô tủ, tủ Kiosk và quản lý lịch kiểm tra định kỳ các trạm tủ.",
+        "droneTitle": "Bảo trì & sự cố Drone",
+        "droneDescription": "Theo dõi sự cố kỹ thuật đội bay Drone và điều phối lịch bảo trì định kỳ theo từng trạm.",
         "syncDevices": "Đồng bộ thiết bị",
         "syncing": "Đang đồng bộ dữ liệu kỹ thuật..."
       },
@@ -7002,6 +7008,7 @@
         "BOX_INCIDENT_RESOLVED": "Xử lý sự cố ô tủ",
         "SCHEDULE_CREATED": "Tạo lịch / phiếu bảo trì",
         "SCHEDULE_COMPLETED": "Hoàn tất kiểm tra định kỳ",
+        "SCHEDULE_REVIEWED": "Nghiệm thu kiểm tra định kỳ",
         "DEVICE_STATUS_CHANGED": "Đổi trạng thái thiết bị IoT",
         "DEVICE_RESTARTED": "Khởi động lại bộ điều khiển",
         "DEVICE_BOUND": "Gán bộ điều khiển vào tủ",

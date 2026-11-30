@@ -20,6 +20,8 @@ const VALID_ROUTES = [
   "/admin/stores",
   "/admin/stores/create",
   "/admin/lockers",
+  "/admin/kiosk-maintenance",
+  "/admin/drone-maintenance",
   "/admin/services",
   "/admin/payments",
   "/admin/refunds",

@@ -211,6 +211,8 @@
       "promotions": "Promotions",
       "settings": "Settings",
       "maintenance": "Maintenance & Device Incidents",
+      "kioskMaintenance": "Kiosk Maintenance & Incidents",
+      "droneMaintenance": "Drone Maintenance & Incidents",
       "technicians": "Technicians",
       "drones": "Fleet",
       "droneOrders": "Drone journeys",
@@ -5330,6 +5332,10 @@
       "page": {
         "title": "Maintenance & Device Incidents",
         "description": "Technical operations center — monitor kiosk hardware, manage drone battery servicing & fleet",
+        "kioskTitle": "Kiosk Maintenance & Incidents",
+        "kioskDescription": "Monitor locker & compartment hardware incidents and manage periodic kiosk inspection schedules.",
+        "droneTitle": "Drone Maintenance & Incidents",
+        "droneDescription": "Track drone technical incidents and allocate periodic maintenance schedules by station.",
         "syncDevices": "Sync Devices",
         "syncing": "Syncing technical data..."
       },
@@ -7005,6 +7011,7 @@
         "BOX_INCIDENT_RESOLVED": "Box incident handled",
         "SCHEDULE_CREATED": "Maintenance schedule created",
         "SCHEDULE_COMPLETED": "Periodic inspection completed",
+        "SCHEDULE_REVIEWED": "Periodic inspection reviewed",
         "DEVICE_STATUS_CHANGED": "IoT device status changed",
         "DEVICE_RESTARTED": "Controller restarted",
         "DEVICE_BOUND": "Controller bound to locker",

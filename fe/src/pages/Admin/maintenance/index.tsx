@@ -176,9 +176,19 @@ function timestampOf(value?: string | null): number {
   return parseBackendDateTime(value)?.getTime() ?? 0;
 }
 
-export default function MaintenanceAdminPage() {
+export type MaintenanceScope = "kiosk" | "drone" | "all";
+
+export default function MaintenanceAdminPage({
+  scope = "all",
+}: {
+  scope?: MaintenanceScope;
+}) {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const focusReportId = Number(searchParams.get("reportId")) || null;
+  const focusScheduleId = Number(searchParams.get("scheduleId")) || null;
+
   // Kiosk operations queries — kích hoạt tự động đồng bộ (polling) để phiếu mới luôn lập tức xuất hiện
   const faults = useGetFaultCellsQuery();
   const reports = useGetMaintenanceReportsQuery(undefined, { pollingInterval: 15000 });
@@ -212,32 +222,44 @@ export default function MaintenanceAdminPage() {
   // Users query to get all technicians
   const usersQuery = useGetAllUsersQuery({ page: 0, size: 1000 });
   const allReportsQuery = useGetAllAdminReportsQuery(undefined, { pollingInterval: 15000 });
-  const schedulesQuery = useGetMaintenanceSchedulesQuery();
+  // Chỉ cần tải danh sách lịch ở route cũ /admin/maintenance khi cần tự phân loại scheduleId về Kiosk hay Drone
+  const schedulesQuery = useGetMaintenanceSchedulesQuery(undefined, {
+    skip: scope !== "all" || !focusScheduleId,
+  });
   const schedulesList = useMemo(() => schedulesQuery.data?.data ?? [], [schedulesQuery.data]);
 
-  const [searchParams] = useSearchParams();
   const [pending, setPending] = useState<number | null>(null);
+  const defaultTab = scope === "drone" ? "drone" : "kiosk";
   const [activeTab, setActiveTab] = useState(() => {
     const tab = searchParams.get("tab");
-    return tab && ["kiosk", "drone", "schedules"].includes(tab) ? tab : "kiosk";
+    if (tab === "schedules" || focusScheduleId != null) return "schedules";
+    if (scope === "kiosk") return "kiosk";
+    if (scope === "drone") return "drone";
+    return tab && ["kiosk", "drone", "schedules"].includes(tab) ? tab : defaultTab;
   });
 
   useEffect(() => {
     const tabParam = searchParams.get("tab");
     const techIdParam = searchParams.get("techId");
-    if (tabParam && ["kiosk", "drone", "schedules"].includes(tabParam)) {
+    const hasScheduleId = Boolean(searchParams.get("scheduleId"));
+    if (tabParam === "schedules" || hasScheduleId) {
+      setActiveTab("schedules");
+    } else if (scope === "kiosk") {
+      setActiveTab("kiosk");
+    } else if (scope === "drone") {
+      setActiveTab("drone");
+    } else if (tabParam && ["kiosk", "drone", "schedules"].includes(tabParam)) {
       setActiveTab(tabParam);
     }
     if (techIdParam) {
-      if (tabParam === "drone") {
+      if (scope === "drone" || tabParam === "drone") {
         setDroneTechFilter(techIdParam);
       } else {
         setSelectedTechFilter(techIdParam);
       }
     }
-  }, [searchParams]);
-  // Link tới đúng một phiếu từ nơi khác (nhật ký tủ, thẻ ô): /admin/maintenance?reportId=29
-  const focusReportId = Number(searchParams.get("reportId")) || null;
+  }, [searchParams, scope]);
+  // Link tới đúng một phiếu từ nơi khác (nhật ký tủ, thẻ ô): /admin/kiosk-maintenance?reportId=29 hoặc /admin/drone-maintenance?reportId=29
   const [focusedReportId, setFocusedReportId] = useState<number | null>(null);
   const [viewingDrone, setViewingDrone] = useState<DroneResponse | null>(null);
   const [creatingDroneReport, setCreatingDroneReport] = useState(false);
@@ -279,14 +301,85 @@ export default function MaintenanceAdminPage() {
   );
   // Chỉ phiếu thật: trước đây ghim phiếu giả DRN-DROP-2026-001 lên đầu kèm đồng hồ SLA (test 2026-10-29).
   const droneReportList = useMemo(() => reportList.filter(isDroneReport), [reportList]);
-  // Có phiếu cần mở: chuyển đúng tab, bỏ bộ lọc đang che nó, cuộn tới và mở chi tiết.
-  // Chờ danh sách phiếu tải xong; mỗi reportId chỉ xử lý một lần để người dùng lọc lại được.
+  // Route cũ /admin/maintenance: tự nhận diện Kiosk hay Drone từ reportId / scheduleId / tab / subTab rồi chuyển hướng sang trang riêng.
   useEffect(() => {
+    if (scope !== "all") return;
+    const tabParam = searchParams.get("tab");
+    const subTabParam = searchParams.get("subTab");
+
+    const redirectTo = (kind: "kiosk" | "drone", forceSchedulesTab = false) => {
+      const next = new URLSearchParams(searchParams);
+      next.delete("subTab");
+      if (forceSchedulesTab) {
+        next.set("tab", "schedules");
+      } else if (next.get("tab") === "kiosk" || next.get("tab") === "drone") {
+        next.delete("tab");
+      }
+      const qs = next.toString();
+      const basePath = kind === "drone" ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance";
+      navigate(qs ? `${basePath}?${qs}` : basePath, { replace: true });
+    };
+
+    if (focusReportId != null) {
+      const target = reportList.find((r) => r.id === focusReportId);
+      if (target) {
+        redirectTo(isDroneReport(target) ? "drone" : "kiosk");
+        return;
+      }
+      if (!allReportsQuery.isLoading && !allReportsQuery.isFetching && !reports.isLoading && !reports.isFetching) {
+        redirectTo(tabParam === "drone" || subTabParam === "drone" ? "drone" : "kiosk");
+      }
+      return;
+    }
+
+    if (focusScheduleId != null) {
+      const target = schedulesList.find((s) => s.id === focusScheduleId);
+      if (target) {
+        const isDrone = target.droneUnitId != null || Boolean(target.droneCode);
+        redirectTo(isDrone ? "drone" : "kiosk", true);
+        return;
+      }
+      if (!schedulesQuery.isLoading && !schedulesQuery.isFetching) {
+        redirectTo(subTabParam === "drone" || tabParam === "drone" ? "drone" : "kiosk", true);
+      }
+      return;
+    }
+
+    redirectTo(tabParam === "drone" || subTabParam === "drone" ? "drone" : "kiosk", tabParam === "schedules");
+  }, [
+    scope,
+    searchParams,
+    focusReportId,
+    focusScheduleId,
+    reportList,
+    schedulesList,
+    allReportsQuery.isLoading,
+    allReportsQuery.isFetching,
+    reports.isLoading,
+    reports.isFetching,
+    schedulesQuery.isLoading,
+    schedulesQuery.isFetching,
+    navigate,
+  ]);
+
+  // Có phiếu cần mở: chuyển đúng tab, bỏ bộ lọc đang che nó, cuộn tới và mở chi tiết.
+  // Nếu đường dẫn không khớp loại thiết bị (VD mở phiếu Drone trên /admin/kiosk-maintenance) thì tự điều hướng sang trang đúng.
+  useEffect(() => {
+    if (scope === "all") return;
     if (!focusReportId || focusedReportId === focusReportId) return;
     const target = reportList.find((r) => r.id === focusReportId);
     if (!target) return;
+
+    const targetIsDrone = isDroneReport(target);
+    if ((scope === "kiosk" && targetIsDrone) || (scope === "drone" && !targetIsDrone)) {
+      const basePath = targetIsDrone ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance";
+      const qs = searchParams.toString();
+      navigate(qs ? `${basePath}?${qs}` : basePath, { replace: true });
+      return;
+    }
+
     setFocusedReportId(focusReportId);
-    if (isDroneReport(target)) {
+    if (targetIsDrone) {
       setActiveTab("drone");
       setDroneReportFilter("ALL");
       setDroneSearchQuery("");
@@ -304,7 +397,7 @@ export default function MaintenanceAdminPage() {
     window.setTimeout(() => {
       document.getElementById(`report-${focusReportId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 200);
-  }, [focusReportId, focusedReportId, reportList]);
+  }, [scope, focusReportId, focusedReportId, reportList, searchParams, navigate]);
 
   // Danh sách các trạm Kiosk duy nhất có phiếu để hiển thị trong bộ lọc
   const availableLockers = useMemo(() => {
@@ -815,13 +908,23 @@ export default function MaintenanceAdminPage() {
     toast.info(t("admin.maintenance.page.syncing"));
   };
 
+  if (scope === "all") {
+    return <AppLoading size={80} className="py-16" />;
+  }
+
+  const pageTitle =
+    scope === "kiosk"
+      ? t("admin.maintenance.page.kioskTitle")
+      : t("admin.maintenance.page.droneTitle");
+  const pageDescription =
+    scope === "kiosk"
+      ? t("admin.maintenance.page.kioskDescription")
+      : t("admin.maintenance.page.droneDescription");
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <PageHeader
-          title={t("admin.maintenance.page.title")}
-          description={t("admin.maintenance.page.description")}
-        />
+        <PageHeader title={pageTitle} description={pageDescription} />
         <Button
           variant="outline"
           size="sm"
@@ -835,23 +938,30 @@ export default function MaintenanceAdminPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList data-tour="maintenance-tabs" className="grid w-full grid-cols-1 sm:grid-cols-3 max-w-3xl h-11 p-1 bg-muted/60 border border-border/50 rounded-xl">
-          <TabsTrigger
-            value="kiosk"
-            data-tour="maintenance-tab-kiosk"
-            className="rounded-lg gap-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
-          >
-            <Boxes className="w-4 h-4 text-orange-600" />
-            {t("admin.maintenance.tabs.kiosk", { count: openReports + inProgressReports })}
-          </TabsTrigger>
-          <TabsTrigger
-            value="drone"
-            data-tour="maintenance-tab-drone"
-            className="rounded-lg gap-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
-          >
-            <DroneIcon className="w-4 h-4 text-blue-600" />
-            {t("admin.maintenance.tabs.drone", { count: droneOpenReports + droneInProgressReports })}
-          </TabsTrigger>
+        <TabsList
+          data-tour="maintenance-tabs"
+          className="grid w-full grid-cols-1 sm:grid-cols-2 max-w-xl h-11 p-1 bg-muted/60 border border-border/50 rounded-xl"
+        >
+          {scope === "kiosk" && (
+            <TabsTrigger
+              value="kiosk"
+              data-tour="maintenance-tab-kiosk"
+              className="rounded-lg gap-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
+            >
+              <Boxes className="w-4 h-4 text-orange-600" />
+              {t("admin.maintenance.tabs.kiosk", { count: openReports + inProgressReports })}
+            </TabsTrigger>
+          )}
+          {scope === "drone" && (
+            <TabsTrigger
+              value="drone"
+              data-tour="maintenance-tab-drone"
+              className="rounded-lg gap-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
+            >
+              <DroneIcon className="w-4 h-4 text-blue-600" />
+              {t("admin.maintenance.tabs.drone", { count: droneOpenReports + droneInProgressReports })}
+            </TabsTrigger>
+          )}
           <TabsTrigger
             value="schedules"
             data-tour="maintenance-tab-schedules"
@@ -2318,7 +2428,7 @@ export default function MaintenanceAdminPage() {
 
         {/* TAB 3: LỊCH BẢO TRÌ ĐỊNH KỲ */}
         <TabsContent value="schedules" className="space-y-6">
-          <MaintenanceSchedules />
+          <MaintenanceSchedules lockedKind={scope} />
         </TabsContent>
       </Tabs>
 

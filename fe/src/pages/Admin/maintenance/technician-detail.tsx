@@ -2101,10 +2101,14 @@ export default function TechnicianDetailPage() {
                             className="py-3 flex items-center justify-between gap-3 flex-wrap"
                           >
                             <div>
-                              <div className="flex items-center gap-2">
-                                <span className="font-semibold text-sm text-foreground">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <Link
+                                  to={`${s.droneUnitId != null ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?tab=schedules&scheduleId=${s.id}`}
+                                  className="font-semibold text-sm text-foreground hover:text-primary hover:underline inline-flex items-center gap-1"
+                                >
                                   {s.title}
-                                </span>
+                                  <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                                </Link>
                                 {isOverdue ? (
                                   <Badge className="bg-rose-50 text-rose-700 border-rose-200 text-[10px] font-bold">
                                     {t(
@@ -2143,15 +2147,19 @@ export default function TechnicianDetailPage() {
                                   </Badge>
                                 )}
                                 {s.pendingReportId != null && (
-                                  <Badge
-                                    variant="outline"
-                                    className="text-[10px] bg-rose-50 text-rose-700 border-rose-200 font-semibold"
+                                  <Link
+                                    to={`${s.droneUnitId != null ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?reportId=${s.pendingReportId}`}
                                   >
-                                    {t(
-                                      "admin.maintenance.techDetail.pendingReport",
-                                      { id: s.pendingReportId },
-                                    )}
-                                  </Badge>
+                                    <Badge
+                                      variant="outline"
+                                      className="text-[10px] bg-rose-50 text-rose-700 border-rose-200 font-semibold hover:bg-rose-100 cursor-pointer"
+                                    >
+                                      {t(
+                                        "admin.maintenance.techDetail.pendingReport",
+                                        { id: s.pendingReportId },
+                                      )}
+                                    </Badge>
+                                  </Link>
                                 )}
                               </div>
                               <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">
@@ -2265,15 +2273,28 @@ export default function TechnicianDetailPage() {
                                   log.status}
                               </Badge>
                               {log.createdReportId && (
-                                <Badge
-                                  variant="outline"
-                                  className="text-[10px] text-rose-600 border-rose-200"
+                                <Link
+                                  to={`${log.droneUnitId != null ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?reportId=${log.createdReportId}`}
                                 >
-                                  {t(
-                                    "admin.maintenance.techDetail.incidentReport",
-                                    { id: log.createdReportId },
-                                  )}
-                                </Badge>
+                                  <Badge
+                                    variant="outline"
+                                    className="text-[10px] text-rose-600 border-rose-200 hover:bg-rose-50 cursor-pointer"
+                                  >
+                                    {t(
+                                      "admin.maintenance.techDetail.incidentReport",
+                                      { id: log.createdReportId },
+                                    )}
+                                  </Badge>
+                                </Link>
+                              )}
+                              {log.scheduleId != null && (
+                                <Link
+                                  to={`${log.droneUnitId != null ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?tab=schedules&scheduleId=${log.scheduleId}`}
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                                >
+                                  {t("admin.lockers.maintenanceHistory.openInScheduleTab")}
+                                  <ExternalLink className="w-3 h-3" />
+                                </Link>
                               )}
                             </div>
                             <span className="text-[11px] font-mono text-muted-foreground font-medium">

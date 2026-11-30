@@ -433,7 +433,7 @@ export function LockerMaintenanceHistoryPanel({
                         size="sm"
                         className="h-7 px-2 text-xs text-primary"
                         title={t("admin.lockers.logs.reports.openReport", { id: report.id })}
-                        onClick={() => navigate(`/admin/maintenance?reportId=${report.id}`)}
+                        onClick={() => navigate(`/admin/kiosk-maintenance?reportId=${report.id}`)}
                       >
                         <ExternalLink className="w-3.5 h-3.5 mr-1" />
                         {t("admin.lockers.maintenanceHistory.openInMaintenance")}
@@ -515,7 +515,7 @@ export function LockerMaintenanceHistoryPanel({
                       variant="ghost"
                       size="sm"
                       className="h-7 px-2 text-xs text-primary shrink-0"
-                      onClick={() => navigate("/admin/maintenance?tab=schedules&subTab=kiosk")}
+                      onClick={() => navigate(`/admin/kiosk-maintenance?tab=schedules&scheduleId=${s.id}`)}
                     >
                       <ExternalLink className="w-3.5 h-3.5 mr-1" />
                       {t("admin.lockers.maintenanceHistory.openInScheduleTab")}
@@ -582,7 +582,7 @@ export function LockerMaintenanceHistoryPanel({
                           size="sm"
                           className="h-auto p-0 text-[11px] font-semibold text-rose-700 dark:text-rose-400"
                           onClick={() =>
-                            navigate(`/admin/maintenance?reportId=${log.createdReportId}`)
+                            navigate(`/admin/kiosk-maintenance?reportId=${log.createdReportId}`)
                           }
                         >
                           {t("admin.lockers.maintenanceHistory.linkedReport", {
@@ -596,6 +596,20 @@ export function LockerMaintenanceHistoryPanel({
                       {scheduleTitle}
                     </p>
                   </div>
+                  {log.scheduleId != null && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 px-2 text-xs text-primary shrink-0"
+                      onClick={() =>
+                        navigate(`/admin/kiosk-maintenance?tab=schedules&scheduleId=${log.scheduleId}`)
+                      }
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 mr-1" />
+                      {t("admin.lockers.maintenanceHistory.openInScheduleTab")}
+                    </Button>
+                  )}
                 </div>
 
                 {log.note && (

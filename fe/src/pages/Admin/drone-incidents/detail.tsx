@@ -565,7 +565,7 @@ export default function DroneIncidentDetailPage() {
         <div className="flex flex-wrap items-center gap-2">
           {incident.inspectionReportId && (
             <Link
-              to={`/admin/maintenance?reportId=${incident.inspectionReportId}`}
+              to={`/admin/drone-maintenance?reportId=${incident.inspectionReportId}`}
               className="inline-flex items-center gap-1 font-semibold text-sky-700 hover:text-sky-900 hover:underline bg-white px-2.5 py-1 rounded-md border border-sky-200 shadow-2xs"
             >
               Phiếu kiểm tra drone #{incident.inspectionReportId}

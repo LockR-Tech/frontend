@@ -79,8 +79,8 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       },
       {
         icon: Wrench,
-        path: "/admin/maintenance",
-        label: "admin.sidebar.maintenance",
+        path: "/admin/kiosk-maintenance",
+        label: "admin.sidebar.kioskMaintenance",
         permission: "admin_access",
       },
       {
@@ -118,6 +118,12 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         icon: CloudSun,
         path: "/admin/flight-control",
         label: "admin.sidebar.flightControl",
+        permission: "admin_access",
+      },
+      {
+        icon: Wrench,
+        path: "/admin/drone-maintenance",
+        label: "admin.sidebar.droneMaintenance",
         permission: "admin_access",
       },
       {

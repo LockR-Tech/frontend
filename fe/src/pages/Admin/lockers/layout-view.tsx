@@ -471,7 +471,7 @@ function CellTile({
       {statusBadge}
       {hasOpenReport && (
         <Link
-          to={`/admin/maintenance?reportId=${openReports[0].id}`}
+          to={`/admin/kiosk-maintenance?reportId=${openReports[0].id}`}
           className="z-10 mt-0.5 inline-flex items-center gap-1 self-start rounded border border-rose-300 bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
           title={openReports.map((r) => `RPT-${r.id}: ${r.title}`).join("\n")}
         >

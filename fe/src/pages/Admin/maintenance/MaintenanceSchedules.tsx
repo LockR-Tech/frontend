@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getDroneStatusLabel } from "~/lib/drone-status";
 import { AppLoading } from "~/components/ui/app-loading";
 import { useTranslation } from "react-i18next";
@@ -583,8 +583,13 @@ const PLAN_FIELD_LABELS: Record<PlanFormErrorKey, (kind: "kiosk" | "drone") => s
   checklistItems: () => "Bộ tiêu chí kiểm tra",
 };
 
-export function MaintenanceSchedules() {
+export function MaintenanceSchedules({
+  lockedKind,
+}: {
+  lockedKind?: "kiosk" | "drone";
+} = {}) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const noAddress = t("admin.maintenance.schedules.noAddress");
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -593,13 +598,25 @@ export function MaintenanceSchedules() {
   const statusParam = searchParams.get("status");
   const actionParam = searchParams.get("action");
   const [subTab, setSubTab] = useState<"kiosk" | "drone">(
-    subTabParam === "drone" ? "drone" : "kiosk",
+    lockedKind ?? (subTabParam === "drone" ? "drone" : "kiosk"),
   );
   useEffect(() => {
+    if (lockedKind) {
+      setSubTab((prev) => {
+        if (prev !== lockedKind) {
+          setFilterTechnician("ALL");
+          setFilterStation("ALL");
+          setFilterDevice("ALL");
+          setPage(0);
+        }
+        return lockedKind;
+      });
+      return;
+    }
     if (subTabParam === "kiosk" || subTabParam === "drone") {
       setSubTab(subTabParam);
     }
-  }, [subTabParam]);
+  }, [lockedKind, subTabParam]);
 
   // Bộ lọc & phân trang (đồng bộ BE + FE cho cả Kiosk và Drone; mặc định mở danh sách "Cần ghi nhận")
   const [searchQuery, setSearchQuery] = useState("");
@@ -622,8 +639,12 @@ export function MaintenanceSchedules() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
-  // Chỉ tải toàn bộ lịch khi đi từ thông báo có ?scheduleId=... để tìm đúng lịch bất kể phân trang
-  const { data: deepLinkSchedulesData } = useGetMaintenanceSchedulesQuery(undefined, {
+  // Chỉ tải toàn bộ lịch khi có ?scheduleId=... (từ thông báo, nhật ký thao tác, lịch sử tủ/drone...) để tìm đúng lịch bất kể phân trang
+  const {
+    data: deepLinkSchedulesData,
+    isLoading: isLoadingDeepLink,
+    isFetching: isFetchingDeepLink,
+  } = useGetMaintenanceSchedulesQuery(undefined, {
     skip: !scheduleIdParam,
   });
   const handledDeepLinkKeyRef = useRef<string | null>(null);
@@ -638,6 +659,7 @@ export function MaintenanceSchedules() {
 
   // Reset bộ lọc trang khi đổi tab Kiosk / Drone (mặc định về "Cần ghi nhận")
   const handleSwitchSubTab = (next: "kiosk" | "drone") => {
+    if (lockedKind) return;
     setSubTab(next);
     setFilterTechnician("ALL");
     setFilterStation("ALL");
@@ -665,19 +687,25 @@ export function MaintenanceSchedules() {
     size: pageSize,
   });
 
-  // Đếm nhanh cho 2 tab header
-  const { data: kioskCountData } = useGetPagedMaintenanceSchedulesQuery({
-    target: "LOCKER",
-    status: "ALL",
-    page: 0,
-    size: 1,
-  });
-  const { data: droneCountData } = useGetPagedMaintenanceSchedulesQuery({
-    target: "DRONE",
-    status: "ALL",
-    page: 0,
-    size: 1,
-  });
+  // Đếm nhanh cho 2 tab header (bỏ qua query không cần thiết khi đã tách riêng trang Kiosk / Drone)
+  const { data: kioskCountData } = useGetPagedMaintenanceSchedulesQuery(
+    {
+      target: "LOCKER",
+      status: "ALL",
+      page: 0,
+      size: 1,
+    },
+    { skip: lockedKind === "drone" },
+  );
+  const { data: droneCountData } = useGetPagedMaintenanceSchedulesQuery(
+    {
+      target: "DRONE",
+      status: "ALL",
+      page: 0,
+      size: 1,
+    },
+    { skip: lockedKind === "kiosk" },
+  );
 
   const { data: statsData } = useGetLockerStatsQuery();
   const { data: allLockersData } = useGetAllLockersQuery({ page: 0, size: 200 });
@@ -1133,13 +1161,13 @@ export function MaintenanceSchedules() {
     setFaultReason("");
   };
 
-  // Điều hướng từ thông báo chuông Admin (?tab=schedules&subTab=...&scheduleId=...&status=AWAITING_REVIEW&action=inspect)
+  // Điều hướng từ thông báo chuông Admin, Nhật ký thao tác, Lịch sử bảo trì tủ/drone (?tab=schedules&scheduleId=...&action=inspect)
   useEffect(() => {
     if (!scheduleIdParam) {
       handledDeepLinkKeyRef.current = null;
       return;
     }
-    const key = `${scheduleIdParam}:${statusParam ?? ""}:${actionParam ?? ""}`;
+    const key = `${scheduleIdParam}:${statusParam ?? ""}:${actionParam ?? ""}:${lockedKind ?? "all"}`;
     if (handledDeepLinkKeyRef.current === key) return;
 
     const candidates = [
@@ -1147,7 +1175,31 @@ export function MaintenanceSchedules() {
       ...(deepLinkSchedulesData?.data ?? []),
     ];
     const targetRaw = candidates.find((s) => s.id === scheduleIdParam);
-    if (!targetRaw) return;
+    if (!targetRaw) {
+      if (!isLoadingDeepLink && !isFetchingDeepLink && deepLinkSchedulesData !== undefined) {
+        handledDeepLinkKeyRef.current = key;
+        toast.warning(`Lịch bảo trì #${scheduleIdParam} không còn tồn tại hoặc đã bị xoá.`);
+        const cleaned = new URLSearchParams(searchParams);
+        cleaned.set("tab", "schedules");
+        cleaned.delete("scheduleId");
+        cleaned.delete("action");
+        cleaned.delete("status");
+        setSearchParams(cleaned, { replace: true });
+      }
+      return;
+    }
+
+    const nextSubTab: "kiosk" | "drone" = isDroneSchedule(targetRaw) ? "drone" : "kiosk";
+    // Nếu mở link lịch Drone trên trang Kiosk (hoặc ngược lại), chuyển sang đúng trang bảo trì và giữ scheduleId để mở modal ngay
+    if (lockedKind && lockedKind !== nextSubTab) {
+      const next = new URLSearchParams(searchParams);
+      next.set("tab", "schedules");
+      next.set("scheduleId", String(targetRaw.id));
+      next.delete("subTab");
+      const basePath = nextSubTab === "drone" ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance";
+      navigate(`${basePath}?${next.toString()}`, { replace: true });
+      return;
+    }
 
     handledDeepLinkKeyRef.current = key;
     const droneInfo =
@@ -1168,14 +1220,16 @@ export function MaintenanceSchedules() {
       address: targetRaw.address || lockerInfo?.address || null,
     };
 
-    const nextSubTab: "kiosk" | "drone" = isDroneSchedule(enriched) ? "drone" : "kiosk";
-    setSubTab(nextSubTab);
+    if (!lockedKind) {
+      setSubTab(nextSubTab);
+    }
+    setFilterStation("ALL");
     setFilterDevice("ALL");
     setFilterTechnician("ALL");
     setSearchQuery("");
     setPage(0);
 
-    if (enriched.awaitingAdminReview) {
+    if (actionParam === "inspect" && enriched.awaitingAdminReview) {
       setFilterStatus("AWAITING_REVIEW");
       openInspectionModal(enriched);
     } else {
@@ -1187,6 +1241,8 @@ export function MaintenanceSchedules() {
         statusParam === "ALL"
       ) {
         setFilterStatus(statusParam);
+      } else if (enriched.awaitingAdminReview) {
+        setFilterStatus("AWAITING_REVIEW");
       } else {
         setFilterStatus("ALL");
       }
@@ -1196,7 +1252,11 @@ export function MaintenanceSchedules() {
     // Xoá scheduleId/action khỏi URL sau khi mở modal để đóng modal không tự bật lại
     const cleaned = new URLSearchParams(searchParams);
     cleaned.set("tab", "schedules");
-    cleaned.set("subTab", nextSubTab);
+    if (lockedKind) {
+      cleaned.delete("subTab");
+    } else {
+      cleaned.set("subTab", nextSubTab);
+    }
     cleaned.delete("scheduleId");
     cleaned.delete("action");
     cleaned.delete("status");
@@ -1205,12 +1265,16 @@ export function MaintenanceSchedules() {
     scheduleIdParam,
     statusParam,
     actionParam,
+    lockedKind,
     activeSchedules,
     deepLinkSchedulesData,
+    isLoadingDeepLink,
+    isFetchingDeepLink,
     drones,
     lockerMap,
     searchParams,
     setSearchParams,
+    navigate,
   ]);
 
   const setInspectItem = (label: string, patch: Partial<{ result: InspectionItemVerdict | null; note: string }>) =>
@@ -1397,38 +1461,40 @@ export function MaintenanceSchedules() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Sub-Tabs Phân tách Kiosk và Drone */}
-            <div
-              className="flex items-center gap-1.5 p-1 bg-muted rounded-lg border border-border/60"
-              data-tour="maintenance-sched-subtabs"
-            >
-              <button
-                type="button"
-                onClick={() => handleSwitchSubTab("kiosk")}
-                data-tour="maintenance-sched-subtab-kiosk"
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  subTab === "kiosk"
-                    ? "bg-background text-foreground shadow-xs border border-border/80"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
+            {/* Sub-Tabs Phân tách Kiosk và Drone (chỉ hiện khi không khoá theo từng trang riêng) */}
+            {!lockedKind && (
+              <div
+                className="flex items-center gap-1.5 p-1 bg-muted rounded-lg border border-border/60"
+                data-tour="maintenance-sched-subtabs"
               >
-                <Boxes className="w-3.5 h-3.5 text-orange-500" />
-                <span>Kiosk ({totalKioskCount})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSwitchSubTab("drone")}
-                data-tour="maintenance-sched-subtab-drone"
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  subTab === "drone"
-                    ? "bg-background text-foreground shadow-xs border border-border/80"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <DroneIcon className="w-3.5 h-3.5 text-blue-500" />
-                <span>Drone ({totalDroneCount})</span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => handleSwitchSubTab("kiosk")}
+                  data-tour="maintenance-sched-subtab-kiosk"
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    subTab === "kiosk"
+                      ? "bg-background text-foreground shadow-xs border border-border/80"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Boxes className="w-3.5 h-3.5 text-orange-500" />
+                  <span>Kiosk ({totalKioskCount})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSwitchSubTab("drone")}
+                  data-tour="maintenance-sched-subtab-drone"
+                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    subTab === "drone"
+                      ? "bg-background text-foreground shadow-xs border border-border/80"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <DroneIcon className="w-3.5 h-3.5 text-blue-500" />
+                  <span>Drone ({totalDroneCount})</span>
+                </button>
+              </div>
+            )}
 
             {/* Nút mở Modal Thiết lập kế hoạch mới */}
             <Button
@@ -1942,7 +2008,7 @@ export function MaintenanceSchedules() {
                           </div>
                           {s.pendingReportId != null && (
                             <Link
-                              to={`/admin/maintenance?reportId=${s.pendingReportId}`}
+                              to={`${isDrone ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?reportId=${s.pendingReportId}`}
                               className={`inline-flex items-center gap-1 text-[11px] font-semibold hover:underline mt-0.5 ${
                                 pendingClosed ? "text-emerald-700" : "text-rose-700"
                               }`}
@@ -3182,6 +3248,11 @@ export function MaintenanceSchedules() {
                                     raw={log.checklistResults}
                                     createdReportId={log.createdReportId}
                                     createdReportStatus={log.createdReportStatus}
+                                    reportBasePath={
+                                      isDroneSchedule(selectedSchedule)
+                                        ? "/admin/drone-maintenance"
+                                        : "/admin/kiosk-maintenance"
+                                    }
                                     onPhotoClick={(url) => setEnlargedPhoto(url)}
                                     onNavigateReport={() => setSelectedSchedule(null)}
                                   />
@@ -3243,6 +3314,11 @@ export function MaintenanceSchedules() {
                                         raw={log.adminChecklistResults}
                                         createdReportId={log.createdReportId}
                                         createdReportStatus={log.createdReportStatus}
+                                        reportBasePath={
+                                          isDroneSchedule(selectedSchedule)
+                                            ? "/admin/drone-maintenance"
+                                            : "/admin/kiosk-maintenance"
+                                        }
                                         onPhotoClick={(url) => setEnlargedPhoto(url)}
                                         onNavigateReport={() => setSelectedSchedule(null)}
                                       />
@@ -3283,7 +3359,7 @@ export function MaintenanceSchedules() {
                               {/* Fallback link phiếu sự cố nếu bản ghi cũ không có JSON checklist */}
                               {log.createdReportId != null && !parseChecklistResults(log.checklistResults) && (
                                 <Link
-                                  to={`/admin/maintenance?reportId=${log.createdReportId}`}
+                                  to={`${isDroneSchedule(selectedSchedule) ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?reportId=${log.createdReportId}`}
                                   onClick={() => setSelectedSchedule(null)}
                                   className={`p-2 rounded-lg border text-[11px] flex items-center justify-between font-semibold ${
                                     reportClosed

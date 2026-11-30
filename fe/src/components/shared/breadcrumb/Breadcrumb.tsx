@@ -25,6 +25,8 @@ const pathMap: Record<string, string> = {
   refunds: "admin.sidebar.refunds",
   revenue: "admin.sidebar.revenue",
   maintenance: "admin.sidebar.maintenance",
+  "kiosk-maintenance": "admin.sidebar.kioskMaintenance",
+  "drone-maintenance": "admin.sidebar.droneMaintenance",
   technicians: "admin.sidebar.technicians",
   drones: "admin.sidebar.drones",
   loyalty: "admin.sidebar.loyalty",
