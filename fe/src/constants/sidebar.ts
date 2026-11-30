@@ -52,6 +52,12 @@ export const ADMIN_NAV_TOP: NavItem[] = [
     permission: "view_orders",
   },
   {
+    icon: Sparkles,
+    path: "/admin/services",
+    label: "admin.sidebar.services",
+    permission: "manage_services",
+  },
+  {
     icon: Bell,
     path: "/admin/notifications",
     label: "admin.sidebar.notifications",
@@ -88,12 +94,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         path: "/admin/stores",
         label: "admin.sidebar.stores",
         permission: "manage_stores",
-      },
-      {
-        icon: Sparkles,
-        path: "/admin/services",
-        label: "admin.sidebar.services",
-        permission: "manage_services",
       },
     ],
   },
