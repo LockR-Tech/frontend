@@ -1480,11 +1480,17 @@ export function MaintenanceSchedules() {
                         ? "border-l-rose-500"
                         : "border-l-emerald-500";
 
+              const isAltRow = index % 2 === 1;
+
               return (
                 <div
                   key={s.id}
                   data-tour={index === 0 ? "maintenance-sched-first" : undefined}
-                  className={`rounded-xl border border-border/80 border-l-[3.5px] ${accentBorder} bg-card shadow-2xs hover:shadow-sm hover:border-border transition-all overflow-hidden`}
+                  className={`rounded-xl border border-l-[3.5px] ${accentBorder} ${
+                    isAltRow
+                      ? "bg-sky-50/55 border-sky-200/80 dark:bg-slate-800/45 dark:border-slate-700/80"
+                      : "bg-white border-slate-200/90 dark:bg-card dark:border-border/80"
+                  } shadow-2xs hover:shadow-sm hover:border-border transition-all overflow-hidden`}
                 >
                   {/* HÀNG TRÊN: TIÊU ĐỀ + THIẾT BỊ/ĐỊA CHỈ + NHÓM NÚT HÀNH ĐỘNG */}
                   <div className="px-4 py-3 flex items-start justify-between gap-4 flex-wrap">
@@ -1613,7 +1619,13 @@ export function MaintenanceSchedules() {
                   </div>
 
                   {/* HÀNG DƯỚI: 4 CỘT THÔNG SỐ CÂN ĐỐI (12-COL GRID) */}
-                  <div className="px-4 py-2.5 bg-muted/25 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs">
+                  <div
+                    className={`px-4 py-2.5 border-t grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs ${
+                      isAltRow
+                        ? "bg-sky-100/45 border-sky-200/70 dark:bg-slate-800/70 dark:border-slate-700/70"
+                        : "bg-slate-50/75 border-border/60 dark:bg-muted/25"
+                    }`}
+                  >
                     {/* Cột 1 (4/12): Thời gian hiệu lực & chu kỳ */}
                     <div className="lg:col-span-4 space-y-0.5">
                       <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold block">
