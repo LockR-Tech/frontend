@@ -45,7 +45,7 @@ import { DronePositionValue } from "./DronePosition";
 import { Coordinates } from "~/components/shared/Coordinates";
 import { LiveCameraPanel } from "./LiveCameraPanel";
 import { isPickupCodeEvent, pickupCodeEvent, sentAt, stageTimes } from "./journey";
-import { PickupPanel, IncidentBlockBanner, CloseAsFailedForm, FailurePanel } from "./HomePickupPanels";
+import { PickupPanel, IncidentBlockBanner, CloseAsFailedForm, FailurePanel, LoadingCheckPanel } from "./HomePickupPanels";
 import { canCloseAsFailed } from "./homePickupRules";
 import { CANCEL_REASON_LABELS, PARCEL_CATEGORY_LABELS, grams, parcelSize, routeDistance } from "./format";
 import { LockerWeatherOverview, RouteWeatherPanel } from "./WeatherPanels";
@@ -625,6 +625,7 @@ export function DroneOrderDetailContent({ orderId }: { orderId: number }) {
             <IncidentBlockBanner order={order} />
             {!isDropReported(order) && !latestIncident && <FailurePanel order={order} />}
             <PickupPanel key={`pickup-${order.orderId}`} order={order} />
+            <LoadingCheckPanel key={`loading-check-${order.orderId}`} order={order} />
             <p className="text-xs text-muted-foreground">
               {t("admin.droneOrders.detail.autoRefresh", { time: formatDateTime(order.updatedAt) })}
             </p>

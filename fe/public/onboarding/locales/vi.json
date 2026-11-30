@@ -6977,6 +6977,38 @@
     "admin-maintenance-schedule-create-save": {
       "title": "Tạo kế hoạch",
       "body": "Bấm \"Tạo kế hoạch\"; thiếu trường nào sẽ được báo rõ. Kế hoạch hiện trong danh sách và trong app của KTV."
+    },
+    "admin-drone-order-detail-pickup-checklist": {
+      "title": "Checklist tại nhà người gửi",
+      "body": "Số cân KTV đo tại nhà (so với khai báo, số lần cân), phụ phí cân lệch người gửi đã trả, người giao ký, các điểm bất thường; bấm ảnh để xem ảnh kiện trên cân và chữ ký."
+    },
+    "admin-drone-order-detail-loading-check": {
+      "title": "Kiểm hàng ở trạm",
+      "body": "Số cân ở trạm đối chiếu với lúc lấy tại nhà, ảnh lúc gắn kiện lên drone và lưu ý KTV để lại cho người vận hành."
+    },
+    "admin-drone-order-detail-weight-approve": {
+      "title": "Duyệt cân lệch",
+      "body": "Cân ở trạm lệch quá sai số so với lúc lấy thì drone bị chặn phóng. Gọi KTV xác nhận, ghi chú rồi bấm \"Cho phóng\"."
+    },
+    "drone-tech-pickup-done": {
+      "title": "Tới nhà người gửi",
+      "body": "Bấm \"Đã lấy hàng\" để mở checklist kiểm hàng tại nhà người gửi."
+    },
+    "drone-tech-pickup-checklist-weigh": {
+      "title": "1. Cân kiện",
+      "body": "Chụp ảnh kiện trên cân và nhập số gram. Nặng hơn khai báo thì người gửi trả phụ phí bằng QR trên app (màn tự cập nhật), bớt hàng thì cân lại, không đồng ý thì bấm \"Người gửi không đồng ý trả\" — đơn đóng và người gửi được hoàn đủ."
+    },
+    "drone-tech-pickup-checklist-inspect": {
+      "title": "2. Kiểm hàng",
+      "body": "Đánh dấu điểm bất thường: hộp móp/rách sẵn, ướt, đóng gói sơ sài, người gửi không cho kiểm. Chọn \"Khác\" thì phải ghi chú."
+    },
+    "drone-tech-pickup-checklist-sign": {
+      "title": "3. Người giao ký",
+      "body": "Nhập họ tên người giao kiện và nhờ họ ký vào khung."
+    },
+    "drone-tech-pickup-checklist-confirm": {
+      "title": "4. Nhận kiện",
+      "body": "Nhập mã lấy hàng người gửi đọc rồi bấm \"Đã lấy hàng\". Nút chỉ bật khi đã cân và phụ phí (nếu có) đã trả."
     }
   }
 }
