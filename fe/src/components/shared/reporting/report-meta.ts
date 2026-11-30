@@ -19,7 +19,7 @@ import {
   Landmark,
   Package,
   PackageCheck,
-  Plane,
+  Drone as DroneIcon,
   Route,
   Smartphone,
   Timer,
@@ -84,7 +84,7 @@ const ORDER_STATUS_META: Record<string, MetaDef> = {
   INITIALIZED: { labelKey: "shared.reportMeta.orderStatus.initialized", style: MUTED, icon: Clock },
   STORING: { labelKey: "shared.reportMeta.orderStatus.storing", style: BLUE, icon: Box },
   EXPIRED: { labelKey: "shared.reportMeta.orderStatus.expired", style: AMBER, icon: Timer },
-  AWAITING_DISPATCH: { labelKey: "shared.reportMeta.orderStatus.awaitingDispatch", style: VIOLET, icon: Plane },
+  AWAITING_DISPATCH: { labelKey: "shared.reportMeta.orderStatus.awaitingDispatch", style: VIOLET, icon: DroneIcon },
   COMPLETED: { labelKey: "shared.reportMeta.orderStatus.completed", style: GREEN, icon: CheckCircle2 },
   CANCELED: { labelKey: "shared.reportMeta.orderStatus.canceled", style: RED, icon: XCircle },
   // Giá trị cũ còn sót trong dữ liệu lịch sử (luồng giặt ủi đã bỏ).
@@ -112,7 +112,7 @@ export function orderStatusMeta(
 const ORDER_TYPE_META: Record<string, MetaDef> = {
   SEND: { labelKey: "shared.reportMeta.orderType.send", style: BLUE, icon: Package },
   RENTAL: { labelKey: "shared.reportMeta.orderType.rental", style: VIOLET, icon: Box },
-  DRONE_DELIVERY: { labelKey: "shared.reportMeta.orderType.droneDelivery", style: AMBER, icon: Plane },
+  DRONE_DELIVERY: { labelKey: "shared.reportMeta.orderType.droneDelivery", style: AMBER, icon: DroneIcon },
   STORAGE: { labelKey: "shared.reportMeta.orderType.storage", style: NEUTRAL, icon: Box },
 };
 
@@ -140,10 +140,10 @@ const DELIVERY_STAGE_META: Record<string, MetaDef> = {
   PICKED_UP: { labelKey: "shared.reportMeta.deliveryStage.pickedUp", style: BLUE, icon: PackageCheck },
   AWAITING_DISPATCH: { labelKey: "shared.reportMeta.deliveryStage.awaitingDispatch", style: MUTED, icon: Hourglass },
   ACCEPTED: { labelKey: "shared.reportMeta.deliveryStage.accepted", style: NEUTRAL, icon: CheckCircle2 },
-  LAUNCHING: { labelKey: "shared.reportMeta.deliveryStage.launching", style: BLUE, icon: Plane },
-  DEPARTED: { labelKey: "shared.reportMeta.deliveryStage.departed", style: BLUE, icon: Plane },
-  EN_ROUTE: { labelKey: "shared.reportMeta.deliveryStage.enRoute", style: BLUE, icon: Plane },
-  APPROACHING: { labelKey: "shared.reportMeta.deliveryStage.approaching", style: BLUE, icon: Plane },
+  LAUNCHING: { labelKey: "shared.reportMeta.deliveryStage.launching", style: BLUE, icon: DroneIcon },
+  DEPARTED: { labelKey: "shared.reportMeta.deliveryStage.departed", style: BLUE, icon: DroneIcon },
+  EN_ROUTE: { labelKey: "shared.reportMeta.deliveryStage.enRoute", style: BLUE, icon: DroneIcon },
+  APPROACHING: { labelKey: "shared.reportMeta.deliveryStage.approaching", style: BLUE, icon: DroneIcon },
   ARRIVED: { labelKey: "shared.reportMeta.deliveryStage.arrived", style: GREEN, icon: CheckCircle2 },
   READY_FOR_PICKUP: { labelKey: "shared.reportMeta.deliveryStage.readyForPickup", style: GREEN, icon: PackageCheck },
   // Chặng kết thúc — backend đặt deliveryStage theo trạng thái đơn khi đơn drone đóng.
@@ -215,7 +215,7 @@ export function refundStatusMeta(
 const REVENUE_SERVICE_META: Record<string, MetaDef> = {
   SEND: { labelKey: "shared.reportMeta.revenueService.send", style: BLUE, icon: Package },
   RENTAL: { labelKey: "shared.reportMeta.revenueService.rental", style: VIOLET, icon: Box },
-  DRONE_DELIVERY: { labelKey: "shared.reportMeta.revenueService.droneDelivery", style: AMBER, icon: Plane },
+  DRONE_DELIVERY: { labelKey: "shared.reportMeta.revenueService.droneDelivery", style: AMBER, icon: DroneIcon },
   OVERTIME_FEE: { labelKey: "shared.reportMeta.revenueService.overtimeFee", style: RED, icon: AlertTriangle },
   STORAGE: { labelKey: "shared.reportMeta.revenueService.storage", style: NEUTRAL, icon: Box },
   OTHER: { labelKey: "shared.reportMeta.revenueService.other", style: NEUTRAL, icon: Box },

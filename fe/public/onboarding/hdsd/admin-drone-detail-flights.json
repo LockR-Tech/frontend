@@ -1,15 +1,15 @@
 {
   "image": "hdsd/admin-drone-detail-flights.png",
   "width": 1440,
-  "height": 1574,
-  "capturedAt": "2026-11-21",
+  "height": 1606,
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-drone-detail-flights-tab",
-      "x": 1022,
+      "x": 1017,
       "y": 1355,
-      "w": 142,
+      "w": 141,
       "h": 44
     },
     {

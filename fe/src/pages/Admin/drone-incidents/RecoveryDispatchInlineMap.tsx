@@ -22,7 +22,7 @@ import {
   Maximize2,
   Navigation,
   Phone,
-  Plane,
+  Drone as DroneIcon,
   Radio,
   Search,
   ShieldCheck,
@@ -47,6 +47,7 @@ import {
 import { useWebSocket } from "~/hooks/useWebSocket";
 import { formatDateTime } from "~/lib/datetime";
 import { distanceKm, kmLabel } from "../drone-orders/journey";
+import { droneIconSvg } from "~/components/shared/map/droneIconSvg";
 
 export interface CandidateTech {
   id: number;
@@ -99,7 +100,7 @@ function createTechMarkerIcon(
 
   // Sub-badge mini ở góc dưới phải:
   // KTV Kiosk: 🏢 (tủ/kiosk)
-  // KTV Drone: 🚁 (drone)
+  // KTV Drone: icon drone
   const subBadge = isKiosk
     ? `<div style="
         position:absolute;
@@ -132,7 +133,7 @@ function createTechMarkerIcon(
         justify-content:center;
         font-size:9px;
         line-height:1;
-      ">🚁</div>`;
+      ">${droneIconSvg(10, "#ea580c")}</div>`;
 
   // Chấm trạng thái ca trực ở góc trên phải
   const statusDot = onDuty
@@ -1021,7 +1022,7 @@ export function RecoveryDispatchInlineMap({
                           {isKiosk ? (
                             <Building2 className="inline mr-0.5 h-2.5 w-2.5" />
                           ) : (
-                            <Plane className="inline mr-0.5 h-2.5 w-2.5" />
+                            <DroneIcon className="inline mr-0.5 h-2.5 w-2.5" />
                           )}
                           {tech.roleLabel}
                         </Badge>

@@ -18,7 +18,7 @@ import {
   Clock,
   Monitor,
   Unplug,
-  Plane,
+  Drone as DroneIcon,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
@@ -87,7 +87,7 @@ const CREDENTIAL_LABEL: Record<string, { labelKey: string; cls: string; icon: an
   SETUP: { labelKey: "admin.lockers.logs.credential.setup", cls: "bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-300", icon: Wrench },
   GATEWAY: { labelKey: "admin.lockers.logs.credential.gateway", cls: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-300", icon: RadioTower },
   SENSOR: { labelKey: "admin.lockers.logs.credential.sensor", cls: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-300", icon: Cpu },
-  DRONE: { labelKey: "admin.lockers.logs.credential.drone", cls: "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-300", icon: Plane },
+  DRONE: { labelKey: "admin.lockers.logs.credential.drone", cls: "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-300", icon: DroneIcon },
 };
 
 const RESULT_LABEL: Record<string, { labelKey: string; cls: string; icon: any }> = {
@@ -588,7 +588,7 @@ export function LockerLogsPanel({ lockerId, lockerCode, cells, gateway: propGate
                                   variant="outline"
                                   className="text-[10px] bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-300 whitespace-nowrap"
                                 >
-                                  <Plane className="w-2.5 h-2.5 mr-1" />
+                                  <DroneIcon className="w-2.5 h-2.5 mr-1" />
                                   {drone.droneId || t("admin.lockers.logs.credential.drone")}
                                 </Badge>
                               ) : log.boxId === 0 ? (

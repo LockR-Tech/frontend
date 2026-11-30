@@ -1,13 +1,13 @@
 {
   "image": "hdsd/admin-locker-installation.png",
   "width": 1440,
-  "height": 988,
-  "capturedAt": "2026-11-21",
+  "height": 1013,
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-locker-installation-tab",
-      "x": 663,
+      "x": 804,
       "y": 281,
       "w": 71,
       "h": 32
@@ -18,7 +18,7 @@
       "x": 292,
       "y": 333,
       "w": 361,
-      "h": 631
+      "h": 656
     },
     {
       "n": 3,
@@ -34,7 +34,7 @@
       "x": 317,
       "y": 837,
       "w": 311,
-      "h": 88
+      "h": 127
     },
     {
       "n": 5,

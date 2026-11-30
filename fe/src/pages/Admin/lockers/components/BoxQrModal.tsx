@@ -17,7 +17,7 @@ import {
   Download,
   Copy,
   Check,
-  Plane,
+  Drone as DroneIcon,
   Luggage,
   Box,
   Layers,
@@ -607,7 +607,7 @@ export function BoxQrModal({
                   }`}
                   onClick={() => setPrintMode("aruco")}
                 >
-                  <Plane className="w-3.5 h-3.5 text-sky-500" />
+                  <DroneIcon className="w-3.5 h-3.5 text-sky-500" />
                   <span>{t("admin.lockers.tools.boxQr.tabAruco", { number: currentCell.boxNumber })}</span>
                 </button>
               )}
@@ -637,7 +637,7 @@ export function BoxQrModal({
                 <div className="w-full max-w-[370px] flex flex-col items-center">
                   <div className="w-full flex items-center justify-between text-[11px] font-semibold text-muted-foreground mb-2.5 px-1">
                     <span className="flex items-center gap-1 text-slate-700 dark:text-slate-300">
-                      <Plane className="w-3.5 h-3.5 text-sky-500" />
+                      <DroneIcon className="w-3.5 h-3.5 text-sky-500" />
                       {t("admin.lockers.tools.boxQr.arucoPreview")}
                     </span>
                     <span className="font-mono text-[10px] bg-background/80 px-2 py-0.5 rounded-md border border-border/60 text-sky-700 dark:text-sky-400 font-bold">
@@ -699,7 +699,7 @@ export function BoxQrModal({
                       </div>
                     ) : (
                       <div className="w-[200px] h-[200px] flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-muted-foreground p-4">
-                        <Plane className="w-8 h-8 text-slate-400 mb-2" />
+                        <DroneIcon className="w-8 h-8 text-slate-400 mb-2" />
                         <p className="text-xs font-semibold text-slate-700">{t("admin.lockers.tools.boxQr.arucoNotAssigned")}</p>
                         <p className="text-[10px] text-slate-500 mt-1">{t("admin.lockers.tools.boxQr.arucoAssignHint")}</p>
                       </div>
@@ -721,7 +721,7 @@ export function BoxQrModal({
                 <div className="space-y-4">
                   <div>
                     <h3 className="text-sm font-bold flex items-center gap-2">
-                      <Plane className="w-4 h-4 text-sky-500" />
+                      <DroneIcon className="w-4 h-4 text-sky-500" />
                       {t("admin.lockers.tools.boxQr.arucoSpecsTitle")}
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
@@ -878,7 +878,7 @@ export function BoxQrModal({
                         </span>
                         {isDrone ? (
                           <Badge className="bg-sky-600 hover:bg-sky-600 text-white border-0 text-[10px] font-bold px-2 py-0.5 gap-1 shadow-xs">
-                            <Plane className="w-3 h-3" /> DRONE
+                            <DroneIcon className="w-3 h-3" /> DRONE
                           </Badge>
                         ) : isXl ? (
                           <Badge className="bg-violet-700 hover:bg-violet-700 text-white border-0 text-[10px] font-bold px-2 py-0.5 gap-1 shadow-xs">

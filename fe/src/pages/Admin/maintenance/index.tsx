@@ -20,7 +20,7 @@ import {
   Clock,
   CheckCircle,
   Boxes,
-  Plane,
+  Drone as DroneIcon,
   CalendarClock,
   BatteryCharging,
   BatteryWarning,
@@ -849,7 +849,7 @@ export default function MaintenanceAdminPage() {
             data-tour="maintenance-tab-drone"
             className="rounded-lg gap-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
           >
-            <Plane className="w-4 h-4 text-blue-600" />
+            <DroneIcon className="w-4 h-4 text-blue-600" />
             {t("admin.maintenance.tabs.drone", { count: droneOpenReports + droneInProgressReports })}
           </TabsTrigger>
           <TabsTrigger
@@ -2160,7 +2160,7 @@ export default function MaintenanceAdminPage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <CardTitle className="text-base font-semibold flex items-center gap-2">
-                    <Plane className="w-4 h-4 text-blue-600" />
+                    <DroneIcon className="w-4 h-4 text-blue-600" />
                     {t("admin.maintenance.fleet.title", { count: droneList.length })}
                   </CardTitle>
                   <CardDescription className="text-xs mt-0.5">
@@ -2228,7 +2228,7 @@ export default function MaintenanceAdminPage() {
             <CardContent>
               {filteredDrones.length === 0 ? (
                 <div className="py-12 text-center text-muted-foreground">
-                  <Plane className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                  <DroneIcon className="w-8 h-8 mx-auto mb-2 opacity-40" />
                   <p className="text-sm font-medium">{t("admin.maintenance.fleet.noMatch")}</p>
                 </div>
               ) : (
@@ -2254,7 +2254,7 @@ export default function MaintenanceAdminPage() {
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 font-bold text-xs">
-                                <Plane className="w-4 h-4" />
+                                <DroneIcon className="w-4 h-4" />
                               </div>
                               <div>
                                 <span className="font-bold text-sm text-foreground">{d.code}</span>
@@ -2614,7 +2614,7 @@ function DroneDetailsDialog({ drone, onClose }: { drone: DroneResponse; onClose:
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Plane className="w-5 h-5 text-blue-600" />
+            <DroneIcon className="w-5 h-5 text-blue-600" />
             {t("admin.maintenance.droneDetail.title", { code: drone.code })}
           </DialogTitle>
         </DialogHeader>

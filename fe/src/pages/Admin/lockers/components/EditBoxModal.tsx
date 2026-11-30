@@ -22,7 +22,7 @@ import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import {
   Box as BoxIcon,
-  Plane,
+  Drone as DroneIcon,
   Luggage,
   Trash2,
   Sliders,
@@ -218,7 +218,7 @@ export function EditBoxModal({
                     </SelectItem>
                     <SelectItem value="DRONE">
                       <div className="flex items-center gap-2 py-0.5">
-                        <Plane className="w-4 h-4 text-sky-600" />
+                        <DroneIcon className="w-4 h-4 text-sky-600" />
                         <div>
                           <span className="font-semibold text-sky-700 dark:text-sky-300">{t("admin.lockers.editBox.typeDrone")}</span>
                           <p className="text-[10px] text-muted-foreground">{t("admin.lockers.editBox.typeDroneHint")}</p>

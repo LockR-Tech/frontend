@@ -20,7 +20,7 @@ import {
   AlertOctagon,
   Eye,
   Send,
-  Plane,
+  Drone as DroneIcon,
   Calendar,
   MapPin,
   Clock,
@@ -573,7 +573,10 @@ export function TechniciansTab({ onAssignToTech }: TechniciansTabProps) {
                 <SelectContent>
                   <SelectItem value="ALL">{t("admin.maintenance.techTab.allSpecialties", { count: totalTechs })}</SelectItem>
                   <SelectItem value="KIOSK">{t("admin.maintenance.techTab.kioskSpecialty", { count: kioskTechs })}</SelectItem>
-                  <SelectItem value="DRONE">{t("admin.maintenance.techTab.droneSpecialty", { count: droneTechs })}</SelectItem>
+                  <SelectItem value="DRONE">
+                    <DroneIcon className="inline mr-1 h-3.5 w-3.5" />
+                    {t("admin.maintenance.techTab.droneSpecialty", { count: droneTechs })}
+                  </SelectItem>
                 </SelectContent>
               </Select>
 
@@ -678,7 +681,7 @@ export function TechniciansTab({ onAssignToTech }: TechniciansTabProps) {
                                     variant="outline"
                                     className="bg-purple-50 text-purple-800 border-purple-300 text-[10px] font-semibold flex items-center gap-1 px-1.5 py-0.5"
                                   >
-                                    <Plane className="w-2.5 h-2.5 text-purple-600" />
+                                    <DroneIcon className="w-2.5 h-2.5 text-purple-600" />
                                     {t("admin.maintenance.specialty.droneFleet")}
                                   </Badge>
                                 )}

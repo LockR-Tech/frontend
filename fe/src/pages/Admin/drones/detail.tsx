@@ -13,7 +13,7 @@ import {
   ExternalLink,
   History,
   MapPin,
-  Plane,
+  Drone as DroneIcon,
   RefreshCw,
   Route,
   UserCheck,
@@ -254,7 +254,7 @@ export default function DroneDetailPage() {
   ) {
     return (
       <div className="py-16 text-center">
-        <Plane className="mx-auto h-10 w-10 text-muted-foreground/50" />
+        <DroneIcon className="mx-auto h-10 w-10 text-muted-foreground/50" />
         <h1 className="mt-3 text-lg font-semibold">{t("admin.drones.detail.notFound")}</h1>
         <Button
           className="mt-4"

@@ -1,38 +1,38 @@
 {
   "image": "hdsd/admin-order-detail-side.png",
   "width": 1440,
-  "height": 2867,
-  "capturedAt": "2026-11-26",
+  "height": 3313,
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-order-detail-side-customer",
       "x": 1052,
-      "y": 264,
+      "y": 322,
       "w": 356,
-      "h": 559
+      "h": 772
     },
     {
       "n": 2,
       "stepId": "admin-order-detail-side-locker",
       "x": 1052,
-      "y": 839,
+      "y": 1110,
       "w": 356,
-      "h": 334
+      "h": 384
     },
     {
       "n": 3,
       "stepId": "admin-order-detail-side-code",
       "x": 1052,
-      "y": 1188,
+      "y": 1510,
       "w": 356,
-      "h": 263
+      "h": 386
     },
     {
       "n": 4,
       "stepId": "admin-order-detail-side-payment",
       "x": 1052,
-      "y": 1467,
+      "y": 1912,
       "w": 356,
       "h": 1345
     },
@@ -40,7 +40,7 @@
       "n": 5,
       "stepId": "admin-order-detail-side-transactions",
       "x": 1077,
-      "y": 1823,
+      "y": 2268,
       "w": 306,
       "h": 770
     },
@@ -48,7 +48,7 @@
       "n": 6,
       "stepId": "admin-order-detail-side-refunds",
       "x": 1077,
-      "y": 2605,
+      "y": 3050,
       "w": 306,
       "h": 182
     }

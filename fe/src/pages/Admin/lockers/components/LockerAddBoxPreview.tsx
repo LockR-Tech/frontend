@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { Monitor, Lock, Plus, Plane, Luggage, Box as BoxIcon, AlertTriangle, Sparkles, CheckCircle2, Wand2 } from "lucide-react";
+import { Monitor, Lock, Plus, Drone as DroneIcon, Luggage, Box as BoxIcon, AlertTriangle, Sparkles, CheckCircle2, Wand2 } from "lucide-react";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import type { CellResponse } from "~/stores/apis/admin/lockerOps";
@@ -325,7 +325,7 @@ export const LockerAddBoxPreview: React.FC<LockerAddBoxPreviewProps> = ({
                               >
                                 {isDrone ? (
                                   <span className="inline-flex items-center gap-0.5">
-                                    <Plane className="w-2.5 h-2.5" /> Drone
+                                    <DroneIcon className="w-2.5 h-2.5" /> Drone
                                   </span>
                                 ) : isXl ? (
                                   <span className="inline-flex items-center gap-0.5">

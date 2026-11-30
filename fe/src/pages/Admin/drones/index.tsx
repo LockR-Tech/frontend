@@ -3,7 +3,7 @@ import { AppLoading } from "~/components/ui/app-loading";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  Plane,
+  Drone as DroneIcon,
   Plus,
   RefreshCw,
   BatteryCharging,
@@ -359,7 +359,7 @@ export default function DronesPage() {
       ) : filtered.length === 0 ? (
         <Card className="border-0 shadow-sm">
           <CardContent className="py-16 text-center text-sm text-muted-foreground">
-            <Plane className="mx-auto mb-3 h-8 w-8 opacity-40" />
+            <DroneIcon className="mx-auto mb-3 h-8 w-8 opacity-40" />
             {drones.length === 0
               ? t("admin.drones.empty")
               : t("admin.drones.emptyFiltered")}
@@ -385,7 +385,7 @@ export default function DronesPage() {
                         }
                         aria-label={t("common.batchDelete.selectRow")}
                       />
-                      <Plane className="h-4 w-4 text-primary" />
+                      <DroneIcon className="h-4 w-4 text-primary" />
                       <span className="font-semibold text-foreground">
                         {d.code}
                       </span>

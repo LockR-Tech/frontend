@@ -168,6 +168,13 @@ const WEB_PREPARE = {
     await page.fill('input[type="email"]', 'admin@demo.lockr.test').catch(() => {});
     await page.fill('input[type="password"]', 'hdsd-demo').catch(() => {});
   },
+  // Bộ lọc mặc định chỉ hiện kế hoạch "Cần ghi nhận" (đang khoá, không có nút Phân công) ⇒ xem tất cả trạng thái.
+  'admin-maintenance-schedule-assign': async (page) => {
+    await page.locator('[data-tour="maintenance-tab-schedules"]').first().click().catch(() => {});
+    await settleWeb(page);
+    await page.selectOption('select[aria-label="Lọc theo trạng thái lịch"]', 'ALL').catch(() => {});
+    await settleWeb(page);
+  },
 };
 
 // Bấm neo `via` cho các bước chưa thấy phần tử (mở trang chi tiết / tab / hộp thoại), theo thứ tự bước.
@@ -588,7 +595,16 @@ async function captureApp(browser) {
         let moved = false;
         for (const s of notYet) if ((moved = await revealApp(page, s.anchor))) break;
         const revealed = moved ? await measureApp(page, steps) : [];
-        if (revealed.length > before.length) marks = revealed;
+        // Cuộn xuống làm một ô đã khoanh bị cắt mất một phần (cuộn khuất dưới header) mà chỉ thêm được bước optional
+        // ⇒ giữ ảnh chưa cuộn: ô khoanh bị cắt chỉ sai chỗ.
+        const clipped = revealed.some((r) => {
+          const b = before.find((m) => m.stepId === r.stepId);
+          return b && r.h < b.h - 4;
+        });
+        const onlyOptional = revealed
+          .filter((r) => !before.some((m) => m.stepId === r.stepId))
+          .every((r) => steps.find((s) => s.id === r.stepId)?.optional);
+        if (revealed.length > before.length && !(clipped && onlyOptional)) marks = revealed;
         else if (!moved) await page.setViewportSize({ width: APP_W, height: prevH });
         else {
           // Không hơn: cuộn về neo đã khoanh đầu tiên và đo lại để ảnh khớp toạ độ.

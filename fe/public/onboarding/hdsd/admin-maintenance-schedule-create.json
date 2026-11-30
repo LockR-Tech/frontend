@@ -1,0 +1,40 @@
+{
+  "image": "hdsd/admin-maintenance-schedule-create.png",
+  "width": 1440,
+  "height": 900,
+  "capturedAt": "2026-11-30",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "admin-maintenance-schedule-create-open",
+      "x": 1213,
+      "y": 306,
+      "w": 170,
+      "h": 36
+    },
+    {
+      "n": 2,
+      "stepId": "admin-maintenance-schedule-create-form",
+      "x": 229,
+      "y": 283,
+      "w": 982,
+      "h": 336
+    },
+    {
+      "n": 3,
+      "stepId": "admin-maintenance-schedule-create-checklist",
+      "x": 829,
+      "y": 302,
+      "w": 368,
+      "h": 267
+    },
+    {
+      "n": 4,
+      "stepId": "admin-maintenance-schedule-create-save",
+      "x": 1093,
+      "y": 644,
+      "w": 118,
+      "h": 36
+    }
+  ]
+}

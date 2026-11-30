@@ -6,7 +6,7 @@ import {
   ClipboardCheck,
   ExternalLink,
   History,
-  Plane,
+  Drone as DroneIcon,
   RefreshCw,
   User,
   Wrench,
@@ -413,7 +413,7 @@ export function DroneMaintenanceHistoryPanel({
                           {t(statusMeta.labelKey)}
                         </Badge>
                         <Badge variant="outline" className="text-[10px] inline-flex items-center gap-1">
-                          <Plane className="w-2.5 h-2.5" />
+                          <DroneIcon className="w-2.5 h-2.5" />
                           {report.droneCode || droneLabel}
                         </Badge>
                       </div>

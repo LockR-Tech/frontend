@@ -32,7 +32,7 @@ import {
   Loader2,
   RefreshCw,
   Plus,
-  Plane,
+  Drone as DroneIcon,
   Pencil,
   CalendarClock,
   BatteryCharging,
@@ -803,7 +803,7 @@ export default function TechnicianDetailPage() {
                   variant="outline"
                   className="bg-purple-100 text-purple-800 border-purple-300 font-semibold text-xs gap-1 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-700"
                 >
-                  <Plane className="w-3 h-3 text-purple-700 dark:text-purple-300" />
+                  <DroneIcon className="w-3 h-3 text-purple-700 dark:text-purple-300" />
                   {t("admin.maintenance.specialty.drone")}
                 </Badge>
               )}
@@ -1266,7 +1266,7 @@ export default function TechnicianDetailPage() {
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">
                   {technician?.specialty === "DRONE" ? (
                     <>
-                      <Plane className="w-4 h-4 text-purple-600" />
+                      <DroneIcon className="w-4 h-4 text-purple-600" />
                       {t("admin.maintenance.ui.devices.droneTitle")}
                     </>
                   ) : (
@@ -1295,7 +1295,7 @@ export default function TechnicianDetailPage() {
               {technician?.specialty === "DRONE" ? (
                 assignedDrones.length === 0 ? (
                   <div className="p-4 rounded-lg border border-dashed text-center text-muted-foreground text-xs space-y-1">
-                    <Plane className="w-5 h-5 mx-auto text-muted-foreground/60" />
+                    <DroneIcon className="w-5 h-5 mx-auto text-muted-foreground/60" />
                     <p className="font-medium">{t("admin.maintenance.ui.devices.noDrone")}</p>
                     <p className="text-[11px] text-muted-foreground/80">
                       {t("admin.maintenance.ui.devices.noDroneHint")}
@@ -1310,7 +1310,7 @@ export default function TechnicianDetailPage() {
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                            <Plane className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                            <DroneIcon className="w-3.5 h-3.5 text-purple-600 shrink-0" />
                             <span>{drone.code}</span>
                           </div>
                           <Badge

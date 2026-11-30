@@ -7,7 +7,7 @@ import {
   Ban,
   Box as BoxIcon,
   CheckCircle2,
-  Plane,
+  Drone as DroneIcon,
   RefreshCw,
   RotateCcw,
   Sparkles,
@@ -360,7 +360,7 @@ function CellTile({
     >
       <div className="flex items-center justify-between gap-2 z-10">
         <div className="flex items-center gap-1.5 min-w-0">
-          {isDrone && <Plane className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />}
+          {isDrone && <DroneIcon className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />}
           {isXl && <Luggage className="w-4 h-4 shrink-0 text-cyan-600 dark:text-cyan-400" />}
           {!isDrone && !isXl && <BoxIcon className="w-4 h-4 shrink-0 text-sky-700 dark:text-sky-300" />}
           <span className="font-bold text-sm tracking-tight truncate">{t("admin.lockers.boxLabel", { number: cell.boxNumber })}</span>
@@ -398,7 +398,7 @@ function CellTile({
               </DropdownMenuItem>
               {isDrone && (
                 <DropdownMenuItem onClick={() => onShowQr(cell)} className="cursor-pointer font-medium text-sky-600 dark:text-sky-400" data-tour={tour("adm-locker-cell-menu-aruco")}>
-                  <Plane className="w-3.5 h-3.5 mr-2 text-sky-500" />
+                  <DroneIcon className="w-3.5 h-3.5 mr-2 text-sky-500" />
                   {cell.arucoMarkerId !== null && cell.arucoMarkerId !== undefined
                     ? t("admin.lockers.tools.layout.arucoCode", { id: cell.arucoMarkerId })
                     : t("admin.lockers.tools.layout.assignAruco")}
@@ -1364,7 +1364,7 @@ export default function LockerLayoutPage() {
               </Badge>
               {layout.landingPad && (
                 <Badge className="bg-violet-100 text-violet-800 border-violet-300">
-                  <Plane className="w-3 h-3 mr-1" />
+                  <DroneIcon className="w-3 h-3 mr-1" />
                   {t("admin.lockers.layout.landingPad")} {layout.landingMarkerId ? `· ${layout.landingMarkerId}` : ""}
                 </Badge>
               )}
@@ -1551,7 +1551,7 @@ export default function LockerLayoutPage() {
       <Card className="border border-border/80 shadow-xs overflow-hidden" data-tour="adm-locker-grid">
         <CardHeader className="pb-3 border-b border-border/60 bg-muted/20">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <Plane className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+            <DroneIcon className="w-4 h-4 text-sky-600 dark:text-sky-400" />
             {t("admin.lockers.layout.gridTitle")}
           </CardTitle>
         </CardHeader>

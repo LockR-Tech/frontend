@@ -1,8 +1,8 @@
 {
   "image": "hdsd/admin-technicians-timeline.png",
   "width": 1440,
-  "height": 900,
-  "capturedAt": "2026-11-21",
+  "height": 1666,
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
@@ -16,7 +16,7 @@
       "n": 2,
       "stepId": "admin-technicians-timeline-list",
       "x": 672,
-      "y": 424,
+      "y": 1431,
       "w": 736,
       "h": 179
     }

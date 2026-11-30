@@ -2,7 +2,7 @@
   "image": "hdsd/admin-drone-logs.png",
   "width": 1440,
   "height": 900,
-  "capturedAt": "2026-11-21",
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
@@ -17,14 +17,14 @@
       "stepId": "admin-drone-logs-lid",
       "x": 292,
       "y": 186,
-      "w": 1116,
-      "h": 178
+      "w": 550,
+      "h": 236
     },
     {
       "n": 3,
       "stepId": "admin-drone-logs-filters",
       "x": 292,
-      "y": 380,
+      "y": 438,
       "w": 1116,
       "h": 86
     },
@@ -32,7 +32,7 @@
       "n": 4,
       "stepId": "admin-drone-logs-table",
       "x": 292,
-      "y": 482,
+      "y": 540,
       "w": 1116,
       "h": 258
     },
@@ -40,7 +40,7 @@
       "n": 5,
       "stepId": "admin-drone-logs-expand",
       "x": 1256,
-      "y": 495,
+      "y": 553,
       "w": 135,
       "h": 28
     },
@@ -48,7 +48,7 @@
       "n": 6,
       "stepId": "admin-drone-logs-group",
       "x": 293,
-      "y": 573,
+      "y": 631,
       "w": 1114,
       "h": 68
     }

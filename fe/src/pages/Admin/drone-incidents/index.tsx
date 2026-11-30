@@ -22,7 +22,7 @@ import {
   PackageCheck,
   PackageSearch,
   Phone,
-  Plane,
+  Drone as DroneIcon,
   Radio,
   RefreshCw,
   Scale,
@@ -1620,6 +1620,9 @@ export function AdminActions({ incident }: { incident: DroneParcelIncident }) {
                       : "bg-sky-50 text-sky-700 border-sky-300"
                   }`}
                 >
+                  {incident.recoveryTechnicianRole === "DRONE_TECHNICIAN" && (
+                    <DroneIcon className="mr-1 h-3 w-3" />
+                  )}
                   {incident.recoveryTechnicianRole === "DRONE_TECHNICIAN"
                     ? t("admin.droneIncidents.listPage.dispatch.droneTechBadge")
                     : t("admin.droneIncidents.listPage.dispatch.kioskTechBadge")}

@@ -2,38 +2,38 @@
   "image": "hdsd/admin-maintenance-schedule-edit.png",
   "width": 1440,
   "height": 900,
-  "capturedAt": "2026-11-21",
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-maintenance-schedule-edit-open",
-      "x": 1283,
-      "y": 434,
-      "w": 42,
+      "x": 1334,
+      "y": 551,
+      "w": 32,
       "h": 32
     },
     {
       "n": 2,
       "stepId": "admin-maintenance-schedule-edit-fields",
-      "x": 489,
-      "y": 210,
-      "w": 462,
-      "h": 506
+      "x": 229,
+      "y": 253,
+      "w": 982,
+      "h": 396
     },
     {
       "n": 3,
       "stepId": "admin-maintenance-schedule-edit-checklist",
-      "x": 489,
-      "y": 482,
-      "w": 462,
-      "h": 118
+      "x": 814,
+      "y": 257,
+      "w": 398,
+      "h": 388
     },
     {
       "n": 4,
       "stepId": "admin-maintenance-schedule-edit-save",
-      "x": 859,
-      "y": 732,
-      "w": 92,
+      "x": 1097,
+      "y": 674,
+      "w": 114,
       "h": 36
     }
   ]
