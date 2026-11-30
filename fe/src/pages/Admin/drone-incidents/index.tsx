@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { OrderCode } from "~/components/shared/OrderRef";
 import { MapPointView } from "~/components/shared/map/MapPointView";
 import { gpsSourceLabel, parcelConditionLabel, recoveryOutcomeLabel } from "./incident-labels";
 import { AppLoading } from "~/components/ui/app-loading";
@@ -2204,9 +2205,7 @@ export function AdminActions({ incident }: { incident: DroneParcelIncident }) {
                     to={`/admin/drone-orders?orderId=${incident.redeliveryOrderId}`}
                     className="font-mono font-bold text-indigo-700 underline flex items-center gap-1 hover:text-indigo-900"
                   >
-                    {t("admin.orders.orderNumber", {
-                      id: incident.redeliveryOrderId,
-                    })}
+                    <OrderCode orderId={incident.redeliveryOrderId} />
                     <ExternalLink className="h-3 w-3" />
                   </Link>
                 </div>

@@ -1,4 +1,6 @@
 import { useState, useMemo } from "react";
+import { useOrderBriefs } from "~/stores/apis/admin/orderBriefs";
+import { OrderRef } from "~/components/shared/OrderRef";
 import { AppLoading } from "~/components/ui/app-loading";
 import {
   History,
@@ -186,6 +188,9 @@ export function LockerLogsPanel({ lockerId, lockerCode, cells, gateway: propGate
     return map;
   }, [cells]);
 
+  // Mã đơn cho các dòng gắn đơn (F1-G17).
+  const orderBriefs = useOrderBriefs(logs.map((log) => log.orderId));
+
   // Lọc logs
   const filteredLogs = useMemo(() => {
     return logs.filter((log) => {
@@ -233,7 +238,9 @@ export function LockerLogsPanel({ lockerId, lockerCode, cells, gateway: propGate
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const msgMatch = log.message?.toLowerCase().includes(q);
-        const orderMatch = log.orderId != null && String(log.orderId).includes(q);
+        const orderMatch = log.orderId != null
+          && (String(log.orderId).includes(q)
+            || (orderBriefs.get(Number(log.orderId))?.orderCode ?? "").toLowerCase().includes(q));
         const credMatch = log.credentialType?.toLowerCase().includes(q);
         const userMatch = log.actorUserId != null && String(log.actorUserId).includes(q);
         const droneMatch =
@@ -248,7 +255,7 @@ export function LockerLogsPanel({ lockerId, lockerCode, cells, gateway: propGate
 
       return true;
     });
-  }, [logs, selectedBox, selectedResult, selectedType, searchQuery, boxIdToNumber]);
+  }, [logs, selectedBox, selectedResult, selectedType, searchQuery, boxIdToNumber, orderBriefs]);
 
   // Phiếu sự cố & bảo trì định kỳ của tủ
   const lockerReports = useMemo(() => {
@@ -628,7 +635,7 @@ export function LockerLogsPanel({ lockerId, lockerCode, cells, gateway: propGate
                             </TableCell>
                             <TableCell className="text-muted-foreground">
                               {log.orderId ? (
-                                <span className="font-mono text-[11px]">{t("admin.lockers.logs.orderRef", { id: log.orderId })}</span>
+                                <OrderRef orderId={log.orderId} brief={orderBriefs.get(Number(log.orderId))} />
                               ) : log.actorUserId ? (
                                 <span className="text-[11px]">{t("admin.lockers.table.technicianId", { id: log.actorUserId })}</span>
                               ) : isDisplay ? (

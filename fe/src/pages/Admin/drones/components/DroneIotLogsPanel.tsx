@@ -1,4 +1,6 @@
 import { useState, useMemo } from "react";
+import { useOrderBriefs } from "~/stores/apis/admin/orderBriefs";
+import { OrderRef } from "~/components/shared/OrderRef";
 import { AppLoading } from "~/components/ui/app-loading";
 import {
   History,
@@ -19,7 +21,6 @@ import {
   Clock,
   Wrench,
   User,
-  ShoppingBag,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -231,6 +232,9 @@ export function DroneIotLogsPanel({
     );
   }, [logsData]);
 
+  // Mã đơn cho các dòng gắn đơn (F1-G17): hiện ORD-… có link thay vì id nội bộ.
+  const orderBriefs = useOrderBriefs(allLogs.map((log) => log.orderId));
+
   // Bộ lọc danh sách logs
   const filteredLogs = useMemo(() => {
     return allLogs.filter((log) => {
@@ -246,7 +250,9 @@ export function DroneIotLogsPanel({
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const msgMatch = log.message?.toLowerCase().includes(q);
-        const orderMatch = log.orderId != null && String(log.orderId).includes(q);
+        const orderMatch = log.orderId != null
+          && (String(log.orderId).includes(q)
+            || (orderBriefs.get(Number(log.orderId))?.orderCode ?? "").toLowerCase().includes(q));
         const actorMatch = log.actorId?.toLowerCase().includes(q);
         const compMatch = log.component?.toLowerCase().includes(q);
         if (!msgMatch && !orderMatch && !actorMatch && !compMatch) {
@@ -255,7 +261,7 @@ export function DroneIotLogsPanel({
       }
       return true;
     });
-  }, [allLogs, selectedComponent, selectedEventType, selectedResult, searchQuery]);
+  }, [allLogs, selectedComponent, selectedEventType, selectedResult, searchQuery, orderBriefs]);
 
 
 
@@ -525,10 +531,7 @@ export function DroneIotLogsPanel({
                       {/* Tác nhân / Đối tượng */}
                       <TableCell className="pt-3">
                         {log.orderId ? (
-                          <div className="flex items-center gap-1 font-mono text-[11px] font-semibold text-primary">
-                            <ShoppingBag className="w-3 h-3 shrink-0" />
-                            <span>{t("admin.lockers.logs.orderRef", { id: log.orderId })}</span>
-                          </div>
+                          <OrderRef orderId={log.orderId} brief={orderBriefs.get(Number(log.orderId))} />
                         ) : log.actorType === "TECHNICIAN" ? (
                           <div className="flex items-center gap-1 text-[11px] text-indigo-600 dark:text-indigo-400 font-medium">
                             <Wrench className="w-3 h-3 shrink-0" />

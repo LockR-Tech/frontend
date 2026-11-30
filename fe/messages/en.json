@@ -940,7 +940,8 @@
           "PICKUP": "The renter uses the box, takes the items and ends the rental",
           "PAY_AND_DROP": "The renter pays and puts items in the box"
         }
-      }
+      },
+      "openOrderTitle": "Open order {{code}}"
     },
     "storage": {
       "title": "Stored items",
@@ -1804,12 +1805,11 @@
         "col": {
           "location": "Location / Box",
           "eventType": "Event Type",
-          "actor": "Actor",
+          "actor": "Order / Actor",
           "details": "Event & Hardware Details"
         },
         "kioskScreen": "Kiosk screen",
         "controller": "Controller",
-        "orderRef": "Order #{{id}}",
         "noReports": "This locker has never had an incident report. Running perfectly stable!",
         "reports": {
           "id": "Report ID",
@@ -4419,7 +4419,6 @@
           "title": "Redelivery progress",
           "badge": "Redelivering",
           "newOrder": "New redelivery order:",
-          "orderLink": "Order #{{id}}",
           "hint": "The parcel has been dispatched for redelivery from the Hub. When the recipient picks up the redelivery order, the incident closes its redelivery step automatically. Only click manually if the redelivery order is complete but the incident has not updated.",
           "complete": "Close redelivery step (redelivery order completed)"
         },

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { OrderCode } from "~/components/shared/OrderRef";
 import { gpsSourceLabel, parcelConditionLabel, recoveryOutcomeLabel } from "./incident-labels";
 import { AppLoading } from "~/components/ui/app-loading";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -1659,7 +1660,7 @@ export default function DroneIncidentDetailPage() {
                         to={`/admin/drone-orders?orderId=${incident.redeliveryOrderId}`}
                         className="font-mono font-bold text-indigo-700 underline flex items-center gap-1 hover:text-indigo-900"
                       >
-                        {t("admin.droneIncidents.detailPage.redelivery.orderLink", { id: incident.redeliveryOrderId })}
+                        <OrderCode orderId={incident.redeliveryOrderId} />
                         <ExternalLink className="h-3 w-3" />
                       </Link>
                     </div>
