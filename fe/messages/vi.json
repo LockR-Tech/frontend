@@ -940,7 +940,8 @@
           "PICKUP": "Người thuê dùng ô, lấy đồ và kết thúc thuê",
           "PAY_AND_DROP": "Người thuê thanh toán và cất đồ vào ô"
         }
-      }
+      },
+      "openOrderTitle": "Mở chi tiết đơn {{code}}"
     },
     "storage": {
       "title": "Đồ lưu kho",
@@ -1804,12 +1805,11 @@
         "col": {
           "location": "Vị trí / Ô",
           "eventType": "Phân loại sự kiện",
-          "actor": "Đối tượng",
+          "actor": "Đơn / Người thao tác",
           "details": "Chi tiết sự kiện & Phần cứng"
         },
         "kioskScreen": "Màn hình Kiosk",
         "controller": "Bộ điều khiển",
-        "orderRef": "Đơn #{{id}}",
         "noReports": "Tủ chưa từng ghi nhận phiếu sự cố nào. Hoạt động hoàn toàn ổn định!",
         "reports": {
           "id": "Mã phiếu",
@@ -4419,7 +4419,6 @@
           "title": "Tiến trình giao lại cho khách",
           "badge": "Đang giao lại",
           "newOrder": "Đơn giao lại mới:",
-          "orderLink": "Đơn #{{id}}",
           "hint": "Kiện hàng đã được điều phối giao lại từ Hub. Khi người nhận lấy hàng ở đơn giao lại, sự cố tự đóng phần giao lại. Chỉ bấm tay khi đơn giao lại đã hoàn tất mà sự cố chưa cập nhật.",
           "complete": "Đóng phần giao lại (đơn giao lại đã hoàn tất)"
         },

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useOrderBriefs } from "~/stores/apis/admin/orderBriefs";
 import { AppLoading } from "~/components/ui/app-loading";
 import { Link } from 'react-router-dom';
 import {
@@ -284,6 +285,8 @@ export default function DroneLogsPage() {
   }, [droneOrdersRes]);
 
   const logs: DroneLockerCommLog[] = logsData?.data?.content ?? [];
+  // Đơn cũ không nằm trong trang danh sách đơn drone: tra mã đơn theo lô (F1-G17).
+  const orderBriefs = useOrderBriefs(logs.map((log) => log.orderId));
   const totalElements = logsData?.data?.totalElements ?? 0;
   const totalPages = logsData?.data?.totalPages ?? 1;
   const displayItems = useMemo(() => groupByOrder(logs), [logs]);
@@ -573,7 +576,7 @@ export default function DroneLogsPage() {
                 title={t('admin.droneLogs.orderLinkTitle')}
               >
                 <Package className="w-3.5 h-3.5" />
-                {t('admin.lockers.logs.orderRef', { id: ctx.orderInfo?.orderCode ?? orderId })}
+                {ctx.orderInfo?.orderCode ?? orderBriefs.get(Number(orderId))?.orderCode ?? `#${orderId}`}
                 <ExternalLink className="w-2.5 h-2.5 opacity-70" />
               </Link>
               {ctx.droneCode && (
