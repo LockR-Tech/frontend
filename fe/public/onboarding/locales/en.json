@@ -6981,6 +6981,37 @@
     "customer-drone-tracking-route-camera": {
       "title": "Drone camera",
       "body": "While the drone flies to the receiving locker, watch its camera live from any network. The viewing link is only issued to the sender and receiver and renews itself before it expires."
+    "admin-drone-order-detail-pickup-checklist": {
+      "title": "Checklist at the sender's",
+      "body": "The weight the technician measured at pickup (vs. declared, number of weighings), any overweight surcharge paid, who signed the handover and the issues noted; click to see the scale photo and signature."
+    },
+    "admin-drone-order-detail-loading-check": {
+      "title": "Station check",
+      "body": "The station weight compared with the pickup weight, the photo of the parcel on the drone and the technician's notes for the operator."
+    },
+    "admin-drone-order-detail-weight-approve": {
+      "title": "Approve a weight difference",
+      "body": "When the station weight is off the pickup weight by more than the tolerance, launch is blocked. Call the technician, add a note, then click \"Allow launch\"."
+    },
+    "drone-tech-pickup-done": {
+      "title": "At the sender's",
+      "body": "Tap \"Picked up\" to open the pickup checklist."
+    },
+    "drone-tech-pickup-checklist-weigh": {
+      "title": "1. Weigh",
+      "body": "Photograph the parcel on the scale and enter the grams. If it is heavier than declared, the sender pays the surcharge by QR in their app (this screen updates), removes items and you weigh again, or declines — the order closes with a full refund."
+    },
+    "drone-tech-pickup-checklist-inspect": {
+      "title": "2. Inspect",
+      "body": "Mark any issues: box already dented/torn, wet, poorly packed, sender refused inspection. \"Other\" needs a note."
+    },
+    "drone-tech-pickup-checklist-sign": {
+      "title": "3. Signature",
+      "body": "Enter the name of the person handing over and have them sign in the box."
+    },
+    "drone-tech-pickup-checklist-confirm": {
+      "title": "4. Take the parcel",
+      "body": "Enter the pickup code the sender reads out, then tap \"Picked up\". The button turns on only after weighing and once any surcharge is paid."
     }
   }
 }

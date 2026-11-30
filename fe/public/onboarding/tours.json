@@ -8553,7 +8553,7 @@
     },
     {
       "id": "admin-drone-order-detail",
-      "version": 1,
+      "version": 2,
       "order": 431,
       "roles": [
         "ADMIN"
@@ -8586,6 +8586,39 @@
             "web"
           ],
           "placement": "bottom",
+          "webRoute": "/admin/drone-orders",
+          "via": "drone-orders-first-row",
+          "optional": true
+        },
+        {
+          "id": "admin-drone-order-detail-pickup-checklist",
+          "anchor": "drone-order-pickup-checklist",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "webRoute": "/admin/drone-orders",
+          "via": "drone-orders-first-row",
+          "optional": true
+        },
+        {
+          "id": "admin-drone-order-detail-loading-check",
+          "anchor": "drone-order-loading-check",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "webRoute": "/admin/drone-orders",
+          "via": "drone-orders-first-row",
+          "optional": true
+        },
+        {
+          "id": "admin-drone-order-detail-weight-approve",
+          "anchor": "drone-order-weight-approve",
+          "platforms": [
+            "web"
+          ],
+          "placement": "top",
           "webRoute": "/admin/drone-orders",
           "via": "drone-orders-first-row",
           "optional": true
@@ -16580,7 +16613,7 @@
     },
     {
       "id": "drone-tech-pickup",
-      "version": 1,
+      "version": 2,
       "order": 3100,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -16606,6 +16639,61 @@
           "placement": "auto",
           "mobileRoute": "/maintenance-home",
           "via": "drone-tab-dispatch",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-pickup-done",
+          "anchor": "drone-pickup-done",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "auto",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-tab-dispatch",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-pickup-checklist-weigh",
+          "anchor": "drone-pickup-checklist-weigh",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-pickup-done",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-pickup-checklist-inspect",
+          "anchor": "drone-pickup-checklist-inspect",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-pickup-done",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-pickup-checklist-sign",
+          "anchor": "drone-pickup-checklist-sign",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-pickup-done",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-pickup-checklist-confirm",
+          "anchor": "drone-pickup-checklist-confirm",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-pickup-done",
           "optional": true
         },
         {
