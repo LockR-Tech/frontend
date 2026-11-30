@@ -6,8 +6,8 @@ import { MapPointDialog } from "~/components/shared/map/MapPointView";
 
 /**
  * Toạ độ ghi gộp một dòng `vĩ độ, kinh độ` — đúng dạng dán thẳng vào ô tìm kiếm bản đồ.
- * Bấm vào toạ độ mở bản đồ NGAY TRONG WEB tại điểm đó (F3-G16, cùng nền bản đồ với app; trong hộp vẫn có link
- * Google Maps nếu cần dẫn đường); nút copy chép nguyên chuỗi. Thiếu số ⇒ null (LabelValue tự hiện dấu "—").
+ * Bấm vào toạ độ mở bản đồ NGAY TRONG WEB tại điểm đó (F3-G16, cùng nền bản đồ với app); nút copy chép nguyên
+ * chuỗi. Thiếu số ⇒ null (LabelValue tự hiện dấu "—").
  */
 export function Coordinates({
   lat,

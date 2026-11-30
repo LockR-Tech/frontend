@@ -31,6 +31,7 @@ import {
   Zap,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useMapPointDialog } from "~/components/shared/map/MapPointView";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -304,6 +305,7 @@ const TIMELINE_EVENT_INFO: Record<
 
 export default function DroneIncidentDetailPage() {
   const { t } = useTranslation();
+  const { openMap, dialog: mapDialog } = useMapPointDialog();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const incidentId = Number(id);
@@ -914,15 +916,21 @@ export default function DroneIncidentDetailPage() {
                     {t("admin.droneIncidents.detailPage.station.title", { name: incident.recoveryStationName })}
                   </span>
                   {incident.recoveryStationLatitude != null && incident.recoveryStationLongitude != null && (
-                    <a
-                      href={`https://www.google.com/maps/dir/?api=1&destination=${incident.recoveryStationLatitude},${incident.recoveryStationLongitude}`}
-                      target="_blank"
-                      rel="noreferrer"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openMap({
+                          lat: incident.recoveryStationLatitude!,
+                          lng: incident.recoveryStationLongitude!,
+                          title: incident.recoveryStationName ?? undefined,
+                        })
+                      }
                       className="inline-flex items-center gap-1 font-semibold underline"
                     >
-                      {t("admin.droneIncidents.detailPage.station.directions")} <ExternalLink className="h-3 w-3" />
-                    </a>
+                      {t("admin.droneIncidents.detailPage.station.viewOnMap")}
+                    </button>
                   )}
+                  {mapDialog}
                 </div>
                 {incident.recoveryStationAddress && <p>{incident.recoveryStationAddress}</p>}
                 <p className="text-[11px] opacity-80">

@@ -1656,7 +1656,7 @@
     },
     "admin-maintenance-schedule-detail-location": {
       "title": "Location",
-      "body": "Locker or landing pad address, building, position, recommended slot and a \"Directions in Google Maps\" button."
+      "body": "Locker or landing pad address, building, position, recommended slot and a \"View on map\" button that opens right on the page."
     },
     "admin-maintenance-schedule-detail-checklist": {
       "title": "SOP and checklist",
@@ -3024,7 +3024,7 @@
     },
     "admin-locker-operations-gps": {
       "title": "Location & GPS",
-      "body": "Saved coordinates and address, \"Located\" / \"No GPS\"; \"Open Google Maps\" to check it."
+      "body": "Saved coordinates and address, \"Located\" / \"No GPS\"; the pin button opens the map right on the page."
     },
     "admin-locker-operations-location": {
       "title": "Edit map",
@@ -3516,7 +3516,7 @@
     },
     "admin-technicians-card-shift": {
       "title": "Shift and location",
-      "body": "A green dot means \"On shift\". Click the GPS coordinates to open the latest position in Google Maps; without coordinates it shows \"No location yet\"."
+      "body": "A green dot means \"On shift\". Click the GPS coordinates to see the latest position on a map right on the page; without coordinates it shows \"No location yet\"."
     },
     "admin-technicians-card-metrics": {
       "title": "Report counts",
@@ -3568,7 +3568,7 @@
     },
     "admin-technicians-profile-presence": {
       "title": "Shift & field location",
-      "body": "Shift start, GPS coordinates, accuracy and update time; \"Open in Google Maps\" shows the spot. Location exists only while the technician is on shift in the app."
+      "body": "Shift start, GPS coordinates, accuracy and update time; \"View on the map\" opens a map right on the page. Location exists only while the technician is on shift in the app."
     },
     "admin-technicians-profile-devices": {
       "title": "Assigned devices",
@@ -4984,7 +4984,7 @@
     },
     "customer-store-detail-directions": {
       "title": "Directions",
-      "body": "Open in-app navigation to the store; without coordinates it searches the address in your maps app."
+      "body": "Open in-app navigation to the store; without coordinates the app finds the spot from its address."
     },
     "customer-store-detail-lockers": {
       "title": "View lockers",
@@ -5004,15 +5004,11 @@
     },
     "customer-directions-card": {
       "title": "Route",
-      "body": "Name, address, distance and estimated time; during navigation it shows the remaining distance."
+      "body": "Name, address, distance and estimated time; shows the remaining distance while navigating. If no route could be drawn, tap “Try again”."
     },
     "customer-directions-start": {
       "title": "Navigate",
       "body": "“Start navigation” follows your position, “Stop navigation” ends it. Without a fix, tap “Get your location”."
-    },
-    "customer-directions-external": {
-      "title": "Google Maps",
-      "body": "Open the same destination in Google Maps (or Apple Maps)."
     },
     "customer-directions-recenter": {
       "title": "Back to you",
@@ -6308,7 +6304,7 @@
     },
     "locker-tech-shift-location-actions": {
       "title": "Location buttons",
-      "body": "\"Open Google Maps\" shows your position on the map and \"Update GPS\" sends it again; with no coordinates the button is \"Get current location\"."
+      "body": "\"View on map\" shows your position right in the app and \"Update GPS\" sends it again; with no coordinates the button is \"Get current location\"."
     },
     "locker-tech-shift-location-privacy": {
       "title": "Privacy",
@@ -6756,7 +6752,7 @@
     },
     "locker-tech-recovery-detail-directions": {
       "title": "Directions to drop location",
-      "body": "Opens Google Maps to the drop coordinates."
+      "body": "Opens the in-app map to the drop coordinates."
     },
     "locker-tech-recovery-detail-evidence": {
       "title": "Existing evidence",

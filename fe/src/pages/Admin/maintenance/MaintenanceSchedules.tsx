@@ -86,6 +86,7 @@ import {
 } from "~/stores/apis/admin/lockerOps";
 import { useGetAllUsersQuery } from "~/stores/apis/admin/users";
 import { useGetAllLockersQuery } from "~/stores/apis/admin/lockers";
+import { useMapPointDialog } from "~/components/shared/map/MapPointView";
 import { useGetDronesQuery } from "~/stores/apis/admin/drones";
 import {
   INSPECTION_ITEM_META,
@@ -174,6 +175,19 @@ export function MaintenanceSchedules() {
     }
     return map;
   }, [allLockers, lockers]);
+
+  const { openMap, dialog: mapDialog } = useMapPointDialog();
+
+  /** Bản đồ trong web: có toạ độ tủ thì ghim đúng chỗ, không thì tra theo địa chỉ. */
+  const openScheduleMap = (schedule: MaintenanceScheduleResponse) => {
+    const locker = lockerMap.get(schedule.lockerId);
+    const title = schedule.lockerName || undefined;
+    if (typeof locker?.latitude === "number" && typeof locker?.longitude === "number") {
+      openMap({ lat: locker.latitude, lng: locker.longitude, title });
+    } else {
+      openMap({ address: schedule.address || locker?.address || "", title });
+    }
+  };
 
   // Danh sách KTV Kiosk (chỉ lọc KTV phụ trách Kiosk, không lấy KTV bảo dưỡng Drone)
   const technicians = useMemo(() => {
@@ -2265,17 +2279,15 @@ export function MaintenanceSchedules() {
                       {t("admin.maintenance.schedules.detail.locationTitle")}
                     </span>
                     {(selectedSchedule.address || lockerMap.get(selectedSchedule.lockerId)?.address) && (
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                          `${selectedSchedule.address || lockerMap.get(selectedSchedule.lockerId)?.address || ""} ${selectedSchedule.lockerName || ""}`
-                        )}`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => openScheduleMap(selectedSchedule)}
                         className="inline-flex items-center gap-1 text-[11px] text-blue-600 hover:underline cursor-pointer"
                       >
-                        <ExternalLink className="w-3 h-3" /> {t("admin.maintenance.schedules.detail.googleMaps")}
-                      </a>
+                        <MapPin className="w-3 h-3" /> {t("admin.maintenance.schedules.detail.viewOnMap")}
+                      </button>
                     )}
+                    {mapDialog}
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">

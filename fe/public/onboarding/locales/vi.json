@@ -1656,7 +1656,7 @@
     },
     "admin-maintenance-schedule-detail-location": {
       "title": "Địa điểm",
-      "body": "Địa chỉ tủ hoặc bãi đáp, toà nhà, vị trí đặt tủ, ca khuyến nghị và nút \"Chỉ đường Google Maps\"."
+      "body": "Địa chỉ tủ hoặc bãi đáp, toà nhà, vị trí đặt tủ, ca khuyến nghị và nút \"Xem trên bản đồ\" (mở ngay trong trang)."
     },
     "admin-maintenance-schedule-detail-checklist": {
       "title": "SOP và checklist",
@@ -3024,7 +3024,7 @@
     },
     "admin-locker-operations-gps": {
       "title": "Vị trí & tọa độ GPS",
-      "body": "Tọa độ, địa chỉ đã lưu và trạng thái \"Đã định vị\" / \"Chưa có GPS\"; \"Mở Google Maps\" để xem vị trí."
+      "body": "Tọa độ, địa chỉ đã lưu và trạng thái \"Đã định vị\" / \"Chưa có GPS\"; nút ghim mở bản đồ ngay trong trang."
     },
     "admin-locker-operations-location": {
       "title": "Chỉnh sửa bản đồ",
@@ -3516,7 +3516,7 @@
     },
     "admin-technicians-card-shift": {
       "title": "Ca trực và vị trí",
-      "body": "Đèn xanh là \"Đang trong ca\". Bấm tọa độ GPS để mở vị trí mới nhất trên Google Maps; chưa có tọa độ thì hiện \"Chưa có vị trí\"."
+      "body": "Đèn xanh là \"Đang trong ca\". Bấm tọa độ GPS để xem vị trí mới nhất trên bản đồ ngay trong trang; chưa có tọa độ thì hiện \"Chưa có vị trí\"."
     },
     "admin-technicians-card-metrics": {
       "title": "Số phiếu",
@@ -3568,7 +3568,7 @@
     },
     "admin-technicians-profile-presence": {
       "title": "Ca trực & vị trí hiện trường",
-      "body": "Giờ vào ca, tọa độ GPS, độ chính xác và giờ cập nhật; \"Mở trên Google Maps\" để xem vị trí. Vị trí chỉ có khi KTV bật ca trên app."
+      "body": "Giờ vào ca, tọa độ GPS, độ chính xác và giờ cập nhật; \"Xem trên bản đồ\" mở bản đồ ngay trong trang. Vị trí chỉ có khi KTV bật ca trên app."
     },
     "admin-technicians-profile-devices": {
       "title": "Thiết bị phụ trách",
@@ -4984,7 +4984,7 @@
     },
     "customer-store-detail-directions": {
       "title": "Chỉ đường",
-      "body": "Mở bản đồ dẫn đường tới cửa hàng; cửa hàng chưa có toạ độ thì mở ứng dụng bản đồ theo địa chỉ."
+      "body": "Mở bản đồ dẫn đường trong app tới cửa hàng; cửa hàng chưa có toạ độ thì app tự tìm vị trí theo địa chỉ."
     },
     "customer-store-detail-lockers": {
       "title": "Xem tủ",
@@ -5004,15 +5004,11 @@
     },
     "customer-directions-card": {
       "title": "Lộ trình",
-      "body": "Tên, địa chỉ, quãng đường và thời gian ước tính; khi đang dẫn đường hiện quãng còn lại."
+      "body": "Tên, địa chỉ, quãng đường và thời gian ước tính; khi đang dẫn đường hiện quãng còn lại. Chưa vẽ được đường thì bấm “Thử lại”."
     },
     "customer-directions-start": {
       "title": "Dẫn đường",
       "body": "“Bắt đầu dẫn đường” bám theo vị trí của bạn, “Dừng dẫn đường” để thôi. Chưa có vị trí thì bấm “Lấy vị trí của bạn”."
-    },
-    "customer-directions-external": {
-      "title": "Google Maps",
-      "body": "Mở cùng điểm đến trong Google Maps (hoặc Apple Maps)."
     },
     "customer-directions-recenter": {
       "title": "Về vị trí của bạn",
@@ -6308,7 +6304,7 @@
     },
     "locker-tech-shift-location-actions": {
       "title": "Nút vị trí",
-      "body": "\"Mở Google Maps\" xem vị trí trên bản đồ, \"Cập nhật GPS\" gửi lại toạ độ; chưa có toạ độ thì là nút \"Lấy vị trí hiện tại\"."
+      "body": "\"Xem trên bản đồ\" xem vị trí của bạn ngay trong app, \"Cập nhật GPS\" gửi lại toạ độ; chưa có toạ độ thì là nút \"Lấy vị trí hiện tại\"."
     },
     "locker-tech-shift-location-privacy": {
       "title": "Quyền riêng tư",
@@ -6756,7 +6752,7 @@
     },
     "locker-tech-recovery-detail-directions": {
       "title": "Chỉ đường tới vị trí rơi",
-      "body": "Mở Google Maps dẫn tới toạ độ drone rơi."
+      "body": "Mở bản đồ trong app, dẫn tới toạ độ drone rơi."
     },
     "locker-tech-recovery-detail-evidence": {
       "title": "Bằng chứng hiện có",

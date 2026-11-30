@@ -5081,7 +5081,7 @@
     },
     {
       "id": "admin-locker-operations",
-      "version": 2,
+      "version": 3,
       "order": 311,
       "roles": [
         "ADMIN"
@@ -6650,7 +6650,7 @@
     },
     {
       "id": "admin-technicians-card",
-      "version": 1,
+      "version": 2,
       "order": 371,
       "roles": [
         "ADMIN"
@@ -6812,7 +6812,7 @@
     },
     {
       "id": "admin-technicians-profile",
-      "version": 1,
+      "version": 2,
       "order": 373,
       "roles": [
         "ADMIN"
@@ -8022,7 +8022,7 @@
     },
     {
       "id": "admin-maintenance-schedule-detail",
-      "version": 1,
+      "version": 2,
       "order": 415,
       "roles": [
         "ADMIN"
@@ -11363,7 +11363,7 @@
     },
     {
       "id": "customer-store-detail",
-      "version": 1,
+      "version": 2,
       "order": 1190,
       "roles": [
         "CUSTOMER"
@@ -11428,7 +11428,7 @@
     },
     {
       "id": "customer-directions",
-      "version": 1,
+      "version": 2,
       "order": 1200,
       "roles": [
         "CUSTOMER"
@@ -11470,17 +11470,6 @@
         {
           "id": "customer-directions-start",
           "anchor": "directions-start",
-          "platforms": [
-            "mobile"
-          ],
-          "placement": "top",
-          "mobileRoute": "/stores",
-          "via": "store-detail-directions",
-          "optional": true
-        },
-        {
-          "id": "customer-directions-external",
-          "anchor": "directions-external",
           "platforms": [
             "mobile"
           ],
@@ -14729,7 +14718,7 @@
     },
     {
       "id": "locker-tech-shift-location",
-      "version": 1,
+      "version": 2,
       "order": 2140,
       "roles": [
         "LOCKER_TECHNICIAN"
@@ -16041,7 +16030,7 @@
     },
     {
       "id": "locker-tech-recovery-detail",
-      "version": 1,
+      "version": 2,
       "order": 2610,
       "roles": [
         "LOCKER_TECHNICIAN"
