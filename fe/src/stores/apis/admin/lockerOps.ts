@@ -294,6 +294,33 @@ export interface PagedMaintenanceSchedulesResponse {
   technicianTotalCount?: number;
 }
 
+export interface StationDroneAllocationResponse {
+  lockerId: number | null;
+  lockerName: string;
+  lockerCode: string | null;
+  totalActiveDrones: number;
+  maxConcurrentMaintenance: number;
+  drones: Array<{
+    droneUnitId: number;
+    droneCode: string;
+    status: string | null;
+    scheduledDates: string[];
+  }>;
+  busyDays: Array<{
+    date: string;
+    droneCodes: string[];
+    maintenanceCount: number;
+    availableCount: number;
+  }>;
+  conflictDays: Array<{
+    date: string;
+    otherDroneCodes: string[];
+  }>;
+  blocked: boolean;
+  warningMessage: string | null;
+  suggestedStartDate: string | null;
+}
+
 export type InspectionItemVerdict = "PASS" | "FAIL" | "NA";
 
 /** Kết quả một mục checklist khi hoàn tất lần kiểm tra. */
@@ -900,6 +927,23 @@ export const lockerOpsApi = baseApi.injectEndpoints({
       providesTags: [{ type: TAG, id: 'schedules' }],
     }),
 
+    getDroneStationAllocation: builder.query<
+      ApiResponse<StationDroneAllocationResponse>,
+      {
+        droneUnitId: number;
+        startDate?: string;
+        endDate?: string;
+        intervalDays?: number;
+        excludeScheduleId?: number;
+      }
+    >({
+      query: (params) => ({
+        url: '/api/admin/lockers/schedules/drone-station-allocation',
+        params,
+      }),
+      providesTags: [{ type: TAG, id: 'schedules' }, 'Drones'],
+    }),
+
     createMaintenanceSchedule: builder.mutation<
       ApiResponse<MaintenanceScheduleResponse>,
       MaintenanceScheduleRequest
@@ -1228,6 +1272,7 @@ export const {
   useAddReportLogMutation,
   useGetMaintenanceSchedulesQuery,
   useGetPagedMaintenanceSchedulesQuery,
+  useGetDroneStationAllocationQuery,
   useCreateMaintenanceScheduleMutation,
   useUpdateMaintenanceScheduleMutation,
   useAssignTechnicianToScheduleMutation,

@@ -58,6 +58,7 @@ import {
 import {
   useGetMaintenanceSchedulesQuery,
   useGetPagedMaintenanceSchedulesQuery,
+  useGetDroneStationAllocationQuery,
   useGetLockerStatsQuery,
   useGetLockerLayoutQuery,
   useCreateMaintenanceScheduleMutation,
@@ -102,6 +103,13 @@ const formatDateOnly = (value?: string | null): string => {
   if (!wall?.date) return "—";
   const [y, m, d] = wall.date.split("-");
   return `${d}/${m}/${y}`;
+};
+
+const formatIsoDateVn = (isoDate?: string | null, short = false): string => {
+  if (!isoDate) return "—";
+  const parts = isoDate.split("-");
+  if (parts.length !== 3) return isoDate;
+  return short ? `${parts[2]}/${parts[1]}` : `${parts[2]}/${parts[1]}/${parts[0]}`;
 };
 
 const isReportClosed = (status?: string | null) =>
@@ -519,6 +527,7 @@ interface PlanFormState {
   mode: "create" | "edit";
   kind: "kiosk" | "drone";
   scheduleId?: number;
+  stationLockerId: number | "";
   lockerId: number | "";
   droneUnitId: number | "";
   title: string;
@@ -608,6 +617,7 @@ export function MaintenanceSchedules() {
     return "AWAITING_REVIEW";
   });
   const [filterTechnician, setFilterTechnician] = useState<number | "ALL">("ALL");
+  const [filterStation, setFilterStation] = useState<number | "ALL">("ALL");
   const [filterDevice, setFilterDevice] = useState<number | "ALL">("ALL");
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -630,6 +640,7 @@ export function MaintenanceSchedules() {
   const handleSwitchSubTab = (next: "kiosk" | "drone") => {
     setSubTab(next);
     setFilterTechnician("ALL");
+    setFilterStation("ALL");
     setFilterDevice("ALL");
     setFilterStatus("AWAITING_REVIEW");
     setPage(0);
@@ -640,7 +651,14 @@ export function MaintenanceSchedules() {
     target: targetParam,
     status: filterStatus,
     technicianId: filterTechnician === "ALL" ? undefined : filterTechnician,
-    lockerId: subTab === "kiosk" && filterDevice !== "ALL" ? filterDevice : undefined,
+    lockerId:
+      subTab === "kiosk"
+        ? filterDevice !== "ALL"
+          ? filterDevice
+          : undefined
+        : filterStation !== "ALL"
+          ? filterStation
+          : undefined,
     droneUnitId: subTab === "drone" && filterDevice !== "ALL" ? filterDevice : undefined,
     search: debouncedSearch || undefined,
     page,
@@ -680,6 +698,32 @@ export function MaintenanceSchedules() {
     if (Array.isArray(raw?.content)) return raw.content;
     return [];
   }, [allLockersData]);
+
+  /** Nhóm đội bay Drone theo từng trạm (lockerId) để phân bổ bảo trì theo trạm. */
+  const droneStations = useMemo(() => {
+    const groups = new Map<
+      number,
+      { lockerId: number; name: string; code: string | null; drones: typeof drones }
+    >();
+    for (const d of drones) {
+      if (d.lockerId == null) continue;
+      const existing = groups.get(d.lockerId);
+      if (existing) {
+        existing.drones.push(d);
+      } else {
+        const lk =
+          allLockers.find((l: any) => (l.id ?? l.lockerId) === d.lockerId) ??
+          lockers.find((l) => l.lockerId === d.lockerId);
+        groups.set(d.lockerId, {
+          lockerId: d.lockerId,
+          name: d.lockerName ?? lk?.name ?? `Trạm #${d.lockerId}`,
+          code: lk?.code ?? null,
+          drones: [d],
+        });
+      }
+    }
+    return Array.from(groups.values()).sort((a, b) => a.name.localeCompare(b.name, "vi"));
+  }, [drones, allLockers, lockers]);
 
   const lockerMap = useMemo(() => {
     const map = new Map<number | string, any>();
@@ -753,6 +797,27 @@ export function MaintenanceSchedules() {
   // ---- Modal states ----
   const [planModal, setPlanModal] = useState<PlanFormState | null>(null);
   const [planErrors, setPlanErrors] = useState<PlanFormErrors>({});
+
+  // Kiểm tra phân bổ bảo trì Drone theo trạm theo thời gian thực khi mở modal Tạo/Sửa kế hoạch Drone
+  const droneAllocationEnabled = Boolean(
+    planModal && planModal.kind === "drone" && planModal.droneUnitId !== "",
+  );
+  const { data: droneAllocationData, isFetching: isCheckingAllocation } =
+    useGetDroneStationAllocationQuery(
+      {
+        droneUnitId: Number(planModal?.droneUnitId || 0),
+        startDate: planModal?.firstDueDate || undefined,
+        endDate: planModal?.endDate || undefined,
+        intervalDays:
+          planModal && planModal.intervalDays !== ""
+            ? Number(planModal.intervalDays)
+            : undefined,
+        excludeScheduleId:
+          planModal?.mode === "edit" ? planModal.scheduleId : undefined,
+      },
+      { skip: !droneAllocationEnabled },
+    );
+  const droneAllocation = droneAllocationEnabled ? droneAllocationData?.data ?? null : null;
   const clearPlanError = (key: PlanFormErrorKey) =>
     setPlanErrors((prev) => {
       if (!prev[key]) return prev;
@@ -841,6 +906,7 @@ export function MaintenanceSchedules() {
     setPlanModal({
       mode: "create",
       kind,
+      stationLockerId: kind === "drone" && filterStation !== "ALL" ? filterStation : "",
       lockerId: "",
       droneUnitId: "",
       title: "",
@@ -863,6 +929,7 @@ export function MaintenanceSchedules() {
       mode: "edit",
       kind,
       scheduleId: s.id,
+      stationLockerId: s.lockerId ?? "",
       lockerId: s.lockerId ?? "",
       droneUnitId: s.droneUnitId ?? "",
       title: s.title ?? "",
@@ -994,6 +1061,15 @@ export function MaintenanceSchedules() {
           description: errors[errorKeys[0]],
         });
       }
+      return;
+    }
+
+    if (planModal.kind === "drone" && droneAllocation?.blocked) {
+      toast.error("Không thể lưu lịch do xung đột bảo trì toàn bộ Drone tại trạm", {
+        description:
+          droneAllocation.warningMessage ||
+          "Vui lòng chọn ngày bắt đầu hoặc chu kỳ khác để luôn còn ít nhất 1 Drone sẵn sàng hoạt động tại trạm.",
+      });
       return;
     }
 
@@ -1491,6 +1567,25 @@ export function MaintenanceSchedules() {
           <div className="flex items-center gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 text-xs">
               <Filter className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              {subTab === "drone" && (
+                <select
+                  value={filterStation}
+                  onChange={(e) => {
+                    setFilterStation(e.target.value === "ALL" ? "ALL" : Number(e.target.value));
+                    setFilterDevice("ALL");
+                    setPage(0);
+                  }}
+                  aria-label="Lọc lịch Drone theo trạm gốc"
+                  className="h-8 max-w-[230px] rounded-md border px-2 text-xs bg-background border-border/80"
+                >
+                  <option value="ALL">Tất cả trạm ({droneStations.length} trạm)</option>
+                  {droneStations.map((st) => (
+                    <option key={st.lockerId} value={st.lockerId}>
+                      {st.name} ({st.drones.length} Drone)
+                    </option>
+                  ))}
+                </select>
+              )}
               <select
                 value={filterDevice}
                 onChange={(e) => {
@@ -1518,7 +1613,10 @@ export function MaintenanceSchedules() {
                 ) : (
                   <>
                     <option value="ALL">Tất cả thiết bị Drone ({deviceTotalCount})</option>
-                    {drones.map((d) => {
+                    {(filterStation === "ALL"
+                      ? drones
+                      : drones.filter((d) => d.lockerId === filterStation)
+                    ).map((d) => {
                       const count = deviceCounts[String(d.id)] ?? 0;
                       return (
                         <option key={d.id} value={d.id}>
@@ -1568,13 +1666,14 @@ export function MaintenanceSchedules() {
               <option value="ALL">Tất cả trạng thái ({totalFilteredAll})</option>
             </select>
 
-            {(searchQuery || filterDevice !== "ALL" || filterTechnician !== "ALL" || filterStatus !== "ALL") && (
+            {(searchQuery || filterStation !== "ALL" || filterDevice !== "ALL" || filterTechnician !== "ALL" || filterStatus !== "ALL") && (
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => {
                   setSearchQuery("");
+                  setFilterStation("ALL");
                   setFilterDevice("ALL");
                   setFilterTechnician("ALL");
                   setFilterStatus("ALL");
@@ -1945,7 +2044,7 @@ export function MaintenanceSchedules() {
           MODAL 0: THIẾT LẬP KẾ HOẠCH MỚI & CHỈNH SỬA KẾ HOẠCH (ĐỒNG BỘ 100%)
          ======================================================================== */}
       <Dialog open={!!planModal} onOpenChange={(open) => !open && !creating && !updatingSchedule && setPlanModal(null)}>
-        <DialogContent className="w-[95vw] max-w-5xl p-5 gap-3 max-h-[92vh] overflow-y-auto lg:overflow-visible">
+        <DialogContent className="w-[95vw] max-w-5xl p-5 gap-3 max-h-[92vh] overflow-y-auto">
           {planModal && (
             <>
               <DialogHeader className="space-y-0.5 pb-2 border-b border-border/60">
@@ -1977,12 +2076,11 @@ export function MaintenanceSchedules() {
                   {/* Chọn thiết bị (chỉ khi tạo mới) */}
                   {planModal.mode === "create" && (
                     <div className="space-y-1">
-                      <label className="font-semibold text-foreground block">
-                        {planModal.kind === "kiosk" ? "Trạm Kiosk" : "Thiết bị Drone"}{" "}
-                        <span className="text-rose-500">*</span>
-                      </label>
                       {planModal.kind === "kiosk" ? (
                         <>
+                          <label className="font-semibold text-foreground block">
+                            Trạm Kiosk <span className="text-rose-500">*</span>
+                          </label>
                           <select
                             className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background font-medium ${
                               planErrors.device ? "border-rose-500 ring-1 ring-rose-500/40" : "border-border/80"
@@ -2014,23 +2112,84 @@ export function MaintenanceSchedules() {
                           )}
                         </>
                       ) : (
-                        <select
-                          className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background font-medium ${
-                            planErrors.device ? "border-rose-500 ring-1 ring-rose-500/40" : "border-border/80"
-                          }`}
-                          value={planModal.droneUnitId}
-                          onChange={(e) => {
-                            clearPlanError("device");
-                            setPlanModal((p) => (p ? { ...p, droneUnitId: e.target.value ? Number(e.target.value) : "" } : p));
-                          }}
-                        >
-                          <option value="">-- Chọn thiết bị Drone --</option>
-                          {drones.map((d) => (
-                            <option key={d.id} value={d.id}>
-                              {d.code} ({getDroneStatusLabel(d.status)}) — {d.lockerName ?? `Tủ #${d.lockerId ?? "Chưa gán"}`}
-                            </option>
-                          ))}
-                        </select>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          <div className="space-y-1">
+                            <label className="font-semibold text-foreground block">
+                              Trạm hoạt động (phân bổ theo trạm)
+                            </label>
+                            <select
+                              className="w-full h-9 rounded-md border border-border/80 px-2.5 text-xs bg-background font-medium"
+                              value={planModal.stationLockerId}
+                              onChange={(e) => {
+                                const nextStation = e.target.value ? Number(e.target.value) : "";
+                                clearPlanError("device");
+                                setPlanModal((p) => {
+                                  if (!p) return p;
+                                  const selectedDrone = drones.find((d) => d.id === Number(p.droneUnitId));
+                                  const keepDrone =
+                                    nextStation === "" || selectedDrone?.lockerId === nextStation;
+                                  return {
+                                    ...p,
+                                    stationLockerId: nextStation,
+                                    droneUnitId: keepDrone ? p.droneUnitId : "",
+                                  };
+                                });
+                              }}
+                            >
+                              <option value="">-- Tất cả trạm ({droneStations.length} trạm) --</option>
+                              {droneStations.map((st) => (
+                                <option key={st.lockerId} value={st.lockerId}>
+                                  {st.name} ({st.drones.length} Drone)
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="font-semibold text-foreground block">
+                              Thiết bị Drone <span className="text-rose-500">*</span>
+                            </label>
+                            <select
+                              className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background font-medium ${
+                                planErrors.device ? "border-rose-500 ring-1 ring-rose-500/40" : "border-border/80"
+                              }`}
+                              value={planModal.droneUnitId}
+                              onChange={(e) => {
+                                clearPlanError("device");
+                                const nextId = e.target.value ? Number(e.target.value) : "";
+                                const picked = nextId !== "" ? drones.find((d) => d.id === nextId) : undefined;
+                                setPlanModal((p) =>
+                                  p
+                                    ? {
+                                        ...p,
+                                        droneUnitId: nextId,
+                                        stationLockerId: picked?.lockerId ?? p.stationLockerId,
+                                      }
+                                    : p,
+                                );
+                              }}
+                            >
+                              <option value="">-- Chọn thiết bị Drone --</option>
+                              {planModal.stationLockerId !== ""
+                                ? drones
+                                    .filter((d) => d.lockerId === Number(planModal.stationLockerId))
+                                    .map((d) => (
+                                      <option key={d.id} value={d.id}>
+                                        {d.code} ({getDroneStatusLabel(d.status)})
+                                      </option>
+                                    ))
+                                : droneStations.map((st) => (
+                                    <optgroup key={st.lockerId} label={`${st.name} (${st.drones.length} Drone)`}>
+                                      {st.drones.map((d) => (
+                                        <option key={d.id} value={d.id}>
+                                          {d.code} ({getDroneStatusLabel(d.status)})
+                                        </option>
+                                      ))}
+                                    </optgroup>
+                                  ))}
+                            </select>
+                          </div>
+                        </div>
                       )}
                       {planErrors.device && (
                         <p className="text-[11px] text-rose-600 font-medium">{planErrors.device}</p>
@@ -2288,6 +2447,177 @@ export function MaintenanceSchedules() {
                 </div>
               </div>
 
+              {/* BẢNG PHÂN BỔ BẢO TRÌ DRONE THEO TRẠM & CẢNH BÁO XUNG ĐỘT CÙNG NGÀY */}
+              {planModal.kind === "drone" && planModal.droneUnitId !== "" && (
+                <div
+                  className={`p-3.5 rounded-xl border text-xs space-y-2.5 ${
+                    droneAllocation?.blocked
+                      ? "bg-rose-50/75 border-rose-300"
+                      : droneAllocation && droneAllocation.totalActiveDrones <= 1
+                        ? "bg-amber-50/60 border-amber-300"
+                        : "bg-sky-50/50 border-sky-200/90"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-bold text-foreground flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-blue-600" />
+                        Phân bổ bảo trì theo trạm: {droneAllocation?.lockerName ?? "Đang tải..."}
+                      </span>
+                      {droneAllocation && (
+                        <>
+                          <Badge variant="outline" className="bg-background text-[10px] font-semibold">
+                            {droneAllocation.totalActiveDrones} Drone hoạt động
+                          </Badge>
+                          {droneAllocation.totalActiveDrones >= 2 && (
+                            <Badge
+                              variant="outline"
+                              className="bg-blue-50 text-blue-800 border-blue-200 text-[10px] font-semibold"
+                            >
+                              Tối đa {droneAllocation.maxConcurrentMaintenance}/{droneAllocation.totalActiveDrones} Drone bảo trì cùng ngày
+                            </Badge>
+                          )}
+                        </>
+                      )}
+                    </div>
+                    {isCheckingAllocation && (
+                      <span className="text-[11px] text-muted-foreground">Đang kiểm tra lịch trạm...</span>
+                    )}
+                  </div>
+
+                  {/* Danh sách các Drone thuộc cùng trạm & các ngày bảo trì đã lên lịch */}
+                  {droneAllocation && droneAllocation.drones.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                      {droneAllocation.drones.map((d) => {
+                        const isCurrent = d.droneUnitId === Number(planModal.droneUnitId);
+                        const conflictSet = new Set(droneAllocation.conflictDays.map((c) => c.date));
+                        return (
+                          <div
+                            key={d.droneUnitId}
+                            className={`p-2 rounded-lg border text-[11px] space-y-1 ${
+                              isCurrent
+                                ? "bg-blue-50/80 border-blue-300 ring-1 ring-blue-200"
+                                : "bg-background border-border/70"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span className="font-bold text-foreground flex items-center gap-1">
+                                <DroneIcon className="w-3 h-3 text-blue-600 shrink-0" />
+                                {d.droneCode}
+                              </span>
+                              {isCurrent ? (
+                                <span className="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[9px] font-semibold">
+                                  Đang thiết lập
+                                </span>
+                              ) : (
+                                <span className="text-[10px] text-muted-foreground">
+                                  {d.scheduledDates.length > 0 ? `${d.scheduledDates.length} ngày sắp tới` : "Chưa có lịch"}
+                                </span>
+                              )}
+                            </div>
+                            {d.scheduledDates.length > 0 ? (
+                              <div className="flex flex-wrap gap-1">
+                                {d.scheduledDates.slice(0, 6).map((dt) => {
+                                  const isConflict = !isCurrent && conflictSet.has(dt);
+                                  return (
+                                    <span
+                                      key={dt}
+                                      className={`px-1.5 py-0.5 rounded font-mono text-[10px] border ${
+                                        isConflict
+                                          ? "bg-rose-100 text-rose-800 border-rose-300 font-bold"
+                                          : "bg-muted/50 text-foreground border-border/60"
+                                      }`}
+                                    >
+                                      {formatIsoDateVn(dt, true)}
+                                    </span>
+                                  );
+                                })}
+                                {d.scheduledDates.length > 6 && (
+                                  <span className="text-[10px] text-muted-foreground self-center">
+                                    +{d.scheduledDates.length - 6}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <p className="text-[10px] text-muted-foreground italic">
+                                {isCurrent ? "Lịch mới đang cấu hình" : "Sẵn sàng nhận đơn giao hàng"}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Cảnh báo chặn tạo khi 100% Drone của trạm bảo trì cùng ngày */}
+                  {droneAllocation?.blocked && (
+                    <div className="p-2.5 rounded-lg bg-rose-100/80 border border-rose-300 text-rose-900 space-y-2">
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                        <div className="space-y-1 flex-1">
+                          <p className="font-bold text-xs">
+                            Cảnh báo: Không thể để toàn bộ Drone tại trạm bảo trì cùng 1 ngày
+                          </p>
+                          <p className="text-[11px] leading-relaxed">{droneAllocation.warningMessage}</p>
+                        </div>
+                      </div>
+                      {droneAllocation.suggestedStartDate && (
+                        <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-rose-200 flex-wrap">
+                          <span className="text-[11px] font-medium text-rose-900">
+                            Ngày bắt đầu gần nhất không trùng lịch toàn trạm:{" "}
+                            <strong className="font-mono">{formatIsoDateVn(droneAllocation.suggestedStartDate)}</strong>
+                          </span>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-[11px] bg-white border-rose-300 text-rose-800 hover:bg-rose-50 font-semibold cursor-pointer"
+                            onClick={() => {
+                              const suggested = droneAllocation.suggestedStartDate!;
+                              setPlanModal((prev) => {
+                                if (!prev) return prev;
+                                const nextEnd =
+                                  prev.endDate && prev.endDate < suggested ? suggested : prev.endDate;
+                                const nextForm: PlanFormState = {
+                                  ...prev,
+                                  firstDueDate: suggested,
+                                  endDate: nextEnd,
+                                };
+                                syncDateAndIntervalErrors(nextForm);
+                                return nextForm;
+                              });
+                            }}
+                          >
+                            Dùng ngày gợi ý ({formatIsoDateVn(droneAllocation.suggestedStartDate)})
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Lưu ý nếu trạm chỉ có 1 Drone duy nhất */}
+                  {!droneAllocation?.blocked && droneAllocation && droneAllocation.totalActiveDrones <= 1 && (
+                    <div className="flex items-start gap-2 text-[11px] text-amber-900 bg-amber-100/60 border border-amber-300 rounded-lg px-2.5 py-2">
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                      <span>{droneAllocation.warningMessage}</span>
+                    </div>
+                  )}
+
+                  {/* Xác nhận an toàn khi phân bổ hợp lý */}
+                  {!droneAllocation?.blocked &&
+                    droneAllocation &&
+                    droneAllocation.totalActiveDrones >= 2 &&
+                    planModal.firstDueDate && (
+                      <div className="flex items-center gap-1.5 text-[11px] text-emerald-800 font-medium">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span>
+                          Phân bổ hợp lý — luôn còn ít nhất 1/{droneAllocation.totalActiveDrones} Drone hoạt động nhận đơn tại trạm {droneAllocation.lockerName} trong các ngày bảo trì.
+                        </span>
+                      </div>
+                    )}
+                </div>
+              )}
+
               <DialogFooter className="gap-2 sm:gap-0 pt-3 border-t border-border/60">
                 <Button
                   type="button"
@@ -2304,8 +2634,12 @@ export function MaintenanceSchedules() {
                   size="sm"
                   onClick={submitPlanModal}
                   data-tour="sched-edit-save"
-                  disabled={creating || updatingSchedule}
-                  className={`text-xs text-white gap-1.5 cursor-pointer ${
+                  disabled={
+                    creating ||
+                    updatingSchedule ||
+                    Boolean(planModal.kind === "drone" && droneAllocation?.blocked)
+                  }
+                  className={`text-xs text-white gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                     planModal.kind === "kiosk" ? "bg-orange-600 hover:bg-orange-700" : "bg-blue-600 hover:bg-blue-700"
                   }`}
                 >
