@@ -2548,7 +2548,7 @@ export function MaintenanceSchedules() {
           - BỎ nút "Ghi nhận kiểm tra" và BỎ phần "Sự cố Drone đã xử lý"
          ======================================================================== */}
       <Dialog open={!!selectedSchedule} onOpenChange={(open) => !open && setSelectedSchedule(null)}>
-        <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto">
+        <DialogContent className="w-[95vw] max-w-5xl max-h-[90vh] overflow-y-auto p-6">
           {selectedSchedule && (
             <>
               <DialogHeader>
@@ -2577,43 +2577,48 @@ export function MaintenanceSchedules() {
               </DialogHeader>
 
               <div className="space-y-4 my-2">
-                {/* THÔNG TIN CHUNG ĐỒNG BỘ VỚI MODAL GHI NHẬN KIỂM TRA */}
-                <div data-tour="sched-detail-params">
-                  <ScheduleGeneralInfoCard
-                    schedule={selectedSchedule}
-                    noAddress={noAddress}
-                    fallbackAddress={selectedSchedule.lockerId != null ? lockerMap.get(selectedSchedule.lockerId)?.address : undefined}
-                    onNavigateClose={() => setSelectedSchedule(null)}
-                    onOpenMap={() => openScheduleMap(selectedSchedule)}
-                  />
+                {/* HÀNG TRÊN: THÔNG TIN CHUNG (7/12) + BỘ TIÊU CHÍ KIỂM TRA (5/12) SONG SONG */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                  <div
+                    data-tour="sched-detail-params"
+                    className={(selectedSchedule.checklistItems?.length ?? 0) > 0 ? "lg:col-span-7" : "lg:col-span-12"}
+                  >
+                    <ScheduleGeneralInfoCard
+                      schedule={selectedSchedule}
+                      noAddress={noAddress}
+                      fallbackAddress={selectedSchedule.lockerId != null ? lockerMap.get(selectedSchedule.lockerId)?.address : undefined}
+                      onNavigateClose={() => setSelectedSchedule(null)}
+                      onOpenMap={() => openScheduleMap(selectedSchedule)}
+                    />
+                  </div>
+
+                  {/* BỘ TIÊU CHÍ KIỂM ĐỊNH */}
+                  {(selectedSchedule.checklistItems?.length ?? 0) > 0 && (
+                    <div
+                      className="lg:col-span-5 p-3.5 rounded-xl bg-muted/20 border border-border/70 text-xs space-y-2"
+                      data-tour="sched-detail-checklist"
+                    >
+                      <span className="font-semibold text-foreground block">
+                        Bộ tiêu chí kiểm tra ({selectedSchedule.checklistItems!.length})
+                      </span>
+                      <div className="space-y-1.5 max-h-[210px] overflow-y-auto pr-0.5">
+                        {selectedSchedule.checklistItems!.map((chk, idx) => (
+                          <div
+                            key={idx}
+                            className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-background border border-border/60 text-xs"
+                          >
+                            <span className="w-5 h-5 rounded-full bg-orange-100 text-orange-700 font-bold text-[10px] flex items-center justify-center shrink-0">
+                              {idx + 1}
+                            </span>
+                            <span className="text-foreground font-medium">{chk}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                {/* BỘ TIÊU CHÍ KIỂM ĐỊNH */}
-                {(selectedSchedule.checklistItems?.length ?? 0) > 0 && (
-                  <div
-                    className="p-3 rounded-xl bg-muted/20 border border-border/70 text-xs space-y-2"
-                    data-tour="sched-detail-checklist"
-                  >
-                    <span className="font-semibold text-foreground block">
-                      Bộ tiêu chí kiểm tra ({selectedSchedule.checklistItems!.length})
-                    </span>
-                    <div className="space-y-1">
-                      {selectedSchedule.checklistItems!.map((chk, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-background border border-border/60 text-xs"
-                        >
-                          <span className="w-5 h-5 rounded-full bg-orange-100 text-orange-700 font-bold text-[10px] flex items-center justify-center shrink-0">
-                            {idx + 1}
-                          </span>
-                          <span className="text-foreground font-medium">{chk}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* LỊCH SỬ NGHIỆM THU: HIỂN THỊ CẢ KẾT QUẢ KTV & KẾT QUẢ QUẢN TRỊ VIÊN */}
+                {/* LỊCH SỬ NGHIỆM THU: HIỂN THỊ SONG SONG KẾT QUẢ KTV & KẾT QUẢ QUẢN TRỊ VIÊN */}
                 <div className="space-y-2.5 pt-1" data-tour="sched-detail-history">
                   <div className="flex items-center justify-between">
                     <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
@@ -2636,7 +2641,7 @@ export function MaintenanceSchedules() {
                       Chưa có biên bản kiểm tra nào cho kế hoạch này.
                     </div>
                   ) : (
-                    <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                    <div className="space-y-3 max-h-[480px] overflow-y-auto pr-1">
                       {inspectionLogs.map((log, idx) => {
                         const ktvStatusMeta = INSPECTION_STATUS_META[log.status];
                         const adminStatusMeta = log.adminStatus ? INSPECTION_STATUS_META[log.adminStatus] : null;
@@ -2648,7 +2653,7 @@ export function MaintenanceSchedules() {
                             className="rounded-xl border border-border/80 bg-card overflow-hidden text-xs shadow-2xs"
                           >
                             {/* Header lượt kiểm tra */}
-                            <div className="px-3.5 py-2 bg-muted/40 border-b border-border/60 flex items-center justify-between gap-2 flex-wrap">
+                            <div className="px-4 py-2 bg-muted/40 border-b border-border/60 flex items-center justify-between gap-2 flex-wrap">
                               <span className="font-bold text-foreground">
                                 Lần kiểm tra #{inspectionLogs.length - idx}
                               </span>
@@ -2657,125 +2662,127 @@ export function MaintenanceSchedules() {
                               </span>
                             </div>
 
-                            <div className="p-3.5 space-y-3">
-                              {/* PHẦN 1: KẾT QUẢ KTV THỰC HIỆN */}
-                              <div className="space-y-2">
-                                <div className="flex items-center justify-between gap-2 flex-wrap">
-                                  <div className="flex items-center gap-1.5">
-                                    <UserCheck className="w-3.5 h-3.5 text-blue-600" />
-                                    <span className="font-semibold text-foreground">
-                                      Kết quả KTV:{" "}
-                                      {log.technicianName ??
-                                        (log.technicianId ? `KTV #${log.technicianId}` : "Không xác định")}
-                                    </span>
+                            <div className="p-4 space-y-3">
+                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                                {/* CỘT TRÁI: KẾT QUẢ KTV THỰC HIỆN */}
+                                <div className="space-y-2">
+                                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                                    <div className="flex items-center gap-1.5">
+                                      <UserCheck className="w-3.5 h-3.5 text-blue-600" />
+                                      <span className="font-semibold text-foreground">
+                                        Kết quả KTV:{" "}
+                                        {log.technicianName ??
+                                          (log.technicianId ? `KTV #${log.technicianId}` : "Không xác định")}
+                                      </span>
+                                    </div>
+                                    <Badge
+                                      variant="outline"
+                                      className={`text-[11px] font-semibold ${ktvStatusMeta?.cls ?? ""}`}
+                                    >
+                                      {ktvStatusMeta?.label ?? log.status}
+                                    </Badge>
                                   </div>
-                                  <Badge
-                                    variant="outline"
-                                    className={`text-[11px] font-semibold ${ktvStatusMeta?.cls ?? ""}`}
-                                  >
-                                    {ktvStatusMeta?.label ?? log.status}
-                                  </Badge>
+
+                                  <InspectionChecklistResults
+                                    raw={log.checklistResults}
+                                    createdReportId={log.createdReportId}
+                                    createdReportStatus={log.createdReportStatus}
+                                    onPhotoClick={(url) => setEnlargedPhoto(url)}
+                                    onNavigateReport={() => setSelectedSchedule(null)}
+                                  />
+
+                                  {log.note && (
+                                    <p className="text-muted-foreground bg-muted/30 p-2 rounded-lg text-[11px] leading-relaxed">
+                                      <strong className="text-foreground">Ghi chú KTV:</strong> {log.note}
+                                    </p>
+                                  )}
+
+                                  {log.photoUrls && log.photoUrls.length > 0 && (
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      {log.photoUrls.map((photo, pIdx) => (
+                                        <button
+                                          key={pIdx}
+                                          type="button"
+                                          onClick={() => setEnlargedPhoto(photo)}
+                                          className="relative w-12 h-12 rounded-lg overflow-hidden border border-border/70 group cursor-pointer"
+                                        >
+                                          <img src={photo} alt={`Ảnh KTV ${pIdx + 1}`} className="w-full h-full object-cover" />
+                                          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                            <ExternalLink className="w-3 h-3 text-white" />
+                                          </div>
+                                        </button>
+                                      ))}
+                                    </div>
+                                  )}
                                 </div>
 
-                                <InspectionChecklistResults
-                                  raw={log.checklistResults}
-                                  createdReportId={log.createdReportId}
-                                  createdReportStatus={log.createdReportStatus}
-                                  onPhotoClick={(url) => setEnlargedPhoto(url)}
-                                  onNavigateReport={() => setSelectedSchedule(null)}
-                                />
-
-                                {log.note && (
-                                  <p className="text-muted-foreground bg-muted/30 p-2 rounded-lg text-[11px] leading-relaxed">
-                                    <strong className="text-foreground">Ghi chú KTV:</strong> {log.note}
-                                  </p>
-                                )}
-
-                                {log.photoUrls && log.photoUrls.length > 0 && (
-                                  <div className="flex items-center gap-1.5 flex-wrap">
-                                    {log.photoUrls.map((photo, pIdx) => (
-                                      <button
-                                        key={pIdx}
-                                        type="button"
-                                        onClick={() => setEnlargedPhoto(photo)}
-                                        className="relative w-12 h-12 rounded-lg overflow-hidden border border-border/70 group cursor-pointer"
-                                      >
-                                        <img src={photo} alt={`Ảnh KTV ${pIdx + 1}`} className="w-full h-full object-cover" />
-                                        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                          <ExternalLink className="w-3 h-3 text-white" />
+                                {/* CỘT PHẢI: KẾT QUẢ ĐÁNH GIÁ CỦA QUẢN TRỊ VIÊN */}
+                                <div className="pt-3 border-t border-border/70 lg:pt-0 lg:border-t-0 lg:border-l lg:border-border/70 lg:pl-4 space-y-2">
+                                  {log.adminReviewedAt ? (
+                                    <>
+                                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                                        <div className="flex items-center gap-1.5">
+                                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                                          <span className="font-semibold text-foreground">
+                                            Quản trị viên nghiệm thu:{" "}
+                                            {log.adminReviewerName ??
+                                              (log.adminReviewerId ? `Admin #${log.adminReviewerId}` : "Quản trị viên")}
+                                          </span>
                                         </div>
-                                      </button>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
+                                        <div className="flex items-center gap-2">
+                                          {log.adminStatus && (
+                                            <Badge
+                                              variant="outline"
+                                              className={`text-[11px] font-semibold ${adminStatusMeta?.cls ?? ""}`}
+                                            >
+                                              {adminStatusMeta?.label ?? log.adminStatus}
+                                            </Badge>
+                                          )}
+                                          <span className="text-[11px] font-mono text-muted-foreground">
+                                            {formatDateTime(log.adminReviewedAt)}
+                                          </span>
+                                        </div>
+                                      </div>
 
-                              {/* PHẦN 2: KẾT QUẢ ĐÁNH GIÁ CỦA QUẢN TRỊ VIÊN */}
-                              <div className="pt-3 border-t border-border/70 space-y-2">
-                                {log.adminReviewedAt ? (
-                                  <>
-                                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                                      <div className="flex items-center gap-1.5">
-                                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                                        <span className="font-semibold text-foreground">
-                                          Quản trị viên nghiệm thu:{" "}
-                                          {log.adminReviewerName ??
-                                            (log.adminReviewerId ? `Admin #${log.adminReviewerId}` : "Quản trị viên")}
-                                        </span>
-                                      </div>
-                                      <div className="flex items-center gap-2">
-                                        {log.adminStatus && (
-                                          <Badge
-                                            variant="outline"
-                                            className={`text-[11px] font-semibold ${adminStatusMeta?.cls ?? ""}`}
-                                          >
-                                            {adminStatusMeta?.label ?? log.adminStatus}
-                                          </Badge>
-                                        )}
-                                        <span className="text-[11px] font-mono text-muted-foreground">
-                                          {formatDateTime(log.adminReviewedAt)}
-                                        </span>
-                                      </div>
+                                      <InspectionChecklistResults
+                                        raw={log.adminChecklistResults}
+                                        createdReportId={log.createdReportId}
+                                        createdReportStatus={log.createdReportStatus}
+                                        onPhotoClick={(url) => setEnlargedPhoto(url)}
+                                        onNavigateReport={() => setSelectedSchedule(null)}
+                                      />
+
+                                      {log.adminNote && (
+                                        <p className="text-muted-foreground bg-emerald-50/40 border border-emerald-200/70 p-2 rounded-lg text-[11px] leading-relaxed">
+                                          <strong className="text-emerald-900">Nhận xét QTV:</strong> {log.adminNote}
+                                        </p>
+                                      )}
+
+                                      {log.adminPhotoUrls && log.adminPhotoUrls.length > 0 && (
+                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                          {log.adminPhotoUrls.map((photo, pIdx) => (
+                                            <button
+                                              key={pIdx}
+                                              type="button"
+                                              onClick={() => setEnlargedPhoto(photo)}
+                                              className="relative w-12 h-12 rounded-lg overflow-hidden border border-emerald-200 group cursor-pointer"
+                                            >
+                                              <img src={photo} alt={`Ảnh QTV ${pIdx + 1}`} className="w-full h-full object-cover" />
+                                              <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                                <ExternalLink className="w-3 h-3 text-white" />
+                                              </div>
+                                            </button>
+                                          ))}
+                                        </div>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-amber-50/70 border border-amber-200 text-amber-800 text-[11px] font-medium">
+                                      <Hourglass className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+                                      <span>Kết quả chưa được ghi nhận từ quản trị viên.</span>
                                     </div>
-
-                                    <InspectionChecklistResults
-                                      raw={log.adminChecklistResults}
-                                      createdReportId={log.createdReportId}
-                                      createdReportStatus={log.createdReportStatus}
-                                      onPhotoClick={(url) => setEnlargedPhoto(url)}
-                                      onNavigateReport={() => setSelectedSchedule(null)}
-                                    />
-
-                                    {log.adminNote && (
-                                      <p className="text-muted-foreground bg-emerald-50/40 border border-emerald-200/70 p-2 rounded-lg text-[11px] leading-relaxed">
-                                        <strong className="text-emerald-900">Nhận xét QTV:</strong> {log.adminNote}
-                                      </p>
-                                    )}
-
-                                    {log.adminPhotoUrls && log.adminPhotoUrls.length > 0 && (
-                                      <div className="flex items-center gap-1.5 flex-wrap">
-                                        {log.adminPhotoUrls.map((photo, pIdx) => (
-                                          <button
-                                            key={pIdx}
-                                            type="button"
-                                            onClick={() => setEnlargedPhoto(photo)}
-                                            className="relative w-12 h-12 rounded-lg overflow-hidden border border-emerald-200 group cursor-pointer"
-                                          >
-                                            <img src={photo} alt={`Ảnh QTV ${pIdx + 1}`} className="w-full h-full object-cover" />
-                                            <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                              <ExternalLink className="w-3 h-3 text-white" />
-                                            </div>
-                                          </button>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </>
-                                ) : (
-                                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-50/70 border border-amber-200 text-amber-800 text-[11px] font-medium">
-                                    <Hourglass className="w-3.5 h-3.5 shrink-0 text-amber-600" />
-                                    <span>Kết quả chưa được ghi nhận từ quản trị viên.</span>
-                                  </div>
-                                )}
+                                  )}
+                                </div>
                               </div>
 
                               {/* Fallback link phiếu sự cố nếu bản ghi cũ không có JSON checklist */}
