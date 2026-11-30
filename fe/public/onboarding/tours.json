@@ -12196,7 +12196,7 @@
     },
     {
       "id": "customer-drone-tracking-route",
-      "version": 1,
+      "version": 2,
       "order": 1305,
       "roles": [
         "CUSTOMER"
@@ -12243,6 +12243,17 @@
             "mobile"
           ],
           "placement": "bottom",
+          "mobileRoute": "/home",
+          "via": "home-active-shipment",
+          "optional": true
+        },
+        {
+          "id": "customer-drone-tracking-route-camera",
+          "anchor": "drone-track-camera",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
           "mobileRoute": "/home",
           "via": "home-active-shipment",
           "optional": true
