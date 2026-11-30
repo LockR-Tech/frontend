@@ -287,6 +287,10 @@ export interface PagedMaintenanceSchedulesResponse {
   ongoingCount: number;
   upcomingCount: number;
   endedCount: number;
+  deviceCounts?: Record<string, number>;
+  technicianCounts?: Record<string, number>;
+  deviceTotalCount?: number;
+  technicianTotalCount?: number;
 }
 
 export type InspectionItemVerdict = "PASS" | "FAIL" | "NA";

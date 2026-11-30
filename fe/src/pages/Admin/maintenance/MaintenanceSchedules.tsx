@@ -1177,6 +1177,10 @@ export function MaintenanceSchedules() {
   const upcomingCount = paged?.upcomingCount ?? 0;
   const endedCount = paged?.endedCount ?? 0;
   const totalFilteredAll = ongoingCount + upcomingCount + endedCount;
+  const deviceCounts = paged?.deviceCounts ?? {};
+  const technicianCounts = paged?.technicianCounts ?? {};
+  const deviceTotalCount = paged?.deviceTotalCount ?? totalFilteredAll;
+  const technicianTotalCount = paged?.technicianTotalCount ?? totalFilteredAll;
 
   return (
     <Card className="border border-border/80 shadow-xs">
@@ -1352,31 +1356,35 @@ export function MaintenanceSchedules() {
                   setPage(0);
                 }}
                 aria-label={subTab === "kiosk" ? "Lọc theo trạm Kiosk" : "Lọc theo thiết bị Drone"}
-                className="h-8 max-w-[220px] rounded-md border px-2 text-xs bg-background border-border/80"
+                className="h-8 max-w-[250px] rounded-md border px-2 text-xs bg-background border-border/80"
               >
                 {subTab === "kiosk" ? (
                   <>
-                    <option value="ALL">Tất cả trạm Kiosk</option>
+                    <option value="ALL">Tất cả trạm Kiosk ({deviceTotalCount})</option>
                     {(allLockers.length > 0 ? allLockers : lockers).map((l: any) => {
                       const id = l.id ?? l.lockerId;
                       if (id == null) return null;
+                      const count = deviceCounts[String(id)] ?? 0;
                       return (
                         <option key={id} value={id}>
                           {l.name}
-                          {l.code ? ` (${l.code})` : ""}
+                          {l.code ? ` · ${l.code}` : ""} ({count})
                         </option>
                       );
                     })}
                   </>
                 ) : (
                   <>
-                    <option value="ALL">Tất cả thiết bị Drone</option>
-                    {drones.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.code}
-                        {d.lockerName ? ` — ${d.lockerName}` : ""}
-                      </option>
-                    ))}
+                    <option value="ALL">Tất cả thiết bị Drone ({deviceTotalCount})</option>
+                    {drones.map((d) => {
+                      const count = deviceCounts[String(d.id)] ?? 0;
+                      return (
+                        <option key={d.id} value={d.id}>
+                          {d.code}
+                          {d.lockerName ? ` · ${d.lockerName}` : ""} ({count})
+                        </option>
+                      );
+                    })}
                   </>
                 )}
               </select>
@@ -1389,14 +1397,17 @@ export function MaintenanceSchedules() {
                 setPage(0);
               }}
               aria-label="Lọc theo KTV phụ trách"
-              className="h-8 max-w-[190px] rounded-md border px-2 text-xs bg-background border-border/80"
+              className="h-8 max-w-[220px] rounded-md border px-2 text-xs bg-background border-border/80"
             >
-              <option value="ALL">Tất cả KTV phụ trách</option>
-              {(subTab === "kiosk" ? technicians : droneTechnicians).map((tech: any) => (
-                <option key={tech.id} value={tech.id}>
-                  {tech.fullName || tech.name || `KTV #${tech.id}`}
-                </option>
-              ))}
+              <option value="ALL">Tất cả KTV phụ trách ({technicianTotalCount})</option>
+              {(subTab === "kiosk" ? technicians : droneTechnicians).map((tech: any) => {
+                const count = technicianCounts[String(tech.id)] ?? 0;
+                return (
+                  <option key={tech.id} value={tech.id}>
+                    {tech.fullName || tech.name || `KTV #${tech.id}`} ({count})
+                  </option>
+                );
+              })}
             </select>
 
             <select
