@@ -46,6 +46,8 @@ export interface DroneFlightTrackPoint {
 
 export interface DroneOrderTracking {
   pickup?: DronePickupView | null;
+  /** Kiểm hàng ở trạm trước khi gắn lên drone (F1-G15); null khi chưa có gì. */
+  loadingCheck?: DroneLoadingCheckView | null;
   sender?: { name: string | null; phone: string | null; email: string | null } | null;
   receiverEmail?: string | null;
   block?: DroneIncidentLink | null;
@@ -181,6 +183,32 @@ export interface DronePickupView {
   /** Ảnh kiện KTV chụp lúc lấy hàng (bắt buộc khi xác nhận đã lấy). */
   pickupPhotoUrl?: string | null;
   pickupPhotoCapturedAt?: string | null;
+  /** F1-G15 — checklist tại nhà người gửi: số cân lần gần nhất, số lần cân, ảnh kiện trên cân. */
+  weighedGrams?: number | null;
+  weighedAt?: string | null;
+  weighCount?: number | null;
+  scalePhotoUrl?: string | null;
+  /** Phụ phí cân lệch tính lúc cân tại nhà; null khi không lệch. */
+  weightSurcharge?: number | null;
+  signerName?: string | null;
+  signatureUrl?: string | null;
+  /** Mã điểm bất thường: BOX_DENTED, BOX_TORN, WET, POOR_PACKAGING, NOT_INSPECTED, OTHER. */
+  anomalies?: string[] | null;
+}
+
+/** Đối chiếu ở trạm (F1-G15): lệch quá sai số so với cân tại nhà ⇒ chặn phóng tới khi admin duyệt. */
+export interface DroneLoadingCheckView {
+  pickupWeighedGrams: number | null;
+  stationWeighedGrams: number | null;
+  /** Cân ở trạm trừ cân tại nhà (gram), chỉ có khi lệch quá sai số. */
+  weightMismatchGrams: number | null;
+  weightMismatchPending: boolean;
+  weightMismatchApprovedAt: string | null;
+  weightMismatchApprovedByName: string | null;
+  weightMismatchNote: string | null;
+  loadingPhotoUrl: string | null;
+  loadingPhotoCapturedAt: string | null;
+  operatorNote: string | null;
 }
 
 export interface DroneTechnicianCandidate {
@@ -289,6 +317,16 @@ export const droneOrderApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: [TAG],
     }),
+    /** Admin cho phóng dù cân ở trạm lệch so với lúc lấy tại nhà (F1-G15). */
+    approveDroneWeightMismatch: builder.mutation<ApiResponse<DroneOrderTracking>, { orderId: number; note?: string }>({
+      query: ({ orderId, note }) => ({
+        url: `/api/admin/drone-orders/${orderId}/weight-mismatch/approve`,
+        method: "POST",
+        body: { note: note?.trim() || undefined },
+      }),
+      invalidatesTags: (_result, _error, { orderId }) => [TAG, { type: TAG, id: orderId }],
+    }),
+
     getDroneOrdersByTicket: builder.query<ApiResponse<DroneOrderTracking[]>, number>({
       query: (id) => `/api/admin/drone-orders/by-ticket/${id}`,
       providesTags: [TAG],
@@ -371,6 +409,7 @@ export const droneOrderApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useApproveDroneWeightMismatchMutation,
   useGetDronePickupCandidatesQuery,
   useAssignDronePickupMutation,
   useGetDroneOrdersByTicketQuery,

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMapPointDialog } from "~/components/shared/map/MapPointView";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Loader2, TriangleAlert, UserCheck } from "lucide-react";
+import { CheckCircle2, Loader2, Scale, TriangleAlert, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { LabelValue } from "~/components/shared/reporting";
@@ -16,6 +16,7 @@ import { useGetAdminRefundsQuery } from "~/stores/apis/admin/payments";
 import { RepairLogDialog } from "../maintenance/RepairLogDialog";
 import { canAssignPickup } from "./homePickupRules";
 import {
+  useApproveDroneWeightMismatchMutation,
   useAssignDronePickupMutation,
   useFailDroneOrderMutation,
   useGetDroneOrdersByTicketQuery,
@@ -161,6 +162,7 @@ export function PickupPanel({ order }: { order: DroneOrderTracking }) {
           </LabelValue>
         ) : null}
       </div>
+      <PickupChecklist order={order} />
       {pickup.pickupPhotoUrl ? (
         <LabelValue label={t("admin.droneOrders.pickup.photo")}>
           <PhotoGallery
@@ -184,6 +186,191 @@ export function PickupPanel({ order }: { order: DroneOrderTracking }) {
           current={pickup.technicianId ?? null}
           accepted={pickup.status === "ACCEPTED"}
         />
+      ) : null}
+    </Panel>
+  );
+}
+
+const ANOMALIES = ["BOX_DENTED", "BOX_TORN", "WET", "POOR_PACKAGING", "NOT_INSPECTED", "OTHER"] as const;
+
+function grams(value: number | null | undefined): string | null {
+  return value === null || value === undefined ? null : `${value.toLocaleString("vi-VN")} g`;
+}
+
+function signedGrams(value: number): string {
+  return `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toLocaleString("vi-VN")} g`;
+}
+
+/**
+ * Checklist KTV làm tại nhà người gửi (F1-G15): cân + ảnh kiện trên cân, phụ phí cân lệch, người giao ký
+ * xác nhận, điểm bất thường. Đơn cũ (chưa có checklist) không hiện khối này.
+ */
+function PickupChecklist({ order }: { order: DroneOrderTracking }) {
+  const { t } = useTranslation();
+  const pickup = order.pickup;
+  if (!pickup || pickup.weighedGrams === null || pickup.weighedGrams === undefined) return null;
+  const anomalies = (pickup.anomalies ?? []).filter(Boolean);
+  const photos = [
+    pickup.scalePhotoUrl
+      ? {
+          key: "scale",
+          url: pickup.scalePhotoUrl,
+          alt: t("admin.droneOrders.pickup.checklist.scalePhoto"),
+          time: pickup.weighedAt ? formatDateTime(pickup.weighedAt) : null,
+          uploader: pickup.technicianName,
+          deletable: false,
+        }
+      : null,
+    pickup.signatureUrl
+      ? {
+          key: "signature",
+          url: pickup.signatureUrl,
+          alt: t("admin.droneOrders.pickup.checklist.signature"),
+          time: pickup.pickedUpAt ? formatDateTime(pickup.pickedUpAt) : null,
+          uploader: pickup.signerName ?? null,
+          deletable: false,
+        }
+      : null,
+  ].filter((photo): photo is NonNullable<typeof photo> => photo !== null);
+  return (
+    <div className="space-y-3 rounded-lg border bg-muted/20 p-3" data-tour="drone-order-pickup-checklist">
+      <div className="flex items-center gap-2 text-sm font-semibold">
+        <Scale className="h-4 w-4" />
+        {t("admin.droneOrders.pickup.checklist.title")}
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <LabelValue label={t("admin.droneOrders.pickup.checklist.weighed")}>
+          {t("admin.droneOrders.pickup.checklist.weighedValue", {
+            weight: grams(pickup.weighedGrams),
+            declared: grams(order.parcelWeightGrams) ?? "—",
+            count: pickup.weighCount ?? 1,
+          })}
+        </LabelValue>
+        <LabelValue label={t("admin.droneOrders.pickup.checklist.surcharge")}>
+          {pickup.weightSurcharge ? formatCurrency(pickup.weightSurcharge) : t("admin.droneOrders.pickup.checklist.noSurcharge")}
+        </LabelValue>
+        <LabelValue label={t("admin.droneOrders.pickup.checklist.signer")}>{pickup.signerName}</LabelValue>
+        {pickup.status === "PICKED_UP" ? (
+          <LabelValue label={t("admin.droneOrders.pickup.checklist.anomalies")} className="col-span-2 sm:col-span-3">
+            {anomalies.length === 0 ? (
+              t("admin.droneOrders.pickup.checklist.noAnomalies")
+            ) : (
+              <span className="flex flex-wrap gap-1.5">
+                {anomalies.map((code) => (
+                  <span key={code} className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-800">
+                    {(ANOMALIES as readonly string[]).includes(code)
+                      ? t(`admin.droneOrders.pickup.checklist.anomaly.${code}`)
+                      : code}
+                  </span>
+                ))}
+              </span>
+            )}
+          </LabelValue>
+        ) : null}
+      </div>
+      {photos.length > 0 ? (
+        <PhotoGallery
+          title={t("admin.droneOrders.pickup.checklist.photoTitle", { code: order.orderCode ?? `#${order.orderId}` })}
+          photos={photos}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Kiểm hàng ở trạm trước khi gắn lên drone (F1-G15): ảnh lúc nạp, lưu ý cho người vận hành, đối chiếu số cân ở
+ * trạm với lúc lấy tại nhà. Lệch quá sai số thì đơn chưa phóng được tới khi admin bấm "Cho phóng".
+ */
+export function LoadingCheckPanel({ order }: { order: DroneOrderTracking }) {
+  const { t } = useTranslation();
+  const check = order.loadingCheck;
+  const [note, setNote] = useState("");
+  const [approve, { isLoading }] = useApproveDroneWeightMismatchMutation();
+  if (!check) return null;
+  const mismatch = check.weightMismatchGrams;
+
+  const submit = async () => {
+    try {
+      await approve({ orderId: order.orderId, note }).unwrap();
+      toast.success(t("admin.droneOrders.loadingCheck.approved"));
+      setNote("");
+    } catch (error) {
+      toast.error(t("admin.droneOrders.loadingCheck.approveFailed"), { description: apiMessage(error) });
+    }
+  };
+
+  return (
+    <Panel title={t("admin.droneOrders.section.loadingCheck")} data-tour="drone-order-loading-check">
+      {mismatch !== null && check.weightMismatchPending ? (
+        <div className="space-y-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-800">
+          <p className="flex items-start gap-2 font-medium">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+            {t("admin.droneOrders.loadingCheck.pending", {
+              diff: signedGrams(mismatch),
+              station: grams(check.stationWeighedGrams),
+              home: grams(check.pickupWeighedGrams),
+            })}
+          </p>
+          <div className="flex flex-wrap items-center gap-2" data-tour="drone-order-weight-approve">
+            <input
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              maxLength={500}
+              placeholder={t("admin.droneOrders.loadingCheck.notePlaceholder")}
+              aria-label={t("admin.droneOrders.loadingCheck.notePlaceholder")}
+              className="h-9 min-w-56 flex-1 rounded-md border bg-background px-2 text-sm text-foreground"
+            />
+            <Button size="sm" disabled={isLoading} onClick={submit}>
+              {isLoading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-1 h-4 w-4" />}
+              {t("admin.droneOrders.loadingCheck.approve")}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+      {mismatch !== null && !check.weightMismatchPending ? (
+        <div className="flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-800">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            {t("admin.droneOrders.loadingCheck.approvedLine", {
+              diff: signedGrams(mismatch),
+              by: check.weightMismatchApprovedByName ?? "—",
+              time: check.weightMismatchApprovedAt ? formatDateTime(check.weightMismatchApprovedAt) : "—",
+            })}
+            {check.weightMismatchNote ? ` · ${check.weightMismatchNote}` : ""}
+          </span>
+        </div>
+      ) : null}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <LabelValue label={t("admin.droneOrders.loadingCheck.homeWeight")}>{grams(check.pickupWeighedGrams)}</LabelValue>
+        <LabelValue label={t("admin.droneOrders.loadingCheck.stationWeight")}>{grams(check.stationWeighedGrams)}</LabelValue>
+        <LabelValue label={t("admin.droneOrders.loadingCheck.result")}>
+          {check.stationWeighedGrams === null
+            ? t("admin.droneOrders.loadingCheck.notLoaded")
+            : mismatch === null
+              ? t("admin.droneOrders.loadingCheck.withinTolerance")
+              : signedGrams(mismatch)}
+        </LabelValue>
+        <LabelValue label={t("admin.droneOrders.loadingCheck.operatorNote")} className="col-span-2 sm:col-span-3">
+          {check.operatorNote}
+        </LabelValue>
+      </div>
+      {check.loadingPhotoUrl ? (
+        <LabelValue label={t("admin.droneOrders.loadingCheck.photo")}>
+          <PhotoGallery
+            title={t("admin.droneOrders.loadingCheck.photoTitle", { code: order.orderCode ?? `#${order.orderId}` })}
+            photos={[
+              {
+                key: "loading",
+                url: check.loadingPhotoUrl,
+                alt: t("admin.droneOrders.loadingCheck.photo"),
+                time: check.loadingPhotoCapturedAt ? formatDateTime(check.loadingPhotoCapturedAt) : null,
+                uploader: null,
+                deletable: false,
+              },
+            ]}
+          />
+        </LabelValue>
       ) : null}
     </Panel>
   );
