@@ -881,6 +881,8 @@ export const lockerOpsApi = baseApi.injectEndpoints({
         target?: 'LOCKER' | 'DRONE';
         status?: 'ALL' | 'ONGOING' | 'UPCOMING' | 'ENDED' | string;
         technicianId?: number;
+        lockerId?: number;
+        droneUnitId?: number;
         search?: string;
         page?: number;
         size?: number;

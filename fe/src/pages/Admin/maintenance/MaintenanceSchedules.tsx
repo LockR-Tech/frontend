@@ -584,6 +584,7 @@ export function MaintenanceSchedules() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<LifecycleFilter>("ALL");
   const [filterTechnician, setFilterTechnician] = useState<number | "ALL">("ALL");
+  const [filterDevice, setFilterDevice] = useState<number | "ALL">("ALL");
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
@@ -599,6 +600,7 @@ export function MaintenanceSchedules() {
   const handleSwitchSubTab = (next: "kiosk" | "drone") => {
     setSubTab(next);
     setFilterTechnician("ALL");
+    setFilterDevice("ALL");
     setFilterStatus("ALL");
     setPage(0);
   };
@@ -608,6 +610,8 @@ export function MaintenanceSchedules() {
     target: targetParam,
     status: filterStatus,
     technicianId: filterTechnician === "ALL" ? undefined : filterTechnician,
+    lockerId: subTab === "kiosk" && filterDevice !== "ALL" ? filterDevice : undefined,
+    droneUnitId: subTab === "drone" && filterDevice !== "ALL" ? filterDevice : undefined,
     search: debouncedSearch || undefined,
     page,
     size: pageSize,
@@ -1317,12 +1321,12 @@ export function MaintenanceSchedules() {
           </button>
         </div>
 
-        {/* BỘ LỌC TÌM KIẾM, KTV VÀ TRẠNG THÁI (ÁP DỤNG CHO CẢ KIOSK VÀ DRONE) */}
+        {/* BỘ LỌC TÌM KIẾM, THIẾT BỊ, KTV VÀ TRẠNG THÁI (ÁP DỤNG CHO CẢ KIOSK VÀ DRONE) */}
         <div
           className="flex flex-wrap items-center justify-between gap-2.5 p-2.5 rounded-xl bg-muted/30 border border-border/70"
           data-tour="maintenance-sched-filters"
         >
-          <div className="flex items-center gap-2 flex-1 min-w-60">
+          <div className="flex items-center gap-2 flex-1 min-w-56">
             <div className="relative flex-1">
               <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -1336,32 +1340,64 @@ export function MaintenanceSchedules() {
                 className="h-8 pl-8 text-xs bg-background"
               />
             </div>
-            {searchQuery && (
-              <Button variant="ghost" size="sm" onClick={() => setSearchQuery("")} className="h-8 text-xs px-2">
-                Xoá
-              </Button>
-            )}
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
             <div className="flex items-center gap-1.5 text-xs">
-              <Filter className="w-3.5 h-3.5 text-muted-foreground" />
+              <Filter className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               <select
-                value={filterTechnician}
+                value={filterDevice}
                 onChange={(e) => {
-                  setFilterTechnician(e.target.value === "ALL" ? "ALL" : Number(e.target.value));
+                  setFilterDevice(e.target.value === "ALL" ? "ALL" : Number(e.target.value));
                   setPage(0);
                 }}
-                className="h-8 rounded-md border px-2 text-xs bg-background border-border/80"
+                aria-label={subTab === "kiosk" ? "Lọc theo trạm Kiosk" : "Lọc theo thiết bị Drone"}
+                className="h-8 max-w-[220px] rounded-md border px-2 text-xs bg-background border-border/80"
               >
-                <option value="ALL">Tất cả KTV phụ trách</option>
-                {(subTab === "kiosk" ? technicians : droneTechnicians).map((tech: any) => (
-                  <option key={tech.id} value={tech.id}>
-                    {tech.fullName || tech.name || `KTV #${tech.id}`}
-                  </option>
-                ))}
+                {subTab === "kiosk" ? (
+                  <>
+                    <option value="ALL">Tất cả trạm Kiosk</option>
+                    {(allLockers.length > 0 ? allLockers : lockers).map((l: any) => {
+                      const id = l.id ?? l.lockerId;
+                      if (id == null) return null;
+                      return (
+                        <option key={id} value={id}>
+                          {l.name}
+                          {l.code ? ` (${l.code})` : ""}
+                        </option>
+                      );
+                    })}
+                  </>
+                ) : (
+                  <>
+                    <option value="ALL">Tất cả thiết bị Drone</option>
+                    {drones.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.code}
+                        {d.lockerName ? ` — ${d.lockerName}` : ""}
+                      </option>
+                    ))}
+                  </>
+                )}
               </select>
             </div>
+
+            <select
+              value={filterTechnician}
+              onChange={(e) => {
+                setFilterTechnician(e.target.value === "ALL" ? "ALL" : Number(e.target.value));
+                setPage(0);
+              }}
+              aria-label="Lọc theo KTV phụ trách"
+              className="h-8 max-w-[190px] rounded-md border px-2 text-xs bg-background border-border/80"
+            >
+              <option value="ALL">Tất cả KTV phụ trách</option>
+              {(subTab === "kiosk" ? technicians : droneTechnicians).map((tech: any) => (
+                <option key={tech.id} value={tech.id}>
+                  {tech.fullName || tech.name || `KTV #${tech.id}`}
+                </option>
+              ))}
+            </select>
 
             <select
               value={filterStatus}
@@ -1369,6 +1405,7 @@ export function MaintenanceSchedules() {
                 setFilterStatus(e.target.value as LifecycleFilter);
                 setPage(0);
               }}
+              aria-label="Lọc theo trạng thái lịch"
               className="h-8 rounded-md border px-2 text-xs bg-background border-border/80 font-medium"
             >
               <option value="ALL">Tất cả trạng thái ({totalFilteredAll})</option>
@@ -1376,6 +1413,24 @@ export function MaintenanceSchedules() {
               <option value="UPCOMING">Chưa bắt đầu ({upcomingCount})</option>
               <option value="ENDED">Đã kết thúc ({endedCount})</option>
             </select>
+
+            {(searchQuery || filterDevice !== "ALL" || filterTechnician !== "ALL" || filterStatus !== "ALL") && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("");
+                  setFilterDevice("ALL");
+                  setFilterTechnician("ALL");
+                  setFilterStatus("ALL");
+                  setPage(0);
+                }}
+                className="h-8 text-xs px-2 text-muted-foreground hover:text-foreground cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5 mr-1" /> Đặt lại
+              </Button>
+            )}
           </div>
         </div>
 
