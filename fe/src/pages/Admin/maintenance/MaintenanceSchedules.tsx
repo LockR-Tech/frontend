@@ -113,7 +113,7 @@ const defaultChecklist = (t: TFunction, kind: "kiosk" | "drone"): string[] =>
     .map((s) => s.trim())
     .filter(Boolean);
 
-type LifecycleFilter = "ALL" | "ONGOING" | "UPCOMING" | "ENDED";
+type LifecycleFilter = "AWAITING_REVIEW" | "ONGOING" | "UPCOMING" | "ENDED" | "ALL";
 
 const isDroneSchedule = (s: { title?: string; lockerId?: number | null; droneUnitId?: number | null }) =>
   s.droneUnitId != null || s.lockerId == null || /^\[DRONE-/i.test(s.title || "");
@@ -579,10 +579,10 @@ export function MaintenanceSchedules() {
     }
   }, [subTabParam]);
 
-  // Bộ lọc & phân trang (đồng bộ BE + FE cho cả Kiosk và Drone)
+  // Bộ lọc & phân trang (đồng bộ BE + FE cho cả Kiosk và Drone; mặc định mở danh sách "Cần ghi nhận")
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState<LifecycleFilter>("ALL");
+  const [filterStatus, setFilterStatus] = useState<LifecycleFilter>("AWAITING_REVIEW");
   const [filterTechnician, setFilterTechnician] = useState<number | "ALL">("ALL");
   const [filterDevice, setFilterDevice] = useState<number | "ALL">("ALL");
   const [page, setPage] = useState(0);
@@ -596,12 +596,12 @@ export function MaintenanceSchedules() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Reset bộ lọc trang khi đổi tab Kiosk / Drone
+  // Reset bộ lọc trang khi đổi tab Kiosk / Drone (mặc định về "Cần ghi nhận")
   const handleSwitchSubTab = (next: "kiosk" | "drone") => {
     setSubTab(next);
     setFilterTechnician("ALL");
     setFilterDevice("ALL");
-    setFilterStatus("ALL");
+    setFilterStatus("AWAITING_REVIEW");
     setPage(0);
   };
 
@@ -1173,6 +1173,7 @@ export function MaintenanceSchedules() {
 
   const totalKioskCount = kioskCountData?.data?.totalElements ?? 0;
   const totalDroneCount = droneCountData?.data?.totalElements ?? 0;
+  const awaitingReviewCount = paged?.awaitingReviewCount ?? 0;
   const ongoingCount = paged?.ongoingCount ?? 0;
   const upcomingCount = paged?.upcomingCount ?? 0;
   const endedCount = paged?.endedCount ?? 0;
@@ -1249,25 +1250,27 @@ export function MaintenanceSchedules() {
       </CardHeader>
 
       <CardContent className="space-y-4 pt-4">
-        {/* THANH THỐNG KÊ THEO TRẠNG THÁI VÒNG ĐỜI (CẢ KIOSK VÀ DRONE) */}
+        {/* THANH THỐNG KÊ THEO TRẠNG THÁI (MẶC ĐỊNH: CẦN GHI NHẬN; TẤT CẢ KẾ HOẠCH Ở CUỐI) */}
         <div
-          className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs"
           data-tour={subTab === "kiosk" ? "maintenance-sched-kpis" : "maintenance-sched-drone-kpis"}
         >
           <button
             type="button"
             onClick={() => {
-              setFilterStatus("ALL");
+              setFilterStatus("AWAITING_REVIEW");
               setPage(0);
             }}
             className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-              filterStatus === "ALL"
-                ? "bg-primary/5 border-primary/50 ring-1 ring-primary/30"
-                : "bg-card border-border/70 hover:border-border"
+              filterStatus === "AWAITING_REVIEW"
+                ? "bg-amber-50 border-amber-400 ring-1 ring-amber-300"
+                : "bg-card border-border/70 hover:border-amber-300"
             }`}
           >
-            <span className="text-muted-foreground font-medium block">Tất cả kế hoạch</span>
-            <span className="text-lg font-bold text-foreground mt-0.5 block">{totalFilteredAll}</span>
+            <span className="text-amber-800 font-medium flex items-center gap-1">
+              <ClipboardCheck className="w-3.5 h-3.5 text-amber-600" /> Cần ghi nhận
+            </span>
+            <span className="text-lg font-bold text-amber-700 mt-0.5 block">{awaitingReviewCount}</span>
           </button>
 
           <button
@@ -1322,6 +1325,22 @@ export function MaintenanceSchedules() {
               <ShieldCheck className="w-3.5 h-3.5 text-slate-500" /> Đã kết thúc
             </span>
             <span className="text-lg font-bold text-slate-700 mt-0.5 block">{endedCount}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setFilterStatus("ALL");
+              setPage(0);
+            }}
+            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              filterStatus === "ALL"
+                ? "bg-primary/5 border-primary/50 ring-1 ring-primary/30"
+                : "bg-card border-border/70 hover:border-border"
+            }`}
+          >
+            <span className="text-muted-foreground font-medium block">Tất cả kế hoạch</span>
+            <span className="text-lg font-bold text-foreground mt-0.5 block">{totalFilteredAll}</span>
           </button>
         </div>
 
@@ -1419,10 +1438,11 @@ export function MaintenanceSchedules() {
               aria-label="Lọc theo trạng thái lịch"
               className="h-8 rounded-md border px-2 text-xs bg-background border-border/80 font-medium"
             >
-              <option value="ALL">Tất cả trạng thái ({totalFilteredAll})</option>
+              <option value="AWAITING_REVIEW">Cần ghi nhận ({awaitingReviewCount})</option>
               <option value="ONGOING">Đang hiệu lực ({ongoingCount})</option>
               <option value="UPCOMING">Chưa bắt đầu ({upcomingCount})</option>
               <option value="ENDED">Đã kết thúc ({endedCount})</option>
+              <option value="ALL">Tất cả trạng thái ({totalFilteredAll})</option>
             </select>
 
             {(searchQuery || filterDevice !== "ALL" || filterTechnician !== "ALL" || filterStatus !== "ALL") && (
@@ -1449,16 +1469,34 @@ export function MaintenanceSchedules() {
         {isLoading ? (
           <AppLoading size={80} message={t("admin.maintenance.schedules.list.loading")} className="py-8" />
         ) : activeSchedules.length === 0 ? (
-          <div className="py-10 text-center space-y-1.5 rounded-xl border border-dashed border-border/80 bg-muted/10">
+          <div className="py-10 text-center space-y-2 rounded-xl border border-dashed border-border/80 bg-muted/10">
             <CalendarClock className="w-9 h-9 text-muted-foreground/40 mx-auto" />
             <p className="text-sm font-semibold text-foreground">
-              {subTab === "kiosk"
-                ? "Không có kế hoạch kiểm tra Kiosk nào phù hợp"
-                : "Không có kế hoạch kiểm tra Drone nào phù hợp"}
+              {filterStatus === "AWAITING_REVIEW"
+                ? `Hiện không có kế hoạch kiểm tra ${subTab === "kiosk" ? "Kiosk" : "Drone"} nào chờ ghi nhận`
+                : subTab === "kiosk"
+                  ? "Không có kế hoạch kiểm tra Kiosk nào phù hợp"
+                  : "Không có kế hoạch kiểm tra Drone nào phù hợp"}
             </p>
             <p className="text-xs text-muted-foreground">
-              Thử thay đổi bộ lọc trạng thái hoặc nhấn "Thiết lập kế hoạch mới" để tạo lịch.
+              {filterStatus === "AWAITING_REVIEW"
+                ? "Khi kỹ thuật viên hoàn tất kiểm tra định kỳ, lịch sẽ xuất hiện tại đây để quản trị viên xác nhận và ghi nhận."
+                : 'Thử thay đổi bộ lọc trạng thái hoặc nhấn "Thiết lập kế hoạch mới" để tạo lịch.'}
             </p>
+            {filterStatus === "AWAITING_REVIEW" && totalFilteredAll > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 text-xs cursor-pointer mt-1"
+                onClick={() => {
+                  setFilterStatus("ALL");
+                  setPage(0);
+                }}
+              >
+                Xem tất cả kế hoạch ({totalFilteredAll})
+              </Button>
+            )}
           </div>
         ) : (
           <div className={`space-y-3 transition-opacity ${isFetching ? "opacity-70" : "opacity-100"}`}>
@@ -1481,6 +1519,12 @@ export function MaintenanceSchedules() {
                         : "border-l-emerald-500";
 
               const isAltRow = index % 2 === 1;
+              const altCardTone = isDrone
+                ? "bg-sky-50/55 border-sky-200/80 dark:bg-slate-800/45 dark:border-slate-700/80"
+                : "bg-orange-50/60 border-orange-200/85 dark:bg-orange-950/25 dark:border-orange-900/50";
+              const altFooterTone = isDrone
+                ? "bg-sky-100/45 border-sky-200/70 dark:bg-slate-800/70 dark:border-slate-700/70"
+                : "bg-orange-100/45 border-orange-200/70 dark:bg-orange-950/40 dark:border-orange-900/50";
 
               return (
                 <div
@@ -1488,7 +1532,7 @@ export function MaintenanceSchedules() {
                   data-tour={index === 0 ? "maintenance-sched-first" : undefined}
                   className={`rounded-xl border border-l-[3.5px] ${accentBorder} ${
                     isAltRow
-                      ? "bg-sky-50/55 border-sky-200/80 dark:bg-slate-800/45 dark:border-slate-700/80"
+                      ? altCardTone
                       : "bg-white border-slate-200/90 dark:bg-card dark:border-border/80"
                   } shadow-2xs hover:shadow-sm hover:border-border transition-all overflow-hidden`}
                 >
@@ -1622,7 +1666,7 @@ export function MaintenanceSchedules() {
                   <div
                     className={`px-4 py-2.5 border-t grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 text-xs ${
                       isAltRow
-                        ? "bg-sky-100/45 border-sky-200/70 dark:bg-slate-800/70 dark:border-slate-700/70"
+                        ? altFooterTone
                         : "bg-slate-50/75 border-border/60 dark:bg-muted/25"
                     }`}
                   >

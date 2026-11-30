@@ -284,6 +284,7 @@ export interface PagedMaintenanceSchedulesResponse {
   size: number;
   totalElements: number;
   totalPages: number;
+  awaitingReviewCount?: number;
   ongoingCount: number;
   upcomingCount: number;
   endedCount: number;
@@ -883,7 +884,7 @@ export const lockerOpsApi = baseApi.injectEndpoints({
       ApiResponse<PagedMaintenanceSchedulesResponse>,
       {
         target?: 'LOCKER' | 'DRONE';
-        status?: 'ALL' | 'ONGOING' | 'UPCOMING' | 'ENDED' | string;
+        status?: 'AWAITING_REVIEW' | 'ONGOING' | 'UPCOMING' | 'ENDED' | 'ALL' | string;
         technicianId?: number;
         lockerId?: number;
         droneUnitId?: number;
