@@ -1,8 +1,8 @@
 {
   "image": "hdsd/admin-settings.png",
   "width": 1440,
-  "height": 1552,
-  "capturedAt": "2026-11-26",
+  "height": 1670,
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
@@ -38,33 +38,41 @@
     },
     {
       "n": 5,
+      "stepId": "admin-settings-filter",
+      "x": 292,
+      "y": 874,
+      "w": 1116,
+      "h": 94
+    },
+    {
+      "n": 6,
       "stepId": "admin-settings-group",
       "x": 292,
-      "y": 866,
+      "y": 984,
       "w": 1116,
       "h": 630
     },
     {
-      "n": 6,
+      "n": 7,
       "stepId": "admin-settings-row",
       "x": 293,
-      "y": 908,
+      "y": 1026,
       "w": 1114,
       "h": 98
     },
     {
-      "n": 7,
+      "n": 8,
       "stepId": "admin-settings-input",
       "x": 1031,
-      "y": 924,
+      "y": 1042,
       "w": 352,
       "h": 65
     },
     {
-      "n": 8,
+      "n": 9,
       "stepId": "admin-settings-history",
       "x": 399,
-      "y": 973,
+      "y": 1091,
       "w": 73,
       "h": 17
     }

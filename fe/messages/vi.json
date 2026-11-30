@@ -2502,6 +2502,16 @@
           "description": "Bật/tắt trợ lý, ngưỡng liên quan tối thiểu, số đoạn tài liệu gửi kèm, giới hạn câu hỏi mỗi giờ và số lượt hội thoại nhớ."
         }
       },
+      "groupFilter": {
+        "label": "Lọc nhanh",
+        "all": "Tất cả",
+        "aria": "Lọc quy tắc theo mục",
+        "clear": "Bỏ lọc",
+        "hint": "Bấm một mục để chỉ xem quy tắc của mục đó",
+        "showing": "Đang xem {{shown}}/{{total}} quy tắc",
+        "noMatchInGroup": "Không có quy tắc nào khớp “{{query}}” trong mục “{{group}}”.",
+        "showElsewhere": "Xem {{count}} quy tắc khớp ở mục khác"
+      },
       "panel": {
         "resetSuccess": "Đã khôi phục mặc định: {{label}}",
         "resetFailed": "Không khôi phục được giá trị mặc định",
@@ -2518,7 +2528,7 @@
         "ruleCount": "{{count}} quy tắc",
         "unsavedCount": "{{count}} thay đổi chưa lưu",
         "invalidCount": "{{count}} giá trị không hợp lệ",
-        "hiddenCount": "{{count}} thay đổi đang bị ẩn bởi ô tìm kiếm",
+        "hiddenCount": "{{count}} thay đổi đang bị ẩn bởi bộ lọc hoặc ô tìm kiếm",
         "unsupportedTitle": "Dịch vụ chưa hỗ trợ cấu hình",
         "unsupportedMessage": "Service phụ trách nhóm “{{title}}” chưa triển khai API cấu hình quy tắc nghiệp vụ, nên tạm thời chưa chỉnh được từ trang quản trị. Các nhóm khác vẫn dùng bình thường.",
         "recheck": "Kiểm tra lại",

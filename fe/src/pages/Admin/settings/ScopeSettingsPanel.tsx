@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { History, PlugZap, RefreshCw, Save, SearchX, SlidersHorizontal } from "lucide-react";
 import { Button } from "~/components/ui/button";
@@ -14,6 +14,9 @@ import {
 } from "~/stores/apis/admin/businessSettings";
 import type { ScopeTab } from "./constants";
 import { SettingRow } from "./SettingRow";
+import { SettingGroupFilter } from "./SettingGroupFilter";
+import { findGroup, groupId, groupOptions, visibleGroups } from "./group-filter";
+import { groupIcon } from "./group-icons";
 import { SaveChangesDialog } from "./SaveChangesDialog";
 import {
   collectChanges,
@@ -43,7 +46,14 @@ interface ScopeSettingsPanelProps {
    */
   keyPrefixes?: string[];
   keys?: string[];
+  /** Mục đang lọc (xem `groupId`). Truyền kèm `onActiveGroupChange` thì hiện thanh lọc nhanh. */
+  activeGroupId?: string | null;
+  onActiveGroupChange?: (id: string | null) => void;
 }
+
+/** Chiều cao header dính của trang quản trị (h-16) và khoảng cách thanh lọc – danh sách. */
+const HEADER_HEIGHT = 64;
+const LIST_GAP = 8;
 
 export function ScopeSettingsPanel({
   tab,
@@ -55,6 +65,8 @@ export function ScopeSettingsPanel({
   onShowHistory,
   keyPrefixes: onlyKeyPrefixes,
   keys: onlyKeys,
+  activeGroupId,
+  onActiveGroupChange,
 }: ScopeSettingsPanelProps) {
   const { t } = useTranslation();
   const { scope } = tab;
@@ -75,17 +87,46 @@ export function ScopeSettingsPanel({
   const invalidCount = changes.filter((c) => c.error).length;
   const overriddenCount = settings.filter((s) => s.overridden).length;
 
-  const filtered = useMemo(
-    () => settings.filter((s) => matchesSearch(s, search)),
-    [settings, search],
+  const allGroups = useMemo(
+    () => groupSettings(settings, t("admin.settings.groups.other")),
+    [settings, t],
   );
+  const matches = useCallback((s: SettingView) => matchesSearch(s, search), [search]);
+  // Mã mục lạ (link cũ) coi như không lọc; trang nhúng không truyền onActiveGroupChange thì không có thanh lọc.
+  const activeGroup = onActiveGroupChange ? findGroup(allGroups, activeGroupId) : null;
+  const activeId = activeGroup ? groupId(activeGroup) : null;
   const groups = useMemo(
-    () => groupSettings(filtered, t("admin.settings.groups.other")),
-    [filtered, t],
+    () => visibleGroups(allGroups, activeId, matches),
+    [allGroups, activeId, matches],
   );
-  const hiddenChanges = search.trim()
-    ? changes.filter((c) => !filtered.includes(c.setting)).length
-    : 0;
+  const options = useMemo(
+    () => groupOptions(allGroups, matches, new Set(changes.map((c) => c.setting.key))),
+    [allGroups, matches, changes],
+  );
+  const shownSettings = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+  const hiddenChanges = changes.filter((c) => !shownSettings.includes(c.setting)).length;
+  // Đang lọc một mục mà từ khoá chỉ khớp ở mục khác ⇒ gợi ý xem tất cả.
+  const matchesElsewhere =
+    activeId && shownSettings.length === 0 ? options.reduce((sum, o) => sum + o.count, 0) : 0;
+
+  const filterRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const handleGroupChange = useCallback(
+    (id: string | null) => {
+      onActiveGroupChange?.(id);
+      // Đang cuộn sâu thì đưa đầu danh sách về ngay dưới thanh lọc.
+      requestAnimationFrame(() => {
+        const bar = filterRef.current;
+        const list = listRef.current;
+        if (!bar || !list) return;
+        const gap = list.getBoundingClientRect().top - (HEADER_HEIGHT + bar.offsetHeight + LIST_GAP);
+        if (gap >= 0) return;
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollBy({ top: gap, behavior: reduceMotion ? "auto" : "smooth" });
+      });
+    },
+    [onActiveGroupChange],
+  );
 
   const handleDraftChange = useCallback(
     (key: string, raw: string) => onDraftChange(scope, key, raw),
@@ -160,69 +201,95 @@ export function ScopeSettingsPanel({
         </div>
       </div>
 
-      {isLoading ? (
-        <SettingsSkeleton />
-      ) : error && settings.length === 0 ? (
-        isUnsupportedScopeError(error) ? (
-          <UnsupportedScope title={tab.title} onRetry={() => refetch()} retrying={isFetching} />
-        ) : (
-          <ErrorState
-            variant="card"
-            title={t("admin.settings.panel.loadFailedTitle")}
-            message={getApiErrorMessage(error, t("admin.settings.panel.loadFailedMessage"))}
-            onRetry={() => refetch()}
-          />
-        )
-      ) : settings.length === 0 ? (
-        <Card className="border-dashed shadow-none">
-          <CardContent className="flex flex-col items-center gap-2 py-14 text-center">
-            <SlidersHorizontal className="h-8 w-8 text-muted-foreground/50" />
-            <p className="text-sm font-medium">{t("admin.settings.panel.emptyTitle")}</p>
-            <p className="text-xs text-muted-foreground">{t("admin.settings.panel.emptyMessage")}</p>
-          </CardContent>
-        </Card>
-      ) : groups.length === 0 ? (
-        <Card className="border-dashed shadow-none">
-          <CardContent className="flex flex-col items-center gap-2 py-14 text-center">
-            <SearchX className="h-8 w-8 text-muted-foreground/50" />
-            <p className="text-sm font-medium">{t("admin.settings.panel.noMatchTitle")}</p>
-            <p className="text-xs text-muted-foreground">
-              {t("admin.settings.panel.noMatchMessage", { query: search.trim() })}
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
-        groups.map((group, groupIndex) => (
-          <Card
-            key={group.name}
-            data-tour={groupIndex === 0 ? "settings-rule-group" : undefined}
-            className="overflow-hidden border-border/60"
-          >
-            <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-muted/40 px-4 py-2.5 sm:px-6">
-              <h3 className="text-sm font-semibold text-foreground">{group.name}</h3>
-              <span className="text-xs text-muted-foreground">
-                {t("admin.settings.panel.ruleCount", { count: group.items.length })}
-              </span>
-            </div>
-            <div className="divide-y divide-border/60">
-              {group.items.map((setting, rowIndex) => (
-                <SettingRow
-                  key={setting.key}
-                  first={groupIndex === 0 && rowIndex === 0}
-                  setting={setting}
-                  draft={drafts?.[setting.key]}
-                  resetting={resettingKey === setting.key}
-                  disabled={saving}
-                  onDraftChange={handleDraftChange}
-                  onRevertDraft={handleRevertDraft}
-                  onReset={handleReset}
-                  onShowHistory={onShowHistory}
-                />
-              ))}
-            </div>
-          </Card>
-        ))
+      {onActiveGroupChange && allGroups.length > 1 && (
+        <SettingGroupFilter
+          ref={filterRef}
+          options={options}
+          activeId={activeId}
+          shown={shownSettings.length}
+          total={settings.length}
+          onChange={handleGroupChange}
+        />
       )}
+
+      <div ref={listRef} className="space-y-4">
+        {isLoading ? (
+          <SettingsSkeleton />
+        ) : error && settings.length === 0 ? (
+          isUnsupportedScopeError(error) ? (
+            <UnsupportedScope title={tab.title} onRetry={() => refetch()} retrying={isFetching} />
+          ) : (
+            <ErrorState
+              variant="card"
+              title={t("admin.settings.panel.loadFailedTitle")}
+              message={getApiErrorMessage(error, t("admin.settings.panel.loadFailedMessage"))}
+              onRetry={() => refetch()}
+            />
+          )
+        ) : settings.length === 0 ? (
+          <Card className="border-dashed shadow-none">
+            <CardContent className="flex flex-col items-center gap-2 py-14 text-center">
+              <SlidersHorizontal className="h-8 w-8 text-muted-foreground/50" />
+              <p className="text-sm font-medium">{t("admin.settings.panel.emptyTitle")}</p>
+              <p className="text-xs text-muted-foreground">{t("admin.settings.panel.emptyMessage")}</p>
+            </CardContent>
+          </Card>
+        ) : groups.length === 0 ? (
+          <Card className="border-dashed shadow-none">
+            <CardContent className="flex flex-col items-center gap-2 py-14 text-center">
+              <SearchX className="h-8 w-8 text-muted-foreground/50" />
+              <p className="text-sm font-medium">{t("admin.settings.panel.noMatchTitle")}</p>
+              <p className="text-xs text-muted-foreground">
+                {activeGroup
+                  ? t("admin.settings.groupFilter.noMatchInGroup", { query: search.trim(), group: activeGroup.name })
+                  : t("admin.settings.panel.noMatchMessage", { query: search.trim() })}
+              </p>
+              {matchesElsewhere > 0 && (
+                <Button variant="outline" size="sm" className="mt-2" onClick={() => handleGroupChange(null)}>
+                  {t("admin.settings.groupFilter.showElsewhere", { count: matchesElsewhere })}
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        ) : (
+          groups.map((group, groupIndex) => {
+            const GroupIcon = groupIcon(group.id);
+            return (
+              <Card
+                key={group.name}
+                data-tour={groupIndex === 0 ? "settings-rule-group" : undefined}
+                className="overflow-hidden border-border/60"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-muted/40 px-4 py-2.5 sm:px-6">
+                  <h3 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
+                    <GroupIcon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                    {group.name}
+                  </h3>
+                  <span className="text-xs text-muted-foreground">
+                    {t("admin.settings.panel.ruleCount", { count: group.items.length })}
+                  </span>
+                </div>
+                <div className="divide-y divide-border/60">
+                  {group.items.map((setting, rowIndex) => (
+                    <SettingRow
+                      key={setting.key}
+                      first={groupIndex === 0 && rowIndex === 0}
+                      setting={setting}
+                      draft={drafts?.[setting.key]}
+                      resetting={resettingKey === setting.key}
+                      disabled={saving}
+                      onDraftChange={handleDraftChange}
+                      onRevertDraft={handleRevertDraft}
+                      onReset={handleReset}
+                      onShowHistory={onShowHistory}
+                    />
+                  ))}
+                </div>
+              </Card>
+            );
+          })
+        )}
+      </div>
 
       {/* Thanh lưu dính đáy màn hình */}
       {changes.length > 0 && (
