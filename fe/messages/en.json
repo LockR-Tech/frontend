@@ -2502,6 +2502,16 @@
           "description": "Assistant on/off, minimum relevance threshold, number of document chunks attached, hourly question limit and number of conversation turns remembered."
         }
       },
+      "groupFilter": {
+        "label": "Quick filter",
+        "all": "All",
+        "aria": "Filter rules by section",
+        "clear": "Clear filter",
+        "hint": "Pick a section to see only its rules",
+        "showing": "Showing {{shown}} of {{total}} rules",
+        "noMatchInGroup": "No rules match “{{query}}” in “{{group}}”.",
+        "showElsewhere": "Show {{count}} matching rules in other sections"
+      },
       "panel": {
         "resetSuccess": "Default restored: {{label}}",
         "resetFailed": "Couldn't restore the default value",
@@ -2518,7 +2528,7 @@
         "ruleCount": "{{count}} rule(s)",
         "unsavedCount": "{{count}} unsaved change(s)",
         "invalidCount": "{{count}} invalid value(s)",
-        "hiddenCount": "{{count}} change(s) hidden by the search filter",
+        "hiddenCount": "{{count}} changes hidden by the filter or search",
         "unsupportedTitle": "Configuration not supported yet",
         "unsupportedMessage": "The service behind “{{title}}” hasn't implemented the business rules API yet, so it can't be edited from the admin console for now. Other groups work normally.",
         "recheck": "Check Again",

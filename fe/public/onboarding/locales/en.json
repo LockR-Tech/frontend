@@ -4006,6 +4006,10 @@
       "title": "\"Change History\" / \"Refresh\"",
       "body": "See who changed what and when in this group, or reload the latest values from the server."
     },
+    "admin-settings-filter": {
+      "title": "Quick filter by section",
+      "body": "Pick a section to see only its rules; pick it again or use “Clear filter” to see all. The number is the rule count, orange means unsaved changes."
+    },
     "admin-settings-group": {
       "title": "Rules by section",
       "body": "Rules are grouped into sections; each box header shows the section name and rule count."

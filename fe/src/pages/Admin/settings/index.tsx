@@ -55,11 +55,29 @@ export default function BusinessSettingsPage() {
       (prev) => {
         const next = new URLSearchParams(prev);
         next.set("tab", value);
+        next.delete("group");
         return next;
       },
       { replace: true },
     );
   };
+
+  // Mục đang lọc nằm trên URL (?group=) để tải lại trang / gửi link vẫn giữ; đổi tab thì bỏ lọc.
+  const activeGroupId = searchParams.get("group");
+  const handleGroupChange = useCallback(
+    (id: string | null) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (id) next.set("group", id);
+          else next.delete("group");
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchParams],
+  );
 
   const setDraft = useCallback((scope: SettingScope, key: string, raw: string) => {
     setDrafts((prev) => ({ ...prev, [scope]: { ...prev[scope], [key]: raw } }));
@@ -161,6 +179,8 @@ export default function BusinessSettingsPage() {
                 tab={tab}
                 drafts={drafts[tab.scope]}
                 search={search}
+                activeGroupId={activeGroupId}
+                onActiveGroupChange={handleGroupChange}
                 onDraftChange={setDraft}
                 onRevertDraft={revertDraft}
                 onClearDrafts={clearDrafts}

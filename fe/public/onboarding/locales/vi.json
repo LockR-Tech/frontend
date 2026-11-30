@@ -4006,6 +4006,10 @@
       "title": "\"Lịch sử thay đổi\" / \"Làm mới\"",
       "body": "Xem ai đổi gì, lúc nào trong nhóm này, hoặc tải lại giá trị mới nhất từ máy chủ."
     },
+    "admin-settings-filter": {
+      "title": "Lọc nhanh theo mục",
+      "body": "Bấm một mục để chỉ xem quy tắc của mục đó; bấm lại hoặc “Bỏ lọc” để xem tất cả. Số bên cạnh là số quy tắc, số cam là thay đổi chưa lưu."
+    },
     "admin-settings-group": {
       "title": "Quy tắc theo mục",
       "body": "Quy tắc được gom theo mục, đầu mỗi khung ghi tên mục và số quy tắc."

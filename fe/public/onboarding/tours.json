@@ -1674,7 +1674,7 @@
     },
     {
       "id": "admin-settings",
-      "version": 1,
+      "version": 2,
       "order": 150,
       "roles": [
         "ADMIN"
@@ -1715,6 +1715,16 @@
             "web"
           ],
           "placement": "left"
+        },
+        {
+          "id": "admin-settings-filter",
+          "anchor": "settings-group-filter",
+          "webRoute": "/admin/settings",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "optional": true
         },
         {
           "id": "admin-settings-group",
