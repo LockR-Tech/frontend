@@ -853,8 +853,8 @@
       "summary": "Change PIN, recipient email, report a box, cancel, directions and refunds."
     },
     "customer-qr-scan": {
-      "title": "Kiosk login by QR",
-      "summary": "Scan the kiosk screen code to use your account at the locker."
+      "title": "Scan QR code",
+      "summary": "Scan the sticker on a box to open your order’s box, or the sign-in code when the kiosk screen shows one."
     },
     "customer-qr-manual": {
       "title": "Enter the kiosk code",
@@ -1122,7 +1122,7 @@
     },
     "admin-locker-maintenance-mode": {
       "title": "Put a locker into maintenance",
-      "summary": "Stop the whole locker from taking new orders and optionally create a fault ticket for the assigned technician."
+      "summary": "Stop the whole locker from taking new orders, optionally with a maintenance ticket for the assigned technician."
     },
     "admin-locker-maintenance-history": {
       "title": "Locker repair & maintenance history",
@@ -1195,8 +1195,8 @@
       "body": "“Drop-off points” lists stores with lockers, “Rent a locker” opens the Lockers tab, “Locker orders” opens your orders, “Utilities” shows more services."
     },
     "customer-home-scan": {
-      "title": "Scan at the kiosk",
-      "body": "In front of a locker, tap here to scan the QR code on the kiosk screen: your account signs in on the kiosk so you can open your boxes."
+      "title": "Scan at the locker",
+      "body": "In front of a locker, tap here to scan: the kiosk screen code signs you in on the kiosk; the sticker on a box opens your order’s box."
     },
     "customer-home-notifications": {
       "title": "Notifications",
@@ -1656,7 +1656,7 @@
     },
     "admin-maintenance-schedule-detail-location": {
       "title": "Location",
-      "body": "Locker or landing pad address, building, position, recommended slot and a \"Directions in Google Maps\" button."
+      "body": "Locker or landing pad address, building, position, recommended slot and a \"View on map\" button that opens right on the page."
     },
     "admin-maintenance-schedule-detail-checklist": {
       "title": "SOP and checklist",
@@ -3024,7 +3024,7 @@
     },
     "admin-locker-operations-gps": {
       "title": "Location & GPS",
-      "body": "Saved coordinates and address, \"Located\" / \"No GPS\"; \"Open Google Maps\" to check it."
+      "body": "Saved coordinates and address, \"Located\" / \"No GPS\"; the pin button opens the map right on the page."
     },
     "admin-locker-operations-location": {
       "title": "Edit map",
@@ -3516,7 +3516,7 @@
     },
     "admin-technicians-card-shift": {
       "title": "Shift and location",
-      "body": "A green dot means \"On shift\". Click the GPS coordinates to open the latest position in Google Maps; without coordinates it shows \"No location yet\"."
+      "body": "A green dot means \"On shift\". Click the GPS coordinates to see the latest position on a map right on the page; without coordinates it shows \"No location yet\"."
     },
     "admin-technicians-card-metrics": {
       "title": "Report counts",
@@ -3568,7 +3568,7 @@
     },
     "admin-technicians-profile-presence": {
       "title": "Shift & field location",
-      "body": "Shift start, GPS coordinates, accuracy and update time; \"Open in Google Maps\" shows the spot. Location exists only while the technician is on shift in the app."
+      "body": "Shift start, GPS coordinates, accuracy and update time; \"View on the map\" opens a map right on the page. Location exists only while the technician is on shift in the app."
     },
     "admin-technicians-profile-devices": {
       "title": "Assigned devices",
@@ -4005,6 +4005,10 @@
     "admin-settings-actions": {
       "title": "\"Change History\" / \"Refresh\"",
       "body": "See who changed what and when in this group, or reload the latest values from the server."
+    },
+    "admin-settings-filter": {
+      "title": "Quick filter by section",
+      "body": "Pick a section to see only its rules; pick it again or use “Clear filter” to see all. The number is the rule count, orange means unsaved changes."
     },
     "admin-settings-group": {
       "title": "Rules by section",
@@ -4980,7 +4984,7 @@
     },
     "customer-store-detail-directions": {
       "title": "Directions",
-      "body": "Open in-app navigation to the store; without coordinates it searches the address in your maps app."
+      "body": "Open in-app navigation to the store; without coordinates the app finds the spot from its address."
     },
     "customer-store-detail-lockers": {
       "title": "View lockers",
@@ -5000,15 +5004,11 @@
     },
     "customer-directions-card": {
       "title": "Route",
-      "body": "Name, address, distance and estimated time; during navigation it shows the remaining distance."
+      "body": "Name, address, distance and estimated time; shows the remaining distance while navigating. If no route could be drawn, tap “Try again”."
     },
     "customer-directions-start": {
       "title": "Navigate",
       "body": "“Start navigation” follows your position, “Stop navigation” ends it. Without a fix, tap “Get your location”."
-    },
-    "customer-directions-external": {
-      "title": "Google Maps",
-      "body": "Open the same destination in Google Maps (or Apple Maps)."
     },
     "customer-directions-recenter": {
       "title": "Back to you",
@@ -5488,7 +5488,11 @@
     },
     "customer-qr-scan-intro": {
       "title": "Scan at the kiosk",
-      "body": "Point the frame at the QR code on the kiosk screen. The app asks “Log in on the kiosk?” and only signs in once you confirm."
+      "body": "Only when the kiosk shows a sign-in QR code: point the frame at it, the app asks “Log in on the kiosk?” and only signs in once you confirm. Kiosks normally sign you in with an OTP."
+    },
+    "customer-qr-scan-sticker": {
+      "title": "Scan the box sticker",
+      "body": "Scan the QR sticker on the box holding your order: the app asks “Open …?” before opening. Scan the wrong box and it tells you the right one."
     },
     "customer-qr-scan-torch": {
       "title": "Flashlight",
@@ -6300,7 +6304,7 @@
     },
     "locker-tech-shift-location-actions": {
       "title": "Location buttons",
-      "body": "\"Open Google Maps\" shows your position on the map and \"Update GPS\" sends it again; with no coordinates the button is \"Get current location\"."
+      "body": "\"View on map\" shows your position right in the app and \"Update GPS\" sends it again; with no coordinates the button is \"Get current location\"."
     },
     "locker-tech-shift-location-privacy": {
       "title": "Privacy",
@@ -6748,7 +6752,7 @@
     },
     "locker-tech-recovery-detail-directions": {
       "title": "Directions to drop location",
-      "body": "Opens Google Maps to the drop coordinates."
+      "body": "Opens the in-app map to the drop coordinates."
     },
     "locker-tech-recovery-detail-evidence": {
       "title": "Existing evidence",
@@ -6895,12 +6899,12 @@
       "body": "A locker in maintenance takes no new orders; parcels already inside can still be collected."
     },
     "admin-locker-maintenance-mode-report": {
-      "title": "Add a fault ticket",
-      "body": "Tick to create a ticket for the locker's assigned technician (or all technicians if none is assigned); enter a title and a description of the fault."
+      "title": "Add a maintenance ticket",
+      "body": "Keep it on: creates a one-time or recurring maintenance ticket for the assigned technician, and the locker reopens once the check passes. Off: maintenance only, nobody is notified and you must press \"Activate\" yourself."
     },
     "admin-locker-maintenance-mode-confirm": {
       "title": "Confirm",
-      "body": "Puts the locker into maintenance (and creates the ticket if ticked). Reactivate it with \"Activate\" in the ⋯ menu."
+      "body": "Puts the locker into maintenance (and creates the ticket if it is on). Reactivate it with \"Activate\" in the ⋯ menu."
     },
     "admin-locker-maintenance-history-detail": {
       "title": "Open the locker",

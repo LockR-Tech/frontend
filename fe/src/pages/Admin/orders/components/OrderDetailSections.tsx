@@ -59,7 +59,11 @@ export function OrderInfoCard({
   const isSend = !isRental && !isDrone;
   const overdue = Number(view?.pickupOvertimeFee ?? 0) > 0;
   const delegated = Boolean(view?.delegatedAt);
-  const droppedAt = view?.parcelDroppedAt ?? view?.dropOpenedAt;
+  const droppedAt = view?.parcelDroppedAt ?? order.parcelDroppedAt ?? view?.dropOpenedAt ?? order.dropOpenedAt;
+  const dropOpenedAt = view?.dropOpenedAt ?? order.dropOpenedAt;
+  const parcelDroppedAt = view?.parcelDroppedAt ?? order.parcelDroppedAt;
+  const pendingExtHours = view?.pendingExtensionHours ?? order.pendingExtensionHours ?? 0;
+  const pendingExtFee = view?.pendingExtensionFee ?? order.pendingExtensionFee ?? 0;
   const intendedReceive = view?.intendedReceiveAt ?? order.intendedReceiveAt;
   const deliveryAddress = view?.deliveryAddress ?? order.deliveryAddress;
   const deadlineLabel = isRental
@@ -67,6 +71,13 @@ export function OrderInfoCard({
     : isDrone
       ? t("admin.orders.detail.view.droneDeadline")
       : t("admin.orders.detail.view.sendDeadline");
+  const modeLabel = order.fulfillmentMode
+    ? order.fulfillmentMode === "DEMO"
+      ? t("admin.droneOrders.fields.modeDemo")
+      : order.fulfillmentMode === "STANDARD"
+        ? t("admin.droneOrders.fields.modeStandard")
+        : order.fulfillmentMode
+    : null;
 
   return (
     <Card data-tour="order-detail-info">
@@ -80,6 +91,9 @@ export function OrderInfoCard({
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <LabelValue label={t("admin.orders.detail.view.createdAt")}>{at(order.createdAt)}</LabelValue>
+          {modeLabel && (
+            <LabelValue label={t("admin.orders.detail.view.fulfillmentMode")}>{modeLabel}</LabelValue>
+          )}
           {(isRental || (isSend && order.rentalDurationHours != null)) && (
             <LabelValue
               label={isRental ? t("admin.orders.detail.view.rentalHours") : t("admin.orders.detail.view.holdHours")}
@@ -90,15 +104,35 @@ export function OrderInfoCard({
             </LabelValue>
           )}
           <LabelValue label={deadlineLabel}>{at(order.pickupDeadline)}</LabelValue>
+          {pendingExtHours > 0 && (
+            <LabelValue label={t("admin.orders.detail.view.pendingExtension")}>
+              <span className="text-amber-600 dark:text-amber-400">
+                {t("admin.orders.detail.view.pendingExtensionValue", {
+                  hours: formatNumber(pendingExtHours),
+                  fee: formatCurrency(pendingExtFee),
+                })}
+              </span>
+            </LabelValue>
+          )}
           {!isDrone && (
             <LabelValue
               label={isRental ? t("admin.orders.detail.view.rentalDroppedAt") : t("admin.orders.detail.view.sendDroppedAt")}
             >
-              {at(droppedAt)}
+              {droppedAt
+                ? at(droppedAt)
+                : order.status === "INITIALIZED"
+                  ? t("admin.orders.detail.view.notDroppedYet")
+                  : null}
             </LabelValue>
+          )}
+          {!isDrone && dropOpenedAt && parcelDroppedAt && dropOpenedAt !== parcelDroppedAt && (
+            <LabelValue label={t("admin.orders.detail.view.dropOpenedAt")}>{at(dropOpenedAt)}</LabelValue>
           )}
           {isSend && intendedReceive && (
             <LabelValue label={t("admin.orders.detail.view.intendedReceive")}>{at(intendedReceive)}</LabelValue>
+          )}
+          {order.returnedAt && (
+            <LabelValue label={t("admin.orders.detail.view.returnedAt")}>{at(order.returnedAt)}</LabelValue>
           )}
           {!isRental && order.receiveAt && (
             <LabelValue label={t("admin.orders.detail.view.receivedAt")}>{at(order.receiveAt)}</LabelValue>
@@ -226,11 +260,22 @@ export function PickupCodeCard({
   const homePickupCode = view?.dronePickupCode ?? null;
   const closed = ["COMPLETED", "CANCELED", "EXPIRED"].includes(order.status);
   const usable = pin ? pinUsable(order, view) : false;
+  const receiverAccountId = order.receiver?.userId ?? order.receiverUserId ?? order.receiverId;
+  const isSelfRecipient = order.userId != null && receiverAccountId != null && order.userId === receiverAccountId;
+  const isHandedOverSend =
+    (order.type === "SEND" || order.type === "DRONE_DELIVERY") &&
+    order.status === "STORING" &&
+    (!isSelfRecipient || Boolean(view?.delegatedAt));
   const holder = view?.delegatedAt
     ? t("admin.orders.detail.code.holderDelegate", { name: view.delegateName ?? view.delegatePhone ?? "" })
     : order.type === "RENTAL"
       ? t("admin.orders.detail.code.holderRenter")
       : t("admin.orders.detail.code.holderReceiver");
+  const channels = [
+    order.receiver?.email ?? view?.receiverEmail ? `Email (${order.receiver?.email ?? view?.receiverEmail})` : null,
+    order.receiver?.phone ?? view?.receiverPhone ? `SMS (${order.receiver?.phone ?? view?.receiverPhone})` : null,
+    receiverAccountId ? "App Lock.R" : null,
+  ].filter(Boolean);
 
   return (
     <Card data-tour="order-detail-pickup-code">
@@ -256,6 +301,11 @@ export function PickupCodeCard({
                   ))}
                 </div>
                 <p className="text-[11px] text-muted-foreground">{holder}</p>
+                {isHandedOverSend && (
+                  <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                    {t("admin.orders.detail.code.creatorCannotOpen")}
+                  </p>
+                )}
                 <p
                   className={
                     usable
@@ -285,6 +335,11 @@ export function PickupCodeCard({
             <div className="grid grid-cols-2 gap-3">
               <LabelValue label={t("admin.orders.detail.locker.pinIssuedAt")}>{at(order.pinCodeIssuedAt)}</LabelValue>
               <LabelValue label={t("admin.orders.detail.code.qrNote")}>{qr ? t("admin.orders.detail.code.qrSigned") : null}</LabelValue>
+              {order.type !== "RENTAL" && channels.length > 0 && (
+                <LabelValue label={t("admin.orders.detail.code.deliveryChannels")} className="col-span-2">
+                  {channels.join(" · ")}
+                </LabelValue>
+              )}
             </div>
           </>
         ) : (
@@ -434,8 +489,25 @@ export function PaymentFullCard({
           )}
           {Number(view?.pointsUsed ?? order.pointsUsed ?? 0) > 0 && (
             <LabelValue label={t("admin.orders.detail.fees.pointsDiscount")} className="col-span-2">
-              − {formatCurrency(view?.pointsDiscount ?? order.pointsDiscount ?? 0)} (
-              {t("admin.orders.detail.fees.pointsUsed", { points: formatNumber(view?.pointsUsed ?? order.pointsUsed ?? 0) })})
+              <span>
+                − {formatCurrency(view?.pointsDiscount ?? order.pointsDiscount ?? 0)} (
+                {t("admin.orders.detail.fees.pointsUsed", { points: formatNumber(view?.pointsUsed ?? order.pointsUsed ?? 0) })})
+                {order.pointsRefundedAt && (
+                  <span className="ml-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+                    · {t("admin.orders.detail.fees.pointsRefundedAt", { time: formatDateTime(order.pointsRefundedAt) })}
+                  </span>
+                )}
+              </span>
+            </LabelValue>
+          )}
+          {(view?.pendingExtensionHours ?? order.pendingExtensionHours ?? 0) > 0 && (
+            <LabelValue label={t("admin.orders.detail.view.pendingExtension")} className="col-span-2">
+              <span className="text-amber-600 dark:text-amber-400">
+                {t("admin.orders.detail.view.pendingExtensionValue", {
+                  hours: formatNumber(view?.pendingExtensionHours ?? order.pendingExtensionHours ?? 0),
+                  fee: formatCurrency(view?.pendingExtensionFee ?? order.pendingExtensionFee ?? 0),
+                })}
+              </span>
             </LabelValue>
           )}
         </div>

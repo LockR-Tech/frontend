@@ -5,7 +5,6 @@ import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import i18n from "~/utils/i18n";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -156,28 +155,6 @@ function batteryColor(pct: number): string {
   if (pct < 20) return "bg-rose-500";
   if (pct < 50) return "bg-amber-500";
   return "bg-emerald-500";
-}
-
-type LocationPayload = {
-  lockerAddress?: string | null;
-  lockerLatitude?: number | null;
-  lockerLongitude?: number | null;
-};
-
-function openDirections(location: LocationPayload) {
-  const { lockerAddress, lockerLatitude, lockerLongitude } = location;
-  const url =
-    lockerLatitude != null && lockerLongitude != null
-      ? `https://www.google.com/maps/dir/?api=1&destination=${lockerLatitude},${lockerLongitude}&travelmode=driving`
-      : lockerAddress
-        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lockerAddress)}`
-        : null;
-
-  if (!url) {
-    toast.error(i18n.t("admin.maintenance.toast.noLocation"));
-    return;
-  }
-  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 function getRelativeAge(t: TFunction, dateStr?: string | null): string {

@@ -76,7 +76,9 @@
       "copyFailed": "Không copy được — hãy bôi đen và copy tay",
       "openMap": "Xem vị trí trên bản đồ",
       "mapTitle": "Vị trí trên bản đồ",
-      "openGoogleMaps": "Mở bằng Google Maps (dẫn đường)"
+      "findingAddress": "Đang tìm vị trí theo địa chỉ...",
+      "addressNotFound": "Không tìm thấy địa chỉ này trên bản đồ.",
+      "approximate": "Vị trí gần đúng, tìm theo địa chỉ."
     },
     "loading": "Đang tải...",
     "noData": "Không có dữ liệu",
@@ -676,13 +678,29 @@
         "updatedAt": "Cập nhật",
         "statusHistory": "Lịch sử trạng thái",
         "timezoneNote": "Mọi thời gian hiển thị theo giờ Việt Nam, định dạng <mono>HH:mm:ss dd/MM/yyyy</mono> — trùng với app khách.",
+        "fulfillmentModeLabel": "Chế độ: {{mode}}",
+        "alerts": {
+          "pendingExtension": "Đang chờ thanh toán gia hạn +{{hours}} giờ ({{fee}}) — thời hạn mới chỉ áp dụng sau khi thanh toán thành công.",
+          "boxIncidentBlocked": "Ô tủ đang gặp sự cố (đã khoá mở bằng mã) từ {{time}} — phí quá giờ tạm dừng chờ kỹ thuật viên xử lý.",
+          "boxIncidentPending": "Khách đã báo sự cố ô lúc {{time}} — phí quá giờ tạm dừng trong lúc chờ kỹ thuật viên kiểm tra.",
+          "canceled": "Đơn đã huỷ — {{reason}}",
+          "canceledNoReason": "Đơn đã huỷ.",
+          "nextStep": "Bước tiếp theo: {{action}}"
+        },
         "customer": {
           "receiverName": "Tên ghi trên đơn",
           "receiverPhone": "Số điện thoại ghi trên đơn",
           "receiverEmail": "Email ghi trên đơn",
           "receiverAccount": "Tài khoản người nhận",
           "receiverAccountNoName": "Đã có tài khoản, chưa tra được tên",
-          "accountEmail": "Email tài khoản"
+          "accountEmail": "Email tài khoản",
+          "custodySelf": "Tự gửi & tự nhận — người tạo đơn tự mở ô lấy hàng",
+          "custodyDelegated": "Đã ủy quyền lấy hộ — người được ủy quyền mở ô",
+          "custodyHandedOver": "Đã bàn giao mã cho người nhận — khi đang lưu kho, người tạo chỉ xem/gia hạn/gửi lại email và không tự mở ô",
+          "noLockrAccount": "Chưa có tài khoản Lock.R (nhận mã qua Email / SMS)",
+          "delegateSection": "Ủy quyền lấy hộ",
+          "delegateNamePhone": "Người lấy hộ",
+          "viewProfile": "Xem hồ sơ"
         },
         "locker": {
           "title": "Tủ & ô",
@@ -704,7 +722,12 @@
           "locker": "Tủ",
           "lockerAddress": "Địa chỉ tủ",
           "rentalBox": "Ô thuê",
-          "sendBoxSingle": "Ô gửi hàng"
+          "sendBoxSingle": "Ô gửi hàng",
+          "cellType": "Loại ô",
+          "lockerStatus": "Trạng thái tủ",
+          "boxRelocated": "Ô gửi và ô nhận khác nhau (đơn chuyển tủ hoặc đã đổi sang ô khác).",
+          "viewLocker": "Xem sơ đồ tủ",
+          "viewStore": "Xem cửa hàng"
         },
         "payment": {
           "lastMethod": "Phương thức gần nhất",
@@ -748,10 +771,16 @@
           "storagePrice": "Phí lưu trữ",
           "shippingFee": "Phí vận chuyển",
           "overtimeFee": "Phí quá hạn",
+          "overtimeSettledIncluded": "Trong đó phí quá hạn đã chốt",
+          "pendingExtensionIncluded": "Trong đó gia hạn chờ thanh toán (+{{hours}} giờ)",
+          "pendingOvertimeEstimate": "Phí quá giờ tạm tính (chưa chốt vào đơn)",
           "discount": "Giảm giá",
           "pointsDiscount": "Điểm thưởng",
           "pointsUsed": "{{points}} điểm",
+          "pointsRefundedAt": "Đã hoàn điểm lúc {{time}}",
           "total": "Tổng phải trả",
+          "paidAmount": "Đã thanh toán",
+          "amountDue": "Còn phải thu",
           "basePrice": "Giá chưa gồm phí quá hạn: {{amount}}",
           "promotions": "Khuyến mãi: {{codes}}"
         },
@@ -830,6 +859,12 @@
           "holdHours": "Thời gian giữ hàng",
           "rentalDroppedAt": "Bỏ đồ vào ô lúc",
           "sendDroppedAt": "Người gửi bỏ hàng lúc",
+          "dropOpenedAt": "Mở ô bỏ hàng lúc",
+          "notDroppedYet": "Chưa bỏ hàng vào ô",
+          "returnedAt": "Hàng sẵn sàng / trả lúc",
+          "pendingExtension": "Gia hạn chờ thanh toán",
+          "pendingExtensionValue": "+{{hours}} giờ ({{fee}})",
+          "fulfillmentMode": "Chế độ vận hành",
           "receivedAt": "Người nhận lấy hàng lúc",
           "completedAt": "Hoàn tất lúc",
           "lastReminder": "Nhắc lấy hàng gần nhất"
@@ -839,6 +874,8 @@
           "holderDelegate": "Mã thuộc người được ủy quyền lấy hộ: {{name}}",
           "holderRenter": "Khách thuê dùng mã này mở ô",
           "holderReceiver": "Người nhận dùng mã này (PIN hoặc quét QR) tại tủ",
+          "creatorCannotOpen": "Hàng đang lưu kho: chỉ người nhận (hoặc người lấy hộ) mới mở được ô bằng mã này.",
+          "deliveryChannels": "Kênh gửi mã tới người nhận",
           "usable": "Đang dùng được để mở ô",
           "closed": "Đơn đã đóng — mã không còn mở được ô",
           "blocked": "Tạm chưa mở được: {{reason}}",
@@ -1971,7 +2008,6 @@
           "latitudeLabel": "Vĩ độ (Latitude) - chuẩn 6 chữ số thập phân",
           "longitudeLabel": "Kinh độ (Longitude) - chuẩn 6 chữ số thập phân",
           "copyCoords": "Sao chép tọa độ",
-          "openGoogleMaps": "Kiểm tra trên Google Maps",
           "coordPrecision": "Độ chính xác tọa độ: ~0.1m",
           "resetDone": "Đã đặt lại tọa độ gốc của tủ",
           "reset": "Đặt lại tọa độ gốc",
@@ -2017,7 +2053,7 @@
           "located": "Đã định vị",
           "noGps": "Chưa có GPS",
           "noAddress": "Chưa thiết lập địa chỉ cụ thể",
-          "openGoogleMaps": "Xem vị trí tủ trên bản đồ",
+          "viewOnMap": "Xem vị trí tủ trên bản đồ",
           "editMap": "Chỉnh sửa bản đồ",
           "pickOnMap": "Chọn vị trí bản đồ"
         },
@@ -2467,6 +2503,16 @@
           "description": "Bật/tắt trợ lý, ngưỡng liên quan tối thiểu, số đoạn tài liệu gửi kèm, giới hạn câu hỏi mỗi giờ và số lượt hội thoại nhớ."
         }
       },
+      "groupFilter": {
+        "label": "Lọc nhanh",
+        "all": "Tất cả",
+        "aria": "Lọc quy tắc theo mục",
+        "clear": "Bỏ lọc",
+        "hint": "Bấm một mục để chỉ xem quy tắc của mục đó",
+        "showing": "Đang xem {{shown}}/{{total}} quy tắc",
+        "noMatchInGroup": "Không có quy tắc nào khớp “{{query}}” trong mục “{{group}}”.",
+        "showElsewhere": "Xem {{count}} quy tắc khớp ở mục khác"
+      },
       "panel": {
         "resetSuccess": "Đã khôi phục mặc định: {{label}}",
         "resetFailed": "Không khôi phục được giá trị mặc định",
@@ -2483,7 +2529,7 @@
         "ruleCount": "{{count}} quy tắc",
         "unsavedCount": "{{count}} thay đổi chưa lưu",
         "invalidCount": "{{count}} giá trị không hợp lệ",
-        "hiddenCount": "{{count}} thay đổi đang bị ẩn bởi ô tìm kiếm",
+        "hiddenCount": "{{count}} thay đổi đang bị ẩn bởi bộ lọc hoặc ô tìm kiếm",
         "unsupportedTitle": "Dịch vụ chưa hỗ trợ cấu hình",
         "unsupportedMessage": "Service phụ trách nhóm “{{title}}” chưa triển khai API cấu hình quy tắc nghiệp vụ, nên tạm thời chưa chỉnh được từ trang quản trị. Các nhóm khác vẫn dùng bình thường.",
         "recheck": "Kiểm tra lại",
@@ -4266,7 +4312,7 @@
         },
         "station": {
           "title": "Trạm nhận kiện: {{name}}",
-          "directions": "Chỉ đường",
+          "viewOnMap": "Xem trên bản đồ",
           "distance": "Cách nơi tìm thấy ~{{km}} km",
           "noDrone": "Trạm đang hết drone sẵn sàng — kiện chờ drone tại trạm.",
           "droneReady": "Trạm còn drone sẵn sàng — đơn giao lại sẽ bay từ trạm này.",
@@ -5124,7 +5170,7 @@
           "official": "Chính thức",
           "needsAssignment": "Cần phân công",
           "locationTitle": "Địa điểm & Vị trí đặt trạm kiểm tra",
-          "googleMaps": "Chỉ đường Google Maps",
+          "viewOnMap": "Xem trên bản đồ",
           "droneLinkedLocker": "Tủ liên kết / Bãi đáp Drone:",
           "kioskAddress": "Địa chỉ Kiosk / Chi nhánh:",
           "buildingStore": "Toà nhà / Cửa hàng:",
@@ -5342,7 +5388,6 @@
         "station": "Trạm: {{name}}"
       },
       "toast": {
-        "noLocation": "Thiết bị này chưa có tọa độ vị trí",
         "actionRecorded": "Thao tác đã được hệ thống ghi nhận thành công.",
         "processingError": "Đã xảy ra lỗi trong quá trình xử lý",
         "showingTechIncidents": "Đang hiển thị các sự cố phân công cho {{name}}"

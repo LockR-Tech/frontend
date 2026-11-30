@@ -1851,7 +1851,7 @@ export default function LockerLayoutPage() {
                   size="icon"
                   variant="outline"
                   className="h-9 w-9 text-muted-foreground hover:text-foreground"
-                  title={t("admin.lockers.tools.layout.openGoogleMaps")}
+                  title={t("admin.lockers.tools.layout.viewOnMap")}
                   onClick={() =>
                     openMap({ lat: staffLocker.latitude!, lng: staffLocker.longitude!, title: staffLocker.name })
                   }
