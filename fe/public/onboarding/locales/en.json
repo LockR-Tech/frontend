@@ -6977,6 +6977,10 @@
     "admin-maintenance-schedule-create-save": {
       "title": "Create the plan",
       "body": "Click \"Tạo kế hoạch\" (create plan); any missing field is pointed out. The plan appears in the list and in the technician app."
+    },
+    "customer-drone-tracking-route-camera": {
+      "title": "Drone camera",
+      "body": "While the drone flies to the receiving locker, watch its camera live from any network. The viewing link is only issued to the sender and receiver and renews itself before it expires."
     }
   }
 }

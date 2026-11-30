@@ -6977,6 +6977,10 @@
     "admin-maintenance-schedule-create-save": {
       "title": "Tạo kế hoạch",
       "body": "Bấm \"Tạo kế hoạch\"; thiếu trường nào sẽ được báo rõ. Kế hoạch hiện trong danh sách và trong app của KTV."
+    },
+    "customer-drone-tracking-route-camera": {
+      "title": "Camera drone",
+      "body": "Trong lúc drone bay tới tủ nhận, xem trực tiếp camera của drone ở bất kỳ mạng nào. Link xem chỉ cấp cho người gửi và người nhận, tự làm mới khi sắp hết hạn."
     }
   }
 }

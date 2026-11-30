@@ -195,9 +195,13 @@ export interface DroneTechnicianCandidate {
 }
 
 export interface DroneCameraMetadata {
+  /** Link đã ký: hết hạn lúc này (ISO UTC); null = link không ký. */
+  streamExpiresAt?: string | null;
+  streamSigned?: boolean | null;
   status: "CONNECTING" | "LIVE" | "RECONNECTING" | "OFFLINE" | "UNAVAILABLE" | "ERROR";
   integrationAvailable: boolean;
-  streamType?: "HLS" | string;
+  /** MJPEG (camera Pi qua Cloudflare Tunnel) hoặc HLS. */
+  streamType?: "MJPEG" | "HLS" | string;
   streamUrl?: string;
   droneCode: string;
   journeyStatus: string;
