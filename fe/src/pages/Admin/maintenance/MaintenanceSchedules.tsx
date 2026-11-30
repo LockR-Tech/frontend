@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { getDroneStatusLabel } from "~/lib/drone-status";
 import { AppLoading } from "~/components/ui/app-loading";
@@ -56,6 +56,7 @@ import {
   DialogFooter,
 } from "~/components/ui/dialog";
 import {
+  useGetMaintenanceSchedulesQuery,
   useGetPagedMaintenanceSchedulesQuery,
   useGetLockerStatsQuery,
   useGetLockerLayoutQuery,
@@ -211,18 +212,27 @@ function ScheduleGeneralInfoCard({
           )}
         </div>
 
-        {/* KTV thực hiện / phụ trách (gộp trong ô thông tin chung, không cho select) */}
+        {/* KTV thực hiện / phụ trách (gộp trong ô thông tin chung, có link chi tiết KTV) */}
         <div className="flex items-center justify-between gap-2">
           <span className="text-muted-foreground font-medium shrink-0 flex items-center gap-1">
             <UserCheck className="w-3.5 h-3.5 text-blue-600" />
             KTV phụ trách:
           </span>
-          <span className="font-semibold text-foreground text-right">
-            {schedule.assignedTechnicianName ??
-              (schedule.assignedTechnicianId
-                ? t("admin.maintenance.schedules.labels.techNumber", { id: schedule.assignedTechnicianId })
-                : t("common.unassigned"))}
-          </span>
+          {schedule.assignedTechnicianId ? (
+            <Link
+              to={`/admin/technicians/${schedule.assignedTechnicianId}`}
+              onClick={onNavigateClose}
+              className="font-semibold text-blue-700 hover:underline inline-flex items-center gap-1 text-right"
+            >
+              {schedule.assignedTechnicianName ??
+                t("admin.maintenance.schedules.labels.techNumber", { id: schedule.assignedTechnicianId })}
+              <ExternalLink className="w-3 h-3 shrink-0" />
+            </Link>
+          ) : (
+            <span className="font-semibold text-foreground text-right">
+              {t("common.unassigned")}
+            </span>
+          )}
         </div>
 
         {/* Chu kỳ */}
@@ -568,8 +578,11 @@ export function MaintenanceSchedules() {
   const { t } = useTranslation();
   const noAddress = t("admin.maintenance.schedules.noAddress");
 
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const subTabParam = searchParams.get("subTab");
+  const scheduleIdParam = Number(searchParams.get("scheduleId")) || null;
+  const statusParam = searchParams.get("status");
+  const actionParam = searchParams.get("action");
   const [subTab, setSubTab] = useState<"kiosk" | "drone">(
     subTabParam === "drone" ? "drone" : "kiosk",
   );
@@ -582,11 +595,28 @@ export function MaintenanceSchedules() {
   // Bộ lọc & phân trang (đồng bộ BE + FE cho cả Kiosk và Drone; mặc định mở danh sách "Cần ghi nhận")
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState<LifecycleFilter>("AWAITING_REVIEW");
+  const [filterStatus, setFilterStatus] = useState<LifecycleFilter>(() => {
+    if (
+      statusParam === "AWAITING_REVIEW" ||
+      statusParam === "ONGOING" ||
+      statusParam === "UPCOMING" ||
+      statusParam === "ENDED" ||
+      statusParam === "ALL"
+    ) {
+      return statusParam;
+    }
+    return "AWAITING_REVIEW";
+  });
   const [filterTechnician, setFilterTechnician] = useState<number | "ALL">("ALL");
   const [filterDevice, setFilterDevice] = useState<number | "ALL">("ALL");
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+
+  // Chỉ tải toàn bộ lịch khi đi từ thông báo có ?scheduleId=... để tìm đúng lịch bất kể phân trang
+  const { data: deepLinkSchedulesData } = useGetMaintenanceSchedulesQuery(undefined, {
+    skip: !scheduleIdParam,
+  });
+  const handledDeepLinkKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -1026,6 +1056,86 @@ export function MaintenanceSchedules() {
     setFaultBoxId("");
     setFaultReason("");
   };
+
+  // Điều hướng từ thông báo chuông Admin (?tab=schedules&subTab=...&scheduleId=...&status=AWAITING_REVIEW&action=inspect)
+  useEffect(() => {
+    if (!scheduleIdParam) {
+      handledDeepLinkKeyRef.current = null;
+      return;
+    }
+    const key = `${scheduleIdParam}:${statusParam ?? ""}:${actionParam ?? ""}`;
+    if (handledDeepLinkKeyRef.current === key) return;
+
+    const candidates = [
+      ...activeSchedules,
+      ...(deepLinkSchedulesData?.data ?? []),
+    ];
+    const targetRaw = candidates.find((s) => s.id === scheduleIdParam);
+    if (!targetRaw) return;
+
+    handledDeepLinkKeyRef.current = key;
+    const droneInfo =
+      targetRaw.droneUnitId != null
+        ? drones.find((d) => d.id === targetRaw.droneUnitId || d.code === targetRaw.droneCode)
+        : null;
+    const linkedLockerId = targetRaw.lockerId ?? droneInfo?.lockerId ?? null;
+    const lockerInfo = linkedLockerId
+      ? lockerMap.get(linkedLockerId)
+      : targetRaw.lockerCode
+        ? lockerMap.get(targetRaw.lockerCode)
+        : null;
+    const enriched: MaintenanceScheduleResponse = {
+      ...targetRaw,
+      lockerId: linkedLockerId ?? targetRaw.lockerId,
+      lockerName: targetRaw.lockerName ?? droneInfo?.lockerName ?? lockerInfo?.name ?? null,
+      lockerCode: targetRaw.lockerCode ?? lockerInfo?.code ?? null,
+      address: targetRaw.address || lockerInfo?.address || null,
+    };
+
+    const nextSubTab: "kiosk" | "drone" = isDroneSchedule(enriched) ? "drone" : "kiosk";
+    setSubTab(nextSubTab);
+    setFilterDevice("ALL");
+    setFilterTechnician("ALL");
+    setSearchQuery("");
+    setPage(0);
+
+    if (enriched.awaitingAdminReview) {
+      setFilterStatus("AWAITING_REVIEW");
+      openInspectionModal(enriched);
+    } else {
+      if (
+        statusParam === "AWAITING_REVIEW" ||
+        statusParam === "ONGOING" ||
+        statusParam === "UPCOMING" ||
+        statusParam === "ENDED" ||
+        statusParam === "ALL"
+      ) {
+        setFilterStatus(statusParam);
+      } else {
+        setFilterStatus("ALL");
+      }
+      setSelectedSchedule(enriched);
+    }
+
+    // Xoá scheduleId/action khỏi URL sau khi mở modal để đóng modal không tự bật lại
+    const cleaned = new URLSearchParams(searchParams);
+    cleaned.set("tab", "schedules");
+    cleaned.set("subTab", nextSubTab);
+    cleaned.delete("scheduleId");
+    cleaned.delete("action");
+    cleaned.delete("status");
+    setSearchParams(cleaned, { replace: true });
+  }, [
+    scheduleIdParam,
+    statusParam,
+    actionParam,
+    activeSchedules,
+    deepLinkSchedulesData,
+    drones,
+    lockerMap,
+    searchParams,
+    setSearchParams,
+  ]);
 
   const setInspectItem = (label: string, patch: Partial<{ result: InspectionItemVerdict | null; note: string }>) =>
     setInspectItems((prev) => ({
@@ -1754,27 +1864,23 @@ export function MaintenanceSchedules() {
                       <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold block">
                         KTV phụ trách
                       </span>
-                      {locked || s.lifecycleStatus === "ENDED" ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                          <UserCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                          <span className="truncate">
-                            {s.assignedTechnicianId
-                              ? s.assignedTechnicianName ?? `KTV #${s.assignedTechnicianId}`
-                              : "Chưa phân công"}
-                          </span>
-                        </span>
-                      ) : s.assignedTechnicianId ? (
-                        <button
-                          type="button"
-                          onClick={() => handleOpenAssignModal(s)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline cursor-pointer max-w-full"
-                          title="Bấm để đổi KTV phụ trách"
+                      {s.assignedTechnicianId ? (
+                        <Link
+                          to={`/admin/technicians/${s.assignedTechnicianId}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-800 hover:underline max-w-full"
+                          title="Xem thông tin chi tiết KTV"
                         >
                           <UserCheck className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">
                             {s.assignedTechnicianName ?? `KTV #${s.assignedTechnicianId}`}
                           </span>
-                        </button>
+                          <ExternalLink className="w-2.5 h-2.5 shrink-0 opacity-75" />
+                        </Link>
+                      ) : locked || s.lifecycleStatus === "ENDED" ? (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                          <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                          Chưa phân công
+                        </span>
                       ) : (
                         <button
                           type="button"
@@ -2073,7 +2179,7 @@ export function MaintenanceSchedules() {
                       )}
                     </div>
 
-                    {planModal.mode === "create" && (
+                    {planModal.mode === "create" ? (
                       <div className="space-y-1">
                         <label className="font-semibold text-foreground block">
                           KTV phụ trách <span className="text-rose-500">*</span>
@@ -2099,13 +2205,45 @@ export function MaintenanceSchedules() {
                             </option>
                           ))}
                         </select>
+                        {planModal.assignedTechnicianId !== "" && (
+                          <Link
+                            to={`/admin/technicians/${planModal.assignedTechnicianId}`}
+                            onClick={() => setPlanModal(null)}
+                            className="inline-flex items-center gap-1 text-[11px] text-blue-700 hover:underline pt-0.5"
+                          >
+                            Xem hồ sơ KTV <ExternalLink className="w-3 h-3" />
+                          </Link>
+                        )}
                         {planErrors.assignedTechnicianId && (
                           <p className="text-[11px] text-rose-600 font-medium">{planErrors.assignedTechnicianId}</p>
                         )}
                       </div>
+                    ) : (
+                      <div className="space-y-1">
+                        <label className="font-semibold text-foreground block">KTV phụ trách hiện tại</label>
+                        <div className="h-9 px-2.5 rounded-md border border-border/70 bg-muted/30 flex items-center justify-between text-xs">
+                          {planModal.assignedTechnicianId !== "" ? (
+                            <Link
+                              to={`/admin/technicians/${planModal.assignedTechnicianId}`}
+                              onClick={() => setPlanModal(null)}
+                              className="inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:underline truncate"
+                            >
+                              <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">
+                                {(planModal.kind === "kiosk" ? technicians : droneTechnicians).find(
+                                  (tech: any) => tech.id === Number(planModal.assignedTechnicianId),
+                                )?.fullName || `KTV #${planModal.assignedTechnicianId}`}
+                              </span>
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                            </Link>
+                          ) : (
+                            <span className="text-muted-foreground">Chưa phân công</span>
+                          )}
+                        </div>
+                      </div>
                     )}
 
-                    <div className={`space-y-1 ${planModal.mode === "edit" ? "sm:col-span-2" : ""}`}>
+                    <div className="space-y-1">
                       <label className="font-semibold text-foreground flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                         {planModal.kind === "kiosk"
@@ -2191,7 +2329,7 @@ export function MaintenanceSchedules() {
         open={!!inspectingSchedule}
         onOpenChange={(open) => !open && !completing && !isUploadingInspectPhotos && setInspectingSchedule(null)}
       >
-        <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto">
+        <DialogContent className="w-[95vw] max-w-5xl max-h-[90vh] overflow-y-auto p-6">
           {inspectingSchedule && (
             <>
               <DialogHeader>
@@ -2200,7 +2338,7 @@ export function MaintenanceSchedules() {
                     Nghiệm thu kiểm tra định kỳ
                   </Badge>
                 </div>
-                <DialogTitle className="text-base font-bold text-foreground">
+                <DialogTitle className="text-lg font-bold text-foreground">
                   Ghi nhận kiểm tra: {inspectingSchedule.title}
                 </DialogTitle>
                 <DialogDescription className="text-xs">
@@ -2209,63 +2347,81 @@ export function MaintenanceSchedules() {
               </DialogHeader>
 
               <div className="space-y-4 my-2 text-xs">
-                {/* Thông tin chung (đã gộp KTV phụ trách, KHÔNG còn select KTV) */}
-                <ScheduleGeneralInfoCard
-                  schedule={inspectingSchedule}
-                  noAddress={noAddress}
-                  fallbackAddress={inspectingSchedule.lockerId != null ? lockerMap.get(inspectingSchedule.lockerId)?.address : undefined}
-                  showInspectionTimestamp
-                  onNavigateClose={() => setInspectingSchedule(null)}
-                  onOpenMap={() => openScheduleMap(inspectingSchedule)}
-                />
+                {/* HÀNG TRÊN: THÔNG TIN CHUNG (7/12) + TÓM TẮT KẾT QUẢ KTV (5/12) SONG SONG */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                  <div className={latestKtvLog ? "lg:col-span-7" : "lg:col-span-12"}>
+                    <ScheduleGeneralInfoCard
+                      schedule={inspectingSchedule}
+                      noAddress={noAddress}
+                      fallbackAddress={inspectingSchedule.lockerId != null ? lockerMap.get(inspectingSchedule.lockerId)?.address : undefined}
+                      showInspectionTimestamp
+                      onNavigateClose={() => setInspectingSchedule(null)}
+                      onOpenMap={() => openScheduleMap(inspectingSchedule)}
+                    />
+                  </div>
 
-                {/* Tóm tắt biên bản KTV vừa nộp (ghi chú chung & ảnh chung KTV chụp) */}
-                {latestKtvLog && (
-                  <div className="p-3 rounded-xl bg-blue-50/50 border border-blue-200/80 space-y-2">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="font-semibold text-blue-950 flex items-center gap-1.5">
-                        <UserCheck className="w-3.5 h-3.5 text-blue-600" />
-                        Kết quả KTV đã ghi nhận ({latestKtvLog.technicianName ?? "KTV"})
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          variant="outline"
-                          className={`text-[10px] font-semibold ${INSPECTION_STATUS_META[latestKtvLog.status]?.cls ?? ""}`}
-                        >
-                          {INSPECTION_STATUS_META[latestKtvLog.status]?.label ?? latestKtvLog.status}
-                        </Badge>
-                        <span className="text-[11px] font-mono text-muted-foreground">
-                          {formatDateTime(latestKtvLog.createdAt)}
-                        </span>
-                      </div>
-                    </div>
-                    {latestKtvLog.note && (
-                      <p className="text-[11px] text-blue-900 bg-white/80 rounded-md px-2.5 py-1.5 border border-blue-100">
-                        <strong>Ghi chú KTV:</strong> {latestKtvLog.note}
-                      </p>
-                    )}
-                    {latestKtvLog.photoUrls && latestKtvLog.photoUrls.length > 0 && (
-                      <div className="space-y-1">
-                        <span className="text-[11px] font-medium text-blue-900">Ảnh hiện trường KTV đã gửi:</span>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          {latestKtvLog.photoUrls.map((photo, idx) => (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => setEnlargedPhoto(photo)}
-                              className="relative w-12 h-12 rounded-lg overflow-hidden border border-blue-200 group cursor-pointer"
+                  {/* Tóm tắt biên bản KTV vừa nộp (ghi chú chung & ảnh chung KTV chụp) */}
+                  {latestKtvLog && (
+                    <div className="lg:col-span-5 p-3.5 rounded-xl bg-blue-50/50 border border-blue-200/80 space-y-2">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <span className="font-semibold text-blue-950 flex items-center gap-1.5 flex-wrap">
+                          <UserCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                          <span>Kết quả KTV:</span>
+                          {latestKtvLog.technicianId ? (
+                            <Link
+                              to={`/admin/technicians/${latestKtvLog.technicianId}`}
+                              onClick={() => setInspectingSchedule(null)}
+                              className="text-blue-700 hover:underline inline-flex items-center gap-1"
                             >
-                              <img src={photo} alt={`Ảnh KTV ${idx + 1}`} className="w-full h-full object-cover" />
-                              <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                <ExternalLink className="w-3 h-3 text-white" />
-                              </div>
-                            </button>
-                          ))}
+                              {latestKtvLog.technicianName ?? `KTV #${latestKtvLog.technicianId}`}
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                            </Link>
+                          ) : (
+                            <span>{latestKtvLog.technicianName ?? "KTV"}</span>
+                          )}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <Badge
+                            variant="outline"
+                            className={`text-[10px] font-semibold ${INSPECTION_STATUS_META[latestKtvLog.status]?.cls ?? ""}`}
+                          >
+                            {INSPECTION_STATUS_META[latestKtvLog.status]?.label ?? latestKtvLog.status}
+                          </Badge>
+                          <span className="text-[11px] font-mono text-muted-foreground">
+                            {formatDateTime(latestKtvLog.createdAt)}
+                          </span>
                         </div>
                       </div>
-                    )}
-                  </div>
-                )}
+                      {latestKtvLog.note ? (
+                        <p className="text-[11px] text-blue-900 bg-white/80 rounded-md px-2.5 py-1.5 border border-blue-100 leading-relaxed">
+                          <strong>Ghi chú KTV:</strong> {latestKtvLog.note}
+                        </p>
+                      ) : (
+                        <p className="text-[11px] text-blue-900/70 italic">KTV không để lại ghi chú chung.</p>
+                      )}
+                      {latestKtvLog.photoUrls && latestKtvLog.photoUrls.length > 0 && (
+                        <div className="space-y-1">
+                          <span className="text-[11px] font-medium text-blue-900">Ảnh hiện trường KTV đã gửi:</span>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {latestKtvLog.photoUrls.map((photo, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => setEnlargedPhoto(photo)}
+                                className="relative w-12 h-12 rounded-lg overflow-hidden border border-blue-200 group cursor-pointer"
+                              >
+                                <img src={photo} alt={`Ảnh KTV ${idx + 1}`} className="w-full h-full object-cover" />
+                                <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                  <ExternalLink className="w-3 h-3 text-white" />
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
 
                 {/* Đối chiếu từng mục: hiển thị kết quả KTV + Admin check lại từng mục */}
                 {inspectHasChecklist ? (
@@ -2407,29 +2563,32 @@ export function MaintenanceSchedules() {
                   </div>
                 )}
 
-                {/* Ghi chú tổng quát của Admin */}
-                <div className="space-y-1" data-tour="sched-inspect-note">
-                  <label className="font-semibold text-foreground">Ghi chú nghiệm thu của quản trị viên</label>
-                  <textarea
-                    rows={2}
-                    value={inspectNote}
-                    onChange={(e) => setInspectNote(e.target.value)}
-                    placeholder="Nhập nhận xét hoặc lưu ý khi nghiệm thu (tuỳ chọn)..."
-                    className="w-full rounded-md border p-2 text-xs bg-background border-border/80 focus:outline-none focus:ring-1 focus:ring-primary"
-                  />
-                </div>
+                {/* HÀNG DƯỚI: GHI CHÚ & ẢNH MINH CHỨNG SONG SONG 2 CỘT */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                  {/* Ghi chú tổng quát của Admin */}
+                  <div className="space-y-1" data-tour="sched-inspect-note">
+                    <label className="font-semibold text-foreground block">Ghi chú nghiệm thu của quản trị viên</label>
+                    <textarea
+                      rows={3}
+                      value={inspectNote}
+                      onChange={(e) => setInspectNote(e.target.value)}
+                      placeholder="Nhập nhận xét hoặc lưu ý khi nghiệm thu (tuỳ chọn)..."
+                      className="w-full rounded-md border p-2.5 text-xs bg-background border-border/80 focus:outline-none focus:ring-1 focus:ring-primary"
+                    />
+                  </div>
 
-                {/* Upload ảnh minh chứng (dùng PhotoPicker chuẩn của hệ thống) */}
-                <div className="space-y-1.5" data-tour="sched-inspect-photos">
-                  <label className="font-semibold text-foreground block">Ảnh minh chứng nghiệm thu (tuỳ chọn)</label>
-                  <PhotoPicker
-                    value={inspectPhotoFiles}
-                    onChange={setInspectPhotoFiles}
-                    uploadItems={inspectUploadItems}
-                    maxFiles={6}
-                    disabled={completing || isUploadingInspectPhotos}
-                    hint="Tải ảnh trực tiếp lên hệ thống (tối đa 6 ảnh)."
-                  />
+                  {/* Upload ảnh minh chứng (dùng PhotoPicker chuẩn của hệ thống) */}
+                  <div className="space-y-1.5" data-tour="sched-inspect-photos">
+                    <label className="font-semibold text-foreground block">Ảnh minh chứng nghiệm thu (tuỳ chọn)</label>
+                    <PhotoPicker
+                      value={inspectPhotoFiles}
+                      onChange={setInspectPhotoFiles}
+                      uploadItems={inspectUploadItems}
+                      maxFiles={6}
+                      disabled={completing || isUploadingInspectPhotos}
+                      hint="Tải ảnh trực tiếp lên hệ thống (tối đa 6 ảnh)."
+                    />
+                  </div>
                 </div>
 
                 {/* Nếu Admin kết luận KHÔNG ĐẠT và KTV chưa mở phiếu sự cố */}
@@ -2670,13 +2829,23 @@ export function MaintenanceSchedules() {
                                 {/* CỘT TRÁI: KẾT QUẢ KTV THỰC HIỆN */}
                                 <div className="space-y-2">
                                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                                    <div className="flex items-center gap-1.5">
-                                      <UserCheck className="w-3.5 h-3.5 text-blue-600" />
-                                      <span className="font-semibold text-foreground">
-                                        Kết quả KTV:{" "}
-                                        {log.technicianName ??
-                                          (log.technicianId ? `KTV #${log.technicianId}` : "Không xác định")}
-                                      </span>
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <UserCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                                      <span className="font-semibold text-foreground">Kết quả KTV:</span>
+                                      {log.technicianId ? (
+                                        <Link
+                                          to={`/admin/technicians/${log.technicianId}`}
+                                          onClick={() => setSelectedSchedule(null)}
+                                          className="font-semibold text-blue-700 hover:underline inline-flex items-center gap-1"
+                                        >
+                                          {log.technicianName ?? `KTV #${log.technicianId}`}
+                                          <ExternalLink className="w-3 h-3 shrink-0" />
+                                        </Link>
+                                      ) : (
+                                        <span className="font-semibold text-foreground">
+                                          {log.technicianName ?? "Không xác định"}
+                                        </span>
+                                      )}
                                     </div>
                                     <Badge
                                       variant="outline"
@@ -2919,6 +3088,21 @@ export function MaintenanceSchedules() {
                     {formatDateOnly(assigningSchedule.nextDueAt)}
                   </span>
                 </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground font-medium">KTV hiện tại:</span>
+                  {assigningSchedule.assignedTechnicianId ? (
+                    <Link
+                      to={`/admin/technicians/${assigningSchedule.assignedTechnicianId}`}
+                      onClick={() => setAssigningSchedule(null)}
+                      className="font-semibold text-blue-700 hover:underline inline-flex items-center gap-1"
+                    >
+                      {assigningSchedule.assignedTechnicianName ?? `KTV #${assigningSchedule.assignedTechnicianId}`}
+                      <ExternalLink className="w-3 h-3 shrink-0" />
+                    </Link>
+                  ) : (
+                    <span className="text-muted-foreground">Chưa phân công</span>
+                  )}
+                </div>
               </div>
 
               <div className="space-y-1.5" data-tour="sched-assign-tech">
@@ -2939,6 +3123,15 @@ export function MaintenanceSchedules() {
                     </option>
                   ))}
                 </select>
+                {selectedTechToAssign !== "" && (
+                  <Link
+                    to={`/admin/technicians/${selectedTechToAssign}`}
+                    onClick={() => setAssigningSchedule(null)}
+                    className="inline-flex items-center gap-1 text-[11px] text-blue-700 hover:underline pt-0.5"
+                  >
+                    Xem thông tin chi tiết KTV đã chọn <ExternalLink className="w-3 h-3" />
+                  </Link>
+                )}
               </div>
             </div>
           )}

@@ -328,8 +328,20 @@ function notificationRoute(n: Notification): string | null {
     return "/admin/drone-incidents";
   }
   if ((refType === "ORDER" || refType === "DELIVERY") && ref != null) return `/admin/orders/${ref}`;
-  if (refType === "LOCKER_REPORT" || type.startsWith("LOCKER_REPORT") || type.startsWith("LOCKER_SCHEDULE")) {
-    return "/admin/maintenance";
+  if (refType === "MAINTENANCE_SCHEDULE" || type.includes("SCHEDULE")) {
+    const subTab = type.startsWith("DRONE") ? "drone" : "kiosk";
+    const text = `${n.title ?? ""} ${n.message ?? ""}`.toLowerCase();
+    const isAwaitingReview = text.includes("ghi nhận") || text.includes("đã kiểm tra");
+    const params = new URLSearchParams({ tab: "schedules", subTab });
+    if (ref != null) params.set("scheduleId", String(ref));
+    if (isAwaitingReview) {
+      params.set("status", "AWAITING_REVIEW");
+      params.set("action", "inspect");
+    }
+    return `/admin/maintenance?${params.toString()}`;
+  }
+  if (refType === "LOCKER_REPORT" || type.startsWith("LOCKER_REPORT") || type.startsWith("LOCKER.REPORT")) {
+    return ref != null ? `/admin/maintenance?reportId=${ref}` : "/admin/maintenance";
   }
   if (refType === "LOCKER" && ref != null) return `/admin/lockers/${ref}`;
   if (type.startsWith("REFUND")) return "/admin/refunds";
