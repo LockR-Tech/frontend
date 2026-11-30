@@ -9381,7 +9381,7 @@
     },
     {
       "id": "customer-home",
-      "version": 2,
+      "version": 3,
       "order": 1010,
       "roles": [
         "CUSTOMER"
@@ -12730,7 +12730,7 @@
     },
     {
       "id": "customer-qr-scan",
-      "version": 1,
+      "version": 2,
       "order": 1380,
       "roles": [
         "CUSTOMER"
@@ -12738,6 +12738,15 @@
       "steps": [
         {
           "id": "customer-qr-scan-intro",
+          "anchor": null,
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "auto",
+          "mobileRoute": "/qr-scan"
+        },
+        {
+          "id": "customer-qr-scan-sticker",
           "anchor": null,
           "platforms": [
             "mobile"
