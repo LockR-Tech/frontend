@@ -6981,6 +6981,7 @@
     "customer-drone-tracking-route-camera": {
       "title": "Drone camera",
       "body": "While the drone flies to the receiving locker, watch its camera live from any network. The viewing link is only issued to the sender and receiver and renews itself before it expires."
+    },
     "admin-drone-order-detail-pickup-checklist": {
       "title": "Checklist at the sender's",
       "body": "The weight the technician measured at pickup (vs. declared, number of weighings), any overweight surcharge paid, who signed the handover and the issues noted; click to see the scale photo and signature."
