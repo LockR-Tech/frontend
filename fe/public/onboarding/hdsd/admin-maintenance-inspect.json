@@ -1,63 +1,55 @@
 {
   "image": "hdsd/admin-maintenance-inspect.png",
   "width": 1440,
-  "height": 1094,
+  "height": 900,
   "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-maintenance-inspect-open",
-      "x": 1128,
-      "y": 106,
-      "w": 147,
+      "x": 1039,
+      "y": 551,
+      "w": 143,
       "h": 32
     },
     {
       "n": 2,
       "stepId": "admin-maintenance-inspect-place",
-      "x": 457,
-      "y": 203,
-      "w": 526,
-      "h": 134
+      "x": 409,
+      "y": 175,
+      "w": 622,
+      "h": 231
     },
     {
       "n": 3,
-      "stepId": "admin-maintenance-inspect-tech",
-      "x": 457,
-      "y": 351,
-      "w": 526,
-      "h": 56
+      "stepId": "admin-maintenance-inspect-result",
+      "x": 409,
+      "y": 520,
+      "w": 622,
+      "h": 496
     },
     {
       "n": 4,
-      "stepId": "admin-maintenance-inspect-result",
-      "x": 457,
-      "y": 421,
-      "w": 526,
-      "h": 365
+      "stepId": "admin-maintenance-inspect-note",
+      "x": 409,
+      "y": 1032,
+      "w": 622,
+      "h": 69
     },
     {
       "n": 5,
-      "stepId": "admin-maintenance-inspect-note",
-      "x": 457,
-      "y": 799,
-      "w": 526,
-      "h": 86
+      "stepId": "admin-maintenance-inspect-photos",
+      "x": 409,
+      "y": 1117,
+      "w": 622,
+      "h": 124
     },
     {
       "n": 6,
-      "stepId": "admin-maintenance-inspect-photos",
-      "x": 457,
-      "y": 899,
-      "w": 526,
-      "h": 67
-    },
-    {
-      "n": 7,
       "stepId": "admin-maintenance-inspect-save",
-      "x": 818,
-      "y": 1016,
-      "w": 165,
+      "x": 836,
+      "y": 1290,
+      "w": 195,
       "h": 36
     }
   ]

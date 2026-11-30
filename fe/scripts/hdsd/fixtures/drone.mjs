@@ -145,6 +145,35 @@ function schedules(h) {
   ];
 }
 
+// Danh sách kế hoạch phân trang (trang Bảo trì, từ 30/11): thêm thời gian hiệu lực, trạng thái và cờ chờ quản trị
+// viên xác nhận; 930002 và 930005 là lần KTV vừa nộp (Cần ghi nhận).
+function lifecycleSchedules(h) {
+  const extra = {
+    930001: { startDate: '2026-09-01', endDate: '2027-08-31', lifecycleStatus: 'ONGOING' },
+    930002: { startDate: '2026-10-01', endDate: '2027-03-31', lifecycleStatus: 'ONGOING', awaitingAdminReview: true, latestLogId: 932004 },
+    930003: { startDate: '2026-09-15', endDate: '2027-09-14', lifecycleStatus: 'ONGOING', pendingReportStatus: 'IN_PROGRESS' },
+    930004: { startDate: '2026-08-01', endDate: '2026-11-15', lifecycleStatus: 'ENDED' },
+    930005: { startDate: '2026-10-15', endDate: '2027-10-14', lifecycleStatus: 'ONGOING', awaitingAdminReview: true, latestLogId: 932005 },
+  };
+  return schedules(h).map((s) => ({ awaitingAdminReview: false, inspectionInProgress: false, ...s, ...extra[s.id] }));
+}
+
+function pagedSchedules(h, query) {
+  const target = query.target === 'DRONE' ? 'DRONE' : 'LOCKER';
+  const all = lifecycleSchedules(h).filter((s) => (s.droneUnitId != null) === (target === 'DRONE'));
+  const count = (f) => all.filter(f).length;
+  const status = query.status ?? 'ALL';
+  const content = all.filter((s) => status === 'ALL' || (status === 'AWAITING_REVIEW' ? s.awaitingAdminReview : s.lifecycleStatus === status));
+  const tally = (key) => all.reduce((acc, s) => (s[key] == null ? acc : { ...acc, [s[key]]: (acc[s[key]] ?? 0) + 1 }), {});
+  return {
+    content, page: 0, size: Number(query.size ?? 10), totalElements: content.length, totalPages: 1,
+    awaitingReviewCount: count((s) => s.awaitingAdminReview), ongoingCount: count((s) => s.lifecycleStatus === 'ONGOING'),
+    upcomingCount: count((s) => s.lifecycleStatus === 'UPCOMING'), endedCount: count((s) => s.lifecycleStatus === 'ENDED'),
+    deviceCounts: tally(target === 'DRONE' ? 'droneUnitId' : 'lockerId'), technicianCounts: tally('assignedTechnicianId'),
+    deviceTotalCount: all.length, technicianTotalCount: all.length,
+  };
+}
+
 function inspectionLogs(h) {
   const items = (labels, failIndex = -1) => JSON.stringify(labels.map((label, i) => ({ label, result: i === failIndex ? 'FAIL' : 'PASS', note: null })));
   const l0 = lockerOf(h, 0);
@@ -157,6 +186,12 @@ function inspectionLogs(h) {
     { id: 932003, scheduleId: 930004, lockerId: l7.id, lockerName: l7.name, lockerCode: l7.code, droneUnitId: 800304, droneCode: 'DRN-004',
       technicianId: 800204, technicianName: staffName(h, 800204), status: 'PASSED', note: 'Cánh quạt tốt, bay thử ổn.', photoUrls: [],
       checklistResults: items(DRONE_CHECKLIST), createdReportId: null, createdAt: ago(14400) },
+    { id: 932004, scheduleId: 930002, lockerId: lockerOf(h, 4).id, lockerName: lockerOf(h, 4).name, lockerCode: lockerOf(h, 4).code,
+      technicianId: 800201, technicianName: staffName(h, 800201), status: 'PASSED', note: 'Đã thử đóng/mở 12 ô, màn hình phản hồi tốt.',
+      photoUrls: [], checklistResults: items(KIOSK_CHECKLIST), createdReportId: null, createdAt: ago(45) },
+    { id: 932005, scheduleId: 930005, lockerId: l0.id, lockerName: l0.name, lockerCode: l0.code, droneUnitId: 800301, droneCode: 'DRN-001',
+      technicianId: 800203, technicianName: staffName(h, 800203), status: 'PASSED', note: 'Pin 98%, bay thử ổn định.', photoUrls: [],
+      checklistResults: items(DRONE_CHECKLIST), createdReportId: null, createdAt: ago(90) },
   ];
 }
 
@@ -404,6 +439,7 @@ export default function ({ path, query, method }, h) {
       id: 940001 + k, deviceId: `PI-${h.LOCKERS[i][0]}`, lockerId: 800001 + i, status, lastSeenAt: ago(min) })));
   }
   if (path === '/api/maintenance/schedules') return h.ok(schedules(h));
+  if (path === '/api/admin/lockers/schedules/paged') return h.ok(pagedSchedules(h, query));
   if (path === '/api/maintenance/inspection-logs') return h.ok(inspectionLogs(h));
   if ((m = path.match(/^\/api\/maintenance\/schedules\/(\d+)\/logs$/))) {
     return h.ok(inspectionLogs(h).filter((l) => l.scheduleId === Number(m[1])));

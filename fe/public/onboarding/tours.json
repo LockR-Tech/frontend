@@ -7737,7 +7737,7 @@
     },
     {
       "id": "admin-maintenance-schedules",
-      "version": 1,
+      "version": 2,
       "order": 411,
       "roles": [
         "ADMIN"
@@ -7756,26 +7756,6 @@
         {
           "id": "admin-maintenance-schedules-kpis",
           "anchor": "maintenance-sched-kpis",
-          "platforms": [
-            "web"
-          ],
-          "placement": "bottom",
-          "webRoute": "/admin/maintenance",
-          "via": "maintenance-tab-schedules"
-        },
-        {
-          "id": "admin-maintenance-schedules-form",
-          "anchor": "maintenance-sched-form",
-          "platforms": [
-            "web"
-          ],
-          "placement": "bottom",
-          "webRoute": "/admin/maintenance",
-          "via": "maintenance-tab-schedules"
-        },
-        {
-          "id": "admin-maintenance-schedules-checklist",
-          "anchor": "maintenance-sched-checklist",
           "platforms": [
             "web"
           ],
@@ -7829,7 +7809,7 @@
     },
     {
       "id": "admin-maintenance-schedules-drone",
-      "version": 1,
+      "version": 2,
       "order": 412,
       "roles": [
         "ADMIN"
@@ -7848,16 +7828,6 @@
         {
           "id": "admin-maintenance-schedules-drone-kpis",
           "anchor": "maintenance-sched-drone-kpis",
-          "platforms": [
-            "web"
-          ],
-          "placement": "bottom",
-          "webRoute": "/admin/maintenance",
-          "via": "maintenance-sched-subtab-drone"
-        },
-        {
-          "id": "admin-maintenance-schedules-drone-form",
-          "anchor": "maintenance-sched-drone-form",
           "platforms": [
             "web"
           ],
@@ -7889,7 +7859,7 @@
       ]
     },
     {
-      "id": "admin-maintenance-history",
+      "id": "admin-maintenance-schedule-create",
       "version": 1,
       "order": 413,
       "roles": [
@@ -7897,8 +7867,8 @@
       ],
       "steps": [
         {
-          "id": "admin-maintenance-history-asset",
-          "anchor": "maintenance-history-asset",
+          "id": "admin-maintenance-schedule-create-open",
+          "anchor": "maintenance-sched-create",
           "platforms": [
             "web"
           ],
@@ -7907,30 +7877,40 @@
           "via": "maintenance-tab-schedules"
         },
         {
-          "id": "admin-maintenance-history-type",
-          "anchor": "maintenance-history-type",
+          "id": "admin-maintenance-schedule-create-form",
+          "anchor": "maintenance-sched-form",
+          "platforms": [
+            "web"
+          ],
+          "placement": "right",
+          "webRoute": "/admin/maintenance",
+          "via": "maintenance-sched-create"
+        },
+        {
+          "id": "admin-maintenance-schedule-create-checklist",
+          "anchor": "maintenance-sched-checklist",
           "platforms": [
             "web"
           ],
           "placement": "left",
           "webRoute": "/admin/maintenance",
-          "via": "maintenance-tab-schedules"
+          "via": "maintenance-sched-create"
         },
         {
-          "id": "admin-maintenance-history-list",
-          "anchor": "maintenance-history-list",
+          "id": "admin-maintenance-schedule-create-save",
+          "anchor": "sched-edit-save",
           "platforms": [
             "web"
           ],
           "placement": "top",
           "webRoute": "/admin/maintenance",
-          "via": "maintenance-tab-schedules"
+          "via": "maintenance-sched-create"
         }
       ]
     },
     {
       "id": "admin-maintenance-inspect",
-      "version": 1,
+      "version": 2,
       "order": 414,
       "roles": [
         "ADMIN"
@@ -7950,16 +7930,6 @@
         {
           "id": "admin-maintenance-inspect-place",
           "anchor": "sched-inspect-place",
-          "platforms": [
-            "web"
-          ],
-          "placement": "bottom",
-          "webRoute": "/admin/maintenance",
-          "via": "maintenance-sched-first-inspect"
-        },
-        {
-          "id": "admin-maintenance-inspect-tech",
-          "anchor": "sched-inspect-tech",
           "platforms": [
             "web"
           ],
@@ -8022,7 +7992,7 @@
     },
     {
       "id": "admin-maintenance-schedule-detail",
-      "version": 2,
+      "version": 3,
       "order": 415,
       "roles": [
         "ADMIN"
@@ -8042,16 +8012,6 @@
         {
           "id": "admin-maintenance-schedule-detail-params",
           "anchor": "sched-detail-params",
-          "platforms": [
-            "web"
-          ],
-          "placement": "bottom",
-          "webRoute": "/admin/maintenance",
-          "via": "maintenance-sched-first-detail"
-        },
-        {
-          "id": "admin-maintenance-schedule-detail-location",
-          "anchor": "sched-detail-location",
           "platforms": [
             "web"
           ],
@@ -8145,7 +8105,7 @@
     },
     {
       "id": "admin-maintenance-schedule-edit",
-      "version": 1,
+      "version": 2,
       "order": 417,
       "roles": [
         "ADMIN"

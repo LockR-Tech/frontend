@@ -7,8 +7,8 @@
     {
       "n": 1,
       "stepId": "admin-maintenance-schedule-assign-open",
-      "x": 880,
-      "y": 434,
+      "x": 1198,
+      "y": 551,
       "w": 92,
       "h": 32
     },
@@ -16,23 +16,23 @@
       "n": 2,
       "stepId": "admin-maintenance-schedule-assign-summary",
       "x": 521,
-      "y": 331,
+      "y": 375,
       "w": 398,
-      "h": 156
+      "h": 86
     },
     {
       "n": 3,
       "stepId": "admin-maintenance-schedule-assign-tech",
       "x": 521,
-      "y": 502,
+      "y": 477,
       "w": 398,
-      "h": 93
+      "h": 58
     },
     {
       "n": 4,
       "stepId": "admin-maintenance-schedule-assign-save",
       "x": 814,
-      "y": 619,
+      "y": 559,
       "w": 105,
       "h": 36
     }

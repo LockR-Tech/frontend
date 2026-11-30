@@ -168,6 +168,13 @@ const WEB_PREPARE = {
     await page.fill('input[type="email"]', 'admin@demo.lockr.test').catch(() => {});
     await page.fill('input[type="password"]', 'hdsd-demo').catch(() => {});
   },
+  // Bộ lọc mặc định chỉ hiện kế hoạch "Cần ghi nhận" (đang khoá, không có nút Phân công) ⇒ xem tất cả trạng thái.
+  'admin-maintenance-schedule-assign': async (page) => {
+    await page.locator('[data-tour="maintenance-tab-schedules"]').first().click().catch(() => {});
+    await settleWeb(page);
+    await page.selectOption('select[aria-label="Lọc theo trạng thái lịch"]', 'ALL').catch(() => {});
+    await settleWeb(page);
+  },
 };
 
 // Bấm neo `via` cho các bước chưa thấy phần tử (mở trang chi tiết / tab / hộp thoại), theo thứ tự bước.

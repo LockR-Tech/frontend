@@ -106,19 +106,15 @@
     },
     "admin-maintenance-schedules": {
       "title": "Kiosk preventive schedules",
-      "summary": "Plan preventive locker checks, assign technicians and record results."
+      "summary": "Locker check plans, filtered by status, and confirming the results technicians submit."
     },
     "admin-maintenance-schedules-drone": {
       "title": "Drone maintenance schedules",
       "summary": "Preventive maintenance plans for each drone."
     },
-    "admin-maintenance-history": {
-      "title": "Completed maintenance history",
-      "summary": "Resolved incidents and each preventive check, with real results."
-    },
     "admin-maintenance-inspect": {
       "title": "Record an inspection",
-      "summary": "The acceptance record of one preventive check."
+      "summary": "The admin reviews and confirms the results a technician submitted for one preventive check."
     },
     "admin-maintenance-schedule-detail": {
       "title": "Plan details",
@@ -130,7 +126,7 @@
     },
     "admin-maintenance-schedule-edit": {
       "title": "Edit an inspection plan",
-      "summary": "Change a plan's name, interval, due date, slot, position, checklist and SOP."
+      "summary": "Change a plan's name, interval, priority, next due date, end date, position and criteria."
     },
     "admin-drones-form": {
       "title": "Add a drone",
@@ -1139,6 +1135,10 @@
     "admin-locker-audit": {
       "title": "Locker activity log",
       "summary": "On the locker page: who put this locker in maintenance, activated it, assigned / removed its technician, or faulted / reopened its boxes, and when."
+    },
+    "admin-maintenance-schedule-create": {
+      "title": "Create an inspection plan",
+      "summary": "The preventive inspection plan form for a locker or a drone."
     }
   },
   "steps": {
@@ -1555,108 +1555,76 @@
       "body": "Switch between locker inspection plans and drone maintenance plans; the number counts plans."
     },
     "admin-maintenance-schedules-kpis": {
-      "title": "Inspection figures",
-      "body": "Lockers with a plan, due today, overdue and on-time rate."
-    },
-    "admin-maintenance-schedules-form": {
-      "title": "New plan",
-      "body": "Choose the locker (*), name (*), technician, interval in days (*), priority, position in the building, first date & time and time slot."
-    },
-    "admin-maintenance-schedules-checklist": {
-      "title": "Inspection checklist",
-      "body": "One item per line, graded Pass / Fail / N/A by the technician; click sample items to add or remove quickly."
+      "title": "Plan figures",
+      "body": "Plans that need recording (a technician submitted results awaiting your confirmation), active, not started, ended, and the total."
     },
     "admin-maintenance-schedules-create": {
-      "title": "Create the plan",
-      "body": "Add SOP notes if needed, then click \"Create Kiosk Plan\"; it appears in the list and the technician's app."
+      "title": "New plan",
+      "body": "Click \"Thiết lập kế hoạch mới\" (new plan) to open the plan form (see \"Create an inspection plan\")."
     },
     "admin-maintenance-schedules-filters": {
-      "title": "Search and filter plans",
-      "body": "Search by locker name, code or technician; filter by technician and status: overdue, due today, upcoming."
+      "title": "Search and filter",
+      "body": "Search by plan name, locker or technician; filter by device, assigned technician and status: needs recording, active, not started, ended. Each option shows its count."
     },
     "admin-maintenance-schedules-row": {
-      "title": "A plan",
-      "body": "Name (click for details), priority, time left, last result, \"Awaiting report RPT-…\" after a failed check; location, slot, interval and technician — click the technician or \"Unassigned (Assign now)\" to assign."
+      "title": "One plan",
+      "body": "Name (click for details), priority, status, due date, last result and \"Chờ phiếu RPT-…\" when the last check failed; place, validity period, interval and assigned technician."
     },
     "admin-maintenance-schedules-actions": {
-      "title": "Plan actions",
-      "body": "\"Assign Technician / Change Technician\", \"Details & History\", \"Record Inspection\" (locked while a ticket is pending), the pen to edit and the bin to delete the plan."
+      "title": "Actions",
+      "body": "\"Ghi nhận kiểm tra\" (record, shown only when a technician submitted results awaiting confirmation), \"Chi tiết & Lịch sử\" (details), \"Phân công\" / \"Đổi KTV\" (assign / change technician), the pen to edit and the bin to delete. Unavailable buttons are hidden."
     },
     "admin-maintenance-schedules-drone-tab": {
       "title": "Drone section",
       "body": "In \"Schedules & Logs\", click \"Drone (n)\"."
     },
     "admin-maintenance-schedules-drone-kpis": {
-      "title": "Drone maintenance figures",
-      "body": "Drones with a plan, due today, overdue and on-time rate."
-    },
-    "admin-maintenance-schedules-drone-form": {
-      "title": "New drone plan",
-      "body": "Pick the drone, name, interval, technician, priority, start date & time, landing spot, slot, checklist and SOP. Note: creating a plan puts the drone \"Under maintenance\" until the first check PASSES."
+      "title": "Drone plan figures",
+      "body": "The same cards as the Kiosk section: needs recording, active, not started, ended, and the total of drone plans."
     },
     "admin-maintenance-schedules-drone-create": {
-      "title": "Create drone plan",
-      "body": "Click \"Create Drone Plan\" to save."
+      "title": "New drone plan",
+      "body": "Click \"Thiết lập kế hoạch mới\" (new plan) to open the form (see \"Create an inspection plan\"). A drone plan keeps the drone \"under maintenance\" until its first check PASSES."
     },
     "admin-maintenance-schedules-drone-list": {
       "title": "Drone plans",
       "body": "Each row shows the landing pad from the linked locker, due date, technician and the same buttons as the Kiosk section."
     },
-    "admin-maintenance-history-asset": {
-      "title": "Kiosk or Drone",
-      "body": "Choose locker or drone fleet history."
-    },
-    "admin-maintenance-history-type": {
-      "title": "Record type",
-      "body": "\"All\", \"Resolved incidents\" or \"Periodic inspections\", with counts."
-    },
-    "admin-maintenance-history-list": {
-      "title": "Records",
-      "body": "Newest first: device, completion time, owner, Pass / Fail result and notes. Incident records have a \"Log\" button."
-    },
     "admin-maintenance-inspect-open": {
       "title": "Open the record",
-      "body": "Click \"Record Inspection\" on the plan."
+      "body": "Click \"Ghi nhận kiểm tra\" (record) on a plan that needs recording (the technician has submitted results)."
     },
     "admin-maintenance-inspect-place": {
-      "title": "Place and time",
-      "body": "Device, location, position in the building, slot and record time."
-    },
-    "admin-maintenance-inspect-tech": {
-      "title": "Technician",
-      "body": "Choose who did the check (admin records on their behalf); empty means the signed-in account."
+      "title": "Plan information",
+      "body": "Device, address (map opens right here), interval, start – end dates, due date and assigned technician. Below it, the result the technician recorded: notes and site photos."
     },
     "admin-maintenance-inspect-result": {
-      "title": "Grade the result",
-      "body": "Grade each checklist item Pass / Fail / N/A (one Fail ⇒ the check fails); plans without a checklist take a single Pass or Fail."
+      "title": "Confirm each criterion",
+      "body": "Each criterion shows the technician's rating (with notes and photos); pick Pass / Fail / Not applicable to confirm, optionally with a note. One failed criterion ⇒ the check fails. A plan without criteria just takes \"Đạt yêu cầu\" (pass) or \"Không đạt\" (fail)."
     },
     "admin-maintenance-inspect-note": {
-      "title": "Notes",
-      "body": "Describe the work done and the on-site condition."
+      "title": "Acceptance note",
+      "body": "Your remarks for this acceptance (optional)."
     },
     "admin-maintenance-inspect-photos": {
       "title": "Evidence photos",
-      "body": "Paste photo links, one per line."
+      "body": "Upload photos directly, up to 6 (optional)."
     },
     "admin-maintenance-inspect-fail": {
       "title": "When it fails",
-      "body": "An incident ticket opens automatically (drone plans: the drone goes to Fault). You can pick the faulty cell on the locker map and add a reason; the next due date moves only after the ticket closes."
+      "body": "A failed check with no ticket from the technician yet: the system opens an incident ticket for the failed criteria and assigns it to the plan's technician. You can pick the broken compartment on the locker map (or \"Toàn bộ tủ\", the whole locker) and describe the fault."
     },
     "admin-maintenance-inspect-save": {
-      "title": "Save the record",
-      "body": "\"Save Inspection Record\" once every item is graded; it goes to history and the plan moves to its next due date."
+      "title": "Save",
+      "body": "Click \"Xác nhận ghi nhận kiểm tra\" (confirm) once every criterion is marked; the check goes into the plan's history."
     },
     "admin-maintenance-schedule-detail-open": {
       "title": "Open details",
       "body": "Click \"Details & History\" or the plan name."
     },
     "admin-maintenance-schedule-detail-params": {
-      "title": "Key data",
-      "body": "Device, repeat interval, next due date and technician."
-    },
-    "admin-maintenance-schedule-detail-location": {
-      "title": "Location",
-      "body": "Locker or landing pad address, building, position, recommended slot and a \"View on map\" button that opens right on the page."
+      "title": "General information",
+      "body": "Device, address (click to see the map right here), interval, start – end dates, due date and assigned technician."
     },
     "admin-maintenance-schedule-detail-checklist": {
       "title": "SOP and checklist",
@@ -1691,12 +1659,12 @@
       "body": "Click the pen button on the plan."
     },
     "admin-maintenance-schedule-edit-fields": {
-      "title": "Plan fields",
-      "body": "Name, interval (days), priority, next due date and time (Vietnam time), slot and position. Use \"Change Technician\" to switch technician."
+      "title": "Plan details",
+      "body": "Name, repeat interval (days), priority, next due date, end date and position. Change the technician with \"Đổi KTV\"."
     },
     "admin-maintenance-schedule-edit-checklist": {
-      "title": "Checklist and SOP",
-      "body": "One checklist item per line; edit the technician guidance just below."
+      "title": "Criteria",
+      "body": "Add, remove or edit the criteria the technician must mark."
     },
     "admin-maintenance-schedule-edit-save": {
       "title": "Save changes",
@@ -6993,6 +6961,22 @@
     "admin-preferences-map-cache": {
       "title": "Map cache",
       "body": "Map tiles you have viewed are kept for 30 days in this browser, so maps open without reloading. See the size and press \"Clear cache\" when needed."
+    },
+    "admin-maintenance-schedule-create-open": {
+      "title": "Open the form",
+      "body": "In the Kiosk or Drone section, click \"Thiết lập kế hoạch mới\" (new plan)."
+    },
+    "admin-maintenance-schedule-create-form": {
+      "title": "Plan details",
+      "body": "Pick the kiosk or drone, plan name, repeat interval (days), priority, first check date, end date and assigned technician (all required); the exact locker / landing spot is optional. A drone plan keeps the drone \"under maintenance\" until its first check PASSES."
+    },
+    "admin-maintenance-schedule-create-checklist": {
+      "title": "Criteria",
+      "body": "Tick or untick the sample criteria the technician marks Pass / Fail / Not applicable; click \"Thêm tiêu chí\" (add criterion) for your own."
+    },
+    "admin-maintenance-schedule-create-save": {
+      "title": "Create the plan",
+      "body": "Click \"Tạo kế hoạch\" (create plan); any missing field is pointed out. The plan appears in the list and in the technician app."
     }
   }
 }

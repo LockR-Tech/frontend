@@ -1,55 +1,47 @@
 {
   "image": "hdsd/admin-maintenance-schedule-detail.png",
   "width": 1440,
-  "height": 904,
+  "height": 900,
   "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-maintenance-schedule-detail-open",
-      "x": 980,
-      "y": 434,
+      "x": 1188,
+      "y": 551,
       "w": 140,
       "h": 32
     },
     {
       "n": 2,
       "stepId": "admin-maintenance-schedule-detail-params",
-      "x": 409,
-      "y": 193,
-      "w": 622,
-      "h": 77
+      "x": 233,
+      "y": 194,
+      "w": 562,
+      "h": 203
     },
     {
       "n": 3,
-      "stepId": "admin-maintenance-schedule-detail-location",
-      "x": 409,
-      "y": 286,
-      "w": 622,
-      "h": 139
+      "stepId": "admin-maintenance-schedule-detail-checklist",
+      "x": 811,
+      "y": 194,
+      "w": 397,
+      "h": 208
     },
     {
       "n": 4,
-      "stepId": "admin-maintenance-schedule-detail-checklist",
-      "x": 409,
-      "y": 441,
-      "w": 622,
-      "h": 106
+      "stepId": "admin-maintenance-schedule-detail-history",
+      "x": 233,
+      "y": 418,
+      "w": 974,
+      "h": 319
     },
     {
       "n": 5,
-      "stepId": "admin-maintenance-schedule-detail-history",
-      "x": 409,
-      "y": 563,
-      "w": 622,
-      "h": 215
-    },
-    {
-      "n": 6,
       "stepId": "admin-maintenance-schedule-detail-actions",
-      "x": 409,
-      "y": 812,
-      "w": 622,
+      "x": 233,
+      "y": 770,
+      "w": 974,
       "h": 36
     }
   ]

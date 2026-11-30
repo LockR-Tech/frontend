@@ -105,20 +105,16 @@
       "summary": "Hộp thoại chỉ xem: thông số vận hành và lịch sử của một drone."
     },
     "admin-maintenance-schedules": {
-      "title": "Lịch kiểm tra định kỳ Kiosk",
-      "summary": "Lập kế hoạch kiểm tra phòng ngừa cho tủ, phân công KTV và ghi nhận kết quả."
+      "title": "Kế hoạch kiểm tra định kỳ Kiosk",
+      "summary": "Danh sách kế hoạch kiểm tra tủ, lọc theo trạng thái và xác nhận kết quả KTV gửi lên."
     },
     "admin-maintenance-schedules-drone": {
       "title": "Lịch bảo dưỡng Drone",
       "summary": "Kế hoạch bảo dưỡng định kỳ cho từng drone."
     },
-    "admin-maintenance-history": {
-      "title": "Lịch sử hoàn tất bảo trì",
-      "summary": "Sự cố đã xử lý và từng lần kiểm tra định kỳ, kèm kết quả thật."
-    },
     "admin-maintenance-inspect": {
-      "title": "Ghi nhận kết quả kiểm tra",
-      "summary": "Biên bản nghiệm thu một lần kiểm tra định kỳ."
+      "title": "Ghi nhận kiểm tra",
+      "summary": "Quản trị viên đối chiếu và xác nhận kết quả KTV đã nộp cho một lần kiểm tra định kỳ."
     },
     "admin-maintenance-schedule-detail": {
       "title": "Chi tiết kế hoạch",
@@ -130,7 +126,7 @@
     },
     "admin-maintenance-schedule-edit": {
       "title": "Sửa kế hoạch kiểm tra",
-      "summary": "Chỉnh tên, chu kỳ, hạn, ca, vị trí, checklist và SOP của kế hoạch."
+      "summary": "Đổi tên, chu kỳ, ưu tiên, hạn kế tiếp, ngày kết thúc, vị trí và bộ tiêu chí."
     },
     "admin-drones-form": {
       "title": "Thêm drone",
@@ -1139,6 +1135,10 @@
     "admin-locker-audit": {
       "title": "Nhật ký thao tác của tủ",
       "summary": "Trong trang chi tiết tủ: ai bật bảo trì, kích hoạt, gán / bỏ KTV, báo hỏng hay mở lại ô của tủ này, lúc nào."
+    },
+    "admin-maintenance-schedule-create": {
+      "title": "Tạo kế hoạch kiểm tra",
+      "summary": "Biểu mẫu kế hoạch kiểm tra định kỳ cho tủ hoặc drone."
     }
   },
   "steps": {
@@ -1555,108 +1555,76 @@
       "body": "Chuyển giữa lịch kiểm tra tủ và lịch bảo dưỡng drone; số trong ngoặc là số kế hoạch."
     },
     "admin-maintenance-schedules-kpis": {
-      "title": "Chỉ số kiểm tra",
-      "body": "Tổng tủ có lịch, đến hạn hôm nay, quá hạn kiểm định và tỷ lệ đúng hạn."
-    },
-    "admin-maintenance-schedules-form": {
-      "title": "Thiết lập kế hoạch mới",
-      "body": "Chọn tủ (*), đặt tên (*), KTV phụ trách, chu kỳ ngày (*), mức ưu tiên, vị trí trong toà nhà, ngày & giờ kiểm tra đầu tiên và ca kiểm tra."
-    },
-    "admin-maintenance-schedules-checklist": {
-      "title": "Checklist kiểm định",
-      "body": "Mỗi dòng một mục KTV phải chấm Đạt / Không đạt / Không áp dụng; bấm mục mẫu để thêm hoặc bỏ nhanh."
+      "title": "Số liệu kế hoạch",
+      "body": "Số kế hoạch Cần ghi nhận (KTV đã nộp kết quả, chờ bạn xác nhận), Đang hiệu lực, Chưa bắt đầu, Đã kết thúc và tổng số."
     },
     "admin-maintenance-schedules-create": {
-      "title": "Tạo kế hoạch",
-      "body": "Ghi thêm hướng dẫn SOP nếu cần rồi bấm \"Thiết lập Kế hoạch Kiosk\"; lịch xuất hiện trong danh sách và ứng dụng của KTV."
+      "title": "Thiết lập kế hoạch mới",
+      "body": "Bấm \"Thiết lập kế hoạch mới\" để mở biểu mẫu tạo kế hoạch (xem mục \"Tạo kế hoạch kiểm tra\")."
     },
     "admin-maintenance-schedules-filters": {
-      "title": "Tìm và lọc kế hoạch",
-      "body": "Tìm theo tên tủ, mã tủ, KTV; lọc theo KTV phụ trách và trạng thái: quá hạn, đến hạn hôm nay, sắp tới."
+      "title": "Tìm và lọc",
+      "body": "Tìm theo tên kế hoạch, tủ, KTV; lọc theo thiết bị, KTV phụ trách và trạng thái: Cần ghi nhận, Đang hiệu lực, Chưa bắt đầu, Đã kết thúc. Mỗi lựa chọn kèm số lượng."
     },
     "admin-maintenance-schedules-row": {
       "title": "Một kế hoạch",
-      "body": "Tên (bấm để xem chi tiết), ưu tiên, hạn còn lại, kết quả lần gần nhất, \"Chờ phiếu RPT-…\" nếu lần trước không đạt; địa điểm, ca, chu kỳ và KTV — bấm tên KTV hoặc \"Chưa gán (Gán ngay)\" để phân công."
+      "body": "Tên (bấm để xem chi tiết), ưu tiên, trạng thái, hạn kiểm tra, kết quả lần gần nhất và \"Chờ phiếu RPT-…\" nếu lần trước không đạt; địa điểm, thời gian hiệu lực, chu kỳ và KTV phụ trách."
     },
     "admin-maintenance-schedules-actions": {
-      "title": "Thao tác trên kế hoạch",
-      "body": "\"Gán KTV / Đổi KTV\", \"Chi tiết & Lịch sử\", \"Ghi nhận kiểm tra\" (khoá khi còn phiếu chưa xong), nút bút để sửa và thùng rác để xoá kế hoạch."
+      "title": "Thao tác",
+      "body": "\"Ghi nhận kiểm tra\" (chỉ hiện khi KTV đã nộp kết quả chờ xác nhận), \"Chi tiết & Lịch sử\", \"Phân công\" / \"Đổi KTV\", nút bút để sửa và thùng rác để xoá. Nút không dùng được thì ẩn."
     },
     "admin-maintenance-schedules-drone-tab": {
       "title": "Phần Drone",
       "body": "Trong tab \"Lịch bảo trì & Nhật ký\", bấm \"Phần Drone\"."
     },
     "admin-maintenance-schedules-drone-kpis": {
-      "title": "Chỉ số bảo dưỡng drone",
-      "body": "Tổng drone có lịch, đến hạn hôm nay, quá hạn và tỷ lệ đúng hạn."
-    },
-    "admin-maintenance-schedules-drone-form": {
-      "title": "Thiết lập kế hoạch Drone",
-      "body": "Chọn drone, tên, chu kỳ, KTV, ưu tiên, ngày & giờ bắt đầu, vị trí bãi đáp, ca, checklist và SOP. Lưu ý: tạo lịch đưa drone vào \"Đang bảo dưỡng\" tới khi lần kiểm tra đầu ĐẠT."
+      "title": "Số liệu kế hoạch drone",
+      "body": "Cùng các thẻ như phần Kiosk: Cần ghi nhận, Đang hiệu lực, Chưa bắt đầu, Đã kết thúc và tổng số kế hoạch drone."
     },
     "admin-maintenance-schedules-drone-create": {
-      "title": "Tạo kế hoạch Drone",
-      "body": "Bấm \"Thiết lập Kế hoạch Drone\" để lưu."
+      "title": "Thiết lập kế hoạch drone",
+      "body": "Bấm \"Thiết lập kế hoạch mới\" để mở biểu mẫu (xem mục \"Tạo kế hoạch kiểm tra\"). Lịch drone đưa drone vào \"Đang bảo dưỡng\" tới khi lần kiểm tra đầu ĐẠT."
     },
     "admin-maintenance-schedules-drone-list": {
       "title": "Kế hoạch của drone",
       "body": "Mỗi dòng có bãi đáp lấy từ tủ liên kết, hạn kiểm tra, KTV và cùng các nút như phần Kiosk."
     },
-    "admin-maintenance-history-asset": {
-      "title": "Kiosk hoặc Drone",
-      "body": "Chọn xem lịch sử của tủ hay của đội drone."
-    },
-    "admin-maintenance-history-type": {
-      "title": "Loại hồ sơ",
-      "body": "\"Tất cả\", \"Sự cố đã xử lý\" hoặc \"Kiểm tra định kỳ\", kèm số lượng."
-    },
-    "admin-maintenance-history-list": {
-      "title": "Danh sách hồ sơ",
-      "body": "Mới nhất trước: thiết bị, thời điểm hoàn tất, người phụ trách, kết quả Đạt / Không đạt và biên bản. Hồ sơ sự cố có nút \"Nhật ký\"."
-    },
     "admin-maintenance-inspect-open": {
       "title": "Mở biên bản",
-      "body": "Bấm \"Ghi nhận kiểm tra\" ở kế hoạch cần nghiệm thu."
+      "body": "Bấm \"Ghi nhận kiểm tra\" ở kế hoạch Cần ghi nhận (KTV đã nộp kết quả)."
     },
     "admin-maintenance-inspect-place": {
-      "title": "Địa điểm và thời điểm",
-      "body": "Thiết bị, địa điểm, vị trí trong toà nhà, ca kiểm tra và mốc giờ nghiệm thu."
-    },
-    "admin-maintenance-inspect-tech": {
-      "title": "KTV thực hiện",
-      "body": "Chọn KTV đã kiểm tra (quản trị viên ghi hộ); bỏ trống thì ghi tài khoản đang đăng nhập."
+      "title": "Thông tin kế hoạch",
+      "body": "Thiết bị, địa chỉ (xem bản đồ ngay trong trang), chu kỳ, ngày bắt đầu – kết thúc, hạn kỳ kiểm tra và KTV phụ trách. Bên dưới là kết quả KTV đã ghi: ghi chú và ảnh hiện trường."
     },
     "admin-maintenance-inspect-result": {
-      "title": "Chấm kết quả",
-      "body": "Chấm Đạt / Không đạt / Không áp dụng cho từng mục checklist (một mục Không đạt ⇒ cả lần Không đạt); lịch không có checklist thì chọn Đạt hoặc Không đạt."
+      "title": "Xác nhận từng tiêu chí",
+      "body": "Mỗi tiêu chí hiện KTV đánh giá (kèm ghi chú, ảnh); bạn chọn Đạt / Không đạt / Không áp dụng để xác nhận, có thể ghi chú. Một tiêu chí Không đạt ⇒ kết luận Không đạt. Lịch không có tiêu chí thì chọn \"Đạt yêu cầu\" hoặc \"Không đạt\"."
     },
     "admin-maintenance-inspect-note": {
-      "title": "Ghi chú biên bản",
-      "body": "Mô tả việc đã làm và tình trạng hiện trường."
+      "title": "Ghi chú nghiệm thu",
+      "body": "Nhận xét hoặc lưu ý của quản trị viên khi nghiệm thu (tuỳ chọn)."
     },
     "admin-maintenance-inspect-photos": {
       "title": "Ảnh minh chứng",
-      "body": "Dán đường dẫn ảnh, mỗi dòng một link."
+      "body": "Tải ảnh lên trực tiếp, tối đa 6 ảnh (tuỳ chọn)."
     },
     "admin-maintenance-inspect-fail": {
-      "title": "Khi Không đạt",
-      "body": "Hệ thống tự mở phiếu sự cố (lịch drone: drone chuyển Lỗi). Có thể chọn ô hỏng trên sơ đồ tủ và ghi lý do; hạn kế tiếp chỉ dời khi phiếu hoàn tất."
+      "title": "Khi không đạt",
+      "body": "Kết luận Không đạt mà KTV chưa mở phiếu: hệ thống tự mở phiếu sự cố theo tiêu chí không đạt và giao KTV phụ trách. Có thể chọn ô hỏng trên sơ đồ tủ (hoặc \"Toàn bộ tủ\") và mô tả lỗi."
     },
     "admin-maintenance-inspect-save": {
-      "title": "Lưu biên bản",
-      "body": "\"Lưu biên bản kiểm tra\" khi đã chấm đủ mục; lần kiểm tra vào lịch sử và lịch dời hạn kế tiếp."
+      "title": "Lưu",
+      "body": "Bấm \"Xác nhận ghi nhận kiểm tra\" khi đã chấm đủ tiêu chí; lần kiểm tra vào lịch sử của kế hoạch."
     },
     "admin-maintenance-schedule-detail-open": {
       "title": "Mở chi tiết",
       "body": "Bấm \"Chi tiết & Lịch sử\" hoặc tên kế hoạch."
     },
     "admin-maintenance-schedule-detail-params": {
-      "title": "Thông số chính",
-      "body": "Thiết bị, chu kỳ lặp lại, hạn kiểm tra tới và KTV phụ trách."
-    },
-    "admin-maintenance-schedule-detail-location": {
-      "title": "Địa điểm",
-      "body": "Địa chỉ tủ hoặc bãi đáp, toà nhà, vị trí đặt tủ, ca khuyến nghị và nút \"Xem trên bản đồ\" (mở ngay trong trang)."
+      "title": "Thông tin chung",
+      "body": "Thiết bị, địa chỉ (bấm xem bản đồ ngay trong trang), chu kỳ, ngày bắt đầu – kết thúc, hạn kiểm tra và KTV phụ trách."
     },
     "admin-maintenance-schedule-detail-checklist": {
       "title": "SOP và checklist",
@@ -1692,11 +1660,11 @@
     },
     "admin-maintenance-schedule-edit-fields": {
       "title": "Thông tin kế hoạch",
-      "body": "Tên, chu kỳ (ngày), ưu tiên, hạn kiểm tra kế tiếp và giờ (giờ Việt Nam), ca, vị trí đặt tủ. Đổi KTV dùng nút \"Đổi KTV\"."
+      "body": "Tên, chu kỳ lặp (ngày), mức ưu tiên, ngày đến hạn kế tiếp, ngày kết thúc lịch và vị trí. Đổi KTV dùng nút \"Đổi KTV\"."
     },
     "admin-maintenance-schedule-edit-checklist": {
-      "title": "Checklist và SOP",
-      "body": "Mỗi dòng một mục checklist; sửa hướng dẫn nghiệp vụ cho KTV ngay bên dưới."
+      "title": "Bộ tiêu chí",
+      "body": "Thêm, bỏ hoặc sửa tiêu chí KTV phải chấm."
     },
     "admin-maintenance-schedule-edit-save": {
       "title": "Lưu thay đổi",
@@ -6993,6 +6961,22 @@
     "admin-preferences-map-cache": {
       "title": "Bộ nhớ bản đồ",
       "body": "Ô bản đồ đã xem được giữ 30 ngày trên trình duyệt này nên mở bản đồ không phải tải lại. Xem dung lượng và bấm \"Xoá bộ nhớ\" khi cần."
+    },
+    "admin-maintenance-schedule-create-open": {
+      "title": "Mở biểu mẫu",
+      "body": "Ở \"Phần Kiosk\" hoặc \"Phần Drone\", bấm \"Thiết lập kế hoạch mới\"."
+    },
+    "admin-maintenance-schedule-create-form": {
+      "title": "Thông tin kế hoạch",
+      "body": "Chọn trạm Kiosk hoặc drone, tên kế hoạch, chu kỳ lặp (ngày), mức ưu tiên, ngày bắt đầu kiểm tra, ngày kết thúc lịch và KTV phụ trách (đều bắt buộc); vị trí đặt tủ / bãi đáp tuỳ chọn. Lịch drone đưa drone vào \"Đang bảo dưỡng\" tới khi lần kiểm tra đầu ĐẠT."
+    },
+    "admin-maintenance-schedule-create-checklist": {
+      "title": "Bộ tiêu chí",
+      "body": "Tích hoặc bỏ tích các tiêu chí mẫu KTV phải chấm Đạt / Không đạt / Không áp dụng; bấm \"Thêm tiêu chí\" để thêm tiêu chí riêng."
+    },
+    "admin-maintenance-schedule-create-save": {
+      "title": "Tạo kế hoạch",
+      "body": "Bấm \"Tạo kế hoạch\"; thiếu trường nào sẽ được báo rõ. Kế hoạch hiện trong danh sách và trong app của KTV."
     }
   }
 }

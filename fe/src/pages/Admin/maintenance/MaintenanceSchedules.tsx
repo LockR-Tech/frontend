@@ -1513,7 +1513,10 @@ export function MaintenanceSchedules() {
           </div>
         ) : (
           <div className={`space-y-3 transition-opacity ${isFetching ? "opacity-70" : "opacity-100"}`}>
-            {activeSchedules.map((s, index) => {
+            {activeSchedules.map((s, index, list) => {
+              // Neo hướng dẫn đặt ở kế hoạch ĐẦU TIÊN có nút đó (nút Phân công / Sửa ẩn ở kế hoạch đang khoá / đã kết thúc).
+              const firstAssignable = list.find((x) => !isScheduleLocked(x) && x.lifecycleStatus !== "ENDED");
+              const firstEditable = list.find((x) => x.lifecycleStatus !== "ENDED");
               const remInfo = getRemainingDaysInfo(s);
               const isDrone = isDroneSchedule(s);
               const locked = isScheduleLocked(s);
@@ -1640,7 +1643,7 @@ export function MaintenanceSchedules() {
                               : "border-border/90 text-foreground hover:bg-muted/70"
                           }`}
                           onClick={() => handleOpenAssignModal(s)}
-                          data-tour={index === 0 ? "maintenance-sched-first-assign" : undefined}
+                          data-tour={s === firstAssignable ? "maintenance-sched-first-assign" : undefined}
                           title={s.assignedTechnicianId ? "Đổi kỹ thuật viên phụ trách" : "Phân công kỹ thuật viên"}
                         >
                           <UserCheck className="w-3.5 h-3.5 text-amber-600" />
@@ -1654,7 +1657,7 @@ export function MaintenanceSchedules() {
                           variant="outline"
                           className="h-8 w-8 p-0 text-xs border-border/90 text-muted-foreground hover:text-foreground hover:bg-muted/70 cursor-pointer"
                           onClick={() => openEditModal(s)}
-                          data-tour={index === 0 ? "maintenance-sched-first-edit" : undefined}
+                          data-tour={s === firstEditable ? "maintenance-sched-first-edit" : undefined}
                           title="Chỉnh sửa kế hoạch"
                         >
                           <Pencil className="w-3.5 h-3.5" />
