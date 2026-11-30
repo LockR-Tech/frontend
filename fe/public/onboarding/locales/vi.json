@@ -526,10 +526,10 @@
     },
     "admin-notifications": {
       "title": "Quản lý thông báo",
-      "summary": "Mọi thông báo đã gửi tới người dùng: số liệu đọc, tìm lọc, gửi lại, xoá, soạn thông báo mới và broadcast."
+      "summary": "Mọi thông báo đã gửi tới người dùng: số liệu đọc, tìm lọc, gửi lại, xoá, soạn thông báo mới và gửi hàng loạt."
     },
     "admin-notifications-broadcast": {
-      "title": "Gửi broadcast",
+      "title": "Gửi hàng loạt",
       "summary": "Gửi cùng một thông báo cho mọi người dùng hoặc một nhóm ID người dùng, gửi ngay."
     },
     "admin-notifications-create": {
@@ -854,7 +854,7 @@
     },
     "customer-qr-scan": {
       "title": "Quét mã QR",
-      "summary": "Quét mã trên màn hình kiosk để đăng nhập, hoặc tem dán trên ô để mở ô đơn của bạn."
+      "summary": "Quét tem dán trên ô để mở ô đơn của bạn, hoặc mã đăng nhập khi màn hình kiosk có hiện."
     },
     "customer-qr-manual": {
       "title": "Nhập mã kiosk",
@@ -1122,7 +1122,7 @@
     },
     "admin-locker-maintenance-mode": {
       "title": "Chuyển tủ sang bảo trì",
-      "summary": "Tạm ngừng nhận đơn mới ở cả tủ, kèm tạo phiếu sự cố giao cho KTV phụ trách."
+      "summary": "Tạm ngừng nhận đơn mới ở cả tủ, có thể kèm phiếu bảo trì giao cho KTV phụ trách."
     },
     "admin-locker-maintenance-history": {
       "title": "Lịch sử sửa chữa & bảo trì của tủ",
@@ -3815,8 +3815,8 @@
       "body": "Đóng hộp. Ngôn ngữ và giao diện đã lưu ngay khi chọn, trên trình duyệt này."
     },
     "admin-notifications-actions": {
-      "title": "\"Broadcast\" / \"Tạo thông báo\"",
-      "body": "\"Broadcast\" gửi cùng một thông báo cho mọi người dùng hoặc một danh sách ID; \"Tạo thông báo\" gửi cho một người."
+      "title": "\"Gửi hàng loạt\" / \"Tạo thông báo\"",
+      "body": "\"Gửi hàng loạt\" gửi cùng một thông báo cho mọi người dùng hoặc một danh sách ID; \"Tạo thông báo\" gửi cho một người."
     },
     "admin-notifications-stats": {
       "title": "Số liệu",
@@ -3859,7 +3859,7 @@
       "body": "\"Tất cả người dùng\", hoặc \"Cụ thể\" rồi nhập các ID người dùng cách nhau bởi dấu phẩy."
     },
     "admin-notifications-broadcast-submit": {
-      "title": "\"Gửi broadcast\"",
+      "title": "\"Gửi hàng loạt\"",
       "body": "Gửi ngay và báo số người đã nhận; \"Hủy\" đóng hộp mà không gửi."
     },
     "admin-notifications-create-type": {
@@ -5488,7 +5488,7 @@
     },
     "customer-qr-scan-intro": {
       "title": "Quét mã ở kiosk",
-      "body": "Đưa khung vào mã QR trên màn hình kiosk. App hỏi lại “Đăng nhập kiosk?” và chỉ đăng nhập khi bạn xác nhận."
+      "body": "Chỉ khi kiosk hiện mã QR đăng nhập: đưa khung vào mã, app hỏi lại “Đăng nhập kiosk?” và chỉ đăng nhập khi bạn xác nhận. Kiosk thường đăng nhập bằng mã OTP."
     },
     "customer-qr-scan-sticker": {
       "title": "Quét tem dán trên ô",
@@ -6899,12 +6899,12 @@
       "body": "Tủ chuyển sang bảo trì thì không nhận đơn mới; đơn đang chứa hàng vẫn lấy được."
     },
     "admin-locker-maintenance-mode-report": {
-      "title": "Kèm phiếu sự cố",
-      "body": "Tick để tạo phiếu giao cho KTV phụ trách tủ (hoặc mọi KTV nếu tủ chưa có người phụ trách); nhập tiêu đề và mô tả lỗi."
+      "title": "Kèm phiếu bảo trì",
+      "body": "Nên bật: tạo phiếu bảo trì (1 lần hoặc định kỳ) cho KTV phụ trách, kiểm tra đạt thì tủ tự mở lại. Tắt: chỉ chuyển bảo trì, không báo KTV, phải tự bấm \"Kích hoạt\"."
     },
     "admin-locker-maintenance-mode-confirm": {
       "title": "Xác nhận",
-      "body": "Chuyển tủ sang bảo trì (và tạo phiếu nếu đã tick). Kích hoạt lại bằng mục \"Kích hoạt\" trong menu ⋯."
+      "body": "Chuyển tủ sang bảo trì (và tạo phiếu nếu đã bật). Kích hoạt lại bằng mục \"Kích hoạt\" trong menu ⋯."
     },
     "admin-locker-maintenance-history-detail": {
       "title": "Mở chi tiết tủ",

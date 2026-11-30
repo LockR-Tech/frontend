@@ -1069,7 +1069,7 @@
     },
     {
       "id": "admin-notifications",
-      "version": 1,
+      "version": 2,
       "order": 120,
       "roles": [
         "ADMIN"
@@ -1143,7 +1143,7 @@
     },
     {
       "id": "admin-notifications-broadcast",
-      "version": 1,
+      "version": 2,
       "order": 121,
       "roles": [
         "ADMIN"
@@ -5567,7 +5567,7 @@
     },
     {
       "id": "admin-locker-maintenance-mode",
-      "version": 1,
+      "version": 2,
       "order": 316,
       "roles": [
         "ADMIN"
@@ -12729,7 +12729,7 @@
     },
     {
       "id": "customer-qr-scan",
-      "version": 2,
+      "version": 3,
       "order": 1380,
       "roles": [
         "CUSTOMER"
