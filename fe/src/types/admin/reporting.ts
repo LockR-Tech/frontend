@@ -263,6 +263,8 @@ export interface CustomerOrderView {
   boxIncidentOpenedAt: string | null;
   /** Mã khách đọc cho KTV khi lấy hàng tận nhà; chỉ có trước khi KTV cầm kiện. */
   dronePickupCode: string | null;
+  pendingExtensionHours?: number | null;
+  pendingExtensionFee?: number | null;
 }
 
 /** Một dòng kiện hàng (`OrderDetailResponse`). `price` đã là thành tiền của cả dòng. */
@@ -358,6 +360,14 @@ export interface AdminOrder {
   storage?: AdminOrderStorage | null;
   /** Biên bản trao đồ lưu kho tại quầy. Chỉ có ở `/detail` của đơn đã trao; backend cũ chưa có. */
   handover?: AdminOrderHandover | null;
+  pendingExtensionHours?: number | null;
+  pendingExtensionFee?: number | null;
+  dropOpenedAt?: string | null;
+  parcelDroppedAt?: string | null;
+  boxIncidentOpenedAt?: string | null;
+  boxIncidentBlocksAccess?: boolean | null;
+  rentalCellType?: string | null;
+  pointsRefundedAt?: string | null;
 }
 
 export type HandoverRecipientType = "SENDER" | "RECEIVER" | "DELEGATE" | "OTHER";
