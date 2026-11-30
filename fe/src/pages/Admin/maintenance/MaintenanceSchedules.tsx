@@ -1064,7 +1064,7 @@ export function MaintenanceSchedules() {
       return;
     }
 
-    if (planModal.kind === "drone" && droneAllocation?.blocked) {
+    if (planModal.kind === "drone" && droneAllocation && droneAllocation.totalActiveDrones >= 2 && droneAllocation.blocked) {
       toast.error("Không thể lưu lịch do xung đột bảo trì toàn bộ Drone tại trạm", {
         description:
           droneAllocation.warningMessage ||
@@ -2447,38 +2447,33 @@ export function MaintenanceSchedules() {
                 </div>
               </div>
 
-              {/* BẢNG PHÂN BỔ BẢO TRÌ DRONE THEO TRẠM & CẢNH BÁO XUNG ĐỘT CÙNG NGÀY */}
-              {planModal.kind === "drone" && planModal.droneUnitId !== "" && (
+              {/* BẢNG PHÂN BỔ BẢO TRÌ DRONE THEO TRẠM & CẢNH BÁO XUNG ĐỘT CÙNG NGÀY (CHỈ ÁP DỤNG CHO TRẠM >= 2 DRONE) */}
+              {planModal.kind === "drone" &&
+                planModal.droneUnitId !== "" &&
+                droneAllocation &&
+                droneAllocation.totalActiveDrones >= 2 && (
                 <div
                   className={`p-3.5 rounded-xl border text-xs space-y-2.5 ${
-                    droneAllocation?.blocked
+                    droneAllocation.blocked
                       ? "bg-rose-50/75 border-rose-300"
-                      : droneAllocation && droneAllocation.totalActiveDrones <= 1
-                        ? "bg-amber-50/60 border-amber-300"
-                        : "bg-sky-50/50 border-sky-200/90"
+                      : "bg-sky-50/50 border-sky-200/90"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-bold text-foreground flex items-center gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-blue-600" />
-                        Phân bổ bảo trì theo trạm: {droneAllocation?.lockerName ?? "Đang tải..."}
+                        Phân bổ bảo trì theo trạm: {droneAllocation.lockerName}
                       </span>
-                      {droneAllocation && (
-                        <>
-                          <Badge variant="outline" className="bg-background text-[10px] font-semibold">
-                            {droneAllocation.totalActiveDrones} Drone hoạt động
-                          </Badge>
-                          {droneAllocation.totalActiveDrones >= 2 && (
-                            <Badge
-                              variant="outline"
-                              className="bg-blue-50 text-blue-800 border-blue-200 text-[10px] font-semibold"
-                            >
-                              Tối đa {droneAllocation.maxConcurrentMaintenance}/{droneAllocation.totalActiveDrones} Drone bảo trì cùng ngày
-                            </Badge>
-                          )}
-                        </>
-                      )}
+                      <Badge variant="outline" className="bg-background text-[10px] font-semibold">
+                        {droneAllocation.totalActiveDrones} Drone hoạt động
+                      </Badge>
+                      <Badge
+                        variant="outline"
+                        className="bg-blue-50 text-blue-800 border-blue-200 text-[10px] font-semibold"
+                      >
+                        Quy tắc: Tối đa {droneAllocation.maxConcurrentMaintenance}/{droneAllocation.totalActiveDrones} Drone bảo trì cùng ngày
+                      </Badge>
                     </div>
                     {isCheckingAllocation && (
                       <span className="text-[11px] text-muted-foreground">Đang kiểm tra lịch trạm...</span>
@@ -2511,7 +2506,7 @@ export function MaintenanceSchedules() {
                                 </span>
                               ) : (
                                 <span className="text-[10px] text-muted-foreground">
-                                  {d.scheduledDates.length > 0 ? `${d.scheduledDates.length} ngày sắp tới` : "Chưa có lịch"}
+                                  {d.scheduledDates.length > 0 ? `Các ngày bảo trì sắp tới` : "Chưa có lịch"}
                                 </span>
                               )}
                             </div>
@@ -2595,26 +2590,15 @@ export function MaintenanceSchedules() {
                     </div>
                   )}
 
-                  {/* Lưu ý nếu trạm chỉ có 1 Drone duy nhất */}
-                  {!droneAllocation?.blocked && droneAllocation && droneAllocation.totalActiveDrones <= 1 && (
-                    <div className="flex items-start gap-2 text-[11px] text-amber-900 bg-amber-100/60 border border-amber-300 rounded-lg px-2.5 py-2">
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
-                      <span>{droneAllocation.warningMessage}</span>
+                  {/* Xác nhận an toàn khi phân bổ hợp lý */}
+                  {!droneAllocation.blocked && planModal.firstDueDate && (
+                    <div className="flex items-center gap-1.5 text-[11px] text-emerald-800 font-medium">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span>
+                        Phân bổ hợp lý — luôn còn ít nhất 1/{droneAllocation.totalActiveDrones} Drone hoạt động nhận đơn tại trạm {droneAllocation.lockerName} trong các ngày bảo trì.
+                      </span>
                     </div>
                   )}
-
-                  {/* Xác nhận an toàn khi phân bổ hợp lý */}
-                  {!droneAllocation?.blocked &&
-                    droneAllocation &&
-                    droneAllocation.totalActiveDrones >= 2 &&
-                    planModal.firstDueDate && (
-                      <div className="flex items-center gap-1.5 text-[11px] text-emerald-800 font-medium">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>
-                          Phân bổ hợp lý — luôn còn ít nhất 1/{droneAllocation.totalActiveDrones} Drone hoạt động nhận đơn tại trạm {droneAllocation.lockerName} trong các ngày bảo trì.
-                        </span>
-                      </div>
-                    )}
                 </div>
               )}
 
@@ -2637,7 +2621,12 @@ export function MaintenanceSchedules() {
                   disabled={
                     creating ||
                     updatingSchedule ||
-                    Boolean(planModal.kind === "drone" && droneAllocation?.blocked)
+                    Boolean(
+                      planModal.kind === "drone" &&
+                        droneAllocation &&
+                        droneAllocation.totalActiveDrones >= 2 &&
+                        droneAllocation.blocked,
+                    )
                   }
                   className={`text-xs text-white gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                     planModal.kind === "kiosk" ? "bg-orange-600 hover:bg-orange-700" : "bg-blue-600 hover:bg-blue-700"
