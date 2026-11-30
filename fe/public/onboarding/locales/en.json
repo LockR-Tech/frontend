@@ -853,8 +853,8 @@
       "summary": "Change PIN, recipient email, report a box, cancel, directions and refunds."
     },
     "customer-qr-scan": {
-      "title": "Kiosk login by QR",
-      "summary": "Scan the kiosk screen code to use your account at the locker."
+      "title": "Scan QR code",
+      "summary": "Scan the kiosk screen code to sign in, or the sticker on a box to open your order’s box."
     },
     "customer-qr-manual": {
       "title": "Enter the kiosk code",
@@ -1195,8 +1195,8 @@
       "body": "“Drop-off points” lists stores with lockers, “Rent a locker” opens the Lockers tab, “Locker orders” opens your orders, “Utilities” shows more services."
     },
     "customer-home-scan": {
-      "title": "Scan at the kiosk",
-      "body": "In front of a locker, tap here to scan the QR code on the kiosk screen: your account signs in on the kiosk so you can open your boxes."
+      "title": "Scan at the locker",
+      "body": "In front of a locker, tap here to scan: the kiosk screen code signs you in on the kiosk; the sticker on a box opens your order’s box."
     },
     "customer-home-notifications": {
       "title": "Notifications",
@@ -5489,6 +5489,10 @@
     "customer-qr-scan-intro": {
       "title": "Scan at the kiosk",
       "body": "Point the frame at the QR code on the kiosk screen. The app asks “Log in on the kiosk?” and only signs in once you confirm."
+    },
+    "customer-qr-scan-sticker": {
+      "title": "Scan the box sticker",
+      "body": "Scan the QR sticker on the box holding your order: the app asks “Open …?” before opening. Scan the wrong box and it tells you the right one."
     },
     "customer-qr-scan-torch": {
       "title": "Flashlight",

@@ -853,8 +853,8 @@
       "summary": "Đổi PIN, email người nhận, báo ô lỗi, huỷ đơn, chỉ đường và hoàn tiền."
     },
     "customer-qr-scan": {
-      "title": "Đăng nhập kiosk bằng QR",
-      "summary": "Quét mã trên màn hình kiosk để dùng tài khoản của bạn tại tủ."
+      "title": "Quét mã QR",
+      "summary": "Quét mã trên màn hình kiosk để đăng nhập, hoặc tem dán trên ô để mở ô đơn của bạn."
     },
     "customer-qr-manual": {
       "title": "Nhập mã kiosk",
@@ -1195,8 +1195,8 @@
       "body": "“Điểm gửi” mở các cửa hàng có tủ, “Thuê tủ” sang tab Tủ, “Đơn tủ” mở đơn của bạn, “Tiện ích” mở thêm dịch vụ."
     },
     "customer-home-scan": {
-      "title": "Quét mã ở kiosk",
-      "body": "Đứng trước tủ, bấm đây để quét mã QR trên màn hình kiosk: tài khoản của bạn đăng nhập vào kiosk để mở ô các đơn của mình."
+      "title": "Quét mã ở tủ",
+      "body": "Đứng trước tủ, bấm đây để quét: mã trên màn hình kiosk thì đăng nhập vào kiosk; tem dán trên ô thì mở ô đơn của bạn."
     },
     "customer-home-notifications": {
       "title": "Thông báo",
@@ -5489,6 +5489,10 @@
     "customer-qr-scan-intro": {
       "title": "Quét mã ở kiosk",
       "body": "Đưa khung vào mã QR trên màn hình kiosk. App hỏi lại “Đăng nhập kiosk?” và chỉ đăng nhập khi bạn xác nhận."
+    },
+    "customer-qr-scan-sticker": {
+      "title": "Quét tem dán trên ô",
+      "body": "Quét tem QR dán trên ô đang giữ đơn của bạn: app hỏi “Mở ô số …?” rồi mới mở. Quét nhầm ô thì app chỉ ô đúng."
     },
     "customer-qr-scan-torch": {
       "title": "Đèn flash",
