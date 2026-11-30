@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { BaseTileLayer } from "~/components/shared/map/BaseTileLayer";
+import { droneIconSvg } from "~/components/shared/map/droneIconSvg";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapContainer, Marker, Polyline, Tooltip } from "react-leaflet";
@@ -21,13 +22,17 @@ function pointIcon(label: string, color: string) {
   });
 }
 
+/** Mũi nhọn ở đầu marker: icon drone đối xứng nên tự nó không chỉ được hướng bay. */
+const headingNose = (color: string) =>
+  `<svg width="14" height="9" viewBox="0 0 14 9" style="position:absolute;top:-9px;left:50%;margin-left:-7px;overflow:visible"><path d="M7 0 14 9H0Z" fill="${color}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`;
+
 function droneIcon(heading: number, live: boolean) {
   const color = live ? "#0a2342" : "#64748b";
   return L.divIcon({
     className: "",
     iconSize: [36, 36],
     iconAnchor: [18, 18],
-    html: `<div style="width:36px;height:36px;border-radius:9999px;background:${color};border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;transform:rotate(${heading}deg)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l7 19-7-4-7 4z"/></svg></div>`,
+    html: `<div style="width:36px;height:36px;border-radius:9999px;background:${color};border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);position:relative;display:flex;align-items:center;justify-content:center;transform:rotate(${heading}deg)">${headingNose(color)}${droneIconSvg(20, "#fff")}</div>`,
   });
 }
 

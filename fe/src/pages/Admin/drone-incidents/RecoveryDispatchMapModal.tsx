@@ -17,7 +17,7 @@ import {
   Crosshair,
   MapPin,
   Navigation,
-  Plane,
+  Drone as DroneIcon,
   Radio,
   Search,
   ShieldCheck,
@@ -47,6 +47,7 @@ import {
   type TechnicianPresenceResponse,
 } from "~/stores/apis/admin/lockerOps";
 import { distanceKm, kmLabel } from "../drone-orders/journey";
+import { droneIconSvg } from "~/components/shared/map/droneIconSvg";
 
 interface RecoveryDispatchMapModalProps {
   open: boolean;
@@ -130,7 +131,7 @@ function createTechMarkerIcon(
         justify-content:center;
         font-size:9px;
         line-height:1;
-      ">🚁</div>`;
+      ">${droneIconSvg(10, "#ea580c")}</div>`;
 
   const statusDot = onDuty
     ? `<span style="
@@ -902,7 +903,7 @@ export function RecoveryDispatchMapModal({
                             {isKiosk ? (
                               <Building2 className="inline mr-1 h-3 w-3" />
                             ) : (
-                              <Plane className="inline mr-1 h-3 w-3" />
+                              <DroneIcon className="inline mr-1 h-3 w-3" />
                             )}
                             {tech.roleLabel}
                           </Badge>

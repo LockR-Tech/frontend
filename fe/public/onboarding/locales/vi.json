@@ -5188,7 +5188,7 @@
     },
     "customer-drone-book-receiver": {
       "title": "Người nhận & tủ nhận",
-      "body": "Tên, số điện thoại, email người nhận, rồi chọn “Tủ nhận” và “Ô drone nhận”; dòng dưới báo số ô drone còn trống."
+      "body": "Tên, số điện thoại, email người nhận, rồi chạm “Tủ nhận” để chọn tủ và chạm một thẻ ở “Ô drone nhận”; dòng dưới tủ báo số ô drone còn trống."
     },
     "customer-drone-book-parcel": {
       "title": "Kiện hàng",
@@ -5200,7 +5200,7 @@
     },
     "customer-drone-book-offers": {
       "title": "Ưu đãi",
-      "body": "Mã giảm giá (chỉ dùng cho tủ bay đã chọn) và điểm thưởng, kèm tạm tính sau giảm."
+      "body": "Mã giảm giá (chỉ dùng cho tủ bay đã chọn) và điểm thưởng; số tiền sau giảm hiện ở thanh “Tạm tính” dưới cùng."
     },
     "customer-drone-book-declare": {
       "title": "Cam kết hàng cấm",
@@ -5208,7 +5208,7 @@
     },
     "customer-drone-book-submit": {
       "title": "Tạo đơn",
-      "body": "Bấm “Tạo đơn và thanh toán …” để đặt và trả bằng VietQR. Nút khoá khi tạm dừng bay, thời tiết xấu hoặc tuyến không phục vụ; đơn chưa trả sẽ tự huỷ."
+      "body": "Thanh “Tạm tính” hiện số tiền phải trả; bấm “Tạo đơn và thanh toán” để đặt và trả bằng VietQR. Còn thiếu thông tin thì trang tự cuộn tới chỗ thiếu. Nút khoá khi tạm dừng bay, thời tiết xấu hoặc tuyến không phục vụ; đơn chưa trả sẽ tự huỷ."
     },
     "customer-drone-pickup-map-search": {
       "title": "Tìm địa chỉ",

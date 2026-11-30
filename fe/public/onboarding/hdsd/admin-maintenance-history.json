@@ -2,15 +2,15 @@
   "image": "hdsd/admin-maintenance-history.png",
   "width": 1440,
   "height": 2275,
-  "capturedAt": "2026-11-21",
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-maintenance-history-asset",
-      "x": 889,
+      "x": 887,
       "y": 1916,
-      "w": 154,
-      "h": 34
+      "w": 156,
+      "h": 35
     },
     {
       "n": 2,

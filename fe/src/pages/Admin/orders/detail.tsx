@@ -11,7 +11,7 @@ import {
   Edit3,
   ExternalLink,
   MapPin,
-  Plane,
+  Drone as DroneIcon,
   Receipt,
   Store,
   User,
@@ -495,7 +495,7 @@ function DroneCard({
     <Card data-tour="order-detail-drone">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm">
-          <Plane className="h-4 w-4" />
+          <DroneIcon className="h-4 w-4" />
           {t("admin.orders.detail.drone.title")}
           <span className="ml-auto font-normal">
             <DroneJourneyLink orderId={order.id} />

@@ -9,7 +9,7 @@ import {
   LockKeyhole,
   Menu,
   PackageCheck,
-  Plane,
+  Drone as DroneIcon,
   QrCode,
   ScanLine,
   ShieldCheck,
@@ -64,7 +64,7 @@ const offerCards = [
     number: "02",
     title: "Super-Fast\nDrone Delivery",
     image: "feature-drone.jpg",
-    icon: Plane,
+    icon: DroneIcon,
   },
   {
     number: "03",

@@ -2,7 +2,7 @@
   "image": "hdsd/admin-drones-form.png",
   "width": 1440,
   "height": 900,
-  "capturedAt": "2026-11-21",
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
@@ -16,7 +16,7 @@
       "n": 2,
       "stepId": "admin-drones-form-code",
       "x": 521,
-      "y": 371,
+      "y": 334,
       "w": 398,
       "h": 62
     },
@@ -24,7 +24,7 @@
       "n": 3,
       "stepId": "admin-drones-form-locker",
       "x": 521,
-      "y": 449,
+      "y": 412,
       "w": 398,
       "h": 58
     },
@@ -32,7 +32,7 @@
       "n": 4,
       "stepId": "admin-drones-form-submit",
       "x": 864,
-      "y": 527,
+      "y": 564,
       "w": 55,
       "h": 40
     }

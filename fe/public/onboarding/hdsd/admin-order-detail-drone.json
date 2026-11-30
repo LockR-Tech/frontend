@@ -1,8 +1,8 @@
 {
   "image": "hdsd/admin-order-detail-drone.png",
   "width": 1440,
-  "height": 2218,
-  "capturedAt": "2026-11-26",
+  "height": 2298,
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
@@ -24,7 +24,7 @@
       "n": 3,
       "stepId": "admin-order-detail-drone-pickup",
       "x": 292,
-      "y": 1016,
+      "y": 1017,
       "w": 736,
       "h": 431
     },
@@ -32,7 +32,7 @@
       "n": 4,
       "stepId": "admin-order-detail-drone-locker",
       "x": 1052,
-      "y": 699,
+      "y": 780,
       "w": 356,
       "h": 267
     },
@@ -40,7 +40,7 @@
       "n": 5,
       "stepId": "admin-order-detail-drone-home-code",
       "x": 1077,
-      "y": 1080,
+      "y": 1160,
       "w": 306,
       "h": 51
     },
@@ -48,7 +48,7 @@
       "n": 6,
       "stepId": "admin-order-detail-drone-flight",
       "x": 1052,
-      "y": 1766,
+      "y": 1847,
       "w": 356,
       "h": 395
     }

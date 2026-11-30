@@ -4,7 +4,7 @@ import { AppLoading } from "~/components/ui/app-loading";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Loader2, MapPin, Plane, RefreshCw, Route, TriangleAlert, ExternalLink } from "lucide-react";
+import { Loader2, MapPin, Drone as DroneIcon, RefreshCw, Route, TriangleAlert, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { Button } from "~/components/ui/button";
@@ -386,7 +386,7 @@ export default function DroneOrdersPage() {
       ) : visible.length === 0 ? (
         <Card className="border-0 shadow-sm">
           <CardContent className="py-16 text-center text-sm text-muted-foreground">
-            <Plane className="mx-auto mb-3 h-8 w-8 opacity-40" />
+            <DroneIcon className="mx-auto mb-3 h-8 w-8 opacity-40" />
             {orders.length === 0
               ? t("admin.droneOrders.list.emptyAll")
               : t("admin.droneOrders.list.emptyScope")}

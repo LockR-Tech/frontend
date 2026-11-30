@@ -2,12 +2,12 @@
   "image": "hdsd/admin-user-tab-loyalty.png",
   "width": 1440,
   "height": 1791,
-  "capturedAt": "2026-11-21",
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-user-tab-loyalty-tab",
-      "x": 696,
+      "x": 660,
       "y": 836,
       "w": 109,
       "h": 32

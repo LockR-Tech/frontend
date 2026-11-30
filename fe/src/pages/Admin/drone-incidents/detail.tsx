@@ -23,7 +23,7 @@ import {
   PackageCheck,
   PackageSearch,
   Phone,
-  Plane,
+  Drone as DroneIcon,
   Radio,
   RefreshCw,
   ShieldCheck,
@@ -550,7 +550,7 @@ export default function DroneIncidentDetailPage() {
           </div>
           <span className="text-sky-300 font-bold">·</span>
           <div className="flex items-center gap-1.5">
-            <Plane className="h-3.5 w-3.5 text-sky-600 shrink-0" />
+            <DroneIcon className="h-3.5 w-3.5 text-sky-600 shrink-0" />
             <span>{t("admin.droneIncidents.detailPage.flightJourney")}</span>
             <Link
               to={`/admin/drone-orders/${incident.orderId}`}
@@ -667,6 +667,9 @@ export default function DroneIncidentDetailPage() {
                     : t("common.unassigned"))}
               </p>
               <p className="text-[11px] text-muted-foreground mt-0.5">
+                {incident.recoveryTechnicianRole === "DRONE_TECHNICIAN" && (
+                  <DroneIcon className="inline mr-1 h-3 w-3" />
+                )}
                 {incident.recoveryTechnicianRole === "DRONE_TECHNICIAN"
                   ? t("admin.droneIncidents.detailPage.kpi.roleDrone")
                   : incident.recoveryTechnicianRole

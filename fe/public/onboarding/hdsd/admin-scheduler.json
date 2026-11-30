@@ -1,8 +1,8 @@
 {
   "image": "hdsd/admin-scheduler.png",
   "width": 1440,
-  "height": 1683,
-  "capturedAt": "2026-11-21",
+  "height": 1723,
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
@@ -26,13 +26,13 @@
       "x": 292,
       "y": 703,
       "w": 1116,
-      "h": 608
+      "h": 648
     },
     {
       "n": 4,
       "stepId": "admin-scheduler-run",
       "x": 317,
-      "y": 940,
+      "y": 960,
       "w": 306,
       "h": 40
     },
@@ -40,7 +40,7 @@
       "n": 5,
       "stepId": "admin-scheduler-results",
       "x": 292,
-      "y": 1335,
+      "y": 1375,
       "w": 1116,
       "h": 150
     },
@@ -48,7 +48,7 @@
       "n": 6,
       "stepId": "admin-scheduler-info",
       "x": 292,
-      "y": 1509,
+      "y": 1549,
       "w": 1116,
       "h": 150
     }

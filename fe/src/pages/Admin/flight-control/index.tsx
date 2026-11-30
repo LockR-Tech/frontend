@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { CloudSun, CloudSunRain, FlaskConical, OctagonPause, Plane } from "lucide-react";
+import { CloudSun, CloudSunRain, FlaskConical, OctagonPause, Drone as DroneIcon } from "lucide-react";
 import { PageHeader } from "~/components/shared/page-header";
 import {
   AlertDialog,
@@ -192,7 +192,7 @@ function GlobalSuspensionCard() {
     <Card className={suspended ? "border-amber-500/50 bg-amber-500/5" : undefined} data-tour="flight-global">
       <CardContent className="flex h-full items-start gap-4 p-5">
         <div className={`rounded-lg p-2 ${suspended ? "bg-amber-500/15 text-amber-700" : "bg-emerald-500/10 text-emerald-700"}`}>
-          {suspended ? <OctagonPause className="h-5 w-5" /> : <Plane className="h-5 w-5" />}
+          {suspended ? <OctagonPause className="h-5 w-5" /> : <DroneIcon className="h-5 w-5" />}
         </div>
         <div className="min-w-0 flex-1 space-y-1">
           <p className="font-semibold">{t("admin.flightControl.global.title")}</p>

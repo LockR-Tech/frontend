@@ -1,4 +1,4 @@
-import { Box, Package, Plane } from "lucide-react";
+import { Box, Package, Drone as DroneIcon } from "lucide-react";
 import { OrderSettingsKeys } from "~/constants/order-settings-keys";
 import type { AdminOrderType } from "~/types/admin/reporting";
 
@@ -104,7 +104,7 @@ export const SERVICE_CATALOG: ServiceDefinition[] = [
     nameKey: "admin.services.catalog.drone.name",
     taglineKey: "admin.services.catalog.drone.tagline",
     descriptionKey: "admin.services.catalog.drone.description",
-    icon: Plane,
+    icon: DroneIcon,
     headlineKey: OrderSettingsKeys.DRONE_DELIVERY_FEE,
     headlineSuffixKey: "admin.services.catalog.drone.headlineSuffix",
     ruleGroups: [

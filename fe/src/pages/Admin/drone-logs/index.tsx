@@ -17,7 +17,7 @@ import {
   MessageSquareText,
   MinusCircle,
   Package,
-  Plane,
+  Drone as DroneIcon,
   RefreshCw,
   Search,
   Server,
@@ -396,7 +396,7 @@ export default function DroneLogsPage() {
               : t('admin.droneLogs.droneListTitle', { code: ctx.droneCode })
           }
         >
-          <Plane className="w-3 h-3" />
+          <DroneIcon className="w-3 h-3" />
           <span>{ctx.droneCode}</span>
           <ExternalLink className="w-2.5 h-2.5 opacity-70" />
         </Link>
@@ -581,7 +581,7 @@ export default function DroneLogsPage() {
               </Link>
               {ctx.droneCode && (
                 <span className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-700 dark:text-emerald-400">
-                  <Plane className="w-3 h-3" />
+                  <DroneIcon className="w-3 h-3" />
                   {ctx.droneCode}
                 </span>
               )}

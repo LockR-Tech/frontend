@@ -2,12 +2,12 @@
   "image": "hdsd/admin-user-tab-assistant.png",
   "width": 1440,
   "height": 1157,
-  "capturedAt": "2026-11-21",
+  "capturedAt": "2026-11-30",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-user-tab-assistant-tab",
-      "x": 1090,
+      "x": 1053,
       "y": 836,
       "w": 76,
       "h": 32

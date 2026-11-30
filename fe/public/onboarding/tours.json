@@ -11950,7 +11950,7 @@
     },
     {
       "id": "customer-drone-book",
-      "version": 1,
+      "version": 2,
       "order": 1280,
       "roles": [
         "CUSTOMER"

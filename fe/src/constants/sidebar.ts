@@ -9,7 +9,7 @@ import {
   Boxes,
   Bell,
   Tag,
-  Plane,
+  Drone as DroneIcon,
   Activity,
   Route,
   PackageSearch,
@@ -99,11 +99,11 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "drone",
-    icon: Plane,
+    icon: DroneIcon,
     label: "admin.sidebar.groups.drone",
     items: [
       {
-        icon: Plane,
+        icon: DroneIcon,
         path: "/admin/drones",
         label: "admin.sidebar.drones",
         permission: "admin_access",

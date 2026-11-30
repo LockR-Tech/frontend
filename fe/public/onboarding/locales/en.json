@@ -5188,7 +5188,7 @@
     },
     "customer-drone-book-receiver": {
       "title": "Recipient & locker",
-      "body": "Recipient name, phone and email, then pick the “Receiving locker” and “Receiving drone compartment”; the line below shows free drone boxes."
+      "body": "Recipient name, phone and email, then tap “Receiving locker” to choose a locker and tap a card under “Receiving drone compartment”; the line below the locker shows free drone boxes."
     },
     "customer-drone-book-parcel": {
       "title": "Parcel",
@@ -5200,7 +5200,7 @@
     },
     "customer-drone-book-offers": {
       "title": "Offers",
-      "body": "A discount code (valid for the chosen launch locker) and reward points, with the subtotal after discounts."
+      "body": "A discount code (valid for the chosen launch locker) and reward points; the amount after discounts shows in the “Subtotal” bar at the bottom."
     },
     "customer-drone-book-declare": {
       "title": "No prohibited items",
@@ -5208,7 +5208,7 @@
     },
     "customer-drone-book-submit": {
       "title": "Create the order",
-      "body": "Tap “Create order and pay …” to book and pay by VietQR. It is disabled when flights are paused, the weather is bad or the route is out of range; unpaid orders cancel automatically."
+      "body": "The “Subtotal” bar shows the amount to pay; tap “Create order and pay” to book and pay by VietQR. If something is missing, the page scrolls to it. It is disabled when flights are paused, the weather is bad or the route is out of range; unpaid orders cancel automatically."
     },
     "customer-drone-pickup-map-search": {
       "title": "Search address",

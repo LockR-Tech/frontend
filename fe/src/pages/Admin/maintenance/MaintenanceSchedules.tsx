@@ -10,7 +10,7 @@ import {
   Plus,
   Trash2,
   Boxes,
-  Plane,
+  Drone as DroneIcon,
   Info,
   Clock,
   UserCheck,
@@ -170,7 +170,7 @@ function ScheduleGeneralInfoCard({
       <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-border/60">
         <span className="font-semibold text-foreground flex items-center gap-1.5">
           {isDrone ? (
-            <Plane className="w-3.5 h-3.5 text-blue-600" />
+            <DroneIcon className="w-3.5 h-3.5 text-blue-600" />
           ) : (
             <Boxes className="w-3.5 h-3.5 text-emerald-600" />
           )}
@@ -1239,7 +1239,7 @@ export function MaintenanceSchedules() {
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Plane className="w-3.5 h-3.5 text-blue-500" />
+                <DroneIcon className="w-3.5 h-3.5 text-blue-500" />
                 <span>Drone ({totalDroneCount})</span>
               </button>
             </div>
@@ -1578,7 +1578,7 @@ export function MaintenanceSchedules() {
                             to="/admin/drones"
                             className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline shrink-0"
                           >
-                            <Plane className="w-3.5 h-3.5" />
+                            <DroneIcon className="w-3.5 h-3.5" />
                             {s.droneCode ?? `Drone #${s.droneUnitId}`}
                           </Link>
                         ) : s.lockerId ? (
@@ -1844,7 +1844,7 @@ export function MaintenanceSchedules() {
                   {planModal.kind === "kiosk" ? (
                     <Boxes className="w-4 h-4 text-orange-600" />
                   ) : (
-                    <Plane className="w-4 h-4 text-blue-600" />
+                    <DroneIcon className="w-4 h-4 text-blue-600" />
                   )}
                   {planModal.mode === "create"
                     ? planModal.kind === "kiosk"

@@ -5,7 +5,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   RotateCcw,
-  Plane,
+  Drone as DroneIcon,
   Box,
   Shirt,
   CreditCard,
@@ -63,7 +63,7 @@ export function RefundRulesGuide() {
     {
       id: "drone-fault",
       title: t("admin.refunds.page.guide.scenarios.droneFault.title"),
-      icon: Plane,
+      icon: DroneIcon,
       color: "text-sky-600 bg-sky-500/10 border-sky-200 dark:border-sky-900/50",
       badge: t("admin.refunds.page.guide.scenarios.droneFault.badge"),
       refundRate: t("admin.refunds.page.guide.scenarios.droneFault.refundRate"),
