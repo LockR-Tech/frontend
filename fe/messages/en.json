@@ -676,13 +676,29 @@
         "updatedAt": "Updated",
         "statusHistory": "Status History",
         "timezoneNote": "All times are shown in Vietnam time, formatted as <mono>HH:mm:ss dd/MM/yyyy</mono> — the same as the customer app.",
+        "fulfillmentModeLabel": "Mode: {{mode}}",
+        "alerts": {
+          "pendingExtension": "Awaiting extension payment +{{hours}}h ({{fee}}) — the new deadline only takes effect once paid.",
+          "boxIncidentBlocked": "Box incident active (code access blocked) since {{time}} — overtime fee is paused pending technician resolution.",
+          "boxIncidentPending": "Customer reported a box incident at {{time}} — overtime fee is paused while awaiting inspection.",
+          "canceled": "Order canceled — {{reason}}",
+          "canceledNoReason": "Order canceled.",
+          "nextStep": "Next step: {{action}}"
+        },
         "customer": {
           "receiverName": "Name on order",
           "receiverPhone": "Phone on order",
           "receiverEmail": "Email on order",
           "receiverAccount": "Recipient account",
           "receiverAccountNoName": "Has an account, name unavailable",
-          "accountEmail": "Account email"
+          "accountEmail": "Account email",
+          "custodySelf": "Self-pickup — creator opens the box themselves",
+          "custodyDelegated": "Delegated pickup — delegate opens the box",
+          "custodyHandedOver": "Handed over to recipient — while storing, creator can only view, extend or resend email and cannot open the box",
+          "noLockrAccount": "No Lock.R account (receives code via Email / SMS)",
+          "delegateSection": "Delegated pickup",
+          "delegateNamePhone": "Delegate",
+          "viewProfile": "View profile"
         },
         "locker": {
           "title": "Locker & Box",
@@ -704,7 +720,12 @@
           "locker": "Locker",
           "lockerAddress": "Locker address",
           "rentalBox": "Rented box",
-          "sendBoxSingle": "Delivery box"
+          "sendBoxSingle": "Delivery box",
+          "cellType": "Cell type",
+          "lockerStatus": "Locker status",
+          "boxRelocated": "Drop-off and pickup boxes differ (transfer or relocated box).",
+          "viewLocker": "View locker layout",
+          "viewStore": "View store"
         },
         "payment": {
           "lastMethod": "Last payment method",
@@ -748,10 +769,16 @@
           "storagePrice": "Storage fee",
           "shippingFee": "Shipping fee",
           "overtimeFee": "Overtime fee",
+          "overtimeSettledIncluded": "Includes settled overtime fee",
+          "pendingExtensionIncluded": "Includes pending extension (+{{hours}}h)",
+          "pendingOvertimeEstimate": "Estimated overtime fee (not yet billed)",
           "discount": "Discount",
           "pointsDiscount": "Loyalty points",
           "pointsUsed": "{{points}} points",
+          "pointsRefundedAt": "Points refunded at {{time}}",
           "total": "Total due",
+          "paidAmount": "Paid",
+          "amountDue": "Amount due",
           "basePrice": "Price excluding overtime fee: {{amount}}",
           "promotions": "Promotions: {{codes}}"
         },
@@ -830,6 +857,12 @@
           "holdHours": "Hold time",
           "rentalDroppedAt": "Items placed in the box at",
           "sendDroppedAt": "Sender dropped off at",
+          "dropOpenedAt": "Box opened for drop-off at",
+          "notDroppedYet": "Not dropped off yet",
+          "returnedAt": "Ready / returned at",
+          "pendingExtension": "Pending extension",
+          "pendingExtensionValue": "+{{hours}}h ({{fee}})",
+          "fulfillmentMode": "Fulfillment mode",
           "receivedAt": "Receiver picked up at",
           "completedAt": "Completed at",
           "lastReminder": "Last pickup reminder"
@@ -839,6 +872,8 @@
           "holderDelegate": "Code belongs to the delegated person: {{name}}",
           "holderRenter": "The renter opens the box with this code",
           "holderReceiver": "The receiver uses this code (PIN or QR) at the locker",
+          "creatorCannotOpen": "Parcel in storage: only the recipient (or delegate) can open the box with this code.",
+          "deliveryChannels": "Code delivery channels",
           "usable": "Can open the box now",
           "closed": "Order closed — the code no longer opens the box",
           "blocked": "Not usable yet: {{reason}}",

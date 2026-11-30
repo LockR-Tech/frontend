@@ -676,13 +676,29 @@
         "updatedAt": "Cập nhật",
         "statusHistory": "Lịch sử trạng thái",
         "timezoneNote": "Mọi thời gian hiển thị theo giờ Việt Nam, định dạng <mono>HH:mm:ss dd/MM/yyyy</mono> — trùng với app khách.",
+        "fulfillmentModeLabel": "Chế độ: {{mode}}",
+        "alerts": {
+          "pendingExtension": "Đang chờ thanh toán gia hạn +{{hours}} giờ ({{fee}}) — thời hạn mới chỉ áp dụng sau khi thanh toán thành công.",
+          "boxIncidentBlocked": "Ô tủ đang gặp sự cố (đã khoá mở bằng mã) từ {{time}} — phí quá giờ tạm dừng chờ kỹ thuật viên xử lý.",
+          "boxIncidentPending": "Khách đã báo sự cố ô lúc {{time}} — phí quá giờ tạm dừng trong lúc chờ kỹ thuật viên kiểm tra.",
+          "canceled": "Đơn đã huỷ — {{reason}}",
+          "canceledNoReason": "Đơn đã huỷ.",
+          "nextStep": "Bước tiếp theo: {{action}}"
+        },
         "customer": {
           "receiverName": "Tên ghi trên đơn",
           "receiverPhone": "Số điện thoại ghi trên đơn",
           "receiverEmail": "Email ghi trên đơn",
           "receiverAccount": "Tài khoản người nhận",
           "receiverAccountNoName": "Đã có tài khoản, chưa tra được tên",
-          "accountEmail": "Email tài khoản"
+          "accountEmail": "Email tài khoản",
+          "custodySelf": "Tự gửi & tự nhận — người tạo đơn tự mở ô lấy hàng",
+          "custodyDelegated": "Đã ủy quyền lấy hộ — người được ủy quyền mở ô",
+          "custodyHandedOver": "Đã bàn giao mã cho người nhận — khi đang lưu kho, người tạo chỉ xem/gia hạn/gửi lại email và không tự mở ô",
+          "noLockrAccount": "Chưa có tài khoản Lock.R (nhận mã qua Email / SMS)",
+          "delegateSection": "Ủy quyền lấy hộ",
+          "delegateNamePhone": "Người lấy hộ",
+          "viewProfile": "Xem hồ sơ"
         },
         "locker": {
           "title": "Tủ & ô",
@@ -704,7 +720,12 @@
           "locker": "Tủ",
           "lockerAddress": "Địa chỉ tủ",
           "rentalBox": "Ô thuê",
-          "sendBoxSingle": "Ô gửi hàng"
+          "sendBoxSingle": "Ô gửi hàng",
+          "cellType": "Loại ô",
+          "lockerStatus": "Trạng thái tủ",
+          "boxRelocated": "Ô gửi và ô nhận khác nhau (đơn chuyển tủ hoặc đã đổi sang ô khác).",
+          "viewLocker": "Xem sơ đồ tủ",
+          "viewStore": "Xem cửa hàng"
         },
         "payment": {
           "lastMethod": "Phương thức gần nhất",
@@ -748,10 +769,16 @@
           "storagePrice": "Phí lưu trữ",
           "shippingFee": "Phí vận chuyển",
           "overtimeFee": "Phí quá hạn",
+          "overtimeSettledIncluded": "Trong đó phí quá hạn đã chốt",
+          "pendingExtensionIncluded": "Trong đó gia hạn chờ thanh toán (+{{hours}} giờ)",
+          "pendingOvertimeEstimate": "Phí quá giờ tạm tính (chưa chốt vào đơn)",
           "discount": "Giảm giá",
           "pointsDiscount": "Điểm thưởng",
           "pointsUsed": "{{points}} điểm",
+          "pointsRefundedAt": "Đã hoàn điểm lúc {{time}}",
           "total": "Tổng phải trả",
+          "paidAmount": "Đã thanh toán",
+          "amountDue": "Còn phải thu",
           "basePrice": "Giá chưa gồm phí quá hạn: {{amount}}",
           "promotions": "Khuyến mãi: {{codes}}"
         },
@@ -830,6 +857,12 @@
           "holdHours": "Thời gian giữ hàng",
           "rentalDroppedAt": "Bỏ đồ vào ô lúc",
           "sendDroppedAt": "Người gửi bỏ hàng lúc",
+          "dropOpenedAt": "Mở ô bỏ hàng lúc",
+          "notDroppedYet": "Chưa bỏ hàng vào ô",
+          "returnedAt": "Hàng sẵn sàng / trả lúc",
+          "pendingExtension": "Gia hạn chờ thanh toán",
+          "pendingExtensionValue": "+{{hours}} giờ ({{fee}})",
+          "fulfillmentMode": "Chế độ vận hành",
           "receivedAt": "Người nhận lấy hàng lúc",
           "completedAt": "Hoàn tất lúc",
           "lastReminder": "Nhắc lấy hàng gần nhất"
@@ -839,6 +872,8 @@
           "holderDelegate": "Mã thuộc người được ủy quyền lấy hộ: {{name}}",
           "holderRenter": "Khách thuê dùng mã này mở ô",
           "holderReceiver": "Người nhận dùng mã này (PIN hoặc quét QR) tại tủ",
+          "creatorCannotOpen": "Hàng đang lưu kho: chỉ người nhận (hoặc người lấy hộ) mới mở được ô bằng mã này.",
+          "deliveryChannels": "Kênh gửi mã tới người nhận",
           "usable": "Đang dùng được để mở ô",
           "closed": "Đơn đã đóng — mã không còn mở được ô",
           "blocked": "Tạm chưa mở được: {{reason}}",

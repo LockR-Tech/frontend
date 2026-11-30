@@ -56,7 +56,8 @@ import {
 import { useOrderExtras } from "./hooks/useOrderExtras";
 import { StorageHandoverRecord } from "../storage/components/StorageHandoverRecord";
 import { adminOrderNextStatuses } from "~/types/admin/reporting";
-import type { AdminOrder, AdminOrderFees } from "~/types/admin/reporting";
+import type { AdminOrder, AdminOrderFees, CustomerOrderView } from "~/types/admin/reporting";
+import { CANCEL_REASON_LABELS } from "../drone-orders/format";
 
 function getIncidentShortStatus(incident: DroneParcelIncident, t: TFunction): string {
   // Trạng thái sự cố trước, trạng thái thu hồi sau — khớp trang Đơn drone (drone-orders/index.tsx).
@@ -93,8 +94,8 @@ function lockerLabel(locker: AdminOrder["locker"], t: TFunction): string | null 
 }
 
 /**
- * Thứ tự dòng phí giống lúc tính tiền: các khoản cộng trước, giảm giá sau, tổng cuối.
- * `overtimeFee` chính là `extraFee` nên chỉ hiện một lần, dưới tên dễ hiểu.
+ * Thứ tự dòng phí giống lúc tính tiền: giá gốc trước giảm (cùng ghi chú khoản con đã nằm trong tổng),
+ * giảm giá voucher, điểm thưởng, tổng phải trả và đối chiếu đã thu / còn phải thu.
  */
 function feeRows(fees: AdminOrderFees) {
   return [
@@ -102,7 +103,6 @@ function feeRows(fees: AdminOrderFees) {
     { labelKey: "admin.orders.detail.fees.reservationFee", value: fees.reservationFee },
     { labelKey: "admin.orders.detail.fees.storagePrice", value: fees.storagePrice },
     { labelKey: "admin.orders.detail.fees.shippingFee", value: fees.shippingFee },
-    { labelKey: "admin.orders.detail.fees.overtimeFee", value: fees.overtimeFee },
     { labelKey: "admin.orders.detail.fees.discount", value: fees.discount, negative: true },
   ].filter((row) => Number(row.value ?? 0) > 0);
 }
@@ -118,6 +118,9 @@ function PointsDiscountRow({ order, t }: { order: AdminOrder; t: TFunction }) {
         − {formatCurrency(order.pointsDiscount ?? 0)}{" "}
         <span className="text-xs text-muted-foreground">
           ({t("admin.orders.detail.fees.pointsUsed", { points: formatNumber(pointsUsed) })})
+          {order.pointsRefundedAt
+            ? ` · ${t("admin.orders.detail.fees.pointsRefundedAt", { time: formatDateTime(order.pointsRefundedAt) })}`
+            : ""}
         </span>
       </span>
     </div>
@@ -158,10 +161,24 @@ function DetailSkeleton() {
   );
 }
 
-function CustomerCard({ order }: { order: AdminOrder }) {
+function CustomerCard({ order, view }: { order: AdminOrder; view: CustomerOrderView | null }) {
   const { t } = useTranslation();
   const { customer, receiver } = order;
   const isRental = order.type === "RENTAL";
+  const receiverAccountId = receiver?.userId ?? order.receiverUserId ?? order.receiverId;
+  const isSelfRecipient = order.userId != null && receiverAccountId != null && order.userId === receiverAccountId;
+  const isDelegated = Boolean(view?.delegatedAt);
+  const receiverName = receiver?.name ?? view?.receiverName ?? order.receiverName;
+  const receiverPhone = receiver?.phone ?? view?.receiverPhone ?? order.receiverPhone;
+  const receiverEmail = receiver?.email ?? view?.receiverEmail;
+  const custodyText = isRental
+    ? null
+    : isDelegated
+      ? t("admin.orders.detail.customer.custodyDelegated")
+      : isSelfRecipient
+        ? t("admin.orders.detail.customer.custodySelf")
+        : t("admin.orders.detail.customer.custodyHandedOver");
+
   return (
     <Card data-tour="order-detail-customer">
       <CardHeader className="pb-3">
@@ -172,10 +189,21 @@ function CustomerCard({ order }: { order: AdminOrder }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
-            <User className="h-3 w-3" />
-            {isRental ? t("admin.orders.fields.renter") : t("admin.orders.fields.sender")}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
+              <User className="h-3 w-3" />
+              {isRental ? t("admin.orders.fields.renter") : t("admin.orders.fields.sender")}
+            </p>
+            {customer?.id && (
+              <Link
+                to={`/admin/users/${customer.id}`}
+                className="text-[11px] font-medium text-primary hover:underline inline-flex items-center gap-1"
+              >
+                {t("admin.orders.detail.customer.viewProfile")}
+                <ExternalLink className="h-3 w-3" />
+              </Link>
+            )}
+          </div>
           <LabelValue label={t("admin.orders.fields.fullName")}>{customer?.fullName}</LabelValue>
           <LabelValue label={t("common.phoneShort")} mono>
             {customer?.phoneNumber}
@@ -192,18 +220,34 @@ function CustomerCard({ order }: { order: AdminOrder }) {
         <Separator />
 
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
-            <User className="h-3 w-3" />
-            {t("admin.orders.fields.receiver")}
-          </p>
-          <LabelValue label={t("admin.orders.detail.customer.receiverName")}>{receiver?.name}</LabelValue>
-          {receiver?.phone && (
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
+              <User className="h-3 w-3" />
+              {t("admin.orders.fields.receiver")}
+            </p>
+            {receiver?.userId && (
+              <Link
+                to={`/admin/users/${receiver.userId}`}
+                className="text-[11px] font-medium text-primary hover:underline inline-flex items-center gap-1"
+              >
+                {t("admin.orders.detail.customer.viewProfile")}
+                <ExternalLink className="h-3 w-3" />
+              </Link>
+            )}
+          </div>
+          {custodyText && (
+            <p className="rounded-md bg-muted/50 px-2.5 py-1.5 text-[11px] text-muted-foreground leading-relaxed">
+              {custodyText}
+            </p>
+          )}
+          <LabelValue label={t("admin.orders.detail.customer.receiverName")}>{receiverName}</LabelValue>
+          {receiverPhone && (
             <LabelValue label={t("admin.orders.detail.customer.receiverPhone")} mono>
-              {receiver.phone}
+              {receiverPhone}
             </LabelValue>
           )}
-          {receiver?.email && (
-            <LabelValue label={t("admin.orders.detail.customer.receiverEmail")}>{receiver.email}</LabelValue>
+          {receiverEmail && (
+            <LabelValue label={t("admin.orders.detail.customer.receiverEmail")}>{receiverEmail}</LabelValue>
           )}
           {/* Thông tin tài khoản chỉ có khi người nhận đã có tài khoản Lock.R. */}
           {receiver?.userId ? (
@@ -221,7 +265,27 @@ function CustomerCard({ order }: { order: AdminOrder }) {
                 <LabelValue label={t("admin.orders.detail.customer.accountEmail")}>{receiver.accountEmail}</LabelValue>
               )}
             </>
-          ) : null}
+          ) : (
+            <p className="text-[11px] text-muted-foreground">{t("admin.orders.detail.customer.noLockrAccount")}</p>
+          )}
+          {isDelegated && (
+            <div className="space-y-1.5 rounded-md border bg-muted/30 p-2.5 mt-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                {t("admin.orders.detail.customer.delegateSection")}
+              </p>
+              <LabelValue label={t("admin.orders.detail.customer.delegateNamePhone")}>
+                {[view?.delegateName, view?.delegatePhone].filter(Boolean).join(" · ") || null}
+              </LabelValue>
+              {view?.delegatedAt && (
+                <LabelValue label={t("admin.orders.detail.view.delegatedAt")} mono>
+                  {formatDateTime(view.delegatedAt)}
+                </LabelValue>
+              )}
+              {view?.delegateNote && (
+                <LabelValue label={t("admin.orders.detail.view.delegateNote")}>{view.delegateNote}</LabelValue>
+              )}
+            </div>
+          )}
         </div>
         </>
         )}
@@ -276,22 +340,52 @@ function LockerCard({ order }: { order: AdminOrder }) {
   const { t } = useTranslation();
   const { locker, destinationLocker, store } = order;
   if (isDroneOrder(order)) return <DroneLockerCard order={order} />;
+  const sendBox = order.sendBoxNumber;
+  const receiveBox = order.receiveBoxNumber;
+  const reservedBox = order.reservedBoxNumber;
+  const hasDistinctReceiveBox =
+    sendBox != null && receiveBox != null && sendBox !== receiveBox;
+  const singleBox = orderBoxNumber(order);
   return (
     <Card data-tour="order-detail-locker">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm">
           <MapPin className="h-4 w-4" />
           {t("admin.orders.detail.locker.title")}
+          {locker?.id && (
+            <Link
+              to={`/admin/lockers/${locker.id}`}
+              className="ml-auto text-[11px] font-medium text-primary hover:underline inline-flex items-center gap-1"
+            >
+              {t("admin.orders.detail.locker.viewLocker")}
+              <ExternalLink className="h-3 w-3" />
+            </Link>
+          )}
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <LabelValue label={t("admin.orders.detail.locker.locker")}>{lockerLabel(locker, t)}</LabelValue>
-        <LabelValue label={t("admin.orders.detail.locker.lockerAddress")}>{locker?.address}</LabelValue>
+        <LabelValue label={destinationLocker ? t("admin.orders.detail.locker.sendLocker") : t("admin.orders.detail.locker.locker")}>
+          {lockerLabel(locker, t)}
+        </LabelValue>
+        <LabelValue label={destinationLocker ? t("admin.orders.detail.locker.sendLockerAddress") : t("admin.orders.detail.locker.lockerAddress")}>
+          {locker?.address}
+        </LabelValue>
+        {locker?.status && (
+          <LabelValue label={t("admin.orders.detail.locker.lockerStatus")}>
+            {t(`admin.lockers.status.${locker.status}`, { defaultValue: locker.status })}
+          </LabelValue>
+        )}
 
         {destinationLocker && (
           <>
             <LabelValue label={t("admin.orders.detail.locker.destinationLocker")}>
-              {lockerLabel(destinationLocker, t)}
+              {destinationLocker.id ? (
+                <Link to={`/admin/lockers/${destinationLocker.id}`} className="text-primary hover:underline">
+                  {lockerLabel(destinationLocker, t)}
+                </Link>
+              ) : (
+                lockerLabel(destinationLocker, t)
+              )}
             </LabelValue>
             <LabelValue label={t("admin.orders.detail.locker.destinationLockerAddress")}>
               {destinationLocker.address}
@@ -299,17 +393,38 @@ function LockerCard({ order }: { order: AdminOrder }) {
           </>
         )}
 
-        {/* Gửi hàng và thuê ô chỉ dùng MỘT ô: người gửi bỏ và người nhận lấy (hoặc người thuê dùng) cùng ô. */}
         {order.status !== "EXPIRED" && (
-          <LabelValue
-            label={
-              order.type === "RENTAL"
-                ? t("admin.orders.detail.locker.rentalBox")
-                : t("admin.orders.detail.locker.sendBoxSingle")
-            }
-          >
-            {orderBoxNumber(order) !== null ? t("admin.orders.boxNumber", { number: orderBoxNumber(order) }) : null}
+          hasDistinctReceiveBox ? (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-3">
+                <LabelValue label={t("admin.orders.detail.locker.sendBox")}>
+                  {t("admin.orders.boxNumber", { number: sendBox })}
+                </LabelValue>
+                <LabelValue label={t("admin.orders.detail.locker.receiveBox")}>
+                  {t("admin.orders.boxNumber", { number: receiveBox })}
+                </LabelValue>
+              </div>
+              <p className="text-[11px] text-muted-foreground">{t("admin.orders.detail.locker.boxRelocated")}</p>
+            </div>
+          ) : (
+            <LabelValue
+              label={
+                order.type === "RENTAL"
+                  ? t("admin.orders.detail.locker.rentalBox")
+                  : t("admin.orders.detail.locker.sendBoxSingle")
+              }
+            >
+              {singleBox !== null ? t("admin.orders.boxNumber", { number: singleBox }) : null}
+            </LabelValue>
+          )
+        )}
+        {reservedBox != null && reservedBox !== sendBox && reservedBox !== receiveBox && order.status !== "EXPIRED" && (
+          <LabelValue label={t("admin.orders.detail.locker.reservedBox")}>
+            {t("admin.orders.boxNumber", { number: reservedBox })}
           </LabelValue>
+        )}
+        {order.rentalCellType && (
+          <LabelValue label={t("admin.orders.detail.locker.cellType")}>{order.rentalCellType}</LabelValue>
         )}
         {order.status === "EXPIRED" && (
           <div className="space-y-1">
@@ -337,12 +452,23 @@ function LockerCard({ order }: { order: AdminOrder }) {
 
         <Separator />
 
-        <LabelValue label={t("common.store")}>
-          <span className="inline-flex items-center gap-1.5">
-            <Store className="h-3.5 w-3.5 text-muted-foreground" />
-            {store?.name ?? null}
-          </span>
-        </LabelValue>
+        <div className="flex items-center justify-between gap-2">
+          <LabelValue label={t("common.store")}>
+            <span className="inline-flex items-center gap-1.5">
+              <Store className="h-3.5 w-3.5 text-muted-foreground" />
+              {store?.name ?? null}
+            </span>
+          </LabelValue>
+          {store?.id && (
+            <Link
+              to={`/admin/stores/${store.id}`}
+              className="text-[11px] font-medium text-primary hover:underline inline-flex items-center gap-1 shrink-0"
+            >
+              {t("admin.orders.detail.locker.viewStore")}
+              <ExternalLink className="h-3 w-3" />
+            </Link>
+          )}
+        </div>
         <LabelValue label={t("admin.orders.detail.locker.storeContact")} mono>
           {store?.contactPhone}
         </LabelValue>
@@ -515,6 +641,37 @@ export default function OrderDetailPage() {
 
   const fees = order.fees;
   const promotionCodes = parsePromotionCodes(order);
+  const view = extras.view;
+  const pendingExtHours = view?.pendingExtensionHours ?? order.pendingExtensionHours ?? 0;
+  const pendingExtFee = view?.pendingExtensionFee ?? order.pendingExtensionFee ?? 0;
+  const boxIncidentAt = view?.boxIncidentOpenedAt ?? order.boxIncidentOpenedAt;
+  const boxIncidentBlocked = Boolean(order.boxIncidentBlocksAccess);
+  const isOpen = !["COMPLETED", "CANCELED", "EXPIRED"].includes(order.status);
+  const nextStepText =
+    isOpen && order.nextAction && order.nextAction !== "DONE"
+      ? t(
+          order.type === "RENTAL"
+            ? [`admin.orders.nextAction.rental.${order.nextAction}`, `admin.orders.nextAction.${order.nextAction}`]
+            : `admin.orders.nextAction.${order.nextAction}`,
+          { defaultValue: order.nextActionMessage ?? order.nextAction },
+        )
+      : null;
+  const cancelReasonText =
+    order.cancelReason !== null && order.cancelReason !== undefined
+      ? CANCEL_REASON_LABELS[order.cancelReason]
+        ? t(CANCEL_REASON_LABELS[order.cancelReason])
+        : t("admin.orders.detail.parcel.cancelReasonCode", { code: order.cancelReason })
+      : null;
+  const paidAmount = view?.paidAmount ?? order.payment?.paidAmount ?? null;
+  const amountDue = view?.amountDue ?? order.payment?.outstandingAmount ?? null;
+  const liveOvertime = Number(view?.pickupOvertimeFee ?? 0);
+  const modeDisplay = order.fulfillmentMode
+    ? order.fulfillmentMode === "DEMO"
+      ? t("admin.droneOrders.fields.modeDemo")
+      : order.fulfillmentMode === "STANDARD"
+        ? t("admin.droneOrders.fields.modeStandard")
+        : order.fulfillmentMode
+    : null;
 
   return (
     <div className="space-y-6">
@@ -564,6 +721,11 @@ export default function OrderDetailPage() {
         {order.deliveryStage && (
           <MetaBadge meta={deliveryStageMeta(order.deliveryStage)} hideIcon />
         )}
+        {modeDisplay && (
+          <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+            {t("admin.orders.detail.fulfillmentModeLabel", { mode: modeDisplay })}
+          </span>
+        )}
         {parcelDropIncident && (
           <Link
             to={`/admin/drone-incidents/${parcelDropIncident.id}`}
@@ -594,6 +756,52 @@ export default function OrderDetailPage() {
           })}
         </span>
       </div>
+
+      {/* Dải cảnh báo & bước tiếp theo nổi bật để admin nắm ngay tình trạng đơn */}
+      {(pendingExtHours > 0 || boxIncidentAt || order.status === "CANCELED" || nextStepText) && (
+        <div className="space-y-2" data-tour="order-detail-alerts">
+          {pendingExtHours > 0 && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300">
+              <Clock className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                {t("admin.orders.detail.alerts.pendingExtension", {
+                  hours: formatNumber(pendingExtHours),
+                  fee: formatCurrency(pendingExtFee),
+                })}
+              </span>
+            </div>
+          )}
+          {boxIncidentAt && (
+            <div className="flex items-start gap-2 rounded-lg border border-red-300 bg-red-50/80 px-3.5 py-2.5 text-xs text-red-900 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                {t(
+                  boxIncidentBlocked
+                    ? "admin.orders.detail.alerts.boxIncidentBlocked"
+                    : "admin.orders.detail.alerts.boxIncidentPending",
+                  { time: formatDateTime(boxIncidentAt) },
+                )}
+              </span>
+            </div>
+          )}
+          {order.status === "CANCELED" && (
+            <div className="flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3.5 py-2.5 text-xs text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                {cancelReasonText
+                  ? t("admin.orders.detail.alerts.canceled", { reason: cancelReasonText })
+                  : t("admin.orders.detail.alerts.canceledNoReason")}
+              </span>
+            </div>
+          )}
+          {nextStepText && (
+            <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3.5 py-2 text-xs text-foreground/90">
+              <Clock className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              <span>{t("admin.orders.detail.alerts.nextStep", { action: nextStepText })}</span>
+            </div>
+          )}
+        </div>
+      )}
 
       {isDroneOrder(order) && droneQuery.isError && (
         <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300">
@@ -628,12 +836,48 @@ export default function OrderDetailPage() {
                       </span>
                     </div>
                   ))}
+                  {Number(fees.overtimeFee ?? 0) > 0 && (
+                    <div className="flex justify-between gap-3 pl-3 text-xs text-muted-foreground">
+                      <span>{t("admin.orders.detail.fees.overtimeSettledIncluded")}</span>
+                      <span>{formatCurrency(fees.overtimeFee)}</span>
+                    </div>
+                  )}
+                  {pendingExtHours > 0 && Number(pendingExtFee) > 0 && (
+                    <div className="flex justify-between gap-3 pl-3 text-xs text-amber-700 dark:text-amber-400">
+                      <span>{t("admin.orders.detail.fees.pendingExtensionIncluded", { hours: formatNumber(pendingExtHours) })}</span>
+                      <span>{formatCurrency(pendingExtFee)}</span>
+                    </div>
+                  )}
                   <PointsDiscountRow order={order} t={t} />
+                  {liveOvertime > 0 && Number(fees.overtimeFee ?? 0) === 0 && (
+                    <div className="flex justify-between gap-3 text-amber-700 dark:text-amber-400">
+                      <span>{t("admin.orders.detail.fees.pendingOvertimeEstimate")}</span>
+                      <span>{formatCurrency(liveOvertime)}</span>
+                    </div>
+                  )}
                   <Separator />
                   <div className="flex justify-between gap-3 font-semibold">
                     <span>{t("admin.orders.detail.fees.total")}</span>
                     <span className="text-base">{formatCurrency(fees.totalPrice)}</span>
                   </div>
+                  {(paidAmount !== null || amountDue !== null) && (
+                    <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
+                      {paidAmount !== null && (
+                        <div className="flex justify-between gap-2 rounded-md bg-muted/40 px-2.5 py-1.5">
+                          <span className="text-muted-foreground">{t("admin.orders.detail.fees.paidAmount")}</span>
+                          <span className="font-medium">{formatCurrency(paidAmount)}</span>
+                        </div>
+                      )}
+                      {amountDue !== null && (
+                        <div className="flex justify-between gap-2 rounded-md bg-muted/40 px-2.5 py-1.5">
+                          <span className="text-muted-foreground">{t("admin.orders.detail.fees.amountDue")}</span>
+                          <span className={Number(amountDue) > 0 ? "font-semibold text-amber-600 dark:text-amber-400" : "font-medium"}>
+                            {formatCurrency(amountDue)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {Number(fees.overtimeFee ?? 0) > 0 && (
                     <p className="text-[11px] text-muted-foreground">
                       {t("admin.orders.detail.fees.basePrice", {
@@ -688,7 +932,7 @@ export default function OrderDetailPage() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <CustomerCard order={order} />
+          <CustomerCard order={order} view={extras.view} />
           <LockerCard order={order} />
           <PickupCodeCard order={order} view={extras.view} drone={droneOrder} />
           <PaymentFullCard
