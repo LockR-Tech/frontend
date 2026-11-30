@@ -854,7 +854,7 @@
     },
     "customer-qr-scan": {
       "title": "Scan QR code",
-      "summary": "Scan the kiosk screen code to sign in, or the sticker on a box to open your order’s box."
+      "summary": "Scan the sticker on a box to open your order’s box, or the sign-in code when the kiosk screen shows one."
     },
     "customer-qr-manual": {
       "title": "Enter the kiosk code",
@@ -1122,7 +1122,7 @@
     },
     "admin-locker-maintenance-mode": {
       "title": "Put a locker into maintenance",
-      "summary": "Stop the whole locker from taking new orders and optionally create a fault ticket for the assigned technician."
+      "summary": "Stop the whole locker from taking new orders, optionally with a maintenance ticket for the assigned technician."
     },
     "admin-locker-maintenance-history": {
       "title": "Locker repair & maintenance history",
@@ -5488,7 +5488,7 @@
     },
     "customer-qr-scan-intro": {
       "title": "Scan at the kiosk",
-      "body": "Point the frame at the QR code on the kiosk screen. The app asks “Log in on the kiosk?” and only signs in once you confirm."
+      "body": "Only when the kiosk shows a sign-in QR code: point the frame at it, the app asks “Log in on the kiosk?” and only signs in once you confirm. Kiosks normally sign you in with an OTP."
     },
     "customer-qr-scan-sticker": {
       "title": "Scan the box sticker",
@@ -6899,12 +6899,12 @@
       "body": "A locker in maintenance takes no new orders; parcels already inside can still be collected."
     },
     "admin-locker-maintenance-mode-report": {
-      "title": "Add a fault ticket",
-      "body": "Tick to create a ticket for the locker's assigned technician (or all technicians if none is assigned); enter a title and a description of the fault."
+      "title": "Add a maintenance ticket",
+      "body": "Keep it on: creates a one-time or recurring maintenance ticket for the assigned technician, and the locker reopens once the check passes. Off: maintenance only, nobody is notified and you must press \"Activate\" yourself."
     },
     "admin-locker-maintenance-mode-confirm": {
       "title": "Confirm",
-      "body": "Puts the locker into maintenance (and creates the ticket if ticked). Reactivate it with \"Activate\" in the ⋯ menu."
+      "body": "Puts the locker into maintenance (and creates the ticket if it is on). Reactivate it with \"Activate\" in the ⋯ menu."
     },
     "admin-locker-maintenance-history-detail": {
       "title": "Open the locker",
