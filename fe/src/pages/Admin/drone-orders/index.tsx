@@ -12,6 +12,7 @@ import { Card, CardContent } from "~/components/ui/card";
 import { PageHeader } from "~/components/shared/page-header";
 import { CardFilterChip } from "~/components/shared/card-filter-chip";
 import { scrollToList } from "~/lib/scroll-to-list";
+import { useMapPointDialog, type MapPoint } from "~/components/shared/map/MapPointView";
 import {
   LabelValue,
   MetaBadge,
@@ -1019,18 +1020,20 @@ function LockerBlock({
   times?: { label: string; at: string | Date | null; empty: string }[];
 }) {
   const { t } = useTranslation();
-  // Có toạ độ thì mở chỉ đường theo toạ độ; không thì tìm theo địa chỉ.
-  const mapUrl =
+  const { openMap, dialog: mapDialog } = useMapPointDialog();
+  // Có toạ độ thì ghim đúng chỗ; không thì bản đồ tự tra theo địa chỉ.
+  const title = lockerName(point, fallbackId, t);
+  const mapPoint: MapPoint | null =
     point?.latitude != null && point?.longitude != null
-      ? `https://www.google.com/maps/dir/?api=1&destination=${point.latitude},${point.longitude}`
+      ? { lat: point.latitude, lng: point.longitude, title }
       : point?.address
-        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(point.address)}`
+        ? { address: point.address, title }
         : null;
 
   return (
     <div className="rounded-lg border p-3">
       <p className="text-[11px] text-muted-foreground">{label}</p>
-      <p className="text-sm font-semibold">{lockerName(point, fallbackId, t)}</p>
+      <p className="text-sm font-semibold">{title}</p>
       {point?.address && <p className="text-xs text-muted-foreground">{point.address}</p>}
       {point?.latitude != null && point?.longitude != null && (
         <p className="mt-1 text-xs">
@@ -1052,17 +1055,17 @@ function LockerBlock({
           </span>
         </p>
       ))}
-      {mapUrl && (
-        <a
-          href={mapUrl}
-          target="_blank"
-          rel="noreferrer"
+      {mapPoint && (
+        <button
+          type="button"
+          onClick={() => openMap(mapPoint)}
           className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
         >
           <MapPin className="h-3.5 w-3.5" />
           {t("admin.droneOrders.lockerBlock.viewOnMap")}
-        </a>
+        </button>
       )}
+      {mapDialog}
     </div>
   );
 }

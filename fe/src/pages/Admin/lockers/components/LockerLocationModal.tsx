@@ -7,7 +7,6 @@ import {
   MapPin,
   Search,
   Crosshair,
-  ExternalLink,
   Copy,
   Check,
   RefreshCw,
@@ -430,12 +429,6 @@ export function LockerLocationModal({ locker, open, onOpenChange, onSuccess }: P
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Mở Google Maps
-  const handleOpenGoogleMaps = () => {
-    const url = `https://www.google.com/maps?q=${coords.lat},${coords.lng}`;
-    window.open(url, "_blank");
-  };
-
   // Lưu tọa độ tủ lên backend
   const handleSave = async () => {
     try {
@@ -811,14 +804,6 @@ export function LockerLocationModal({ locker, open, onOpenChange, onSuccess }: P
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? t("admin.lockers.boxQr.copiedShort") : t("admin.lockers.tools.location.copyCoords")}
-              </button>
-              <button
-                type="button"
-                onClick={handleOpenGoogleMaps}
-                className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                {t("admin.lockers.tools.location.openGoogleMaps")}
               </button>
             </div>
             <div className="text-[11px] text-muted-foreground">

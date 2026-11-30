@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapContainer, Marker } from "react-leaflet";
-import { ExternalLink } from "lucide-react";
 import { BaseTileLayer } from "./BaseTileLayer";
+import { geocodeAddress } from "./geocode";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "~/components/ui/dialog";
 
 const pinIcon = L.divIcon({
@@ -42,45 +42,70 @@ export function MapPointView({
   );
 }
 
-/** Link Google Maps — chỉ là lựa chọn phụ trong hộp bản đồ (dẫn đường từng ngã rẽ). */
-export function googleMapsUrl(lat: number, lng: number) {
-  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+/** Điểm cần xem: có toạ độ thì ghim đúng chỗ, chỉ có địa chỉ thì tự tra vị trí gần đúng. */
+export type MapPoint = { title?: string } & (
+  | { lat: number; lng: number; address?: undefined }
+  | { address: string; lat?: undefined; lng?: undefined }
+);
+
+/** Tra toạ độ theo địa chỉ khi điểm không có sẵn toạ độ. `null` = đang tra, `false` = không tìm thấy. */
+function useResolvedPoint(point: MapPoint, enabled: boolean) {
+  const { lat, lng, address } = point;
+  const [found, setFound] = useState<{ lat: number; lng: number } | null | false>(null);
+  useEffect(() => {
+    if (!enabled || address == null) return;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12_000);
+    let active = true;
+    setFound(null);
+    void geocodeAddress(address, controller.signal).then((p) => {
+      if (active) setFound(p ?? false);
+    });
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [address, enabled]);
+  return lat != null && lng != null ? { lat, lng } : found;
 }
 
-/** Hộp bản đồ xem một toạ độ ngay trong web, không nhảy sang trang khác (F3-G16). */
+/** Hộp bản đồ xem một điểm NGAY TRONG WEB — không có lối nào nhảy sang Google Maps (F3-G16). */
 export function MapPointDialog({
-  lat,
-  lng,
-  title,
   open,
   onOpenChange,
-}: {
-  lat: number;
-  lng: number;
-  title?: string;
+  ...point
+}: MapPoint & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const resolved = useResolvedPoint(point, open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{title ?? t("common.coordinates.mapTitle")}</DialogTitle>
+          <DialogTitle>{point.title ?? t("common.coordinates.mapTitle")}</DialogTitle>
         </DialogHeader>
-        {open && <MapPointView lat={lat} lng={lng} className="h-[420px] w-full" />}
+        {open && resolved ? (
+          <MapPointView lat={resolved.lat} lng={resolved.lng} className="h-[420px] w-full" />
+        ) : (
+          <div className="flex h-[420px] w-full items-center justify-center rounded-md border p-4 text-center text-sm text-muted-foreground">
+            {resolved === false
+              ? t("common.coordinates.addressNotFound")
+              : t("common.coordinates.findingAddress")}
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="font-mono">
-            {lat.toFixed(6)}, {lng.toFixed(6)}
-          </span>
-          <a
-            href={googleMapsUrl(lat, lng)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1 text-primary hover:underline"
-          >
-            {t("common.coordinates.openGoogleMaps")} <ExternalLink className="h-3 w-3" />
-          </a>
+          {point.address != null && <span>{point.address}</span>}
+          {resolved && (
+            <span className="font-mono">
+              {resolved.lat.toFixed(6)}, {resolved.lng.toFixed(6)}
+            </span>
+          )}
+          {point.address != null && resolved && (
+            <span className="w-full text-amber-600">{t("common.coordinates.approximate")}</span>
+          )}
         </div>
       </DialogContent>
     </Dialog>
@@ -89,15 +114,9 @@ export function MapPointDialog({
 
 /** Nút / chữ mở {@link MapPointDialog}. */
 export function useMapPointDialog() {
-  const [point, setPoint] = useState<{ lat: number; lng: number; title?: string } | null>(null);
+  const [point, setPoint] = useState<MapPoint | null>(null);
   const dialog = point ? (
-    <MapPointDialog
-      lat={point.lat}
-      lng={point.lng}
-      title={point.title}
-      open
-      onOpenChange={(open) => !open && setPoint(null)}
-    />
+    <MapPointDialog {...point} open onOpenChange={(open) => !open && setPoint(null)} />
   ) : null;
   return { openMap: setPoint, dialog };
 }

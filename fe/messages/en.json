@@ -76,7 +76,9 @@
       "copyFailed": "Copy failed — select and copy manually",
       "openMap": "View on the map",
       "mapTitle": "Location on the map",
-      "openGoogleMaps": "Open in Google Maps (directions)"
+      "findingAddress": "Finding this address...",
+      "addressNotFound": "Couldn't find this address on the map.",
+      "approximate": "Approximate location, based on the address."
     },
     "loading": "Loading...",
     "noData": "No data",
@@ -2006,7 +2008,6 @@
           "latitudeLabel": "Latitude - 6 decimal places",
           "longitudeLabel": "Longitude - 6 decimal places",
           "copyCoords": "Copy coordinates",
-          "openGoogleMaps": "Check on Google Maps",
           "coordPrecision": "Coordinate precision: ~0.1m",
           "resetDone": "Reset to the locker's original coordinates",
           "reset": "Reset to Original",
@@ -2052,7 +2053,7 @@
           "located": "Located",
           "noGps": "No GPS",
           "noAddress": "No specific address set",
-          "openGoogleMaps": "View the locker on the map",
+          "viewOnMap": "View the locker on the map",
           "editMap": "Edit on Map",
           "pickOnMap": "Pick on Map"
         },
@@ -4311,7 +4312,7 @@
         },
         "station": {
           "title": "Receiving station: {{name}}",
-          "directions": "Directions",
+          "viewOnMap": "View on map",
           "distance": "~{{km}} km from where the parcel was found",
           "noDrone": "No drone ready at the station — the parcel waits there for a drone.",
           "droneReady": "Station has a drone ready — the redelivery order will fly from this station.",
@@ -5169,7 +5170,7 @@
           "official": "Confirmed",
           "needsAssignment": "Needs assignment",
           "locationTitle": "Inspection Site & Station Position",
-          "googleMaps": "Directions in Google Maps",
+          "viewOnMap": "View on map",
           "droneLinkedLocker": "Linked locker / drone landing pad:",
           "kioskAddress": "Kiosk / branch address:",
           "buildingStore": "Building / store:",
@@ -5387,7 +5388,6 @@
         "station": "Station: {{name}}"
       },
       "toast": {
-        "noLocation": "This device has no location coordinates yet",
         "actionRecorded": "The action was recorded successfully.",
         "processingError": "An error occurred while processing",
         "showingTechIncidents": "Showing incidents assigned to {{name}}"
