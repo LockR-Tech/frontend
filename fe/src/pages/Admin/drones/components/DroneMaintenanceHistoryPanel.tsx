@@ -42,10 +42,7 @@ import {
 import { useGetAllUsersQuery } from "~/stores/apis/admin/users";
 import { extractList } from "~/lib/extract-list";
 import { formatDateTime, parseBackendDateTime } from "~/lib/datetime";
-import {
-  cleanDescription,
-  INSPECTION_STATUS_META,
-} from "~/pages/Admin/maintenance/maintenancePhotos";
+import { cleanDescription } from "~/pages/Admin/maintenance/maintenancePhotos";
 import { RepairLogDialog } from "~/pages/Admin/maintenance/RepairLogDialog";
 import { InspectionChecklistResults } from "~/pages/Admin/maintenance/InspectionChecklistResults";
 
@@ -575,7 +572,6 @@ export function DroneMaintenanceHistoryPanel({
             }
 
             const { log, scheduleTitle } = item;
-            const statusMeta = INSPECTION_STATUS_META[log.status];
             const techName =
               log.technicianName ||
               (log.technicianId
@@ -597,14 +593,6 @@ export function DroneMaintenanceHistoryPanel({
                         className="text-[10px] font-semibold bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800"
                       >
                         {t("admin.lockers.maintenanceHistory.periodicBadge")}
-                      </Badge>
-                      <Badge
-                        variant="outline"
-                        className={`text-[10px] font-semibold ${
-                          statusMeta?.cls ?? "bg-slate-50 text-slate-700 border-slate-200"
-                        }`}
-                      >
-                        {statusMeta?.label ?? log.status}
                       </Badge>
                       {log.createdReportId && (
                         <Button

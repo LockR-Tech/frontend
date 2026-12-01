@@ -17,13 +17,15 @@ import { clickableCardProps } from "~/lib/clickable-card";
 import { scrollToList } from "~/lib/scroll-to-list";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
-import { AppLoading } from "~/components/ui/app-loading";
 import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from "~/components/ui/dialog";
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "~/components/ui/card";
+import { AppLoading } from "~/components/ui/app-loading";
+import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import {
   useGetAllAdminReportsQuery,
   useGetAllInspectionLogsQuery,
@@ -36,10 +38,7 @@ import { useGetAllUsersQuery } from "~/stores/apis/admin/users";
 import { extractList } from "~/lib/extract-list";
 import { formatDateTime } from "~/lib/datetime";
 import { parseBackendDateTime } from "~/lib/datetime";
-import {
-  cleanDescription,
-  INSPECTION_STATUS_META,
-} from "~/pages/Admin/maintenance/maintenancePhotos";
+import { cleanDescription } from "~/pages/Admin/maintenance/maintenancePhotos";
 import { RepairLogDialog } from "~/pages/Admin/maintenance/RepairLogDialog";
 import { InspectionChecklistResults } from "~/pages/Admin/maintenance/InspectionChecklistResults";
 
@@ -51,9 +50,16 @@ interface LockerMaintenanceHistoryPanelProps {
 }
 
 // ACTIVE / RESOLVED / INSPECTION: đúng những mục được đếm vào thẻ số tương ứng.
-type HistoryFilter = "ALL" | "INCIDENT" | "SCHEDULE" | "ACTIVE" | "RESOLVED" | "INSPECTION";
+type HistoryFilter =
+  | "ALL"
+  | "INCIDENT"
+  | "SCHEDULE"
+  | "ACTIVE"
+  | "RESOLVED"
+  | "INSPECTION";
 
-const isActiveReport = (r: LockerReportResponse) => r.status === "OPEN" || r.status === "IN_PROGRESS";
+const isActiveReport = (r: LockerReportResponse) =>
+  r.status === "OPEN" || r.status === "IN_PROGRESS";
 
 type UnifiedHistoryItem =
   | {
@@ -122,20 +128,27 @@ export function LockerMaintenanceHistoryPanel({
     isLoading: loadingReports,
     isFetching: fetchingReports,
     refetch: refetchReports,
-  } = useGetAllAdminReportsQuery(undefined, { skip: !Number.isFinite(lockerId) });
+  } = useGetAllAdminReportsQuery(undefined, {
+    skip: !Number.isFinite(lockerId),
+  });
 
   const {
     data: inspectionsData,
     isLoading: loadingInspections,
     isFetching: fetchingInspections,
     refetch: refetchInspections,
-  } = useGetAllInspectionLogsQuery({ lockerId }, { skip: !Number.isFinite(lockerId) });
+  } = useGetAllInspectionLogsQuery(
+    { lockerId },
+    { skip: !Number.isFinite(lockerId) },
+  );
 
   const {
     data: schedulesData,
     isFetching: fetchingSchedules,
     refetch: refetchSchedules,
-  } = useGetMaintenanceSchedulesQuery(undefined, { skip: !Number.isFinite(lockerId) });
+  } = useGetMaintenanceSchedulesQuery(undefined, {
+    skip: !Number.isFinite(lockerId),
+  });
 
   const { data: usersData } = useGetAllUsersQuery({ page: 0, size: 1000 });
 
@@ -160,25 +173,33 @@ export function LockerMaintenanceHistoryPanel({
   const kioskReports = useMemo(
     () =>
       (reportsData?.data ?? []).filter(
-        (r) => r.lockerId === lockerId && r.droneUnitId == null && r.category !== "DRONE"
+        (r) =>
+          r.lockerId === lockerId &&
+          r.droneUnitId == null &&
+          r.category !== "DRONE",
       ),
-    [reportsData, lockerId]
+    [reportsData, lockerId],
   );
 
   const kioskInspections = useMemo(
     () =>
       (inspectionsData?.data ?? []).filter(
-        (log) => (log.lockerId == null || log.lockerId === lockerId) && log.droneUnitId == null
+        (log) =>
+          (log.lockerId == null || log.lockerId === lockerId) &&
+          log.droneUnitId == null,
       ),
-    [inspectionsData, lockerId]
+    [inspectionsData, lockerId],
   );
 
   const kioskActiveSchedules = useMemo(
     () =>
       (schedulesData?.data ?? []).filter(
-        (s) => s.lockerId === lockerId && s.droneUnitId == null && s.active !== false
+        (s) =>
+          s.lockerId === lockerId &&
+          s.droneUnitId == null &&
+          s.active !== false,
       ),
-    [schedulesData, lockerId]
+    [schedulesData, lockerId],
   );
 
   const timelineItems = useMemo<UnifiedHistoryItem[]>(() => {
@@ -188,7 +209,9 @@ export function LockerMaintenanceHistoryPanel({
       items.push({
         kind: "INCIDENT",
         key: `incident-${report.id}`,
-        sortMs: toTimestamp(report.resolvedAt ?? report.updatedAt ?? report.createdAt),
+        sortMs: toTimestamp(
+          report.resolvedAt ?? report.updatedAt ?? report.createdAt,
+        ),
         report,
       });
     }
@@ -197,7 +220,9 @@ export function LockerMaintenanceHistoryPanel({
       items.push({
         kind: "ACTIVE_SCHEDULE",
         key: `schedule-${schedule.id}`,
-        sortMs: toTimestamp(schedule.updatedAt ?? schedule.createdAt ?? schedule.nextDueAt),
+        sortMs: toTimestamp(
+          schedule.updatedAt ?? schedule.createdAt ?? schedule.nextDueAt,
+        ),
         schedule,
       });
     }
@@ -210,7 +235,9 @@ export function LockerMaintenanceHistoryPanel({
         log,
         scheduleTitle:
           scheduleTitles.get(log.scheduleId) ??
-          t("admin.lockers.maintenanceHistory.scheduleFallback", { id: log.scheduleId }),
+          t("admin.lockers.maintenanceHistory.scheduleFallback", {
+            id: log.scheduleId,
+          }),
       });
     }
 
@@ -219,36 +246,54 @@ export function LockerMaintenanceHistoryPanel({
   }, [kioskReports, kioskActiveSchedules, kioskInspections, scheduleTitles, t]);
 
   const filteredItems = useMemo(() => {
-    if (filter === "INCIDENT") return timelineItems.filter((i) => i.kind === "INCIDENT");
+    if (filter === "INCIDENT")
+      return timelineItems.filter((i) => i.kind === "INCIDENT");
     if (filter === "SCHEDULE") {
-      return timelineItems.filter((i) => i.kind === "SCHEDULE" || i.kind === "ACTIVE_SCHEDULE");
+      return timelineItems.filter(
+        (i) => i.kind === "SCHEDULE" || i.kind === "ACTIVE_SCHEDULE",
+      );
     }
-    if (filter === "ACTIVE") return timelineItems.filter((i) => i.kind === "INCIDENT" && isActiveReport(i.report));
-    if (filter === "RESOLVED") return timelineItems.filter((i) => i.kind === "INCIDENT" && i.report.status === "RESOLVED");
-    if (filter === "INSPECTION") return timelineItems.filter((i) => i.kind === "SCHEDULE");
+    if (filter === "ACTIVE")
+      return timelineItems.filter(
+        (i) => i.kind === "INCIDENT" && isActiveReport(i.report),
+      );
+    if (filter === "RESOLVED")
+      return timelineItems.filter(
+        (i) => i.kind === "INCIDENT" && i.report.status === "RESOLVED",
+      );
+    if (filter === "INSPECTION")
+      return timelineItems.filter((i) => i.kind === "SCHEDULE");
     return timelineItems;
   }, [timelineItems, filter]);
 
   const openOrProgressCount = useMemo(
     () => kioskReports.filter(isActiveReport).length,
-    [kioskReports]
+    [kioskReports],
   );
   const resolvedCount = useMemo(
     () => kioskReports.filter((r) => r.status === "RESOLVED").length,
-    [kioskReports]
+    [kioskReports],
   );
 
   const isLoading = loadingReports || loadingInspections;
-  const isFetching = fetchingReports || fetchingInspections || fetchingSchedules;
+  const isFetching =
+    fetchingReports || fetchingInspections || fetchingSchedules;
 
   const handleRefresh = () => {
-    void Promise.all([refetchReports(), refetchInspections(), refetchSchedules()]);
+    void Promise.all([
+      refetchReports(),
+      refetchInspections(),
+      refetchSchedules(),
+    ]);
   };
 
   const resolveTechnicianName = (report: LockerReportResponse): string => {
     const techId = report.assignedToUserId ?? report.resolvedByUserId;
     if (techId != null) {
-      return userNames[techId] ?? t("admin.lockers.table.technicianId", { id: techId });
+      return (
+        userNames[techId] ??
+        t("admin.lockers.table.technicianId", { id: techId })
+      );
     }
     if (report.routedToUserId != null) {
       return t("admin.lockers.maintenanceHistory.routedTo", {
@@ -275,18 +320,35 @@ export function LockerMaintenanceHistoryPanel({
   const content = (
     <div className="space-y-4">
       {/* KPI summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" data-tour="adm-locker-maint-kpis">
-        <div {...clickableCardProps(() => showCard("INCIDENT"), filter === "INCIDENT", "p-3 rounded-lg bg-muted/40 border border-border/60 flex items-center justify-between")}>
+      <div
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3"
+        data-tour="adm-locker-maint-kpis"
+      >
+        <div
+          {...clickableCardProps(
+            () => showCard("INCIDENT"),
+            filter === "INCIDENT",
+            "p-3 rounded-lg bg-muted/40 border border-border/60 flex items-center justify-between",
+          )}
+        >
           <div>
             <div className="text-[11px] font-medium text-muted-foreground">
               {t("admin.lockers.maintenanceHistory.kpi.totalReports")}
             </div>
-            <div className="text-xl font-bold mt-0.5">{kioskReports.length}</div>
+            <div className="text-xl font-bold mt-0.5">
+              {kioskReports.length}
+            </div>
           </div>
           <Wrench className="w-7 h-7 text-amber-500 opacity-35" />
         </div>
 
-        <div {...clickableCardProps(() => showCard("ACTIVE"), filter === "ACTIVE", "p-3 rounded-lg bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900 flex items-center justify-between")}>
+        <div
+          {...clickableCardProps(
+            () => showCard("ACTIVE"),
+            filter === "ACTIVE",
+            "p-3 rounded-lg bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900 flex items-center justify-between",
+          )}
+        >
           <div>
             <div className="text-[11px] font-medium text-rose-700 dark:text-rose-400">
               {t("admin.lockers.maintenanceHistory.kpi.activeReports")}
@@ -298,7 +360,13 @@ export function LockerMaintenanceHistoryPanel({
           <AlertTriangle className="w-7 h-7 text-rose-500 opacity-35" />
         </div>
 
-        <div {...clickableCardProps(() => showCard("RESOLVED"), filter === "RESOLVED", "p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 flex items-center justify-between")}>
+        <div
+          {...clickableCardProps(
+            () => showCard("RESOLVED"),
+            filter === "RESOLVED",
+            "p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 flex items-center justify-between",
+          )}
+        >
           <div>
             <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
               {t("admin.lockers.maintenanceHistory.kpi.resolvedReports")}
@@ -310,7 +378,13 @@ export function LockerMaintenanceHistoryPanel({
           <CheckCircle2 className="w-7 h-7 text-emerald-500 opacity-35" />
         </div>
 
-        <div {...clickableCardProps(() => showCard("INSPECTION"), filter === "INSPECTION", "p-3 rounded-lg bg-sky-50/70 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900 flex items-center justify-between")}>
+        <div
+          {...clickableCardProps(
+            () => showCard("INSPECTION"),
+            filter === "INSPECTION",
+            "p-3 rounded-lg bg-sky-50/70 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900 flex items-center justify-between",
+          )}
+        >
           <div>
             <div className="text-[11px] font-medium text-sky-700 dark:text-sky-400">
               {t("admin.lockers.maintenanceHistory.kpi.inspections")}
@@ -324,8 +398,14 @@ export function LockerMaintenanceHistoryPanel({
       </div>
 
       {/* Filter pills + refresh */}
-      <div ref={listRef} className="flex flex-wrap items-center justify-between gap-2 scroll-mt-20">
-        <div className="inline-flex rounded-lg border border-border bg-muted/50 p-0.5 text-xs" data-tour="adm-locker-maint-filters">
+      <div
+        ref={listRef}
+        className="flex flex-wrap items-center justify-between gap-2 scroll-mt-20"
+      >
+        <div
+          className="inline-flex rounded-lg border border-border bg-muted/50 p-0.5 text-xs"
+          data-tour="adm-locker-maint-filters"
+        >
           <button
             type="button"
             onClick={() => setFilter("ALL")}
@@ -383,16 +463,24 @@ export function LockerMaintenanceHistoryPanel({
           onClick={handleRefresh}
           disabled={isFetching}
         >
-          <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${isFetching ? "animate-spin" : ""}`} />
+          <RefreshCw
+            className={`w-3.5 h-3.5 mr-1.5 ${isFetching ? "animate-spin" : ""}`}
+          />
           {t("button.refresh")}
         </Button>
       </div>
 
       {/* Timeline list */}
       {isLoading ? (
-        <AppLoading className="py-10" message={t("admin.lockers.maintenanceHistory.loading")} />
+        <AppLoading
+          className="py-10"
+          message={t("admin.lockers.maintenanceHistory.loading")}
+        />
       ) : filteredItems.length === 0 ? (
-        <div className="py-12 text-center text-xs text-muted-foreground border rounded-lg border-dashed" data-tour="adm-locker-maint-list">
+        <div
+          className="py-12 text-center text-xs text-muted-foreground border rounded-lg border-dashed"
+          data-tour="adm-locker-maint-list"
+        >
           <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-emerald-500 opacity-60" />
           {t("admin.lockers.maintenanceHistory.empty")}
         </div>
@@ -401,9 +489,11 @@ export function LockerMaintenanceHistoryPanel({
           {filteredItems.map((item) => {
             if (item.kind === "INCIDENT") {
               const report = item.report;
-              const statusMeta = REPORT_STATUS_STYLE[report.status] ?? REPORT_STATUS_STYLE.OPEN;
+              const statusMeta =
+                REPORT_STATUS_STYLE[report.status] ?? REPORT_STATUS_STYLE.OPEN;
               const techName = resolveTechnicianName(report);
-              const cleanDesc = cleanDescription(report.description) || report.description;
+              const cleanDesc =
+                cleanDescription(report.description) || report.description;
 
               return (
                 <div
@@ -421,7 +511,9 @@ export function LockerMaintenanceHistoryPanel({
                         </Badge>
                         {report.boxNumber != null && (
                           <Badge className="text-[10px] bg-primary/10 text-primary border-primary/20">
-                            {t("admin.lockers.boxLabel", { number: report.boxNumber })}
+                            {t("admin.lockers.boxLabel", {
+                              number: report.boxNumber,
+                            })}
                           </Badge>
                         )}
                         {report.blocksLocker && (
@@ -429,17 +521,25 @@ export function LockerMaintenanceHistoryPanel({
                             variant="outline"
                             className="text-[10px] bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/40 dark:text-rose-300"
                           >
-                            {t("admin.lockers.maintenanceHistory.blockingBadge")}
+                            {t(
+                              "admin.lockers.maintenanceHistory.blockingBadge",
+                            )}
                           </Badge>
                         )}
-                        <Badge variant="outline" className={`text-[10px] ${statusMeta.cls}`}>
+                        <Badge
+                          variant="outline"
+                          className={`text-[10px] ${statusMeta.cls}`}
+                        >
                           {t(statusMeta.labelKey)}
                         </Badge>
                         {report.category && (
                           <Badge variant="outline" className="text-[10px]">
-                            {t(`admin.lockers.maintenanceHistory.category.${report.category}`, {
-                              defaultValue: report.category,
-                            })}
+                            {t(
+                              `admin.lockers.maintenanceHistory.category.${report.category}`,
+                              {
+                                defaultValue: report.category,
+                              },
+                            )}
                           </Badge>
                         )}
                       </div>
@@ -461,11 +561,19 @@ export function LockerMaintenanceHistoryPanel({
                         variant="ghost"
                         size="sm"
                         className="h-7 px-2 text-xs text-primary"
-                        title={t("admin.lockers.logs.reports.openReport", { id: report.id })}
-                        onClick={() => navigate(`/admin/kiosk-maintenance?reportId=${report.id}`)}
+                        title={t("admin.lockers.logs.reports.openReport", {
+                          id: report.id,
+                        })}
+                        onClick={() =>
+                          navigate(
+                            `/admin/kiosk-maintenance?reportId=${report.id}`,
+                          )
+                        }
                       >
                         <ExternalLink className="w-3.5 h-3.5 mr-1" />
-                        {t("admin.lockers.maintenanceHistory.openInMaintenance")}
+                        {t(
+                          "admin.lockers.maintenanceHistory.openInMaintenance",
+                        )}
                       </Button>
                     </div>
                   </div>
@@ -479,19 +587,27 @@ export function LockerMaintenanceHistoryPanel({
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground pt-1 border-t border-border/50">
                     <span className="inline-flex items-center gap-1">
                       <User className="w-3 h-3" />
-                      {t("admin.lockers.maintenanceHistory.technicianLabel")}{" "}
-                      <span className="font-medium text-foreground">{techName}</span>
+                      {t(
+                        "admin.lockers.maintenanceHistory.technicianLabel",
+                      )}{" "}
+                      <span className="font-medium text-foreground">
+                        {techName}
+                      </span>
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <CalendarClock className="w-3 h-3" />
                       {t("admin.lockers.maintenanceHistory.createdAt")}{" "}
-                      <span className="font-mono text-foreground">{formatDateTime(report.createdAt)}</span>
+                      <span className="font-mono text-foreground">
+                        {formatDateTime(report.createdAt)}
+                      </span>
                     </span>
                     {report.resolvedAt && (
                       <span className="inline-flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                         {t("admin.lockers.maintenanceHistory.resolvedAt")}{" "}
-                        <span className="font-mono text-foreground">{formatDateTime(report.resolvedAt)}</span>
+                        <span className="font-mono text-foreground">
+                          {formatDateTime(report.resolvedAt)}
+                        </span>
                       </span>
                     )}
                   </div>
@@ -504,8 +620,10 @@ export function LockerMaintenanceHistoryPanel({
               const techName =
                 s.assignedTechnicianName ||
                 (s.assignedTechnicianId
-                  ? userNames[s.assignedTechnicianId] ??
-                    t("admin.lockers.table.technicianId", { id: s.assignedTechnicianId })
+                  ? (userNames[s.assignedTechnicianId] ??
+                    t("admin.lockers.table.technicianId", {
+                      id: s.assignedTechnicianId,
+                    }))
                   : t("common.unassigned"));
               return (
                 <div
@@ -532,7 +650,10 @@ export function LockerMaintenanceHistoryPanel({
                         <Badge variant="outline" className="text-[10px]">
                           {(s.intervalDays ?? 0) <= 0
                             ? t("admin.lockers.maintenanceDialog.oneTimeOption")
-                            : t("admin.maintenance.schedules.labels.everyDays", { days: s.intervalDays })}
+                            : t(
+                                "admin.maintenance.schedules.labels.everyDays",
+                                { days: s.intervalDays },
+                              )}
                         </Badge>
                       </div>
                       <p className="text-sm font-semibold text-foreground break-words">
@@ -544,7 +665,11 @@ export function LockerMaintenanceHistoryPanel({
                       variant="ghost"
                       size="sm"
                       className="h-7 px-2 text-xs text-primary shrink-0"
-                      onClick={() => navigate(`/admin/kiosk-maintenance?tab=schedules&scheduleId=${s.id}`)}
+                      onClick={() =>
+                        navigate(
+                          `/admin/kiosk-maintenance?tab=schedules&scheduleId=${s.id}`,
+                        )
+                      }
                     >
                       <ExternalLink className="w-3.5 h-3.5 mr-1" />
                       {t("admin.lockers.maintenanceHistory.openInScheduleTab")}
@@ -558,13 +683,19 @@ export function LockerMaintenanceHistoryPanel({
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground pt-1 border-t border-border/50">
                     <span className="inline-flex items-center gap-1">
                       <User className="w-3 h-3" />
-                      {t("admin.lockers.maintenanceHistory.technicianLabel")}{" "}
-                      <span className="font-medium text-foreground">{techName}</span>
+                      {t(
+                        "admin.lockers.maintenanceHistory.technicianLabel",
+                      )}{" "}
+                      <span className="font-medium text-foreground">
+                        {techName}
+                      </span>
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <CalendarClock className="w-3 h-3" />
                       {t("admin.maintenance.schedules.list.dueAt")}{" "}
-                      <span className="font-mono text-foreground">{formatDateTime(s.nextDueAt)}</span>
+                      <span className="font-mono text-foreground">
+                        {formatDateTime(s.nextDueAt)}
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -577,8 +708,10 @@ export function LockerMaintenanceHistoryPanel({
             const techName =
               log.technicianName ||
               (log.technicianId
-                ? userNames[log.technicianId] ??
-                  t("admin.lockers.table.technicianId", { id: log.technicianId })
+                ? (userNames[log.technicianId] ??
+                  t("admin.lockers.table.technicianId", {
+                    id: log.technicianId,
+                  }))
                 : "—");
             const photos = log.photoUrls ?? [];
 
@@ -599,7 +732,8 @@ export function LockerMaintenanceHistoryPanel({
                       <Badge
                         variant="outline"
                         className={`text-[10px] font-semibold ${
-                          statusMeta?.cls ?? "bg-slate-50 text-slate-700 border-slate-200"
+                          statusMeta?.cls ??
+                          "bg-slate-50 text-slate-700 border-slate-200"
                         }`}
                       >
                         {statusMeta?.label ?? log.status}
@@ -611,7 +745,9 @@ export function LockerMaintenanceHistoryPanel({
                           size="sm"
                           className="h-auto p-0 text-[11px] font-semibold text-rose-700 dark:text-rose-400"
                           onClick={() =>
-                            navigate(`/admin/kiosk-maintenance?reportId=${log.createdReportId}`)
+                            navigate(
+                              `/admin/kiosk-maintenance?reportId=${log.createdReportId}`,
+                            )
                           }
                         >
                           {t("admin.lockers.maintenanceHistory.linkedReport", {
@@ -632,7 +768,9 @@ export function LockerMaintenanceHistoryPanel({
                       size="sm"
                       className="h-7 px-2 text-xs text-primary shrink-0"
                       onClick={() =>
-                        navigate(`/admin/kiosk-maintenance?tab=schedules&scheduleId=${log.scheduleId}`)
+                        navigate(
+                          `/admin/kiosk-maintenance?tab=schedules&scheduleId=${log.scheduleId}`,
+                        )
                       }
                     >
                       <ExternalLink className="w-3.5 h-3.5 mr-1" />
@@ -664,9 +802,12 @@ export function LockerMaintenanceHistoryPanel({
                       >
                         <img
                           src={url}
-                          alt={t("admin.lockers.maintenanceHistory.inspectionPhotoAlt", {
-                            index: idx + 1,
-                          })}
+                          alt={t(
+                            "admin.lockers.maintenanceHistory.inspectionPhotoAlt",
+                            {
+                              index: idx + 1,
+                            },
+                          )}
                           className="h-full w-full object-cover transition-transform group-hover:scale-105"
                         />
                       </button>
@@ -678,12 +819,16 @@ export function LockerMaintenanceHistoryPanel({
                   <span className="inline-flex items-center gap-1">
                     <User className="w-3 h-3" />
                     {t("admin.lockers.maintenanceHistory.technicianLabel")}{" "}
-                    <span className="font-medium text-foreground">{techName}</span>
+                    <span className="font-medium text-foreground">
+                      {techName}
+                    </span>
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <CalendarClock className="w-3 h-3" />
                     {t("admin.lockers.maintenanceHistory.completedAt")}{" "}
-                    <span className="font-mono text-foreground">{formatDateTime(log.createdAt)}</span>
+                    <span className="font-mono text-foreground">
+                      {formatDateTime(log.createdAt)}
+                    </span>
                   </span>
                 </div>
               </div>
@@ -692,9 +837,14 @@ export function LockerMaintenanceHistoryPanel({
         </div>
       )}
 
-      <Dialog open={Boolean(previewPhoto)} onOpenChange={(open) => !open && setPreviewPhoto(null)}>
+      <Dialog
+        open={Boolean(previewPhoto)}
+        onOpenChange={(open) => !open && setPreviewPhoto(null)}
+      >
         <DialogContent className="sm:max-w-2xl">
-          <DialogTitle>{t("admin.lockers.maintenanceHistory.photoPreviewTitle")}</DialogTitle>
+          <DialogTitle>
+            {t("admin.lockers.maintenanceHistory.photoPreviewTitle")}
+          </DialogTitle>
           {previewPhoto && (
             <img
               src={previewPhoto}

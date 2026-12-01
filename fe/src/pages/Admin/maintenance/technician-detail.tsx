@@ -100,7 +100,6 @@ import { SlaCountdownBadge } from "./SlaCountdownBadge";
 import {
   isDroneReport,
   cleanDescription,
-  INSPECTION_STATUS_META,
 } from "./maintenancePhotos";
 import {
   formatDateTime,
@@ -2152,21 +2151,6 @@ export default function TechnicianDetailPage() {
                                     )}
                                   </Badge>
                                 )}
-                                {s.lastResult && (
-                                  <Badge
-                                    variant="outline"
-                                    className={`text-[10px] ${INSPECTION_STATUS_META[s.lastResult]?.cls ?? ""}`}
-                                  >
-                                    {t(
-                                      "admin.maintenance.techDetail.lastResult",
-                                      {
-                                        result:
-                                          INSPECTION_STATUS_META[s.lastResult]
-                                            ?.label ?? s.lastResult,
-                                      },
-                                    )}
-                                  </Badge>
-                                )}
                                 {s.pendingReportId != null && (
                                   <Link
                                     to={`${s.droneUnitId != null ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?reportId=${s.pendingReportId}`}
@@ -2286,13 +2270,6 @@ export default function TechnicianDetailPage() {
                                   <ExternalLink className="w-3 h-3 text-muted-foreground" />
                                 </Link>
                               )}
-                              <Badge
-                                variant="outline"
-                                className={`text-[10px] font-semibold ${INSPECTION_STATUS_META[log.status]?.cls ?? ""}`}
-                              >
-                                {INSPECTION_STATUS_META[log.status]?.label ??
-                                  log.status}
-                              </Badge>
                               {log.createdReportId && (
                                 <Link
                                   to={`${log.droneUnitId != null ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?reportId=${log.createdReportId}`}
