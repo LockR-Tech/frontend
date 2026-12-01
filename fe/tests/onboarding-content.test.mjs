@@ -112,6 +112,7 @@ function checkExempt(table, routes, label) {
 
 const WEB_ROUTE_EXEMPT = {
   '/auth/register': { reason: 'trang giữ chỗ — admin không tự đăng ký trên web' },
+  '/admin/maintenance': { group: 'admin-maintenance', reason: 'đường dẫn cũ, tự chuyển sang /admin/kiosk-maintenance hoặc /admin/drone-maintenance' },
   '/admin/maintenance/technicians/:technicianId': { group: 'admin-technicians-detail', reason: 'đường dẫn cũ của /admin/technicians/:technicianId (cùng trang)' },
   '/admin/lockers/:lockerId/open/:boxId': {
     group: 'admin-locker-open-qr',

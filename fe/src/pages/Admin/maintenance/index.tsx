@@ -1,8 +1,8 @@
 import { formatDateTime, parseBackendDateTime } from "~/lib/datetime";
 import { getCellTypeCodeLabel } from "~/lib/lockerLayoutHelper";
 import { AppLoading } from "~/components/ui/app-loading";
-import { useState, useMemo, useEffect } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import {
@@ -106,6 +106,8 @@ import {
   useCreateDroneIncidentReportMutation,
   type DroneResponse,
 } from "~/stores/apis/admin/drones";
+import { clickableCardProps } from "~/lib/clickable-card";
+import { scrollToList } from "~/lib/scroll-to-list";
 import { StandalonePagination } from "~/components/shared/data-table/DataTablePagination";
 import { DeleteReasonDialog } from "~/components/shared/data-table";
 
@@ -143,6 +145,20 @@ const DRONE_STATUS_LABEL_KEYS: Record<string, string> = {
 function droneStatusLabel(t: TFunction, status: string): string {
   const key = DRONE_STATUS_LABEL_KEYS[status];
   return key ? t(key) : status;
+}
+
+/** Bộ lọc trạng thái phiếu; ACTIVE = đang mở (mới mở + đang xử lý). Thẻ số và danh sách dùng chung hàm này. */
+function matchesReportFilter(report: LockerReportResponse, filter: string): boolean {
+  switch (filter) {
+    case "ALL":
+      return true;
+    case "ACTIVE":
+      return report.status === "OPEN" || report.status === "IN_PROGRESS";
+    case "OVERDUE":
+      return Boolean(report.overdue);
+    default:
+      return report.status === filter;
+  }
 }
 
 /** Số phiếu mỗi trang ở hai danh sách phiếu sự cố. */
@@ -185,7 +201,8 @@ export default function MaintenanceAdminPage({
 }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const focusReportId = Number(searchParams.get("reportId")) || null;
   const focusScheduleId = Number(searchParams.get("scheduleId")) || null;
 
@@ -259,8 +276,40 @@ export default function MaintenanceAdminPage({
       }
     }
   }, [searchParams, scope]);
-  // Link tới đúng một phiếu từ nơi khác (nhật ký tủ, thẻ ô): /admin/kiosk-maintenance?reportId=29 hoặc /admin/drone-maintenance?reportId=29
-  const [focusedReportId, setFocusedReportId] = useState<number | null>(null);
+  // Đổi tab bằng tay ⇒ ghi lên URL và bỏ các tham số của lần mở trước, để bấm lại cùng một link vẫn có tác dụng.
+  const changeTab = (tab: string) => {
+    setActiveTab(tab);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        ["reportId", "scheduleId", "techId", "subTab", "status", "action"].forEach((key) => next.delete(key));
+        if (tab === "schedules") next.set("tab", tab);
+        else next.delete("tab");
+        return next;
+      },
+      { replace: true },
+    );
+  };
+  // Link tới đúng một phiếu (lịch sử nghiệm thu, nhật ký tủ, thẻ ô, thông báo): /admin/kiosk-maintenance?reportId=29
+  // hoặc /admin/drone-maintenance?reportId=29.
+  // `seq` tăng mỗi lần mở lại, kể cả khi mở đúng phiếu vừa xem.
+  const [focused, setFocused] = useState<{ id: number; seq: number } | null>(null);
+  const focusedReportId = focused?.id ?? null;
+  const [openReportId, setOpenReportId] = useState<number | null>(null);
+  const handledFocusKey = useRef<string | null>(null);
+  const refetchedFocusKey = useRef<string | null>(null);
+  const closeFocusedReport = () => {
+    setOpenReportId(null);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("reportId");
+        next.delete("tab"); // phiếu luôn nằm ở tab sự cố
+        return next;
+      },
+      { replace: true },
+    );
+  };
   const [viewingDrone, setViewingDrone] = useState<DroneResponse | null>(null);
   const [creatingDroneReport, setCreatingDroneReport] = useState(false);
   const [droneFilter, setDroneFilter] = useState<string>("ALL");
@@ -362,23 +411,32 @@ export default function MaintenanceAdminPage({
     navigate,
   ]);
 
-  // Có phiếu cần mở: chuyển đúng tab, bỏ bộ lọc đang che nó, cuộn tới và mở chi tiết.
-  // Nếu đường dẫn không khớp loại thiết bị (VD mở phiếu Drone trên /admin/kiosk-maintenance) thì tự điều hướng sang trang đúng.
+  // Có phiếu cần mở: chuyển đúng tab, bỏ bộ lọc đang che nó, cuộn tới và mở chi tiết. Nhận biết theo lượt điều hướng
+  // (`location.key`) chứ không theo mã phiếu, nên bấm lại đúng phiếu vừa xem vẫn nhảy tới.
   useEffect(() => {
     if (scope === "all") return;
-    if (!focusReportId || focusedReportId === focusReportId) return;
+    if (!focusReportId || handledFocusKey.current === location.key) return;
     const target = reportList.find((r) => r.id === focusReportId);
-    if (!target) return;
-
-    const targetIsDrone = isDroneReport(target);
-    if ((scope === "kiosk" && targetIsDrone) || (scope === "drone" && !targetIsDrone)) {
-      const basePath = targetIsDrone ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance";
-      const qs = searchParams.toString();
-      navigate(qs ? `${basePath}?${qs}` : basePath, { replace: true });
+    if (!target) {
+      if (!allReportsQuery.isSuccess || allReportsQuery.isFetching) return;
+      // Danh sách đang có thể cũ (phiếu vừa tạo): tải lại một lần rồi mới báo không thấy.
+      if (refetchedFocusKey.current !== location.key) {
+        refetchedFocusKey.current = location.key;
+        void allReportsQuery.refetch();
+        return;
+      }
+      handledFocusKey.current = location.key;
+      toast.error(t("admin.maintenance.toast.reportNotFound", { id: focusReportId }));
       return;
     }
-
-    setFocusedReportId(focusReportId);
+    handledFocusKey.current = location.key;
+    const targetIsDrone = isDroneReport(target);
+    // Mở phiếu Drone trên trang Kiosk (hoặc ngược lại) ⇒ sang đúng trang, giữ nguyên tham số.
+    if ((scope === "kiosk" && targetIsDrone) || (scope === "drone" && !targetIsDrone)) {
+      const basePath = targetIsDrone ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance";
+      navigate(`${basePath}?${searchParams.toString()}`, { replace: true });
+      return;
+    }
     if (targetIsDrone) {
       setActiveTab("drone");
       setDroneReportFilter("ALL");
@@ -394,10 +452,12 @@ export default function MaintenanceAdminPage({
       setDateFilter("ALL");
       setSearchQuery("");
     }
+    setFocused((prev) => ({ id: focusReportId, seq: (prev?.seq ?? 0) + 1 }));
+    setOpenReportId(focusReportId);
     window.setTimeout(() => {
       document.getElementById(`report-${focusReportId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 200);
-  }, [scope, focusReportId, focusedReportId, reportList, searchParams, navigate]);
+  }, [scope, focusReportId, location.key, reportList, allReportsQuery, searchParams, navigate, t]);
 
   // Danh sách các trạm Kiosk duy nhất có phiếu để hiển thị trong bộ lọc
   const availableLockers = useMemo(() => {
@@ -471,23 +531,49 @@ export default function MaintenanceAdminPage({
 
   // Kiosk Stats — chỉ tính trên phiếu Kiosk (không drone). `status` là nguồn sự thật:
   // KTV tự báo đã được server giao luôn (IN_PROGRESS), không đoán theo tên người báo.
-  const openReports = kioskReportList.filter((r) => r.status === "OPEN").length;
-  const inProgressReports = kioskReportList.filter((r) => r.status === "IN_PROGRESS").length;
-  const resolvedReports = kioskReportList.filter((r) => r.status === "RESOLVED").length;
-  const overdueReports = kioskReportList.filter((r) => r.overdue).length;
+  const countKiosk = (filter: string) => kioskReportList.filter((r) => matchesReportFilter(r, filter)).length;
+  const activeReports = countKiosk("ACTIVE");
+  const openReports = countKiosk("OPEN");
+  const inProgressReports = countKiosk("IN_PROGRESS");
+  const resolvedReports = countKiosk("RESOLVED");
+  const overdueReports = countKiosk("OVERDUE");
 
   const { data: lockerSettingsRes } = useGetPublicBusinessSettingsQuery("locker");
   const droneLowBatteryPercent = (lockerSettingsRes?.data?.["app.locker.drone-low-battery-percent"] as number) ?? 20;
 
   // Drone Stats
-  const droneFaults = droneList.filter((d) => d.status === "FAULT" || d.status === "MAINTENANCE").length;
-  const droneLowBattery = droneList.filter((d) => d.batteryPercent != null && d.batteryPercent < droneLowBatteryPercent).length;
+  const needsAttention = (d: DroneResponse) =>
+    d.status === "FAULT" ||
+    d.status === "MAINTENANCE" ||
+    (d.batteryPercent != null && d.batteryPercent < droneLowBatteryPercent);
   const droneActive = droneList.filter((d) => d.status === "IN_FLIGHT" || d.status === "RESERVED").length;
   const droneReady = droneList.filter((d) => d.status === "IDLE" || d.status === "CHARGING").length;
-  const droneOpenReports = droneReportList.filter((r) => r.status === "OPEN").length;
-  const droneInProgressReports = droneReportList.filter((r) => r.status === "IN_PROGRESS").length;
-  const droneResolvedReports = droneReportList.filter((r) => r.status === "RESOLVED").length;
-  const droneOverdueReports = droneReportList.filter((r) => r.overdue).length;
+  const countDrone = (filter: string) => droneReportList.filter((r) => matchesReportFilter(r, filter)).length;
+  const droneActiveReports = countDrone("ACTIVE");
+  const droneOpenReports = countDrone("OPEN");
+  const droneInProgressReports = countDrone("IN_PROGRESS");
+  const droneResolvedReports = countDrone("RESOLVED");
+  const droneOverdueReports = countDrone("OVERDUE");
+
+  // Bấm thẻ số: bỏ các bộ lọc khác, chỉ còn đúng những phiếu được đếm, cuộn tới danh sách.
+  const kioskListRef = useRef<HTMLDivElement>(null);
+  const droneReportsRef = useRef<HTMLDivElement>(null);
+  const showKioskReports = (filter: string) => {
+    setSearchQuery("");
+    setSelectedTechFilter("ALL");
+    setSelectedLockerFilter("ALL");
+    setDateFilter("ALL");
+    setReportFilter(filter);
+    scrollToList(kioskListRef.current);
+  };
+  const showDroneReports = (filter: string) => {
+    setDroneSearchQuery("");
+    setDroneTechFilter("ALL");
+    setDroneUnitFilter("ALL");
+    setDroneDateFilter("ALL");
+    setDroneReportFilter(filter);
+    scrollToList(droneReportsRef.current);
+  };
 
   const [resolvingReport, setResolvingReport] = useState<LockerReportResponse | null>(null);
 
@@ -537,9 +623,7 @@ export default function MaintenanceAdminPage({
     const filteredByStatus = droneFilter === "ALL"
       ? droneList
       : droneFilter === "ATTENTION"
-        ? droneList.filter(
-        (d) => d.status === "FAULT" || d.status === "MAINTENANCE" || (d.batteryPercent != null && d.batteryPercent < droneLowBatteryPercent),
-      )
+        ? droneList.filter(needsAttention)
         : droneList.filter((d) => d.status === droneFilter);
 
     const query = droneFleetSearch.trim().toLowerCase();
@@ -566,11 +650,7 @@ export default function MaintenanceAdminPage({
     const query = droneSearchQuery.trim().toLowerCase();
     return droneReportList
       .filter((r) => {
-        if (droneReportFilter === "OVERDUE") {
-          if (!r.overdue) return false;
-        } else if (droneReportFilter !== "ALL" && r.status !== droneReportFilter) {
-          return false;
-        }
+        if (!matchesReportFilter(r, droneReportFilter)) return false;
         if (droneTechFilter === "UNASSIGNED" && r.assignedToUserId) return false;
         if (droneTechFilter !== "ALL" && droneTechFilter !== "UNASSIGNED" && String(r.assignedToUserId) !== droneTechFilter) return false;
         const droneCode = r.droneCode;
@@ -655,11 +735,7 @@ export default function MaintenanceAdminPage({
   const filteredReports = useMemo(() => {
     const list = kioskReportList.filter((r) => {
       // 1. Trạng thái phiếu
-      if (reportFilter === "OVERDUE") {
-        if (!r.overdue) return false;
-      } else if (reportFilter !== "ALL" && r.status !== reportFilter) {
-        return false;
-      }
+      if (!matchesReportFilter(r, reportFilter)) return false;
 
       // 2. Kỹ thuật viên
       if (selectedTechFilter === "UNASSIGNED") {
@@ -775,8 +851,8 @@ export default function MaintenanceAdminPage({
     if (kioskIndex >= 0) setKioskPage(Math.floor(kioskIndex / kioskPageSize));
     const droneIndex = filteredDroneReports.findIndex((r) => r.id === focusedReportId);
     if (droneIndex >= 0) setDronePage(Math.floor(droneIndex / dronePageSize));
-    // Chỉ chạy khi đổi phiếu cần mở.
-  }, [focusedReportId]);
+    // Chỉ chạy ở mỗi lượt mở phiếu từ liên kết.
+  }, [focused]);
 
   // Phiếu OPEN chưa ai nhận: chờ KTV phụ trách tủ (routedToUserId) hoặc đã báo mọi KTV tủ (null).
   // undefined = backend cũ chưa trả trường định tuyến.
@@ -898,6 +974,8 @@ export default function MaintenanceAdminPage({
     }
   };
 
+  const openReport = openReportId == null ? undefined : reportList.find((r) => r.id === openReportId);
+
   const refetchAll = () => {
     faults.refetch();
     reports.refetch();
@@ -937,7 +1015,7 @@ export default function MaintenanceAdminPage({
         </Button>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+      <Tabs value={activeTab} onValueChange={changeTab} className="space-y-6">
         <TabsList
           data-tour="maintenance-tabs"
           className="grid w-full grid-cols-1 sm:grid-cols-2 max-w-xl h-11 p-1 bg-muted/60 border border-border/50 rounded-xl"
@@ -949,7 +1027,7 @@ export default function MaintenanceAdminPage({
               className="rounded-lg gap-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
             >
               <Boxes className="w-4 h-4 text-orange-600" />
-              {t("admin.maintenance.tabs.kiosk", { count: openReports + inProgressReports })}
+              {t("admin.maintenance.tabs.kiosk", { count: activeReports })}
             </TabsTrigger>
           )}
           {scope === "drone" && (
@@ -959,7 +1037,7 @@ export default function MaintenanceAdminPage({
               className="rounded-lg gap-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
             >
               <DroneIcon className="w-4 h-4 text-blue-600" />
-              {t("admin.maintenance.tabs.drone", { count: droneOpenReports + droneInProgressReports })}
+              {t("admin.maintenance.tabs.drone", { count: droneActiveReports })}
             </TabsTrigger>
           )}
           <TabsTrigger
@@ -976,7 +1054,7 @@ export default function MaintenanceAdminPage({
         <TabsContent value="kiosk" className="space-y-6">
           {/* Kiosk KPI Cards */}
           <div className="grid gap-4 grid-cols-2 md:grid-cols-4" data-tour="maintenance-kiosk-kpis">
-            <Card className="border border-border/80 shadow-xs hover:shadow-sm transition-shadow">
+            <Card {...clickableCardProps(() => showKioskReports("ACTIVE"), reportFilter === "ACTIVE", "border border-border/80 shadow-xs")}>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground font-medium">{t("admin.maintenance.kpi.openIncidents")}</p>
@@ -985,16 +1063,16 @@ export default function MaintenanceAdminPage({
                   </div>
                 </div>
                 <p className="text-2xl font-bold tracking-tight text-foreground mt-1">
-                  {openReports + inProgressReports}
+                  {activeReports}
                 </p>
                 <div className="text-[11px] font-medium flex items-center gap-1 mt-1 text-rose-600">
                   <ArrowUpRight className="w-3 h-3" />
-                  <span>{openReports + inProgressReports > 0 ? t("admin.maintenance.kpi.needsAction") : t("admin.maintenance.kpi.noIncidents")}</span>
+                  <span>{activeReports > 0 ? t("admin.maintenance.kpi.needsAction") : t("admin.maintenance.kpi.noIncidents")}</span>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border border-border/80 shadow-xs hover:shadow-sm transition-shadow">
+            <Card {...clickableCardProps(() => showKioskReports("OPEN"), reportFilter === "OPEN", "border border-border/80 shadow-xs")}>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground font-medium">{t("admin.maintenance.kpi.newReports")}</p>
@@ -1012,7 +1090,7 @@ export default function MaintenanceAdminPage({
               </CardContent>
             </Card>
 
-            <Card className="border border-border/80 shadow-xs hover:shadow-sm transition-shadow">
+            <Card {...clickableCardProps(() => showKioskReports("IN_PROGRESS"), reportFilter === "IN_PROGRESS", "border border-border/80 shadow-xs")}>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground font-medium">{t("admin.maintenance.status.inProgress")}</p>
@@ -1030,7 +1108,7 @@ export default function MaintenanceAdminPage({
               </CardContent>
             </Card>
 
-            <Card className="border border-border/80 shadow-xs hover:shadow-sm transition-shadow">
+            <Card {...clickableCardProps(() => showKioskReports("RESOLVED"), reportFilter === "RESOLVED", "border border-border/80 shadow-xs")}>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground font-medium">{t("admin.maintenance.status.resolved")}</p>
@@ -1070,7 +1148,7 @@ export default function MaintenanceAdminPage({
                   size="sm"
                   variant="outline"
                   className="h-8 text-xs border-amber-300 text-amber-800 hover:bg-amber-100 bg-white"
-                  onClick={() => setReportFilter("OVERDUE")}
+                  onClick={() => showKioskReports("OVERDUE")}
                 >
                   {t("admin.maintenance.overdueBanner.viewOverdue")}
                 </Button>
@@ -1079,7 +1157,7 @@ export default function MaintenanceAdminPage({
           )}
 
           {/* Phiếu Sự Cố Kiosk */}
-          <Card className="border border-border/80 shadow-xs">
+          <Card ref={kioskListRef} className="border border-border/80 shadow-xs scroll-mt-20">
             <CardHeader className="pb-3 border-b border-border/50">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -1087,9 +1165,11 @@ export default function MaintenanceAdminPage({
                     <Wrench className="w-4 h-4 text-orange-500" />
                     {t("admin.maintenance.reports.kioskTitle", { count: kioskReportList.length })}
                     {overdueReports > 0 && (
-                      <Badge variant="outline" className="ml-1 bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs">
-                        {t("admin.maintenance.reports.overdueCount", { count: overdueReports })}
-                      </Badge>
+                      <button type="button" onClick={() => showKioskReports("OVERDUE")}>
+                        <Badge variant="outline" className="ml-1 bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs hover:bg-rose-200">
+                          {t("admin.maintenance.reports.overdueCount", { count: overdueReports })}
+                        </Badge>
+                      </button>
                     )}
                   </CardTitle>
                   <CardDescription className="text-xs mt-0.5">
@@ -1209,6 +1289,7 @@ export default function MaintenanceAdminPage({
                   <div className="flex gap-1.5 flex-wrap">
                     {[
                       { id: "ALL", label: t("admin.maintenance.filters.statusAll", { count: kioskReportList.length }) },
+                      { id: "ACTIVE", label: t("admin.maintenance.filters.statusActive", { count: activeReports }) },
                       { id: "OPEN", label: t("admin.maintenance.filters.statusOpen", { count: openReports }), isNewPulse: openReports > 0 },
                       { id: "IN_PROGRESS", label: t("admin.maintenance.filters.statusInProgress", { count: inProgressReports }) },
                       { id: "OVERDUE", label: t("admin.maintenance.filters.statusOverdue", { count: overdueReports }), isDanger: overdueReports > 0 },
@@ -1245,7 +1326,7 @@ export default function MaintenanceAdminPage({
                   </div>
 
                   {/* Active Filter summary tags */}
-                  {hasActiveFilters && (
+                  {(searchQuery || selectedTechFilter !== "ALL" || selectedLockerFilter !== "ALL" || dateFilter !== "ALL") && (
                     <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground flex-wrap">
                       <span>{t("admin.maintenance.filters.activeFilters")}</span>
                       {searchQuery && (
@@ -1551,7 +1632,6 @@ export default function MaintenanceAdminPage({
                         <RepairLogDialog
                           data-tour={index === 0 ? "maintenance-kiosk-first-log" : undefined}
                           reportId={r.id}
-                          defaultOpen={isFocused}
                           title={`${r.reportCode || `RPT-${r.id}`} · ${r.title}`}
                           technicianName={
                             r.assignedToUserId
@@ -1619,6 +1699,20 @@ export default function MaintenanceAdminPage({
                 })}
               </div>
             )}
+              {filteredReports.length > 0 && (
+                <StandalonePagination
+                  className="pt-4"
+                  pageIndex={kioskPageIndex}
+                  pageSize={kioskPageSize}
+                  pageCount={kioskPageCount}
+                  totalRows={filteredReports.length}
+                  onPageChange={setKioskPage}
+                  onPageSizeChange={(size) => {
+                    setKioskPageSize(size);
+                    setKioskPage(0);
+                  }}
+                />
+              )}
             </CardContent>
           </Card>
 
@@ -1685,20 +1779,6 @@ export default function MaintenanceAdminPage({
                   })}
                 </div>
               )}
-              {filteredReports.length > 0 && (
-                <StandalonePagination
-                  className="pt-4"
-                  pageIndex={kioskPageIndex}
-                  pageSize={kioskPageSize}
-                  pageCount={kioskPageCount}
-                  totalRows={filteredReports.length}
-                  onPageChange={setKioskPage}
-                  onPageSizeChange={(size) => {
-                    setKioskPageSize(size);
-                    setKioskPage(0);
-                  }}
-                />
-              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -1707,7 +1787,7 @@ export default function MaintenanceAdminPage({
         <TabsContent value="drone" className="space-y-6">
           {/* Drone KPI Cards — cùng layout với Bảo trì Kiosk */}
           <div className="grid gap-4 grid-cols-2 md:grid-cols-4" data-tour="maintenance-drone-kpis">
-            <Card className="border border-border/80 shadow-xs hover:shadow-sm transition-shadow">
+            <Card {...clickableCardProps(() => showDroneReports("ACTIVE"), droneReportFilter === "ACTIVE", "border border-border/80 shadow-xs")}>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground font-medium">{t("admin.maintenance.kpi.openIncidents")}</p>
@@ -1716,16 +1796,16 @@ export default function MaintenanceAdminPage({
                   </div>
                 </div>
                 <p className="text-2xl font-bold tracking-tight text-foreground mt-1">
-                  {droneOpenReports + droneInProgressReports}
+                  {droneActiveReports}
                 </p>
                 <div className="text-[11px] font-medium flex items-center gap-1 mt-1 text-rose-600">
                   <ArrowUpRight className="w-3 h-3" />
-                  <span>{droneOpenReports + droneInProgressReports > 0 ? t("admin.maintenance.kpi.needsAction") : t("admin.maintenance.kpi.noIncidents")}</span>
+                  <span>{droneActiveReports > 0 ? t("admin.maintenance.kpi.needsAction") : t("admin.maintenance.kpi.noIncidents")}</span>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="border border-border/80 shadow-xs hover:shadow-sm transition-shadow">
+            <Card {...clickableCardProps(() => showDroneReports("OPEN"), droneReportFilter === "OPEN", "border border-border/80 shadow-xs")}>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground font-medium">{t("admin.maintenance.kpi.newReports")}</p>
@@ -1743,7 +1823,7 @@ export default function MaintenanceAdminPage({
               </CardContent>
             </Card>
 
-            <Card className="border border-border/80 shadow-xs hover:shadow-sm transition-shadow">
+            <Card {...clickableCardProps(() => showDroneReports("IN_PROGRESS"), droneReportFilter === "IN_PROGRESS", "border border-border/80 shadow-xs")}>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground font-medium">{t("admin.maintenance.status.inProgress")}</p>
@@ -1761,7 +1841,7 @@ export default function MaintenanceAdminPage({
               </CardContent>
             </Card>
 
-            <Card className="border border-border/80 shadow-xs hover:shadow-sm transition-shadow">
+            <Card {...clickableCardProps(() => showDroneReports("RESOLVED"), droneReportFilter === "RESOLVED", "border border-border/80 shadow-xs")}>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-xs text-muted-foreground font-medium">{t("admin.maintenance.status.resolved")}</p>
@@ -1801,7 +1881,7 @@ export default function MaintenanceAdminPage({
                   size="sm"
                   variant="outline"
                   className="h-8 text-xs border-amber-300 text-amber-800 hover:bg-amber-100 bg-white"
-                  onClick={() => setDroneReportFilter("OVERDUE")}
+                  onClick={() => showDroneReports("OVERDUE")}
                 >
                   {t("admin.maintenance.overdueBanner.viewOverdue")}
                 </Button>
@@ -1810,7 +1890,7 @@ export default function MaintenanceAdminPage({
           )}
 
           {/* Phiếu sự cố Drone — cùng cấu trúc vận hành với phiếu Kiosk */}
-          <Card className="border border-border/80 shadow-xs">
+          <Card ref={droneReportsRef} className="border border-border/80 shadow-xs scroll-mt-20">
             <CardHeader className="pb-3 border-b border-border/50">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -1818,9 +1898,11 @@ export default function MaintenanceAdminPage({
                     <Wrench className="w-4 h-4 text-blue-600" />
                     {t("admin.maintenance.reports.droneTitle", { count: droneReportList.length })}
                     {droneOverdueReports > 0 && (
-                      <Badge variant="outline" className="ml-1 bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs">
-                        {t("admin.maintenance.reports.overdueCount", { count: droneOverdueReports })}
-                      </Badge>
+                      <button type="button" onClick={() => showDroneReports("OVERDUE")}>
+                        <Badge variant="outline" className="ml-1 bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs hover:bg-rose-200">
+                          {t("admin.maintenance.reports.overdueCount", { count: droneOverdueReports })}
+                        </Badge>
+                      </button>
                     )}
                   </CardTitle>
                   <CardDescription className="text-xs mt-0.5">
@@ -1914,6 +1996,7 @@ export default function MaintenanceAdminPage({
                 <div className="flex gap-1.5 flex-wrap">
                   {[
                     { id: "ALL", label: t("admin.maintenance.filters.statusAll", { count: droneReportList.length }) },
+                    { id: "ACTIVE", label: t("admin.maintenance.filters.statusActive", { count: droneActiveReports }) },
                     { id: "OPEN", label: t("admin.maintenance.filters.statusOpen", { count: droneOpenReports }), isNewPulse: droneOpenReports > 0 },
                     { id: "IN_PROGRESS", label: t("admin.maintenance.filters.statusInProgress", { count: droneInProgressReports }) },
                     { id: "OVERDUE", label: t("admin.maintenance.filters.statusOverdue", { count: droneOverdueReports }), isDanger: droneOverdueReports > 0 },
@@ -1948,7 +2031,7 @@ export default function MaintenanceAdminPage({
                     </Button>
                   ))}
                 </div>
-                {hasDroneReportFilters && (
+                {(droneSearchQuery || droneTechFilter !== "ALL" || droneUnitFilter !== "ALL" || droneDateFilter !== "ALL") && (
                   <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground flex-wrap">
                     <span>{t("admin.maintenance.filters.activeFilters")}</span>
                     {droneSearchQuery && <Badge variant="outline" className="bg-muted/80 gap-1 text-[11px] font-normal py-0">{t("admin.maintenance.filters.keywordChip", { query: droneSearchQuery })}<X className="w-3 h-3 cursor-pointer hover:text-foreground" onClick={() => setDroneSearchQuery("")} /></Badge>}
@@ -2211,7 +2294,7 @@ export default function MaintenanceAdminPage({
                               {t("admin.maintenance.ui.drop.dispatchRadius")}
                             </Button>
                           )}
-                          <RepairLogDialog data-tour={index === 0 ? "maintenance-drone-first-log" : undefined} reportId={report.id} defaultOpen={isFocused} title={`${displayCode} · ${report.title}`} technicianName={assignedTech?.fullName} report={report} />
+                          <RepairLogDialog data-tour={index === 0 ? "maintenance-drone-first-log" : undefined} reportId={report.id} title={`${displayCode} · ${report.title}`} technicianName={assignedTech?.fullName} report={report} />
                           {(report.status === "OPEN" || report.status === "IN_PROGRESS") && (
                             <Button size="sm" variant={report.status === "OPEN" ? "default" : "outline"} className="h-8 text-xs gap-1.5" onClick={() => setAssigningReport(report)} data-tour={index === 0 ? "maintenance-drone-first-assign" : undefined}>
                               <UserCheck className="w-3.5 h-3.5" /> {report.status === "OPEN" ? t("admin.maintenance.reports.assignDroneTech") : t("admin.maintenance.reports.changeTech")}
@@ -2312,7 +2395,7 @@ export default function MaintenanceAdminPage({
                 <div className="flex flex-wrap gap-1.5" data-tour="maintenance-fleet-status">
                   {[
                     { id: "ALL", label: t("admin.maintenance.filters.statusAll", { count: droneList.length }) },
-                    { id: "ATTENTION", label: t("admin.maintenance.fleet.attention", { count: droneFaults + droneLowBattery }) },
+                    { id: "ATTENTION", label: t("admin.maintenance.fleet.attention", { count: droneList.filter(needsAttention).length }) },
                     { id: "IDLE", label: `${droneStatusLabel(t, "IDLE")} (${droneList.filter((d) => d.status === "IDLE").length})` },
                     { id: "RESERVED", label: `${droneStatusLabel(t, "RESERVED")} (${droneList.filter((d) => d.status === "RESERVED").length})` },
                     { id: "IN_FLIGHT", label: `${droneStatusLabel(t, "IN_FLIGHT")} (${droneList.filter((d) => d.status === "IN_FLIGHT").length})` },
@@ -2431,6 +2514,24 @@ export default function MaintenanceAdminPage({
           <MaintenanceSchedules lockedKind={scope} />
         </TabsContent>
       </Tabs>
+
+      {/* Chi tiết phiếu mở từ liên kết (?reportId=) — không phụ thuộc trang đang xem của danh sách */}
+      {openReport && (
+        <RepairLogDialog
+          key={openReport.id}
+          reportId={openReport.id}
+          title={`${openReport.reportCode || `RPT-${openReport.id}`} · ${openReport.title}`}
+          technicianName={
+            openReport.assignedToUserId
+              ? techniciansMap[openReport.assignedToUserId]?.fullName ?? userNames[openReport.assignedToUserId]
+              : undefined
+          }
+          report={openReport}
+          hideTrigger
+          open
+          onOpenChange={(open) => !open && closeFocusedReport()}
+        />
+      )}
 
       {/* Assign Report Dialog */}
       <AssignReportDialog

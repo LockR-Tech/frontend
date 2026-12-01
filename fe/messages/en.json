@@ -943,7 +943,12 @@
           "PAY_AND_DROP": "The renter pays and puts items in the box"
         }
       },
-      "openOrderTitle": "Open order {{code}}"
+      "openOrderTitle": "Open order {{code}}",
+      "scope": {
+        "storeId": "Store #{{id}}",
+        "lockerId": "Kiosk #{{id}}",
+        "userId": "Customer #{{id}}"
+      }
     },
     "storage": {
       "title": "Stored items",
@@ -1262,6 +1267,11 @@
         "occupiedTitle": "This box holds an order's items",
         "reservedTitle": "This box is reserved for an order",
         "autoManaged": "The box status is managed automatically by the order flow and incident tickets. It can't be changed manually while the box holds items."
+      },
+      "boxList": {
+        "description": "Boxes counted in this number, grouped by kiosk.",
+        "used": "Boxes in use or not accepting orders",
+        "notAccepting": "This kiosk is not accepting new orders, so its empty boxes are not counted."
       }
     },
     "lockers": {
@@ -2243,6 +2253,11 @@
           "SCREEN": "Kiosk screen",
           "OTHER": "Other"
         }
+      },
+      "boxList": {
+        "title": "{{label}} ({{count}})",
+        "description": "Boxes of {{locker}} counted in this number.",
+        "empty": "No boxes"
       }
     },
     "feedback": {
@@ -5434,7 +5449,8 @@
       "toast": {
         "actionRecorded": "The action was recorded successfully.",
         "processingError": "An error occurred while processing",
-        "showingTechIncidents": "Showing incidents assigned to {{name}}"
+        "showingTechIncidents": "Showing incidents assigned to {{name}}",
+        "reportNotFound": "Report RPT-{{id}} was not found. It may have been deleted."
       },
       "routing": {
         "awaitingLockerTech": "Awaiting locker technician",
@@ -5503,6 +5519,7 @@
         "sortSla": "⏰ Most urgent SLA",
         "sortOldest": "📅 Oldest first",
         "statusAll": "All ({{count}})",
+        "statusActive": "Open ({{count}})",
         "statusOpen": "New ({{count}})",
         "statusInProgress": "In progress ({{count}})",
         "statusOverdue": "SLA overdue ({{count}})",
@@ -6496,7 +6513,8 @@
         "targetService": "Service: {{name}}"
       },
       "entries": {
-        "summary": "Total {{total}} · {{entries}} entries · {{orders}} orders"
+        "summary": "Total {{total}} · {{entries}} entries · {{orders}} orders",
+        "overtimeIncluded": "The list includes overtime fees collected in the same payments; the service report shows those fees on a separate row."
       }
     },
     "flightControl": {
@@ -6589,7 +6607,8 @@
         "blockedStation": "Paused station: {{name}}",
         "loading": "Loading…",
         "loadFailed": "Could not load flight blocks.",
-        "empty": "No flight blocks match the filters."
+        "empty": "No flight blocks match the filters.",
+        "lastHours": "Last {{count}} hours"
       },
       "logs": {
         "time": "Time",

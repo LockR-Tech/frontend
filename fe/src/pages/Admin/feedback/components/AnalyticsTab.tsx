@@ -12,7 +12,8 @@ import type { FeedbackTrendDTO } from "~/types/admin/feedback";
 import { StarRow, ErrorBanner } from "./shared";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { formatNumber } from "~/lib/report-format";
+import { formatNumber, shiftDay, startOfMonth, startOfWeek, vietnamToday } from "~/lib/report-format";
+import type { FeedbackPreset } from "./FeedbackTab";
 
 type Period = "day" | "week" | "month";
 
@@ -51,7 +52,24 @@ function trendLabel(date: string, period: Period, t: TFunction) {
     : `${d}/${m}`;
 }
 
-function TrendBars({ trends, period }: { trends: FeedbackTrendDTO[]; period: Period }) {
+/** Ngày cuối của một cột biểu đồ (cột ghi ngày đầu ngày / tuần / tháng). */
+function bucketEnd(date: string, period: Period): string {
+  if (period === "day") return date;
+  if (period === "week") return shiftDay(date, 6);
+  return shiftDay(startOfMonth(shiftDay(date, 31)), -1);
+}
+
+const NUMBER_BUTTON = "transition-all hover:border-primary/40 hover:shadow-sm";
+
+function TrendBars({
+  trends,
+  period,
+  onOpen,
+}: {
+  trends: FeedbackTrendDTO[];
+  period: Period;
+  onOpen: (preset: FeedbackPreset) => void;
+}) {
   const { t } = useTranslation();
   const max = Math.max(1, ...trends.map((tr) => tr.count));
   if (trends.every((tr) => tr.count === 0)) {
@@ -60,9 +78,14 @@ function TrendBars({ trends, period }: { trends: FeedbackTrendDTO[]; period: Per
   return (
     <div className="flex h-40 items-end gap-1.5">
       {trends.map((tr) => (
-        <div
+        <button
           key={tr.date}
-          className="flex min-w-0 flex-1 flex-col items-center gap-1"
+          type="button"
+          disabled={!tr.count}
+          onClick={() =>
+            onOpen({ label: trendLabel(tr.date, period, t), from: tr.date, to: bucketEnd(tr.date, period) })
+          }
+          className="flex h-full min-w-0 flex-1 flex-col items-center gap-1 enabled:cursor-pointer enabled:hover:opacity-80"
           title={
             tr.count
               ? t("admin.feedback.analytics.barTitleAvg", {
@@ -84,14 +107,16 @@ function TrendBars({ trends, period }: { trends: FeedbackTrendDTO[]; period: Per
             />
           </div>
           <span className="truncate text-[10px] text-muted-foreground">{trendLabel(tr.date, period, t)}</span>
-        </div>
+        </button>
       ))}
     </div>
   );
 }
 
-export function AnalyticsTab() {
+/** Mọi con số ở đây bấm được: mở tab Đánh giá, lọc đúng những đánh giá được đếm. */
+export function AnalyticsTab({ onOpenFeedback }: { onOpenFeedback: (preset: FeedbackPreset) => void }) {
   const { t } = useTranslation();
+  const today = vietnamToday();
   const [period, setPeriod] = useState<Period>("month");
 
   const {
@@ -149,7 +174,7 @@ export function AnalyticsTab() {
           {analyticsLoading ? (
             <Skeleton className="h-40" />
           ) : (
-            <TrendBars trends={analytics?.trends ?? []} period={period} />
+            <TrendBars trends={analytics?.trends ?? []} period={period} onOpen={onOpenFeedback} />
           )}
         </CardContent>
       </Card>
@@ -171,7 +196,11 @@ export function AnalyticsTab() {
               </div>
             ) : (
               <>
-                <div className="flex items-center justify-between p-3 bg-secondary/50 border border-border/60 rounded-xl">
+                <button
+                  type="button"
+                  className={`flex w-full items-center justify-between p-3 bg-secondary/50 border border-border/60 rounded-xl ${NUMBER_BUTTON}`}
+                  onClick={() => onOpenFeedback({ label: t("admin.feedback.analytics.averageRating") })}
+                >
                   <span className="text-xs text-muted-foreground font-medium">
                     {t("admin.feedback.analytics.averageRating")}
                   </span>
@@ -183,23 +212,25 @@ export function AnalyticsTab() {
                       {analytics?.averageRating?.toFixed(1) ?? "—"}
                     </span>
                   </div>
-                </div>
+                </button>
 
                 <div className="grid grid-cols-3 gap-3">
                   {[
-                    { label: t("common.today"), value: analytics?.feedbackToday },
-                    { label: t("admin.feedback.analytics.thisWeek"), value: analytics?.feedbackThisWeek },
-                    { label: t("admin.feedback.analytics.thisMonth"), value: analytics?.feedbackThisMonth },
-                  ].map(({ label, value }) => (
-                    <div
+                    { label: t("common.today"), value: analytics?.feedbackToday, from: today },
+                    { label: t("admin.feedback.analytics.thisWeek"), value: analytics?.feedbackThisWeek, from: startOfWeek(today) },
+                    { label: t("admin.feedback.analytics.thisMonth"), value: analytics?.feedbackThisMonth, from: startOfMonth(today) },
+                  ].map(({ label, value, from }) => (
+                    <button
                       key={label}
-                      className="text-center p-2.5 bg-secondary/30 border border-border/50 rounded-lg"
+                      type="button"
+                      className={`text-center p-2.5 bg-secondary/30 border border-border/50 rounded-lg ${NUMBER_BUTTON}`}
+                      onClick={() => onOpenFeedback({ label, from, to: today })}
                     >
                       <p className="text-base font-bold text-foreground">
                         {formatNumber(value) ?? "—"}
                       </p>
                       <p className="text-[11px] text-muted-foreground mt-0.5">{label}</p>
-                    </div>
+                    </button>
                   ))}
                 </div>
 
@@ -208,7 +239,12 @@ export function AnalyticsTab() {
                     const count = ratingDist[String(star)] ?? 0;
                     const pct = ((count / totalForPct) * 100).toFixed(0);
                     return (
-                      <div key={star} className="flex items-center gap-3">
+                      <button
+                        key={star}
+                        type="button"
+                        className="flex w-full items-center gap-3 rounded-md px-1 py-0.5 hover:bg-muted/50"
+                        onClick={() => onOpenFeedback({ label: `${star}★`, minRating: star, maxRating: star })}
+                      >
                         <span className="text-xs text-muted-foreground w-6 text-right font-medium">
                           {star}★
                         </span>
@@ -224,18 +260,24 @@ export function AnalyticsTab() {
                         <span className="text-xs text-muted-foreground/70 w-12 text-right">
                           {formatNumber(count)}
                         </span>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
 
                 {analytics?.unresolvedCount !== undefined && (
-                  <div className="flex items-center justify-between p-2.5 bg-secondary/40 border border-border/60 rounded-lg">
+                  <button
+                    type="button"
+                    className={`flex w-full items-center justify-between p-2.5 bg-secondary/40 border border-border/60 rounded-lg ${NUMBER_BUTTON}`}
+                    onClick={() =>
+                      onOpenFeedback({ label: t("admin.feedback.analytics.pendingFeedback"), isResolved: false })
+                    }
+                  >
                     <span className="text-xs text-muted-foreground font-medium">{t("admin.feedback.analytics.pendingFeedback")}</span>
                     <span className="font-bold text-sm text-foreground">
                       {formatNumber(analytics.unresolvedCount)}
                     </span>
-                  </div>
+                  </button>
                 )}
               </>
             )}
@@ -259,7 +301,11 @@ export function AnalyticsTab() {
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-4 bg-secondary/40 border border-border/60 rounded-xl text-center">
+                  <button
+                    type="button"
+                    className={`p-4 bg-secondary/40 border border-border/60 rounded-xl text-center ${NUMBER_BUTTON}`}
+                    onClick={() => onOpenFeedback({ label: t("admin.feedback.analytics.satisfactionScore") })}
+                  >
                     <p className="text-2xl font-bold tracking-tight text-foreground">
                       {satisfaction?.overallSatisfactionScore?.toFixed(0) ??
                         "—"}
@@ -267,8 +313,12 @@ export function AnalyticsTab() {
                     <p className="text-xs text-muted-foreground mt-1">
                       {t("admin.feedback.analytics.satisfactionScore")}
                     </p>
-                  </div>
-                  <div className="p-4 bg-secondary/40 border border-border/60 rounded-xl text-center">
+                  </button>
+                  <button
+                    type="button"
+                    className={`p-4 bg-secondary/40 border border-border/60 rounded-xl text-center ${NUMBER_BUTTON}`}
+                    onClick={() => onOpenFeedback({ label: t("admin.feedback.analytics.nps") })}
+                  >
                     <p className="text-2xl font-bold tracking-tight text-foreground">
                       {satisfaction?.npsScore?.toFixed(0) ?? "—"}
                     </p>
@@ -278,26 +328,38 @@ export function AnalyticsTab() {
                     >
                       {t("admin.feedback.analytics.nps")}
                     </p>
-                  </div>
+                  </button>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 bg-secondary/30 border border-border/50 rounded-lg">
+                  <button
+                    type="button"
+                    className={`p-3 bg-secondary/30 border border-border/50 rounded-lg text-left ${NUMBER_BUTTON}`}
+                    onClick={() =>
+                      onOpenFeedback({ label: t("admin.feedback.analytics.positive"), minRating: 4, maxRating: 5 })
+                    }
+                  >
                     <p className="text-xs text-muted-foreground font-medium">
                       {t("admin.feedback.analytics.positive")}
                     </p>
                     <p className="text-xl font-bold text-foreground mt-1">
                       {satisfaction?.positivePercentage ?? "—"}%
                     </p>
-                  </div>
-                  <div className="p-3 bg-secondary/30 border border-border/50 rounded-lg">
+                  </button>
+                  <button
+                    type="button"
+                    className={`p-3 bg-secondary/30 border border-border/50 rounded-lg text-left ${NUMBER_BUTTON}`}
+                    onClick={() =>
+                      onOpenFeedback({ label: t("admin.feedback.analytics.negative"), minRating: 1, maxRating: 2 })
+                    }
+                  >
                     <p className="text-xs text-muted-foreground font-medium">
                       {t("admin.feedback.analytics.negative")}
                     </p>
                     <p className="text-xl font-bold text-foreground mt-1">
                       {satisfaction?.negativePercentage ?? "—"}%
                     </p>
-                  </div>
+                  </button>
                 </div>
 
                 {satisfaction?.mostCommonComplaint && (
@@ -335,7 +397,12 @@ export function AnalyticsTab() {
                     <div className="space-y-2">
                       {Object.entries(satisfaction!.departmentScores).map(
                         ([dept, score]) => (
-                          <div key={dept} className="flex items-center gap-2">
+                          <button
+                            key={dept}
+                            type="button"
+                            className="flex w-full items-center gap-2 rounded-md px-1 py-0.5 text-left hover:bg-muted/50"
+                            onClick={() => onOpenFeedback({ label: orderTypeMeta(dept).label, orderType: dept })}
+                          >
                             <span className="text-xs text-muted-foreground w-28 truncate">
                               {orderTypeMeta(dept).label}
                             </span>
@@ -350,7 +417,7 @@ export function AnalyticsTab() {
                             <span className="text-xs font-medium text-foreground w-8 text-right">
                               {score.toFixed(1)}
                             </span>
-                          </div>
+                          </button>
                         ),
                       )}
                     </div>

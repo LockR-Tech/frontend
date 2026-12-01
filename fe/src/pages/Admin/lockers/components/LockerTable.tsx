@@ -381,6 +381,7 @@ export function LockerTable({
       cell: ({ row }) => {
         const availableBoxes = row.original.availableBoxes ?? 0;
         const totalBoxes = row.original.totalBoxes ?? 0;
+        const boxesLink = (filter: string) => `/admin/lockers/${row.original.id}?boxes=${filter}`;
 
         // Tủ bảo trì / vô hiệu: server trả availableBoxes = 0 ⇒ không suy ra "đang dùng", chỉ ghi số ô + trạng thái
         const anchor = row.index === 0 ? "adm-lockers-first-row-boxes" : undefined; // neo data-tour dòng đầu
@@ -392,7 +393,9 @@ export function LockerTable({
         if (noTechnician) {
           return (
             <div className="flex flex-col gap-0.5 w-32" data-tour={anchor}>
-              <span className="text-sm font-semibold text-foreground/80">{t("admin.lockers.table.boxCount", { count: totalBoxes })}</span>
+              <Link to={boxesLink("ALL")} className="text-sm font-semibold text-foreground/80 hover:underline">
+                {t("admin.lockers.table.boxCount", { count: totalBoxes })}
+              </Link>
               <span className="text-xs font-medium text-amber-700 dark:text-amber-300">
                 {t("admin.lockers.table.noTechnicianNoOrders")}
               </span>
@@ -402,7 +405,9 @@ export function LockerTable({
         if (row.original.status !== LockerStatus.ACTIVE) {
           return (
             <div className="flex flex-col gap-0.5 w-32" data-tour={anchor}>
-              <span className="text-sm font-semibold text-foreground/80">{t("admin.lockers.table.boxCount", { count: totalBoxes })}</span>
+              <Link to={boxesLink("ALL")} className="text-sm font-semibold text-foreground/80 hover:underline">
+                {t("admin.lockers.table.boxCount", { count: totalBoxes })}
+              </Link>
               <span className="text-xs text-muted-foreground">
                 {row.original.status === LockerStatus.MAINTENANCE
                   ? t("admin.lockers.table.underMaintenance")
@@ -437,8 +442,13 @@ export function LockerTable({
         return (
           <div className="flex flex-col gap-1.5 w-32" data-tour={anchor}>
             <span className="text-sm">
-              <span className={`font-semibold ${toneText}`}>{t("admin.lockers.table.availableCount", { count: availableBoxes })}</span>
-              <span className="text-muted-foreground"> / {t("admin.lockers.table.boxCount", { count: totalBoxes })}</span>
+              <Link to={boxesLink("AVAILABLE")} className={`font-semibold hover:underline ${toneText}`}>
+                {t("admin.lockers.table.availableCount", { count: availableBoxes })}
+              </Link>
+              <Link to={boxesLink("ALL")} className="text-muted-foreground hover:underline">
+                {" / "}
+                {t("admin.lockers.table.boxCount", { count: totalBoxes })}
+              </Link>
             </span>
             <div className="w-full h-1.5 bg-muted/50 rounded-full overflow-hidden">
               <div

@@ -27,6 +27,11 @@ export const feedbackManagementApi = baseApi.injectEndpoints({
         maxRating?: number;
         isResolved?: boolean;
         userId?: number;
+        /** Ngày Việt Nam yyyy-MM-dd, gồm cả hai đầu. */
+        from?: string;
+        to?: string;
+        /** Loại đơn được đánh giá (SEND, RENTAL, DRONE_DELIVERY…). */
+        orderType?: string;
       }
     >({
       query: ({
@@ -36,6 +41,9 @@ export const feedbackManagementApi = baseApi.injectEndpoints({
         maxRating,
         isResolved,
         userId,
+        from,
+        to,
+        orderType,
       } = {}) => ({
         url: ADMIN_ENDPOINTS.FEEDBACK,
         params: {
@@ -45,6 +53,9 @@ export const feedbackManagementApi = baseApi.injectEndpoints({
           ...(maxRating !== undefined && { maxRating }),
           ...(isResolved !== undefined && { isResolved }),
           ...(userId !== undefined && { userId }),
+          ...(from && { from }),
+          ...(to && { to }),
+          ...(orderType && { orderType }),
         },
       }),
       providesTags: ["Notifications"],

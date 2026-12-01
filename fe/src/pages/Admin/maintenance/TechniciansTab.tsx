@@ -809,19 +809,31 @@ export function TechniciansTab({ onAssignToTech }: TechniciansTabProps) {
                           className="grid grid-cols-3 gap-2 mt-2 pt-2 border-t text-center"
                           data-tour={index === 0 ? "technicians-card-metrics" : undefined}
                         >
-                          <div>
+                          <button
+                            type="button"
+                            className="rounded-md py-1 hover:bg-muted/60"
+                            onClick={() => navigate(`/admin/technicians/${tech.id}?tickets=IN_PROGRESS`)}
+                          >
                             <span className="text-[10px] text-muted-foreground block">{t("admin.maintenance.metrics.inProgress")}</span>
                             <span className="text-xs font-bold text-blue-600 block mt-0.5">
                               {metrics.inProgress}
                             </span>
-                          </div>
-                          <div>
+                          </button>
+                          <button
+                            type="button"
+                            className="rounded-md py-1 hover:bg-muted/60"
+                            onClick={() => navigate(`/admin/technicians/${tech.id}?tickets=RESOLVED`)}
+                          >
                             <span className="text-[10px] text-muted-foreground block">{t("admin.maintenance.metrics.done")}</span>
                             <span className="text-xs font-bold text-emerald-600 block mt-0.5">
                               {metrics.resolved}
                             </span>
-                          </div>
-                          <div>
+                          </button>
+                          <button
+                            type="button"
+                            className="rounded-md py-1 hover:bg-muted/60"
+                            onClick={() => navigate(`/admin/technicians/${tech.id}?tickets=OVERDUE`)}
+                          >
                             <span className="text-[10px] text-muted-foreground block">{t("admin.maintenance.metrics.slaLate")}</span>
                             <span
                               className={`text-xs font-bold block mt-0.5 ${
@@ -830,7 +842,7 @@ export function TechniciansTab({ onAssignToTech }: TechniciansTabProps) {
                             >
                               {metrics.overdue}
                             </span>
-                          </div>
+                          </button>
                         </div>
                       </div>
 

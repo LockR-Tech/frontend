@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CalendarClock,
@@ -12,6 +12,9 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { CardFilterChip } from "~/components/shared/card-filter-chip";
+import { clickableCardProps } from "~/lib/clickable-card";
+import { scrollToList } from "~/lib/scroll-to-list";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/components/ui/card";
@@ -47,7 +50,10 @@ interface LockerMaintenanceHistoryPanelProps {
   embedded?: boolean;
 }
 
-type HistoryFilter = "ALL" | "INCIDENT" | "SCHEDULE";
+// ACTIVE / RESOLVED / INSPECTION: đúng những mục được đếm vào thẻ số tương ứng.
+type HistoryFilter = "ALL" | "INCIDENT" | "SCHEDULE" | "ACTIVE" | "RESOLVED" | "INSPECTION";
+
+const isActiveReport = (r: LockerReportResponse) => r.status === "OPEN" || r.status === "IN_PROGRESS";
 
 type UnifiedHistoryItem =
   | {
@@ -217,11 +223,14 @@ export function LockerMaintenanceHistoryPanel({
     if (filter === "SCHEDULE") {
       return timelineItems.filter((i) => i.kind === "SCHEDULE" || i.kind === "ACTIVE_SCHEDULE");
     }
+    if (filter === "ACTIVE") return timelineItems.filter((i) => i.kind === "INCIDENT" && isActiveReport(i.report));
+    if (filter === "RESOLVED") return timelineItems.filter((i) => i.kind === "INCIDENT" && i.report.status === "RESOLVED");
+    if (filter === "INSPECTION") return timelineItems.filter((i) => i.kind === "SCHEDULE");
     return timelineItems;
   }, [timelineItems, filter]);
 
   const openOrProgressCount = useMemo(
-    () => kioskReports.filter((r) => r.status === "OPEN" || r.status === "IN_PROGRESS").length,
+    () => kioskReports.filter(isActiveReport).length,
     [kioskReports]
   );
   const resolvedCount = useMemo(
@@ -251,11 +260,23 @@ export function LockerMaintenanceHistoryPanel({
     return t("common.unassigned");
   };
 
+  // Bấm thẻ số: danh sách chỉ còn đúng những mục được đếm.
+  const listRef = useRef<HTMLDivElement>(null);
+  const showCard = (next: HistoryFilter) => {
+    setFilter(next);
+    scrollToList(listRef.current);
+  };
+  const cardFilterLabel: Partial<Record<HistoryFilter, string>> = {
+    ACTIVE: t("admin.lockers.maintenanceHistory.kpi.activeReports"),
+    RESOLVED: t("admin.lockers.maintenanceHistory.kpi.resolvedReports"),
+    INSPECTION: t("admin.lockers.maintenanceHistory.kpi.inspections"),
+  };
+
   const content = (
     <div className="space-y-4">
       {/* KPI summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" data-tour="adm-locker-maint-kpis">
-        <div className="p-3 rounded-lg bg-muted/40 border border-border/60 flex items-center justify-between">
+        <div {...clickableCardProps(() => showCard("INCIDENT"), filter === "INCIDENT", "p-3 rounded-lg bg-muted/40 border border-border/60 flex items-center justify-between")}>
           <div>
             <div className="text-[11px] font-medium text-muted-foreground">
               {t("admin.lockers.maintenanceHistory.kpi.totalReports")}
@@ -265,7 +286,7 @@ export function LockerMaintenanceHistoryPanel({
           <Wrench className="w-7 h-7 text-amber-500 opacity-35" />
         </div>
 
-        <div className="p-3 rounded-lg bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900 flex items-center justify-between">
+        <div {...clickableCardProps(() => showCard("ACTIVE"), filter === "ACTIVE", "p-3 rounded-lg bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900 flex items-center justify-between")}>
           <div>
             <div className="text-[11px] font-medium text-rose-700 dark:text-rose-400">
               {t("admin.lockers.maintenanceHistory.kpi.activeReports")}
@@ -277,7 +298,7 @@ export function LockerMaintenanceHistoryPanel({
           <AlertTriangle className="w-7 h-7 text-rose-500 opacity-35" />
         </div>
 
-        <div className="p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 flex items-center justify-between">
+        <div {...clickableCardProps(() => showCard("RESOLVED"), filter === "RESOLVED", "p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 flex items-center justify-between")}>
           <div>
             <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
               {t("admin.lockers.maintenanceHistory.kpi.resolvedReports")}
@@ -289,7 +310,7 @@ export function LockerMaintenanceHistoryPanel({
           <CheckCircle2 className="w-7 h-7 text-emerald-500 opacity-35" />
         </div>
 
-        <div className="p-3 rounded-lg bg-sky-50/70 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900 flex items-center justify-between">
+        <div {...clickableCardProps(() => showCard("INSPECTION"), filter === "INSPECTION", "p-3 rounded-lg bg-sky-50/70 dark:bg-sky-950/20 border border-sky-200 dark:border-sky-900 flex items-center justify-between")}>
           <div>
             <div className="text-[11px] font-medium text-sky-700 dark:text-sky-400">
               {t("admin.lockers.maintenanceHistory.kpi.inspections")}
@@ -303,7 +324,7 @@ export function LockerMaintenanceHistoryPanel({
       </div>
 
       {/* Filter pills + refresh */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div ref={listRef} className="flex flex-wrap items-center justify-between gap-2 scroll-mt-20">
         <div className="inline-flex rounded-lg border border-border bg-muted/50 p-0.5 text-xs" data-tour="adm-locker-maint-filters">
           <button
             type="button"
@@ -346,11 +367,19 @@ export function LockerMaintenanceHistoryPanel({
           </button>
         </div>
 
+        {cardFilterLabel[filter] && (
+          <CardFilterChip
+            label={cardFilterLabel[filter]}
+            count={filteredItems.length}
+            onClear={() => setFilter("ALL")}
+          />
+        )}
+
         <Button
           type="button"
           variant="outline"
           size="sm"
-          className="h-8 text-xs"
+          className="h-8 text-xs ml-auto"
           onClick={handleRefresh}
           disabled={isFetching}
         >

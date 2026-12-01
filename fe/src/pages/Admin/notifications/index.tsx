@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Plus, Megaphone } from "lucide-react";
 import { Card, CardContent } from "~/components/ui/card";
 import { BatchDeleteBar, DeleteReasonDialog, TableToolbar, useRowSelection } from "~/components/shared/data-table";
+import { scrollToList } from "~/lib/scroll-to-list";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import {
@@ -23,6 +24,7 @@ export default function NotificationsPage() {
   const { t } = useTranslation();
   const [showBroadcastModal, setShowBroadcastModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
   const [deleteTarget, setDeleteTarget] = useState<NotificationRow | null>(null);
 
   const {
@@ -108,10 +110,19 @@ export default function NotificationsPage() {
       </div>
 
       <div data-tour="notifications-stats">
-        <NotificationStats stats={stats} isLoading={isStatsLoading} />
+        <NotificationStats
+          stats={stats}
+          isLoading={isStatsLoading}
+          status={statusFilter}
+          onSelect={(status) => {
+            clearFilters();
+            setStatusFilter(status);
+            scrollToList(listRef.current);
+          }}
+        />
       </div>
 
-      <Card className="border-0 shadow-sm">
+      <Card ref={listRef} className="border-0 shadow-sm scroll-mt-20">
         <CardContent className="p-6">
           {/* Filters */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMapPointDialog } from "~/components/shared/map/MapPointView";
 import { ActionLogPanel } from "~/pages/Admin/audit-logs/components/ActionLogPanel";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   Ban,
@@ -38,6 +38,9 @@ import {
   isDoorOpen,
   normalizeBoxSize,
 } from "~/lib/lockerLayoutHelper";
+import { clickableCardProps } from "~/lib/clickable-card";
+import { BoxRows } from "./components/BoxList";
+import { BOX_FILTERS, isBoxFilter, type BoxFilter } from "./components/box-filters";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
@@ -858,6 +861,24 @@ export default function LockerLayoutPage() {
   );
   const ordersCellOrders = ordersCell ? ordersByBox.get(ordersCell.id) ?? [] : [];
 
+  // Danh sách ô sau một con số (thẻ số, chú giải sơ đồ); `?boxes=` khi vào từ danh sách tủ.
+  const [searchParams] = useSearchParams();
+  const [boxFilter, setBoxFilter] = useState<BoxFilter | null>(() => {
+    const requested = searchParams.get("boxes");
+    return isBoxFilter(requested) ? requested : null;
+  });
+  const boxFilterLabel: Record<BoxFilter, string> = {
+    ALL: t("admin.lockers.layout.kpi.totalBoxes"),
+    AVAILABLE: t("admin.lockers.layout.kpi.emptyBoxes"),
+    IN_USE: t("admin.lockers.layout.kpi.inUse"),
+    FAULT: t("admin.lockers.layout.kpi.faultyBoxes"),
+    PENDING_CHECK: t("admin.lockers.boxStatus.pendingCheck"),
+    SUSPENDED: t("admin.lockers.boxStatus.suspended"),
+    DRONE: "Drone",
+    XL: "XL",
+    DOOR_OPEN: t("admin.lockers.cell.doorOpen"),
+  };
+
   // Modal State for Adding Box(es)
   const [showAddModal, setShowAddModal] = useState(false);
   const [addMode, setAddMode] = useState<"single" | "batch">("single");
@@ -1474,43 +1495,36 @@ export default function LockerLayoutPage() {
         </div>
       )}
 
-      {/* KPI Cards */}
+      {/* KPI Cards — bấm để xem đúng các ô được đếm */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4" data-tour="adm-locker-kpis">
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground">{t("admin.lockers.layout.kpi.totalBoxes")}</p>
-            <p className="text-2xl font-bold">{cells.length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground">{t("admin.lockers.layout.kpi.emptyBoxes")}</p>
-            <p className="text-2xl font-bold text-emerald-600">
-              {cells.filter((c) => c.status === "AVAILABLE").length}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground">{t("admin.lockers.layout.kpi.inUse")}</p>
-            <p className="text-2xl font-bold text-amber-600">
-              {cells.filter((c) => c.status === "OCCUPIED" || c.status === "RESERVED" || c.status === "IN_USE").length}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground">{t("admin.lockers.layout.kpi.faultyBoxes")}</p>
-            <p className="text-2xl font-bold text-destructive">
-              {cells.filter((c) => c.status === "FAULT").length}
-            </p>
-            {cells.some((c) => c.status === "PENDING_CHECK") && (
-              <p className="text-xs font-semibold text-orange-600 dark:text-orange-400 mt-0.5">
-                {t("admin.lockers.layout.kpi.pendingCheckBoxes")}: {cells.filter((c) => c.status === "PENDING_CHECK").length}
-              </p>
-            )}
-          </CardContent>
-        </Card>
+        {(
+          [
+            ["ALL", ""],
+            ["AVAILABLE", "text-emerald-600"],
+            ["IN_USE", "text-amber-600"],
+            ["FAULT", "text-destructive"],
+          ] as [BoxFilter, string][]
+        ).map(([key, tone]) => (
+          <Card key={key} {...clickableCardProps(() => setBoxFilter(key), boxFilter === key)}>
+            <CardContent className="p-4">
+              <p className="text-sm text-muted-foreground">{boxFilterLabel[key]}</p>
+              <p className={`text-2xl font-bold ${tone}`}>{cells.filter(BOX_FILTERS[key]).length}</p>
+              {key === "FAULT" && cells.some(BOX_FILTERS.PENDING_CHECK) && (
+                <button
+                  type="button"
+                  className="text-xs font-semibold text-orange-600 dark:text-orange-400 mt-0.5 hover:underline"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setBoxFilter("PENDING_CHECK");
+                  }}
+                  onKeyDown={(event) => event.stopPropagation()}
+                >
+                  {t("admin.lockers.layout.kpi.pendingCheckBoxes")}: {cells.filter(BOX_FILTERS.PENDING_CHECK).length}
+                </button>
+              )}
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       {/* Cảnh báo cửa đang mở (đồng bộ Mobile) */}
@@ -1700,22 +1714,30 @@ export default function LockerLayoutPage() {
           </div>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground" data-tour="adm-locker-legend">
-            {[
-              { label: t("admin.lockers.boxStatus.available"), dot: "bg-sky-500", match: (c: CellResponse) => c.status === "AVAILABLE" },
-              { label: t("admin.lockers.layout.kpi.inUse"), dot: "bg-amber-500", match: (c: CellResponse) => ["OCCUPIED", "IN_USE", "RESERVED"].includes(c.status) },
-              { label: t("admin.lockers.boxStatus.fault"), dot: "bg-rose-500", match: (c: CellResponse) => c.status === "FAULT" },
-              { label: t("admin.lockers.boxStatus.pendingCheck"), dot: "bg-orange-500", match: (c: CellResponse) => c.status === "PENDING_CHECK" },
-              { label: t("admin.lockers.boxStatus.suspended"), dot: "bg-slate-400", match: (c: CellResponse) => c.status === "OUT_OF_SERVICE" || c.status === "CLEANING" },
-              { label: "Drone", dot: "bg-indigo-500", match: isDroneCell },
-              { label: "XL", dot: "bg-cyan-500", match: isXlCell },
-              { label: t("admin.lockers.cell.doorOpen"), dot: "bg-amber-400 ring-2 ring-amber-200", match: isDoorOpen },
-            ].map(({ label, dot, match }) => {
-              const matched = cells.filter(match);
+            {(
+              [
+                ["AVAILABLE", t("admin.lockers.boxStatus.available"), "bg-sky-500"],
+                ["IN_USE", t("admin.lockers.layout.kpi.inUse"), "bg-amber-500"],
+                ["FAULT", t("admin.lockers.boxStatus.fault"), "bg-rose-500"],
+                ["PENDING_CHECK", t("admin.lockers.boxStatus.pendingCheck"), "bg-orange-500"],
+                ["SUSPENDED", t("admin.lockers.boxStatus.suspended"), "bg-slate-400"],
+                ["DRONE", "Drone", "bg-indigo-500"],
+                ["XL", "XL", "bg-cyan-500"],
+                ["DOOR_OPEN", t("admin.lockers.cell.doorOpen"), "bg-amber-400 ring-2 ring-amber-200"],
+              ] as [BoxFilter, string, string][]
+            ).map(([key, label, dot]) => {
+              const matched = cells.filter(BOX_FILTERS[key]);
               return (
-                <span key={label} className="inline-flex items-center gap-1.5" title={matched.map((c) => `#${c.boxNumber}`).join(", ")}>
+                <button
+                  key={key}
+                  type="button"
+                  className="inline-flex items-center gap-1.5 hover:text-foreground hover:underline"
+                  title={matched.map((c) => `#${c.boxNumber}`).join(", ")}
+                  onClick={() => setBoxFilter(key)}
+                >
                   <span className={`w-2 h-2 rounded-full ${dot}`} />
                   {label} <span className="font-semibold text-foreground">{matched.length}</span>
-                </span>
+                </button>
               );
             })}
           </div>
@@ -2274,6 +2296,56 @@ export default function LockerLayoutPage() {
               </div>
             </div>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Các ô tạo nên con số vừa bấm */}
+      <Dialog open={boxFilter != null} onOpenChange={(open) => !open && setBoxFilter(null)}>
+        <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-lg" data-tour="adm-locker-box-list">
+          <DialogHeader>
+            <DialogTitle>
+              {boxFilter &&
+                t("admin.lockers.boxList.title", {
+                  label: boxFilterLabel[boxFilter],
+                  count: cells.filter(BOX_FILTERS[boxFilter]).length,
+                })}
+            </DialogTitle>
+            <DialogDescription>{t("admin.lockers.boxList.description", { locker: layout.name })}</DialogDescription>
+          </DialogHeader>
+          <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+            {boxFilter && (
+              <BoxRows
+                cells={cells.filter(BOX_FILTERS[boxFilter])}
+                extra={(cell) => {
+                  const orders = ordersByBox.get(cell.id) ?? [];
+                  const reports = openReportsByBox.get(cell.id) ?? [];
+                  if (orders.length === 0 && reports.length === 0) return null;
+                  return (
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                      {orders.map((order) => (
+                        <Link
+                          key={`order-${order.id}`}
+                          to={orderDetailPath(order)}
+                          className="inline-flex items-center gap-1 font-mono font-semibold text-primary hover:underline"
+                        >
+                          {order.orderCode ?? `#${order.id}`} <ExternalLink className="w-3 h-3" />
+                        </Link>
+                      ))}
+                      {reports.map((report) => (
+                        <Link
+                          key={`report-${report.id}`}
+                          to={`/admin/kiosk-maintenance?reportId=${report.id}`}
+                          className="inline-flex items-center gap-1 font-semibold text-rose-700 hover:underline dark:text-rose-300"
+                        >
+                          RPT-{report.id} <ExternalLink className="w-3 h-3" />
+                        </Link>
+                      ))}
+                    </div>
+                  );
+                }}
+              />
+            )}
+          </div>
         </DialogContent>
       </Dialog>
 

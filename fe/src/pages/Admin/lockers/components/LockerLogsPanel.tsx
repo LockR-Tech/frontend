@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "~/components/ui/card";
 import { Button } from "~/components/ui/button";
+import { clickableCardProps } from "~/lib/clickable-card";
 import { Input } from "~/components/ui/input";
 import { Badge } from "~/components/ui/badge";
 import {
@@ -130,6 +131,12 @@ function fromDroneLog(log: DroneLockerCommLog): PanelLog {
     createdAt: log.timestamp,
     droneLog: log,
   };
+}
+
+/** Thẻ số bấm được bằng chuột và bàn phím. */
+function cardKeys(onOpen: () => void) {
+  const { role, tabIndex, onClick, onKeyDown } = clickableCardProps(onOpen);
+  return { role, tabIndex, onClick, onKeyDown };
 }
 
 export function LockerLogsPanel({ lockerId, lockerCode, cells, gateway: propGateway }: LockerLogsPanelProps) {
@@ -287,6 +294,15 @@ export function LockerLogsPanel({ lockerId, lockerCode, cells, gateway: propGate
     return { total, onlineCount, offlineCount, hardwareIssues, discoveryCount };
   }, [logs]);
 
+  // Bấm thẻ số: về tab nhật ký, bỏ các bộ lọc khác để danh sách đúng bằng con số; bấm lại để bỏ lọc.
+  const showCard = (result: string, type: string) => {
+    setActiveTab("access");
+    setSearchQuery("");
+    setSelectedBox("ALL");
+    setSelectedResult(selectedResult === result ? "ALL" : result);
+    setSelectedType(selectedType === type ? "ALL" : type);
+  };
+
   const handleRefresh = () => {
     refetch();
     refetchDroneLogs();
@@ -353,10 +369,7 @@ export function LockerLogsPanel({ lockerId, lockerCode, cells, gateway: propGate
             className={`p-3 rounded-lg border bg-card flex flex-col justify-between cursor-pointer transition-colors ${
               selectedType === "ALL" && selectedResult === "ALL" ? "ring-2 ring-primary/40 shadow-xs" : "hover:border-primary/40"
             }`}
-            onClick={() => {
-              setSelectedType("ALL");
-              setSelectedResult("ALL");
-            }}
+            {...cardKeys(() => showCard("ALL", "ALL"))}
           >
             <span className="text-[11px] text-muted-foreground">{t("admin.lockers.logs.totalEntries")}</span>
             <span className="text-xl font-bold mt-1">{stats.total}</span>
@@ -366,7 +379,7 @@ export function LockerLogsPanel({ lockerId, lockerCode, cells, gateway: propGate
             className={`p-3 rounded-lg border bg-emerald-500/5 border-emerald-500/20 flex flex-col justify-between cursor-pointer transition-colors ${
               selectedResult === "ONLINE" ? "ring-2 ring-emerald-500/60 shadow-xs" : "hover:border-emerald-400"
             }`}
-            onClick={() => setSelectedResult(selectedResult === "ONLINE" ? "ALL" : "ONLINE")}
+            {...cardKeys(() => showCard("ONLINE", "ALL"))}
           >
             <span className="text-[11px] text-emerald-700 dark:text-emerald-400 flex items-center justify-between">
               {t("admin.lockers.logs.result.online")}
@@ -379,7 +392,7 @@ export function LockerLogsPanel({ lockerId, lockerCode, cells, gateway: propGate
             className={`p-3 rounded-lg border bg-rose-500/5 border-rose-500/20 flex flex-col justify-between cursor-pointer transition-colors ${
               selectedResult === "OFFLINE" ? "ring-2 ring-rose-500/60 shadow-xs" : "hover:border-rose-400"
             }`}
-            onClick={() => setSelectedResult(selectedResult === "OFFLINE" ? "ALL" : "OFFLINE")}
+            {...cardKeys(() => showCard("OFFLINE", "ALL"))}
           >
             <span className="text-[11px] text-rose-700 dark:text-rose-400 flex items-center justify-between">
               {t("admin.lockers.logs.result.offline")}
@@ -392,7 +405,7 @@ export function LockerLogsPanel({ lockerId, lockerCode, cells, gateway: propGate
             className={`p-3 rounded-lg border bg-amber-500/5 border-amber-500/20 flex flex-col justify-between cursor-pointer transition-colors ${
               selectedType === "HARDWARE_ISSUES" ? "ring-2 ring-amber-500/60 shadow-xs" : "hover:border-amber-400"
             }`}
-            onClick={() => setSelectedType(selectedType === "HARDWARE_ISSUES" ? "ALL" : "HARDWARE_ISSUES")}
+            {...cardKeys(() => showCard("ALL", "HARDWARE_ISSUES"))}
           >
             <span className="text-[11px] text-amber-700 dark:text-amber-400 flex items-center justify-between">
               {t("admin.lockers.logs.hardwareIssues")}

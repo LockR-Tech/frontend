@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { AlertTriangle, RotateCcw, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { PageHeader } from "~/components/shared/page-header";
@@ -11,6 +12,8 @@ import { formatCurrency } from "~/lib/report-format";
 import { ServiceCard, RuleGroup } from "./components/ServiceCard";
 import { SERVICE_CATALOG, SHARED_RULE_GROUP } from "./service-catalog";
 import { useServices } from "./hooks/useServices";
+import { RevenueEntriesModal, type RevenueEntriesTarget } from "../revenue/components/RevenueEntriesModal";
+import { RevenueOrdersModal, type RevenueOrdersTarget } from "../revenue/components/RevenueOrdersModal";
 
 /// Quản lý ba dịch vụ đang bán: gửi hàng, thuê ô theo giờ, giao bằng drone.
 ///
@@ -40,6 +43,10 @@ export default function ServicesPage() {
     resetDrafts,
     refetch,
   } = useServices();
+
+  // Danh sách sau con số của từng dịch vụ.
+  const [entriesTarget, setEntriesTarget] = useState<RevenueEntriesTarget | null>(null);
+  const [ordersTarget, setOrdersTarget] = useState<RevenueOrdersTarget | null>(null);
 
   // Quy tắc dùng chung — để riêng cho khỏi lặp ba lần ở ba thẻ dịch vụ.
   const sharedRulesCard = (
@@ -97,9 +104,13 @@ export default function ServicesPage() {
 
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3" data-tour="services-range">
         <DateRangeFilter value={range} onChange={setRange} />
-        <p className="text-[11px] text-muted-foreground shrink-0">
+        <button
+          type="button"
+          className="text-[11px] text-muted-foreground shrink-0 text-left hover:text-foreground hover:underline"
+          onClick={() => setEntriesTarget({ kind: "PAYMENTS", label: t("admin.services.title"), range })}
+        >
           {t("admin.services.totalRevenue", { amount: formatCurrency(totalRevenue) })}
-        </p>
+        </button>
       </div>
 
       {revenueError && (
@@ -128,6 +139,17 @@ export default function ServicesPage() {
                 isSettingsLoading={isSettingsLoading}
                 isRevenueFetching={isRevenueFetching}
                 disabled={isSaving}
+                onShowPayments={() =>
+                  setEntriesTarget({
+                    kind: "PAYMENTS",
+                    label: t(service.nameKey),
+                    range,
+                    serviceType: service.type,
+                  })
+                }
+                onShowOrders={() =>
+                  setOrdersTarget({ type: "SERVICE", serviceType: service.type, label: t(service.nameKey) })
+                }
               />
             ))}
             {columnIndex === 1 && sharedRulesCard}
@@ -135,6 +157,9 @@ export default function ServicesPage() {
         ))}
       </div>
 
+
+      <RevenueEntriesModal target={entriesTarget} onClose={() => setEntriesTarget(null)} />
+      <RevenueOrdersModal target={ordersTarget} range={range} onClose={() => setOrdersTarget(null)} />
 
       {/* Thanh lưu, chỉ hiện khi có thay đổi chưa lưu. */}
       {dirtyCount > 0 && (

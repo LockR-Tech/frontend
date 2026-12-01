@@ -3,7 +3,7 @@
 //
 // Thời gian có giờ:phút:giây dùng `formatDateTime` ở `./datetime`. File này lo phần còn lại.
 
-import { APP_TIME_ZONE } from "./datetime";
+import { APP_TIME_ZONE, parseBackendDateTime } from "./datetime";
 import i18n, { currentLanguage } from "~/utils/i18n";
 
 /** Giá trị hiển thị khi không có số liệu. */
@@ -120,6 +120,12 @@ const isoDayFormatter = new Intl.DateTimeFormat("en-CA", {
 /** Hôm nay theo giờ Việt Nam, `yyyy-MM-dd` — bất kể múi giờ của máy người xem. */
 export function vietnamToday(): string {
   return isoDayFormatter.format(new Date());
+}
+
+/** Ngày Việt Nam `yyyy-MM-dd` của một mốc thời gian backend; chuỗi rỗng khi không đọc được. */
+export function vietnamDayOf(value: string | null | undefined): string {
+  const date = parseBackendDateTime(value);
+  return date ? isoDayFormatter.format(date) : "";
 }
 
 /** Dời một ngày `yyyy-MM-dd` đi `days` ngày (âm = lùi). Tính trên lịch, không phụ thuộc múi giờ. */

@@ -1,5 +1,5 @@
-import { Link, useParams, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { Link, useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useRef, useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import {
@@ -46,6 +46,7 @@ import {
 } from "~/stores/apis/admin";
 import { UserActivityTabs } from "./components/UserActivityTabs";
 import { ImageUploadButton } from "~/components/shared/media";
+import { scrollToList } from "~/lib/scroll-to-list";
 import { ReportStatCard } from "~/components/shared/reporting";
 import { getRoleLabel } from "~/constants";
 import { getMediaErrorMessage, pickImageUrl } from "~/lib/media";
@@ -103,6 +104,25 @@ export default function UserDetailPage() {
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
   const { user, isLoading, revenue } = useUserDetail(userId);
+  // Bấm thẻ số ⇒ mở tab chứa đúng dữ liệu được đếm (số đơn: cùng khoảng 12 tháng).
+  const [, setUrlParams] = useSearchParams();
+  const activityRef = useRef<HTMLDivElement>(null);
+  const showActivity = (tab: string, range?: { from: string; to: string }) => {
+    setUrlParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set("tab", tab);
+        ["from", "to"].forEach((key) => next.delete(key));
+        if (range) {
+          next.set("from", range.from);
+          next.set("to", range.to);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+    scrollToList(activityRef.current);
+  };
   const revenueError = toReportError(revenue.error);
   const numUserId = userId ? Number(userId) : 0;
 
@@ -516,6 +536,7 @@ export default function UserDetailPage() {
           })}
           icon={ShoppingBag}
           isLoading={revenue.isLoading}
+          onClick={() => showActivity("orders", revenue.range)}
         />
         <ReportStatCard
           label={t("admin.users.detail.totalSpent")}
@@ -523,6 +544,9 @@ export default function UserDetailPage() {
           hint={t("admin.users.detail.totalSpentHint")}
           icon={DollarSign}
           isLoading={revenue.isLoading}
+          onClick={() =>
+            navigate(`/admin/revenue/${numUserId}?from=${revenue.range.from}&to=${revenue.range.to}&view=PAID`)
+          }
         />
         <ReportStatCard
           label={t("admin.users.detail.loyaltyPoints")}
@@ -530,6 +554,7 @@ export default function UserDetailPage() {
           hint={t("admin.users.detail.loyaltyPointsHint")}
           icon={Coins}
           isLoading={loyalty.isLoading}
+          onClick={() => showActivity("loyalty")}
         />
         {revenueError && (
           <p className="col-span-full text-xs text-destructive">
@@ -538,7 +563,9 @@ export default function UserDetailPage() {
         )}
       </div>
 
-      <UserActivityTabs userId={numUserId} />
+      <div ref={activityRef} className="scroll-mt-20">
+        <UserActivityTabs userId={numUserId} />
+      </div>
 
       {/* Confirm Dialog */}
       <AlertDialog open={showConfirm} onOpenChange={setShowConfirm}>

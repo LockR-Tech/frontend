@@ -26,6 +26,17 @@ export interface RevenueEntriesTarget {
   kind: RevenueEntryKind;
   label: string;
   range: { from: string; to: string };
+  /** Chỉ các khoản của một loại dịch vụ (SEND, RENTAL, DRONE_DELIVERY, STORAGE; còn lại gộp OTHER). */
+  serviceType?: string;
+}
+
+const SERVICE_TYPES = ["SEND", "RENTAL", "DRONE_DELIVERY", "STORAGE"];
+
+/** Cùng cách gom loại dịch vụ với báo cáo doanh thu của backend. */
+function serviceTypeOf(entry: RevenueEntry): string {
+  if (!entry.orderType) return "UNKNOWN";
+  const type = entry.orderType.toUpperCase();
+  return SERVICE_TYPES.includes(type) ? type : "OTHER";
 }
 
 const entryColumn = createColumnHelper<RevenueEntry>();
@@ -55,7 +66,13 @@ export function RevenueEntriesModal({
     { skip: !target },
   );
   const result = data?.data;
-  const entries = useMemo(() => result?.entries ?? [], [result]);
+  const serviceType = target?.serviceType;
+  const entries = useMemo(
+    () => (result?.entries ?? []).filter((entry) => !serviceType || serviceTypeOf(entry) === serviceType),
+    [result, serviceType],
+  );
+  const total = serviceType ? entries.reduce((sum, entry) => sum + entry.amount, 0) : result?.total;
+  const orderCount = serviceType ? new Set(entries.map((entry) => entry.orderId)).size : result?.orderCount;
 
   const columns = [
     entryColumn.accessor("orderCode", {
@@ -118,9 +135,9 @@ export function RevenueEntriesModal({
           <DialogDescription className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span>
               {t("admin.revenue.entries.summary", {
-                total: formatCurrency(result?.total),
+                total: formatCurrency(total),
                 entries: formatNumber(entries.length),
-                orders: formatNumber(result?.orderCount),
+                orders: formatNumber(orderCount),
               })}
             </span>
             {target && (
@@ -133,6 +150,9 @@ export function RevenueEntriesModal({
         </DialogHeader>
         <div className="flex-1 space-y-3 overflow-y-auto py-3" data-tour="revenue-entries-table">
           {error && <ReportErrorState error={error} onRetry={refetch} />}
+          {serviceType && target?.kind !== "REFUNDS" && (
+            <p className="text-[11px] text-muted-foreground">{t("admin.revenue.entries.overtimeIncluded")}</p>
+          )}
           <DataTable
             columns={columns as never}
             data={entries.slice(page * pageSize, (page + 1) * pageSize)}
