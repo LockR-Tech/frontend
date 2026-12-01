@@ -229,7 +229,8 @@
         "rewards": "Rewards & feedback",
         "system": "System"
       },
-      "auditLogs": "Activity log"
+      "auditLogs": "Activity log",
+      "alertHint": "New items need checking now"
     },
     "dashboard": {
       "title": "Overview",
@@ -5382,7 +5383,9 @@
         "kiosk": "Kiosk Incidents ({{count}})",
         "technicians": "Incident Technicians ({{count}})",
         "drone": "Drone Incidents ({{count}})",
-        "schedules": "Schedules & Logs"
+        "schedules": "Schedules & Logs",
+        "overdueAlert": "Some incident tickets are past their SLA",
+        "awaitingReviewAlert": "Some inspections need your review"
       },
       "status": {
         "inProgress": "In Progress",

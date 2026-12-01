@@ -839,7 +839,7 @@
     },
     {
       "id": "admin-layout-sidebar",
-      "version": 2,
+      "version": 3,
       "order": 110,
       "roles": [
         "ADMIN"
@@ -7088,7 +7088,7 @@
     },
     {
       "id": "admin-maintenance",
-      "version": 1,
+      "version": 2,
       "order": 400,
       "roles": [
         "ADMIN"

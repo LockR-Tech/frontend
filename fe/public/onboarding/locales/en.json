@@ -1348,7 +1348,7 @@
     },
     "admin-maintenance-tabs": {
       "title": "Three work areas",
-      "body": "\"Kiosk Incidents\" and \"Drone Incidents\" (the number counts open + in-progress tickets), and \"Schedules & Logs\" for preventive checks."
+      "body": "\"Kiosk Incidents\" and \"Drone Incidents\" (the number counts open + in-progress tickets), and \"Schedules & Logs\" for preventive checks. A red dot on an incident tab means a ticket is past its SLA; on the schedules tab, an inspection needs your review."
     },
     "admin-maintenance-kiosk-kpis": {
       "title": "Kiosk ticket figures",
@@ -3720,7 +3720,7 @@
     },
     "admin-layout-sidebar-groups": {
       "title": "Menu groups",
-      "body": "Other pages are grouped into Lockers & operations, Drone, Finance, Users, Rewards & feedback and System. Click a group name to fold or unfold it; the choice is remembered. Only pages your account may see are shown."
+      "body": "Other pages are grouped into Lockers & operations, Drone, Finance, Users, Rewards & feedback and System. Click a group name to fold or unfold it; the choice is remembered. Only pages your account may see are shown. A blinking red dot next to an item (or next to a folded group) means something needs checking now: a drone in flight, an incident past its SLA or an inspection awaiting review, an unresolved parcel-drop incident, or a refund awaiting processing."
     },
     "admin-layout-sidebar-account": {
       "title": "Your account",

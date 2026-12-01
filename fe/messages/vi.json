@@ -229,7 +229,8 @@
         "rewards": "Ưu đãi & phản hồi",
         "system": "Hệ thống"
       },
-      "auditLogs": "Nhật ký thao tác"
+      "auditLogs": "Nhật ký thao tác",
+      "alertHint": "Có việc mới cần kiểm tra ngay"
     },
     "dashboard": {
       "title": "Tổng quan",
@@ -5382,7 +5383,9 @@
         "kiosk": "Sự cố Kiosk ({{count}})",
         "technicians": "Đội ngũ KTV sự cố ({{count}})",
         "drone": "Sự cố Drone ({{count}})",
-        "schedules": "Lịch bảo trì & Nhật ký"
+        "schedules": "Lịch bảo trì & Nhật ký",
+        "overdueAlert": "Có phiếu sự cố quá hạn SLA",
+        "awaitingReviewAlert": "Có phiếu kiểm tra cần ghi nhận"
       },
       "status": {
         "inProgress": "Đang xử lý",

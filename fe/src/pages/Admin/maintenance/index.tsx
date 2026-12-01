@@ -79,6 +79,8 @@ import type { TechnicianSummary } from "./technician-detail";
 import { AssignReportDialog } from "./AssignReportDialog";
 import { useGetPublicBusinessSettingsQuery } from "~/stores/apis/admin/businessSettings";
 import { cleanDescription, isDroneReport } from "./maintenancePhotos";
+import { AlertDot } from "~/components/shared/AlertDot";
+import { useScheduleAwaitingReviewCount } from "~/hooks/useAdminNavAlerts";
 import { ReportPhotoGroups } from "./ReportPhotoGroups";
 import { ResolveReportDialog } from "./ResolveReportDialog";
 import { SlaCountdownBadge } from "./SlaCountdownBadge";
@@ -488,6 +490,12 @@ export default function MaintenanceAdminPage({
   const droneInProgressReports = droneReportList.filter((r) => r.status === "IN_PROGRESS").length;
   const droneResolvedReports = droneReportList.filter((r) => r.status === "RESOLVED").length;
   const droneOverdueReports = droneReportList.filter((r) => r.overdue).length;
+
+  // Lịch bảo trì có phiếu kiểm tra KTV đã nộp, chờ admin ghi nhận ⇒ chấm đỏ trên tab "Lịch bảo trì".
+  const lockerAwaitingReview = useScheduleAwaitingReviewCount("LOCKER", scope === "drone");
+  const droneAwaitingReview = useScheduleAwaitingReviewCount("DRONE", scope === "kiosk");
+  const schedulesAwaitingReview =
+    (scope === "drone" ? 0 : lockerAwaitingReview) + (scope === "kiosk" ? 0 : droneAwaitingReview);
 
   const [resolvingReport, setResolvingReport] = useState<LockerReportResponse | null>(null);
 
@@ -950,6 +958,7 @@ export default function MaintenanceAdminPage({
             >
               <Boxes className="w-4 h-4 text-orange-600" />
               {t("admin.maintenance.tabs.kiosk", { count: openReports + inProgressReports })}
+              {overdueReports > 0 && <AlertDot label={t("admin.maintenance.tabs.overdueAlert")} />}
             </TabsTrigger>
           )}
           {scope === "drone" && (
@@ -960,6 +969,7 @@ export default function MaintenanceAdminPage({
             >
               <DroneIcon className="w-4 h-4 text-blue-600" />
               {t("admin.maintenance.tabs.drone", { count: droneOpenReports + droneInProgressReports })}
+              {droneOverdueReports > 0 && <AlertDot label={t("admin.maintenance.tabs.overdueAlert")} />}
             </TabsTrigger>
           )}
           <TabsTrigger
@@ -969,6 +979,9 @@ export default function MaintenanceAdminPage({
           >
             <CalendarClock className="w-4 h-4 text-emerald-600" />
             {t("admin.maintenance.tabs.schedules")}
+            {schedulesAwaitingReview > 0 && (
+              <AlertDot label={t("admin.maintenance.tabs.awaitingReviewAlert")} />
+            )}
           </TabsTrigger>
         </TabsList>
 

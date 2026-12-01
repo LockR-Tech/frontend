@@ -1348,7 +1348,7 @@
     },
     "admin-maintenance-tabs": {
       "title": "Ba khu làm việc",
-      "body": "\"Sự cố Kiosk\" và \"Sự cố Drone\" (số trong ngoặc là phiếu đang mở + đang xử lý), \"Lịch bảo trì & Nhật ký\" cho kiểm tra định kỳ."
+      "body": "\"Sự cố Kiosk\" và \"Sự cố Drone\" (số trong ngoặc là phiếu đang mở + đang xử lý), \"Lịch bảo trì & Nhật ký\" cho kiểm tra định kỳ. Chấm đỏ trên tab sự cố: có phiếu quá hạn SLA; trên tab lịch: có phiếu kiểm tra cần ghi nhận."
     },
     "admin-maintenance-kiosk-kpis": {
       "title": "Chỉ số phiếu Kiosk",
@@ -3720,7 +3720,7 @@
     },
     "admin-layout-sidebar-groups": {
       "title": "Nhóm menu",
-      "body": "Các trang khác chia nhóm Tủ & vận hành, Drone, Tài chính, Người dùng, Ưu đãi & phản hồi, Hệ thống. Bấm tên nhóm để thu/mở, lựa chọn được nhớ. Chỉ hiện trang tài khoản của bạn được phép xem."
+      "body": "Các trang khác chia nhóm Tủ & vận hành, Drone, Tài chính, Người dùng, Ưu đãi & phản hồi, Hệ thống. Bấm tên nhóm để thu/mở, lựa chọn được nhớ. Chỉ hiện trang tài khoản của bạn được phép xem. Chấm đỏ nhấp nháy cạnh một mục (hoặc cạnh tên nhóm đang thu) nghĩa là có việc cần vào kiểm tra ngay: drone đang bay, phiếu sự cố quá hạn SLA hoặc phiếu kiểm tra cần ghi nhận, sự cố rơi kiện chưa giải quyết, yêu cầu chờ hoàn tiền."
     },
     "admin-layout-sidebar-account": {
       "title": "Tài khoản của bạn",

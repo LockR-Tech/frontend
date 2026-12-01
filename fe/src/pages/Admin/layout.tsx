@@ -8,6 +8,7 @@ import { SidebarProvider, useSidebar } from "~/context/sidebar-context";
 import { ADMIN_NAV_GROUPS, ADMIN_NAV_TOP } from "~/constants/sidebar";
 import { useInitialPrefetch } from "~/hooks/use-route-prefetch";
 import { useAdminRealtimeSync } from "~/hooks/useAdminRealtimeSync";
+import { useAdminNavAlerts } from "~/hooks/useAdminNavAlerts";
 import PreferencesModal from "./preferences-modal";
 import { TourProvider } from "~/onboarding/TourProvider";
 
@@ -23,6 +24,9 @@ function AdminLayoutInner() {
 
   // Dữ liệu đổi ở bất cứ đâu (app khách, KTV, kiosk, admin khác) ⇒ trang đang mở tự tải lại.
   useAdminRealtimeSync();
+
+  // Chấm đỏ trên sidebar: mục có việc mới admin cần vào kiểm tra ngay.
+  const navAlerts = useAdminNavAlerts();
 
   useEffect(() => {
     const checkScreen = () => {
@@ -50,6 +54,7 @@ function AdminLayoutInner() {
       <Sidebar
         items={visibleNavItems}
         groups={visibleNavGroups}
+        alerts={navAlerts}
         onSettingsClick={() => setIsSettingsOpen(true)}
       />
 

@@ -21,6 +21,7 @@ import { useSidebar } from "~/context/sidebar-context";
 import { OPEN_NAV_EVENT } from "~/onboarding/engine";
 import { useTranslation } from "react-i18next";
 import type { NavGroup, NavItem } from "~/types/common/sidebar";
+import { AlertDot } from "~/components/shared/AlertDot";
 import {
   Tooltip,
   TooltipContent,
@@ -40,6 +41,8 @@ interface SidebarProps {
   items: NavItem[];
   /// Nhóm thu/mở được, vẽ dưới các mục trên cùng (đã lọc quyền, nhóm rỗng đã bỏ).
   groups?: NavGroup[];
+  /// Đường dẫn mục có việc mới cần admin vào kiểm tra ngay ⇒ hiện chấm đỏ nhấp nháy.
+  alerts?: Record<string, boolean>;
   userName?: string;
   onSettingsClick?: () => void;
 }
@@ -58,6 +61,7 @@ function readOpenGroups(): Record<string, boolean> {
 export function Sidebar({
   items,
   groups = [],
+  alerts = {},
   userName = "Admin",
   onSettingsClick,
 }: SidebarProps) {
@@ -169,6 +173,8 @@ export function Sidebar({
     const Icon = item.icon;
     const isActive = isItemActive(item.path);
     const label = t(item.label);
+    const hasAlert = Boolean(alerts[item.path]);
+    const alertLabel = t("admin.sidebar.alertHint");
 
     const linkContent = (
       <NavLink
@@ -191,6 +197,13 @@ export function Sidebar({
         />
 
         {showLabels && <span className="truncate flex-1">{label}</span>}
+        {hasAlert && (
+          <AlertDot
+            label={alertLabel}
+            ringClassName="ring-sidebar-background"
+            className={cn(!showLabels && "absolute top-1 right-1")}
+          />
+        )}
       </NavLink>
     );
 
@@ -201,6 +214,7 @@ export function Sidebar({
           <TooltipTrigger asChild>{linkContent}</TooltipTrigger>
           <TooltipContent side="right" sideOffset={12} className="text-xs font-medium">
             {label}
+            {hasAlert && <span className="block font-normal text-red-500">{alertLabel}</span>}
           </TooltipContent>
         </Tooltip>
       );
@@ -323,6 +337,8 @@ export function Sidebar({
             const GroupIcon = group.icon;
             const open = isGroupOpen(group.id);
             const hasActive = group.items.some((item) => isItemActive(item.path));
+            // Nhóm đang đóng vẫn phải báo có mục bên trong cần kiểm tra.
+            const groupHasAlert = !open && group.items.some((item) => alerts[item.path]);
 
             return (
               <div key={group.id}>
@@ -340,6 +356,9 @@ export function Sidebar({
                 >
                   <GroupIcon size={18} className="shrink-0" />
                   <span className="truncate flex-1 text-left">{t(group.label)}</span>
+                  {groupHasAlert && (
+                    <AlertDot label={t("admin.sidebar.alertHint")} ringClassName="ring-sidebar-background" />
+                  )}
                   {open ? (
                     <ChevronUp size={14} className="shrink-0 text-sidebar-muted-foreground" />
                   ) : (
