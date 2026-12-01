@@ -376,6 +376,9 @@ export interface MaintenanceInspectionLogResponse {
   adminPhotoUrls?: string[];
   adminChecklistResults?: string | null;
   adminReviewedAt?: string | null;
+  /** Lý do chuyển kết quả chung về Đạt sau khi KTV xử lý xong phiếu sự cố liên quan. */
+  remediationReason?: string | null;
+  remediatedAt?: string | null;
 }
 
 export interface DroneMaintenanceHistoryResponse {
