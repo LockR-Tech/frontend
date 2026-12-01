@@ -49,7 +49,18 @@ test('không thừa chữ cho bước / nhóm đã xoá', () => {
 
 // Neo web: `data-tour="x"`, hoặc chuỗi "x" nằm trên dòng có data-tour (vd. neo chỉ gắn cho dòng đầu danh sách:
 // data-tour={i === 0 ? "orders-first-row" : undefined}). Neo `via` (bấm trước để mở chi tiết / tab) cũng phải có.
-const webTourLines = webSource.split('\n').filter((l) => l.includes('data-tour'));
+// Trình định dạng có thể tách biểu thức ra nhiều dòng ⇒ lấy thêm trọn phần trong data-tour={…}.
+const tourExpressions = [...webSource.matchAll(/data-tour=\{/g)].map(({ index }) => {
+  let depth = 0;
+  let end = webSource.indexOf('{', index);
+  do {
+    if (webSource[end] === '{') depth += 1;
+    else if (webSource[end] === '}') depth -= 1;
+    end += 1;
+  } while (depth > 0 && end < webSource.length);
+  return webSource.slice(index, end);
+});
+const webTourLines = [...webSource.split('\n').filter((l) => l.includes('data-tour')), ...tourExpressions];
 const hasWebAnchor = (a) => webTourLines.some((l) => l.includes(`"${a}"`) || l.includes(`'${a}'`));
 
 test('mọi neo của bước web có data-tour trong mã web', () => {
