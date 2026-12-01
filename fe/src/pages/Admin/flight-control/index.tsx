@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { CloudSun, CloudSunRain, FlaskConical, OctagonPause, Drone as DroneIcon } from "lucide-react";
 import { PageHeader } from "~/components/shared/page-header";
+import { scrollToList } from "~/lib/scroll-to-list";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -31,7 +32,7 @@ import { AuditHistorySheet } from "../settings/AuditHistorySheet";
 import type { ScopeTab } from "../settings/constants";
 import { ScopeSettingsPanel } from "../settings/ScopeSettingsPanel";
 import { getApiErrorMessage, type DraftMap } from "../settings/setting-utils";
-import { FlightBlocksTable } from "./FlightBlocksTable";
+import { FlightBlocksTable, type FlightBlocksPreset } from "./FlightBlocksTable";
 import { STATIONS_REFRESH_MS, StationsSection } from "./StationsSection";
 import { SuspensionLogTable } from "./SuspensionLogTable";
 import { BLOCK_CAUSES, causeLabel, causeTone } from "./labels";
@@ -47,6 +48,9 @@ const RULE_KEYS = [
   "app.order.drone-min-preflight-battery-percent",
   "app.order.drone-return-min-battery-percent",
 ];
+
+/** Số lần chặn bay trên thẻ tính trong bấy nhiêu giờ gần nhất. */
+const SUMMARY_HOURS = 24;
 
 const RULES_TAB: ScopeTab = {
   scope: "order",
@@ -75,6 +79,16 @@ export default function FlightControlPage() {
     },
     [stationList],
   );
+
+  // Bấm số lần chặn bay (theo nguyên nhân / theo trạm) ⇒ lịch sử chặn bay lọc đúng những lần được đếm.
+  const [tab, setTab] = useState("blocks");
+  const [blocksPreset, setBlocksPreset] = useState<{ value: FlightBlocksPreset; seq: number } | null>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const showBlocks = useCallback((value: FlightBlocksPreset) => {
+    setBlocksPreset((prev) => ({ value, seq: (prev?.seq ?? 0) + 1 }));
+    setTab("blocks");
+    scrollToList(tabsRef.current);
+  }, []);
 
   // Bản nháp ngưỡng thời tiết (cùng cơ chế trang Cấu hình nghiệp vụ).
   const [drafts, setDrafts] = useState<DraftMap>({});
@@ -111,12 +125,15 @@ export default function FlightControlPage() {
             <GlobalSuspensionCard />
             <WeatherCheckCard />
           </div>
-          <BlockSummaryCard />
+          <BlockSummaryCard onOpen={(cause) => showBlocks({ cause, hours: SUMMARY_HOURS })} />
         </div>
 
-        <StationsSection stations={stations} />
+        <StationsSection
+          stations={stations}
+          onShowBlocks={(lockerId) => showBlocks({ lockerId, hours: SUMMARY_HOURS })}
+        />
 
-        <Tabs defaultValue="blocks" className="space-y-4">
+        <Tabs ref={tabsRef} value={tab} onValueChange={setTab} className="space-y-4 scroll-mt-20">
           <div className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
             <TabsList className="h-auto w-max gap-1 rounded-xl border border-border/50 bg-muted/60 p-1" data-tour="flight-tabs">
               <TabsTrigger value="blocks" className="rounded-lg px-3 py-2 text-xs sm:text-sm" data-tour="flight-tab-blocks">
@@ -131,7 +148,7 @@ export default function FlightControlPage() {
             </TabsList>
           </div>
           <TabsContent value="blocks" className="mt-0">
-            <FlightBlocksTable stationName={stationName} />
+            <FlightBlocksTable key={blocksPreset?.seq ?? 0} stationName={stationName} preset={blocksPreset?.value} />
           </TabsContent>
           <TabsContent value="logs" className="mt-0">
             <SuspensionLogTable stationName={stationName} />
@@ -319,9 +336,9 @@ function WeatherCheckCard() {
 }
 
 /** Số lần bị chặn bay theo nguyên nhân trong 24 giờ qua. */
-function BlockSummaryCard() {
+function BlockSummaryCard({ onOpen }: { onOpen: (cause: string) => void }) {
   const { t } = useTranslation();
-  const { data, isLoading } = useGetFlightBlockSummaryQuery(24, { pollingInterval: STATIONS_REFRESH_MS });
+  const { data, isLoading } = useGetFlightBlockSummaryQuery(SUMMARY_HOURS, { pollingInterval: STATIONS_REFRESH_MS });
   const counts = data?.data ?? {};
   return (
     <Card data-tour="flight-block-summary">
@@ -329,10 +346,15 @@ function BlockSummaryCard() {
         <p className="font-semibold">{t("admin.flightControl.summary.title")}</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {BLOCK_CAUSES.map((cause) => (
-            <div key={cause} className={`rounded-lg border p-3 ${causeTone(cause)}`}>
+            <button
+              key={cause}
+              type="button"
+              onClick={() => onOpen(cause)}
+              className={`rounded-lg border p-3 text-left transition-all hover:shadow-md ${causeTone(cause)}`}
+            >
               <p className="text-2xl font-bold tabular-nums">{isLoading ? "…" : (counts[cause] ?? 0)}</p>
               <p className="text-xs">{causeLabel(cause)}</p>
-            </div>
+            </button>
           ))}
         </div>
       </CardContent>

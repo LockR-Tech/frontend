@@ -15,12 +15,15 @@ import {
   formatPercent,
 } from "~/lib/report-format";
 import type { DateRangeValue } from "~/components/shared/reporting";
+import type { RevenueEntryKind } from "~/types/admin/reporting";
 import type { RevenueOrdersTarget } from "./RevenueOrdersModal";
 
 interface ServiceRevenueTabProps {
   range: DateRangeValue;
   skip: boolean;
   onViewOrders?: (target: RevenueOrdersTarget) => void;
+  /** Bấm số tiền / số đơn đã thu ⇒ các khoản tạo nên con số. */
+  onShowEntries?: (kind: RevenueEntryKind, label: string, serviceType: string) => void;
 }
 
 /**
@@ -31,6 +34,7 @@ export function ServiceRevenueTab({
   range,
   skip,
   onViewOrders,
+  onShowEntries,
 }: ServiceRevenueTabProps) {
   const { t } = useTranslation();
   const { data, isLoading, error, refetch } = useGetRevenueByServiceQuery(range, {
@@ -125,30 +129,51 @@ export function ServiceRevenueTab({
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
-              <div>
-                <p className="text-muted-foreground">{t("admin.payments.refunds")}</p>
-                <p className="font-medium">{formatCurrency(item.refundAmount)}</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">{t("admin.revenue.columns.net")}</p>
-                <p className="font-medium">{formatCurrency(item.netRevenue)}</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">{t("admin.revenue.columns.newOrders")}</p>
-                <p className="font-medium">
-                  {isOvertime ? EMPTY_VALUE : formatNumber(item.orderCount)}
-                </p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">{t("admin.revenue.columns.paidOrders")}</p>
-                <p className="font-medium">{formatNumber(item.paidOrderCount)}</p>
-              </div>
-              <div>
-                <p className="text-muted-foreground">{t("admin.revenue.columns.paymentCount")}</p>
-                <p className="font-medium">
-                  {isOvertime ? EMPTY_VALUE : formatNumber(item.paymentCount)}
-                </p>
-              </div>
+              {[
+                {
+                  label: t("admin.payments.refunds"),
+                  value: formatCurrency(item.refundAmount),
+                  onClick: () => onShowEntries?.("REFUNDS", meta.label, item.serviceType),
+                },
+                {
+                  label: t("admin.revenue.columns.net"),
+                  value: formatCurrency(item.netRevenue),
+                  onClick: () => onShowEntries?.("NET", meta.label, item.serviceType),
+                },
+                {
+                  label: t("admin.revenue.columns.newOrders"),
+                  value: isOvertime ? EMPTY_VALUE : formatNumber(item.orderCount),
+                  onClick: () =>
+                    onViewOrders?.({
+                      type: "SERVICE",
+                      serviceType: item.serviceType,
+                      label: meta.label,
+                      paidOrderCount: item.paidOrderCount,
+                    }),
+                },
+                {
+                  label: t("admin.revenue.columns.paidOrders"),
+                  value: formatNumber(item.paidOrderCount),
+                  onClick: () => onShowEntries?.("PAYMENTS", meta.label, item.serviceType),
+                },
+                {
+                  label: t("admin.revenue.columns.paymentCount"),
+                  value: isOvertime ? EMPTY_VALUE : formatNumber(item.paymentCount),
+                  onClick: () => onShowEntries?.("PAYMENTS", meta.label, item.serviceType),
+                },
+              ].map(({ label, value, onClick }) => (
+                // Phí quá hạn là phần tách ra từ đơn, không có khoản thu riêng để liệt kê.
+                <button
+                  key={label}
+                  type="button"
+                  disabled={isOvertime}
+                  onClick={onClick}
+                  className="rounded-md p-1 text-left enabled:hover:bg-muted/60"
+                >
+                  <p className="text-muted-foreground">{label}</p>
+                  <p className="font-medium">{value}</p>
+                </button>
+              ))}
             </div>
 
             {isOvertime && (

@@ -38,7 +38,14 @@ function stationName(station: DroneLockerWeather): string {
 }
 
 /** Thời tiết và lệnh dừng bay của từng trạm (tủ có bãi đáp). */
-export function StationsSection({ stations }: { stations: ReturnType<typeof useGetFlightStationsQuery> }) {
+export function StationsSection({
+  stations,
+  onShowBlocks,
+}: {
+  stations: ReturnType<typeof useGetFlightStationsQuery>;
+  /** Bấm số lần chặn bay của một trạm. */
+  onShowBlocks: (lockerId: number) => void;
+}) {
   const { t } = useTranslation();
   const { data, isLoading, isFetching, isError, refetch } = stations;
   const [resumeStation, { isLoading: resuming }] = useResumeStationMutation();
@@ -106,9 +113,13 @@ export function StationsSection({ stations }: { stations: ReturnType<typeof useG
                   </div>
                 ) : null}
                 {blockCounts?.data?.[String(station.lockerId)] ? (
-                  <p className="text-xs text-muted-foreground">
+                  <button
+                    type="button"
+                    className="w-fit text-left text-xs text-muted-foreground hover:text-foreground hover:underline"
+                    onClick={() => onShowBlocks(station.lockerId)}
+                  >
                     {t("admin.flightControl.stations.blocks24h", { count: blockCounts.data[String(station.lockerId)] })}
-                  </p>
+                  </button>
                 ) : null}
                 <div className="mt-auto flex justify-end" data-tour={index === 0 ? "flight-station-first-action" : undefined}>
                   {station.suspension ? (

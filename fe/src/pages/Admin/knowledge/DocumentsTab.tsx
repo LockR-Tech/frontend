@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { clickableCardProps } from "~/lib/clickable-card";
 import { Card } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
 import { Skeleton } from "~/components/ui/skeleton";
@@ -62,6 +63,15 @@ type PendingAction =
   | { kind: "delete"; doc: KnowledgeDocument }
   | { kind: "reindex"; doc: KnowledgeDocument };
 
+/** Điều kiện của từng thẻ số — dùng chung cho con số và danh sách. */
+const STATUS_FILTERS = {
+  ALL: () => true,
+  READY: (d: KnowledgeDocument) => d.status === "READY",
+  PROCESSING: (d: KnowledgeDocument) => isIndexingInProgress(d.status),
+  FAILED: (d: KnowledgeDocument) => d.status === "FAILED",
+};
+type DocumentStatusFilter = keyof typeof STATUS_FILTERS;
+
 interface DocumentsTabProps {
   /** `undefined` khi chưa biết (đang tải hoặc endpoint lỗi). */
   assistantStatus: AssistantStatus | undefined;
@@ -75,6 +85,7 @@ export function DocumentsTab({ assistantStatus }: DocumentsTabProps) {
   const [remove, removeState] = useDeleteKnowledgeDocumentMutation();
 
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<DocumentStatusFilter>("ALL");
   const [uploadOpen, setUploadOpen] = useState(false);
   const [editing, setEditing] = useState<KnowledgeDocument | null>(null);
   // Giữ id sau khi đóng để sheet không nháy trống lúc trượt ra; tài liệu lấy từ danh sách (đang
@@ -103,10 +114,10 @@ export function DocumentsTab({ assistantStatus }: DocumentsTabProps) {
   const counts = useMemo(
     () => ({
       total: documents.length,
-      ready: documents.filter((d) => d.status === "READY").length,
-      processing: documents.filter((d) => isIndexingInProgress(d.status)).length,
+      ready: documents.filter(STATUS_FILTERS.READY).length,
+      processing: documents.filter(STATUS_FILTERS.PROCESSING).length,
       pendingOnly: documents.filter((d) => d.status === "PENDING").length,
-      failed: documents.filter((d) => d.status === "FAILED").length,
+      failed: documents.filter(STATUS_FILTERS.FAILED).length,
       chunks: documents.reduce((sum, d) => sum + (d.chunkCount ?? 0), 0),
     }),
     [documents],
@@ -114,12 +125,18 @@ export function DocumentsTab({ assistantStatus }: DocumentsTabProps) {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return documents;
-    return documents.filter(
-      (d) =>
-        d.title?.toLowerCase().includes(q) || d.fileName?.toLowerCase().includes(q),
-    );
-  }, [documents, search]);
+    return documents
+      .filter(STATUS_FILTERS[statusFilter])
+      .filter((d) => !q || d.title?.toLowerCase().includes(q) || d.fileName?.toLowerCase().includes(q));
+  }, [documents, search, statusFilter]);
+
+  const statTile = (filter: DocumentStatusFilter) => ({
+    active: statusFilter === filter,
+    onClick: () => {
+      setSearch("");
+      setStatusFilter(filter);
+    },
+  });
 
   const confirmPending = async (reason?: string) => {
     if (!pending) return;
@@ -150,14 +167,15 @@ export function DocumentsTab({ assistantStatus }: DocumentsTabProps) {
       {/* Thống kê + thao tác */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div data-tour="knowledge-doc-stats" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatTile label={t("admin.knowledge.documents.stats.documents")} value={counts.total} />
-          <StatTile label={t("admin.knowledge.status.ready")} value={counts.ready} className="text-green-700" />
+          <StatTile label={t("admin.knowledge.documents.stats.documents")} value={counts.total} {...statTile("ALL")} />
+          <StatTile label={t("admin.knowledge.status.ready")} value={counts.ready} className="text-green-700" {...statTile("READY")} />
           <StatTile
             label={t("admin.knowledge.documents.stats.processing")}
             value={counts.processing}
             className="text-blue-700"
+            {...statTile("PROCESSING")}
           />
-          <StatTile label={t("admin.knowledge.status.failed")} value={counts.failed} className="text-red-700" />
+          <StatTile label={t("admin.knowledge.status.failed")} value={counts.failed} className="text-red-700" {...statTile("FAILED")} />
         </div>
         <div data-tour="knowledge-doc-toolbar" className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
@@ -337,13 +355,17 @@ function StatTile({
   label,
   value,
   className,
+  active,
+  onClick,
 }: {
   label: string;
   value: number;
   className?: string;
+  active: boolean;
+  onClick: () => void;
 }) {
   return (
-    <Card className="border-0 px-3 py-2 shadow-sm">
+    <Card {...clickableCardProps(onClick, active, "border border-transparent px-3 py-2 shadow-sm")}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("text-xl font-bold text-foreground", className)}>{value}</p>
     </Card>

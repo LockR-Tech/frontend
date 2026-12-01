@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { RefreshCw } from "lucide-react";
+import { CardFilterChip } from "~/components/shared/card-filter-chip";
 import { StandalonePagination } from "~/components/shared/data-table/DataTablePagination";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -13,10 +14,24 @@ import { BLOCK_ACTIONS, BLOCK_CAUSES, actionLabel, causeLabel, causeTone } from 
 
 const ALL = "ALL";
 
+export interface FlightBlocksPreset {
+  cause?: string;
+  lockerId?: number;
+  hours: number;
+}
+
 /** Lịch sử chặn bay: đơn nào bị chặn vì thời tiết hoặc lệnh dừng, lúc nào, ở bước nào. */
-export function FlightBlocksTable({ stationName }: { stationName: (lockerId: number | null) => string }) {
+export function FlightBlocksTable({
+  stationName,
+  preset,
+}: {
+  stationName: (lockerId: number | null) => string;
+  /** Mở từ một con số (theo nguyên nhân hoặc theo trạm, trong `hours` giờ qua). */
+  preset?: FlightBlocksPreset;
+}) {
   const { t } = useTranslation();
-  const [cause, setCause] = useState(ALL);
+  const [cause, setCause] = useState(preset?.cause ?? ALL);
+  const [scope, setScope] = useState(preset);
   const [action, setAction] = useState(ALL);
   const [orderCode, setOrderCode] = useState("");
   const [from, setFrom] = useState("");
@@ -28,6 +43,8 @@ export function FlightBlocksTable({ stationName }: { stationName: (lockerId: num
     cause: cause === ALL ? undefined : cause,
     action: action === ALL ? undefined : action,
     orderCode: orderCode.trim() || undefined,
+    lockerId: scope?.lockerId,
+    hours: scope?.hours,
     from: from || undefined,
     to: to || undefined,
     page,
@@ -80,20 +97,42 @@ export function FlightBlocksTable({ stationName }: { stationName: (lockerId: num
           className="h-9"
           type="date"
           value={from}
-          onChange={(e) => resetPage(setFrom)(e.target.value)}
+          onChange={(e) => {
+            setScope(undefined);
+            resetPage(setFrom)(e.target.value);
+          }}
           aria-label={t("admin.flightControl.blocks.from")}
         />
         <Input
           className="h-9"
           type="date"
           value={to}
-          onChange={(e) => resetPage(setTo)(e.target.value)}
+          onChange={(e) => {
+            setScope(undefined);
+            resetPage(setTo)(e.target.value);
+          }}
           aria-label={t("admin.flightControl.blocks.to")}
         />
         <Button variant="ghost" size="sm" className="h-9" onClick={() => refetch()} disabled={isFetching}>
           <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
         </Button>
       </div>
+
+      {scope && (
+        <CardFilterChip
+          label={[
+            scope.lockerId != null ? stationName(scope.lockerId) : null,
+            t("admin.flightControl.blocks.lastHours", { count: scope.hours }),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          count={result?.totalElements ?? 0}
+          onClear={() => {
+            setScope(undefined);
+            setPage(0);
+          }}
+        />
+      )}
 
       <div className="overflow-x-auto rounded-lg border" data-tour="flight-blocks-table">
         <Table>

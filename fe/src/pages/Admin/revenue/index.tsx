@@ -249,6 +249,7 @@ export default function RevenuePage() {
                 range={range}
                 skip={skip}
                 onViewOrders={setSelectedTarget}
+                onShowEntries={(kind, label, serviceType) => setEntriesTarget({ kind, label, range, serviceType })}
               />
             </TabsContent>
             <TabsContent value="method" className="mt-0" data-tour="revenue-panel-method">

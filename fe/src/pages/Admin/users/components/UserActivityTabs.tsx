@@ -27,7 +27,8 @@ import {
 } from "~/stores/apis/admin/payments";
 import { extractList } from "~/lib/extract-list";
 import { formatDateTime } from "~/lib/datetime";
-import { formatCurrency } from "~/lib/report-format";
+import { formatCurrency, formatDayLabel } from "~/lib/report-format";
+import { CardFilterChip } from "~/components/shared/card-filter-chip";
 import type { AdminNotificationResponse } from "~/types";
 import type {
   AdminOrder,
@@ -124,7 +125,18 @@ function Panel({
   return <>{children}</>;
 }
 
-function OrdersPanel({ userId, received }: { userId: number; received?: boolean }) {
+function OrdersPanel({
+  userId,
+  received,
+  range,
+  onClearRange,
+}: {
+  userId: number;
+  received?: boolean;
+  /** Chỉ đơn tạo trong khoảng ngày (bấm từ thẻ số đơn 12 tháng). */
+  range?: { from: string; to: string } | null;
+  onClearRange?: () => void;
+}) {
   const { t } = useTranslation();
   const { page, size, pagination } = usePaging();
   const { data, isLoading, error, refetch } = useSearchAdminOrdersQuery({
@@ -132,6 +144,7 @@ function OrdersPanel({ userId, received }: { userId: number; received?: boolean 
     size,
     sort: NEWEST_FIRST,
     ...(received ? { receiverUserId: userId } : { userId }),
+    ...(range ?? {}),
   });
   const result = data?.data;
 
@@ -173,6 +186,18 @@ function OrdersPanel({ userId, received }: { userId: number; received?: boolean 
 
   return (
     <Panel error={error} onRetry={refetch}>
+      {range && (
+        <div className="mb-3">
+          <CardFilterChip
+            label={t("admin.users.detail.ordersRange", {
+              from: formatDayLabel(range.from),
+              to: formatDayLabel(range.to),
+            })}
+            count={result?.totalElements ?? 0}
+            onClear={() => onClearRange?.()}
+          />
+        </div>
+      )}
       <DataTable
         columns={columns}
         data={result?.content ?? []}
@@ -575,20 +600,28 @@ export function UserActivityTabs({ userId }: { userId: number }) {
   const [paymentId, setPaymentId] = useState<number | null>(null);
   const requested = searchParams.get("tab") as TabId | null;
   const tab: TabId = requested && TAB_IDS.includes(requested) ? requested : "orders";
+  const from = searchParams.get("from");
+  const to = searchParams.get("to");
+  const patchParams = (patch: (params: URLSearchParams) => void) =>
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev);
+        patch(params);
+        return params;
+      },
+      { replace: true },
+    );
+  const dropRange = (params: URLSearchParams) => ["from", "to"].forEach((key) => params.delete(key));
 
   return (
     <>
       <Tabs
         value={tab}
         onValueChange={(next) =>
-          setSearchParams(
-            (prev) => {
-              const params = new URLSearchParams(prev);
-              params.set("tab", next);
-              return params;
-            },
-            { replace: true },
-          )
+          patchParams((params) => {
+            params.set("tab", next);
+            dropRange(params);
+          })
         }
       >
         <TabsList className="h-auto max-w-full flex-wrap justify-start" data-tour="user-detail-tabs">
@@ -603,7 +636,12 @@ export function UserActivityTabs({ userId }: { userId: number }) {
           ))}
         </TabsList>
         <TabsContent value="orders" className="mt-4" data-tour="user-panel-orders">
-          <OrdersPanel userId={userId} />
+          <OrdersPanel
+            key={`${from}-${to}`}
+            userId={userId}
+            range={from && to ? { from, to } : null}
+            onClearRange={() => patchParams(dropRange)}
+          />
         </TabsContent>
         <TabsContent value="received" className="mt-4">
           <OrdersPanel userId={userId} received />

@@ -62,7 +62,7 @@
     },
     "admin-maintenance": {
       "title": "Maintenance & device incidents",
-      "summary": "Technical hub: Kiosk and Drone incident tickets, device health, preventive inspection schedules and completed history."
+      "summary": "Two menu pages: kiosk maintenance & incidents and drone maintenance & incidents, each with its own tickets and maintenance schedules."
     },
     "admin-maintenance-kiosk": {
       "title": "Kiosk incidents",
@@ -1340,7 +1340,7 @@
     },
     "admin-maintenance-intro": {
       "title": "Maintenance page",
-      "body": "Dispatch technicians to locker and drone incidents, watch SLA deadlines and plan preventive inspections. Ticket lists refresh every 15 seconds."
+      "body": "Dispatch technicians to incidents, watch SLA deadlines and plan preventive inspections. Kiosks and drones have separate pages in the menu. Ticket lists refresh every 15 seconds."
     },
     "admin-maintenance-sync": {
       "title": "Sync devices",
@@ -1352,7 +1352,7 @@
     },
     "admin-maintenance-kiosk-kpis": {
       "title": "Kiosk ticket figures",
-      "body": "\"Open Incidents\", \"New Reports\" (waiting for a technician), \"In Progress\" and \"Completed\" — locker tickets only, drones excluded."
+      "body": "\"Open Incidents\", \"New Reports\" (waiting for a technician), \"In Progress\" and \"Completed\" — locker tickets only, drones excluded. Click a card to keep only the tickets it counts in the list below."
     },
     "admin-maintenance-kiosk-overdue": {
       "title": "SLA overdue alert",
@@ -1364,7 +1364,7 @@
     },
     "admin-maintenance-kiosk-status": {
       "title": "Filter by status",
-      "body": "Chips \"All / New / In progress / SLA overdue / Done\" with counts. While filtering, \"Filtering:\" lists each condition — click X to drop it; \"Reset Filters\" clears all."
+      "body": "Chips \"All / Open / New / In progress / SLA overdue / Done\" with counts. While filtering, \"Filtering:\" lists each condition — click X to drop it; \"Reset Filters\" clears all."
     },
     "admin-maintenance-kiosk-bulk": {
       "title": "Select and delete",
@@ -1444,7 +1444,7 @@
     },
     "admin-maintenance-drone-kpis": {
       "title": "Drone ticket figures",
-      "body": "Open incidents, new tickets waiting for a drone technician, in progress and resolved."
+      "body": "Open incidents, new tickets waiting for a drone technician, in progress and resolved. Click a card to keep only the tickets it counts in the list below."
     },
     "admin-maintenance-drone-overdue": {
       "title": "SLA overdue alert",
@@ -1460,7 +1460,7 @@
     },
     "admin-maintenance-drone-status": {
       "title": "Filter by status",
-      "body": "All / New / In progress / SLA overdue / Done; active conditions show with an X to remove."
+      "body": "All / Open / New / In progress / SLA overdue / Done; active conditions show with an X to remove."
     },
     "admin-maintenance-drone-bulk": {
       "title": "Select and delete",
@@ -1550,10 +1550,6 @@
       "title": "Resolved incidents",
       "body": "The drone's closed incident tickets with their resolution time."
     },
-    "admin-maintenance-schedules-subtabs": {
-      "title": "Kiosk / Drone section",
-      "body": "Switch between locker inspection plans and drone maintenance plans; the number counts plans."
-    },
     "admin-maintenance-schedules-kpis": {
       "title": "Plan figures",
       "body": "Plans that need recording (a technician submitted results awaiting your confirmation), active, not started, ended, and the total."
@@ -1575,8 +1571,8 @@
       "body": "\"Ghi nhận kiểm tra\" (record, shown only when a technician submitted results awaiting confirmation), \"Chi tiết & Lịch sử\" (details), \"Phân công\" / \"Đổi KTV\" (assign / change technician), the pen to edit and the bin to delete. Unavailable buttons are hidden."
     },
     "admin-maintenance-schedules-drone-tab": {
-      "title": "Drone section",
-      "body": "In \"Schedules & Logs\", click \"Drone (n)\"."
+      "title": "Drone schedules",
+      "body": "On the drone maintenance page, click the \"Schedules & Logs\" tab."
     },
     "admin-maintenance-schedules-drone-kpis": {
       "title": "Drone plan figures",
@@ -1632,7 +1628,7 @@
     },
     "admin-maintenance-schedule-detail-history": {
       "title": "Inspection history",
-      "body": "Each check: item results, technician, notes, photos and the ticket opened on failure. Drone plans also list resolved drone incidents."
+      "body": "Each check: item results, technician, notes, photos and the ticket opened on failure. Drone plans also list resolved drone incidents. Click \"RPT-…\" to jump to the incidents tab and open that ticket."
     },
     "admin-maintenance-schedule-detail-actions": {
       "title": "Actions",
@@ -1884,11 +1880,11 @@
     },
     "admin-flight-control-summary": {
       "title": "Blocks in 24 hours",
-      "body": "Counted by cause: unsafe weather, no forecast, system suspension, station suspended."
+      "body": "Counted by cause: unsafe weather, no forecast, system suspension, station suspended. Click a tile to list those blocks in the table below."
     },
     "admin-flight-control-stations": {
       "title": "Flight stations",
-      "body": "Each landing-pad locker: current weather, suspension (who, since, until) and blocks in 24 hours."
+      "body": "Each landing-pad locker: current weather, suspension (who, since, until) and blocks in 24 hours. Click the block count to list that station's blocks."
     },
     "admin-flight-control-station": {
       "title": "Suspend / resume station",
@@ -2196,7 +2192,7 @@
     },
     "admin-user-detail-stats": {
       "title": "Quick figures",
-      "body": "Orders and total spending over the last 12 months (money actually collected) and current loyalty points."
+      "body": "Orders and total spending over the last 12 months (money actually collected) and current loyalty points. Click a card to open the 12-month orders, the customer's revenue detail or the loyalty tab."
     },
     "admin-user-tab-orders-tabs": {
       "title": "Activity tabs",
@@ -2424,7 +2420,7 @@
     },
     "admin-revenue-service": {
       "title": "By service",
-      "body": "Per order type: revenue, share, refunds, net and orders; \"View orders\" lists that type's orders. Overtime fees have their own line so nothing is counted twice."
+      "body": "Per order type: revenue, share, refunds, net and orders; \"View orders\" lists that type's orders. Overtime fees have their own line so nothing is counted twice. Click refunds, net, new orders, paid orders or payments to list the entries behind them."
     },
     "admin-revenue-orders-header": {
       "title": "What you are viewing",
@@ -2504,7 +2500,7 @@
     },
     "admin-revenue-customer-detail-stats": {
       "title": "Customer figures",
-      "body": "Spent, net after refunds, average order, orders created, paid orders, first and latest order."
+      "body": "Spent, net after refunds, average order, orders created, paid orders, first and latest order. Click a card to keep only the orders it counts in the table below."
     },
     "admin-revenue-customer-detail-orders": {
       "title": "Orders in the period",
@@ -2652,7 +2648,7 @@
     },
     "admin-lockers-boxes": {
       "title": "Boxes and free boxes",
-      "body": "Total boxes and free boxes; shows \"Under maintenance\", \"Not accepting orders\" or \"No technician · not taking orders\" when the locker is paused."
+      "body": "Total boxes and free boxes; shows \"Under maintenance\", \"Not accepting orders\" or \"No technician · not taking orders\" when the locker is paused. Click a number to list those boxes."
     },
     "admin-lockers-menu": {
       "title": "Actions menu",
@@ -2700,7 +2696,7 @@
     },
     "admin-locker-detail-kpis": {
       "title": "Boxes by status",
-      "body": "\"Total physical boxes\", \"Free\", \"In use\", \"Faulty\" and \"Waiting for technician check\"."
+      "body": "\"Total physical boxes\", \"Free\", \"In use\", \"Faulty\" and \"Waiting for technician check\". Click a card to list the boxes it counts with their orders and tickets."
     },
     "admin-locker-detail-door": {
       "title": "Open door warning",
@@ -2756,7 +2752,7 @@
     },
     "admin-locker-grid-legend": {
       "title": "Colour legend",
-      "body": "Colours for \"Available\", \"In use\", \"Faulty\", \"Waiting for check\", \"Suspended\" and \"Door open\"."
+      "body": "Colours for \"Available\", \"In use\", \"Faulty\", \"Waiting for check\", \"Suspended\" and \"Door open\". Click an item to list the boxes in that group."
     },
     "admin-locker-grid-cell": {
       "title": "A box",
@@ -3080,7 +3076,7 @@
     },
     "admin-locker-logs-kpis": {
       "title": "Log numbers",
-      "body": "Total entries, online (powered), offline (unplugged) and hardware errors / warnings."
+      "body": "Total entries, online (powered), offline (unplugged) and hardware errors / warnings. Click a card to filter the log to that group; click again to clear."
     },
     "admin-locker-logs-gateway": {
       "title": "Power state",
@@ -3292,7 +3288,7 @@
     },
     "admin-stores-detail-stats": {
       "title": "Statistics",
-      "body": "Total kiosks, total and free boxes, orders in the last 12 months and box usage rate."
+      "body": "Total kiosks, total and free boxes, orders in the last 12 months and box usage rate. Click a number to open the kiosks, boxes or orders behind it."
     },
     "admin-stores-detail-history": {
       "title": "History",
@@ -3428,7 +3424,7 @@
     },
     "admin-services-performance": {
       "title": "Performance in period",
-      "body": "Revenue, share, new orders and paid orders; \"View orders for this service\" opens the Orders page already filtered."
+      "body": "Revenue, share, new orders and paid orders; \"View orders for this service\" opens the Orders page already filtered. Click each number to list the payments or orders behind it."
     },
     "admin-services-rules": {
       "title": "Applicable rules",
@@ -3488,7 +3484,7 @@
     },
     "admin-technicians-card-metrics": {
       "title": "Report counts",
-      "body": "The technician's \"In progress\", \"Done\" and \"SLA late\" reports."
+      "body": "The technician's \"In progress\", \"Done\" and \"SLA late\" reports. Click a number to open the technician with that ticket list filtered."
     },
     "admin-technicians-card-detail": {
       "title": "View Detail",
@@ -3524,7 +3520,7 @@
     },
     "admin-technicians-detail-kpis": {
       "title": "Four figures",
-      "body": "The technician's \"Total Assigned\", \"In Progress\", \"Completed\" (with completion rate) and \"SLA Overdue\"."
+      "body": "The technician's \"Total Assigned\", \"In Progress\", \"Completed\" (with completion rate) and \"SLA Overdue\". Click a figure to keep only those tickets in the Tickets tab."
     },
     "admin-technicians-profile-profile": {
       "title": "Technician Profile",
@@ -3788,7 +3784,7 @@
     },
     "admin-notifications-stats": {
       "title": "Stats",
-      "body": "Total, unread, read and the average time from sending to the recipient opening it."
+      "body": "Total, unread, read and the average time from sending to the recipient opening it. Click a card to list only the notifications it counts."
     },
     "admin-notifications-filters": {
       "title": "Search and filter",
@@ -3892,15 +3888,15 @@
     },
     "admin-feedback-analytics-trend": {
       "title": "Rating volume",
-      "body": "Each bar is the number of ratings in one period; hover to see the average stars too."
+      "body": "Each bar is the number of ratings in one period; hover to see the average stars too. Click a bar to list that period's ratings."
     },
     "admin-feedback-analytics-overview": {
       "title": "\"Ratings Overview\"",
-      "body": "Average score, ratings today / this week / this month, the 1–5 star split and how many await handling."
+      "body": "Average score, ratings today / this week / this month, the 1–5 star split and how many await handling. Click any number to open the Ratings tab filtered to the ratings it counts."
     },
     "admin-feedback-analytics-satisfaction": {
       "title": "\"Satisfaction Metrics\"",
-      "body": "Satisfaction score 0–100, NPS on the 5-star scale, positive / negative shares, the top complaint of the last 90 days and scores per service."
+      "body": "Satisfaction score 0–100, NPS on the 5-star scale, positive / negative shares, the top complaint of the last 90 days and scores per service. Click a score, share or service to list the matching ratings."
     },
     "admin-feedback-detail-open": {
       "title": "Open a rating",
@@ -4048,7 +4044,7 @@
     },
     "admin-knowledge-documents-stats": {
       "title": "Document counts",
-      "body": "Total documents and how many are \"Ready\", \"Processing\" (waiting or indexing) and \"Failed\"."
+      "body": "Total documents and how many are \"Ready\", \"Processing\" (waiting or indexing) and \"Failed\". Click a card to filter the table to that group."
     },
     "admin-knowledge-documents-toolbar": {
       "title": "Search, refresh, upload",
@@ -6884,7 +6880,7 @@
     },
     "admin-locker-maintenance-history-kpis": {
       "title": "Quick figures",
-      "body": "Total fault tickets, open tickets, resolved tickets and number of scheduled inspections."
+      "body": "Total fault tickets, open tickets, resolved tickets and number of scheduled inspections. Click a card to keep only the items it counts in the list below."
     },
     "admin-locker-maintenance-history-filters": {
       "title": "Filter",

@@ -944,7 +944,12 @@
           "PAY_AND_DROP": "Người thuê thanh toán và cất đồ vào ô"
         }
       },
-      "openOrderTitle": "Mở chi tiết đơn {{code}}"
+      "openOrderTitle": "Mở chi tiết đơn {{code}}",
+      "scope": {
+        "storeId": "Cửa hàng #{{id}}",
+        "lockerId": "Kiosk #{{id}}",
+        "userId": "Khách hàng #{{id}}"
+      }
     },
     "storage": {
       "title": "Đồ lưu kho",
@@ -1263,6 +1268,11 @@
         "occupiedTitle": "Ô đang chứa hàng của đơn hàng",
         "reservedTitle": "Ô đang được giữ chỗ cho đơn hàng",
         "autoManaged": "Trạng thái ô được quản lý tự động bởi luồng đơn hàng và phiếu xử lý sự cố. Không thể đổi trạng thái thủ công khi ô đang có hàng."
+      },
+      "boxList": {
+        "description": "Các ô được tính vào con số này, gom theo kiosk.",
+        "used": "Ô đang dùng hoặc chưa nhận đơn",
+        "notAccepting": "Kiosk này đang không nhận đơn mới nên ô trống không được tính."
       }
     },
     "lockers": {
@@ -2244,6 +2254,11 @@
           "SCREEN": "Màn hình kiosk",
           "OTHER": "Khác"
         }
+      },
+      "boxList": {
+        "title": "{{label}} ({{count}})",
+        "description": "Các ô của {{locker}} được tính vào con số này.",
+        "empty": "Không có ô nào"
       }
     },
     "feedback": {
@@ -5439,7 +5454,8 @@
       "toast": {
         "actionRecorded": "Thao tác đã được hệ thống ghi nhận thành công.",
         "processingError": "Đã xảy ra lỗi trong quá trình xử lý",
-        "showingTechIncidents": "Đang hiển thị các sự cố phân công cho {{name}}"
+        "showingTechIncidents": "Đang hiển thị các sự cố phân công cho {{name}}",
+        "reportNotFound": "Không tìm thấy phiếu RPT-{{id}}. Phiếu có thể đã bị xoá."
       },
       "routing": {
         "awaitingLockerTech": "Chờ KTV tủ nhận",
@@ -5508,6 +5524,7 @@
         "sortSla": "⏰ Hạn SLA gấp nhất",
         "sortOldest": "📅 Cũ nhất trước",
         "statusAll": "Tất cả ({{count}})",
+        "statusActive": "Đang mở ({{count}})",
         "statusOpen": "Mới mở ({{count}})",
         "statusInProgress": "Đang làm ({{count}})",
         "statusOverdue": "Quá hạn SLA ({{count}})",
@@ -6502,7 +6519,8 @@
         "targetService": "Dịch vụ: {{name}}"
       },
       "entries": {
-        "summary": "Tổng {{total}} · {{entries}} khoản · {{orders}} đơn"
+        "summary": "Tổng {{total}} · {{entries}} khoản · {{orders}} đơn",
+        "overtimeIncluded": "Danh sách gồm cả phí quá hạn nằm trong khoản thu; báo cáo dịch vụ tách phần phí này ra dòng riêng."
       }
     },
     "flightControl": {
@@ -6595,7 +6613,8 @@
         "blockedStation": "Trạm dừng: {{name}}",
         "loading": "Đang tải…",
         "loadFailed": "Không tải được lịch sử chặn bay.",
-        "empty": "Chưa có lần chặn bay nào khớp bộ lọc."
+        "empty": "Chưa có lần chặn bay nào khớp bộ lọc.",
+        "lastHours": "{{count}} giờ qua"
       },
       "logs": {
         "time": "Thời điểm",

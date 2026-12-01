@@ -69,6 +69,8 @@ export interface FlightBlockFilters {
   /** yyyy-MM-dd */
   from?: string;
   to?: string;
+  /** Chỉ trong `hours` giờ gần nhất — cùng mốc với số đếm. */
+  hours?: number;
   page?: number;
   size?: number;
 }

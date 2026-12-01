@@ -1,4 +1,5 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useRef, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import {
@@ -33,11 +34,16 @@ import {
   formatCurrency,
   formatDayLabel,
   formatNumber,
+  vietnamDayOf,
 } from "~/lib/report-format";
+import { scrollToList } from "~/lib/scroll-to-list";
+import { CardFilterChip } from "~/components/shared/card-filter-chip";
 import { useRevenueRange } from "./hooks/useRevenueRange";
 import type { CustomerRevenueOrder } from "~/types/admin/reporting";
 
 const columnHelper = createColumnHelper<CustomerRevenueOrder>();
+
+type OrderView = "ALL" | "PAID" | "NET" | "CREATED";
 
 /**
  * Chi tiết doanh thu của một khách (§ 3.9). Danh sách đơn gồm đơn tạo trong kỳ
@@ -58,6 +64,40 @@ export default function RevenueDetailPage() {
   );
 
   const customer = data?.data;
+
+  // Bấm thẻ số: danh sách đơn bên dưới chỉ còn đúng những đơn được tính vào thẻ. `?view=` khi vào từ trang khách hàng.
+  const [urlParams] = useSearchParams();
+  const [view, setView] = useState<OrderView>(() => {
+    const requested = urlParams.get("view");
+    return requested === "PAID" || requested === "NET" || requested === "CREATED" ? requested : "ALL";
+  });
+  const ordersRef = useRef<HTMLDivElement>(null);
+  const viewLabel: Record<OrderView, string> = {
+    ALL: "",
+    PAID: t("admin.revenue.detail.stats.paidOrders"),
+    NET: t("admin.revenue.customer.columns.netSpent"),
+    CREATED: t("admin.revenue.detail.stats.ordersCreated"),
+  };
+  const orders = (customer?.orders ?? []).filter((order) => {
+    const paid = (order.paidInRange ?? 0) > 0;
+    switch (view) {
+      case "PAID":
+        return paid;
+      case "NET":
+        return paid || (order.refundedInRange ?? 0) > 0;
+      case "CREATED": {
+        const day = vietnamDayOf(order.createdAt);
+        return day >= range.from && day <= range.to;
+      }
+      default:
+        return true;
+    }
+  });
+  const showOrders = (next: OrderView) => {
+    setView(next);
+    scrollToList(ordersRef.current);
+  };
+  const firstOrder = customer?.orders.find((order) => order.createdAt && order.createdAt === customer.firstOrderAt);
 
   const columns = [
     columnHelper.accessor("orderCode", {
@@ -273,12 +313,14 @@ export default function RevenueDetailPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3" data-tour="revenue-detail-stats">
             <ReportStatCard
               label={t("admin.revenue.detail.stats.spent")}
+              onClick={() => showOrders("PAID")}
               value={formatCurrency(customer?.totalSpent)}
               icon={Banknote}
               isLoading={isLoading}
             />
             <ReportStatCard
               label={t("admin.revenue.customer.columns.netSpent")}
+              onClick={() => showOrders("NET")}
               value={formatCurrency(customer?.netSpent)}
               hint={t("admin.revenue.refundedHint", {
                 amount: formatCurrency(customer?.refundAmount),
@@ -288,24 +330,28 @@ export default function RevenueDetailPage() {
             />
             <ReportStatCard
               label={t("admin.revenue.customer.columns.aov")}
+              onClick={() => showOrders("PAID")}
               value={formatCurrency(customer?.averageOrderValue)}
               icon={ShoppingBag}
               isLoading={isLoading}
             />
             <ReportStatCard
               label={t("admin.revenue.detail.stats.ordersCreated")}
+              onClick={() => showOrders("CREATED")}
               value={formatNumber(customer?.orderCount)}
               icon={Receipt}
               isLoading={isLoading}
             />
             <ReportStatCard
               label={t("admin.revenue.detail.stats.paidOrders")}
+              onClick={() => showOrders("PAID")}
               value={formatNumber(customer?.paidOrderCount)}
               icon={Receipt}
               isLoading={isLoading}
             />
             <ReportStatCard
               label={t("admin.revenue.detail.stats.firstOrder")}
+              onClick={firstOrder ? () => navigate(`/admin/orders/${firstOrder.orderId}`) : undefined}
               value={
                 customer?.firstOrderAt
                   ? formatDateTime(customer.firstOrderAt)
@@ -323,16 +369,19 @@ export default function RevenueDetailPage() {
             />
           </div>
 
-          <Card className="border-0 shadow-sm" data-tour="revenue-detail-orders">
+          <Card ref={ordersRef} className="border-0 shadow-sm scroll-mt-20" data-tour="revenue-detail-orders">
             <CardContent className="p-6 space-y-3">
               <h2 className="text-sm font-semibold">
                 {t("admin.revenue.detail.ordersTitle", {
-                  total: formatNumber(customer?.orders.length ?? 0),
+                  total: formatNumber(orders.length),
                 })}
               </h2>
+              {view !== "ALL" && (
+                <CardFilterChip label={viewLabel[view]} count={orders.length} onClear={() => setView("ALL")} />
+              )}
               <DataTable
                 columns={columns}
-                data={customer?.orders ?? []}
+                data={orders}
                 isLoading={isLoading}
                 emptyMessage={t("admin.revenue.detail.empty")}
               />

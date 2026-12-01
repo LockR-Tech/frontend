@@ -32,5 +32,6 @@ export function useStoreDetail(storeId: string | undefined) {
     refetch,
     revenueStats: valid ? storeRevenue.byStoreId.get(id) : undefined,
     revenueError: storeRevenue.error,
+    revenueRange: storeRevenue.range,
   };
 }
