@@ -54,6 +54,15 @@ import {
 import { Badge } from "~/components/ui/badge";
 import { Input } from "~/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -101,6 +110,9 @@ import { isHandledUploadError, useImageUpload } from "~/hooks/useImageUpload";
 import { getMediaErrorMessage } from "~/lib/media";
 
 const DAY_MS = 1000 * 60 * 60 * 24;
+
+const TRUNCATED_SELECT_ITEM_CLASS =
+  "text-xs [&>span:last-child]:min-w-0 [&>span:last-child]:flex-1 [&>span:last-child]:truncate";
 
 const daysUntil = (value?: string | null): number | null => {
   const target = parseBackendDateTime(value);
@@ -313,7 +325,7 @@ function ScheduleGeneralInfoCard({
         {/* Hạn kỳ kiểm tra kế tiếp */}
         <div className="flex items-center justify-between gap-2">
           <span className="text-muted-foreground font-medium shrink-0">
-            Hạn kỳ kiểm tra:
+            Kỳ kiểm tra tiếp theo:
           </span>
           <span className="font-mono font-semibold text-foreground text-right">
             {schedule.lifecycleStatus === "ENDED"
@@ -949,6 +961,146 @@ export function MaintenanceSchedules({
   const droneAllocation = droneAllocationEnabled
     ? (droneAllocationData?.data ?? null)
     : null;
+
+  // Kiểm tra trùng lịch kiểm tra (nội dung tiêu chí / tên kế hoạch + khoảng thời gian) cho cùng thiết bị
+  const deviceOverlapQueryEnabled = Boolean(
+    planModal &&
+      (planModal.kind === "kiosk"
+        ? planModal.lockerId !== ""
+        : planModal.droneUnitId !== ""),
+  );
+  const { data: deviceSchedulesData, isFetching: isCheckingDeviceOverlap } =
+    useGetMaintenanceSchedulesQuery(
+      planModal?.kind === "kiosk"
+        ? {
+            target: "LOCKER",
+            lockerId: Number(planModal.lockerId),
+          }
+        : {
+            target: "DRONE",
+            droneUnitId: Number(planModal?.droneUnitId || 0),
+          },
+      { skip: !deviceOverlapQueryEnabled },
+    );
+
+  const scheduleOverlapWarnings = useMemo(() => {
+    if (!planModal || !deviceOverlapQueryEnabled) return [];
+    const existingList = deviceSchedulesData?.data ?? [];
+    if (existingList.length === 0) return [];
+
+    const newStart = planModal.firstDueDate || null;
+    const newEnd = planModal.endDate || null;
+    // Bỏ qua khi người dùng đang nhập khoảng ngày không hợp lệ (đã báo lỗi ở ô ngày)
+    if (newStart && newEnd && newEnd < newStart) return [];
+
+    const hasDateFilter = Boolean(newStart || newEnd);
+    const formStart = newStart ?? "0000-01-01";
+    const formEnd = newEnd ?? "9999-12-31";
+
+    const formCriteria = planModal.checklistItems
+      .map((raw) => ({ raw, norm: normalizeViCriteria(raw) }))
+      .filter((c) => c.norm.length > 0);
+    const formTitleNorm = normalizeViCriteria(planModal.title);
+
+    const warnings: Array<{
+      schedule: MaintenanceScheduleResponse;
+      existingStart: string | null;
+      existingEnd: string | null;
+      overlapStart: string | null;
+      overlapEnd: string | null;
+      hasDateFilter: boolean;
+      overlappingCriteria: string[];
+      titleMatched: boolean;
+    }> = [];
+
+    for (const s of existingList) {
+      if (planModal.mode === "edit" && s.id === planModal.scheduleId) continue;
+      if (s.active === false || s.lifecycleStatus === "ENDED") continue;
+      if (planModal.kind === "kiosk") {
+        if (
+          s.droneUnitId != null ||
+          s.lockerId !== Number(planModal.lockerId)
+        ) {
+          continue;
+        }
+      } else {
+        if (s.droneUnitId !== Number(planModal.droneUnitId)) continue;
+      }
+
+      const rawExStart =
+        backendToVnWallClock(s.startDate)?.date ??
+        backendToVnWallClock(s.nextDueAt)?.date ??
+        backendToVnWallClock(s.createdAt)?.date ??
+        null;
+      const rawExEnd = backendToVnWallClock(s.endDate)?.date ?? null;
+      const exStart =
+        rawExStart && rawExEnd && rawExStart > rawExEnd ? rawExEnd : rawExStart;
+      const exEnd = rawExEnd;
+
+      const sStart = exStart ?? "0000-01-01";
+      const sEnd = exEnd ?? "9999-12-31";
+
+      // Kiểm tra giao nhau về khoảng thời gian
+      const oStart = formStart > sStart ? formStart : sStart;
+      const oEnd = formEnd < sEnd ? formEnd : sEnd;
+      if (oStart > oEnd) continue;
+
+      // Đối chiếu tiêu chí kiểm định (không phân biệt dấu & hoa/thường)
+      const existingCriteriaNorms = (s.checklistItems ?? [])
+        .map((item) => normalizeViCriteria(item))
+        .filter((n) => n.length > 0);
+
+      const overlappingCriteria: string[] = [];
+      for (const fc of formCriteria) {
+        const matched = existingCriteriaNorms.some(
+          (ec) =>
+            fc.norm === ec ||
+            (fc.norm.length >= 8 &&
+              ec.length >= 8 &&
+              (fc.norm.includes(ec) || ec.includes(fc.norm))),
+        );
+        if (matched) overlappingCriteria.push(fc.raw);
+      }
+
+      // Đối chiếu tên kế hoạch trùng / tương tự
+      const exTitleNorm = normalizeViCriteria(s.title ?? "");
+      const titleMatched = Boolean(
+        formTitleNorm.length >= 4 &&
+          exTitleNorm.length >= 4 &&
+          (formTitleNorm === exTitleNorm ||
+            (formTitleNorm.length >= 6 &&
+              exTitleNorm.length >= 6 &&
+              (formTitleNorm.includes(exTitleNorm) ||
+                exTitleNorm.includes(formTitleNorm)))),
+      );
+
+      if (overlappingCriteria.length === 0 && !titleMatched) continue;
+
+      warnings.push({
+        schedule: s,
+        existingStart: exStart,
+        existingEnd: exEnd,
+        overlapStart: hasDateFilter && oStart !== "0000-01-01" ? oStart : null,
+        overlapEnd: hasDateFilter && oEnd !== "9999-12-31" ? oEnd : null,
+        hasDateFilter,
+        overlappingCriteria,
+        titleMatched,
+      });
+    }
+
+    return warnings;
+  }, [planModal, deviceOverlapQueryEnabled, deviceSchedulesData]);
+
+  const allOverlappingCriteriaSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const w of scheduleOverlapWarnings) {
+      for (const c of w.overlappingCriteria) {
+        set.add(c);
+      }
+    }
+    return set;
+  }, [scheduleOverlapWarnings]);
+
   const clearPlanError = (key: PlanFormErrorKey) =>
     setPlanErrors((prev) => {
       if (!prev[key]) return prev;
@@ -1925,130 +2077,208 @@ export function MaintenanceSchedules({
             <div className="flex items-center gap-1.5 text-xs">
               <Filter className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               {subTab === "drone" && (
-                <select
-                  value={filterStation}
-                  onChange={(e) => {
-                    setFilterStation(
-                      e.target.value === "ALL" ? "ALL" : Number(e.target.value),
-                    );
+                <Select
+                  value={String(filterStation)}
+                  onValueChange={(val) => {
+                    setFilterStation(val === "ALL" ? "ALL" : Number(val));
                     setFilterDevice("ALL");
                     setPage(0);
                   }}
-                  aria-label="Lọc lịch Drone theo trạm gốc"
-                  className="h-8 max-w-[230px] rounded-md border px-2 text-xs bg-background border-border/80"
                 >
-                  <option value="ALL">
-                    Tất cả trạm ({droneStations.length} trạm)
-                  </option>
-                  {droneStations.map((st) => (
-                    <option key={st.lockerId} value={st.lockerId}>
-                      {st.name} ({st.drones.length} Drone)
-                    </option>
-                  ))}
-                </select>
-              )}
-              <select
-                value={filterDevice}
-                onChange={(e) => {
-                  setFilterDevice(
-                    e.target.value === "ALL" ? "ALL" : Number(e.target.value),
-                  );
-                  setPage(0);
-                }}
-                aria-label={
-                  subTab === "kiosk"
-                    ? "Lọc theo trạm Kiosk"
-                    : "Lọc theo thiết bị Drone"
-                }
-                className="h-8 max-w-[250px] rounded-md border px-2 text-xs bg-background border-border/80"
-              >
-                {subTab === "kiosk" ? (
-                  <>
-                    <option value="ALL">
-                      Tất cả trạm Kiosk ({deviceTotalCount})
-                    </option>
-                    {(allLockers.length > 0 ? allLockers : lockers).map(
-                      (l: any) => {
-                        const id = l.id ?? l.lockerId;
-                        if (id == null) return null;
-                        const count = deviceCounts[String(id)] ?? 0;
-                        return (
-                          <option key={id} value={id}>
-                            {l.name}
-                            {l.code ? ` · ${l.code}` : ""} ({count})
-                          </option>
-                        );
-                      },
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <option value="ALL">
-                      Tất cả thiết bị Drone ({deviceTotalCount})
-                    </option>
-                    {(filterStation === "ALL"
-                      ? drones
-                      : drones.filter((d) => d.lockerId === filterStation)
-                    ).map((d) => {
-                      const count = deviceCounts[String(d.id)] ?? 0;
+                  <SelectTrigger
+                    aria-label="Lọc lịch Drone theo trạm gốc"
+                    className="h-8 w-[220px] rounded-md px-2.5 text-xs bg-background border-border/80"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent matchTriggerWidth className="max-h-72">
+                    <SelectItem
+                      value="ALL"
+                      title={`Tất cả trạm (${droneStations.length} trạm)`}
+                      className={TRUNCATED_SELECT_ITEM_CLASS}
+                    >
+                      Tất cả trạm ({droneStations.length} trạm)
+                    </SelectItem>
+                    {droneStations.map((st) => {
+                      const label = `${st.name} (${st.drones.length} Drone)`;
                       return (
-                        <option key={d.id} value={d.id}>
-                          {d.code}
-                          {d.lockerName ? ` · ${d.lockerName}` : ""} ({count})
-                        </option>
+                        <SelectItem
+                          key={st.lockerId}
+                          value={String(st.lockerId)}
+                          title={label}
+                          className={TRUNCATED_SELECT_ITEM_CLASS}
+                        >
+                          {label}
+                        </SelectItem>
                       );
                     })}
-                  </>
-                )}
-              </select>
+                  </SelectContent>
+                </Select>
+              )}
+              <Select
+                value={String(filterDevice)}
+                onValueChange={(val) => {
+                  setFilterDevice(val === "ALL" ? "ALL" : Number(val));
+                  setPage(0);
+                }}
+              >
+                <SelectTrigger
+                  aria-label={
+                    subTab === "kiosk"
+                      ? "Lọc theo trạm Kiosk"
+                      : "Lọc theo thiết bị Drone"
+                  }
+                  className="h-8 w-[240px] rounded-md px-2.5 text-xs bg-background border-border/80"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent matchTriggerWidth className="max-h-72">
+                  {subTab === "kiosk" ? (
+                    <>
+                      <SelectItem
+                        value="ALL"
+                        title={`Tất cả trạm Kiosk (${deviceTotalCount})`}
+                        className={TRUNCATED_SELECT_ITEM_CLASS}
+                      >
+                        Tất cả trạm Kiosk ({deviceTotalCount})
+                      </SelectItem>
+                      {(allLockers.length > 0 ? allLockers : lockers).map(
+                        (l: any) => {
+                          const id = l.id ?? l.lockerId;
+                          if (id == null) return null;
+                          const count = deviceCounts[String(id)] ?? 0;
+                          const label = `${l.name}${l.code ? ` · ${l.code}` : ""} (${count})`;
+                          return (
+                            <SelectItem
+                              key={id}
+                              value={String(id)}
+                              title={label}
+                              className={TRUNCATED_SELECT_ITEM_CLASS}
+                            >
+                              {label}
+                            </SelectItem>
+                          );
+                        },
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <SelectItem
+                        value="ALL"
+                        title={`Tất cả thiết bị Drone (${deviceTotalCount})`}
+                        className={TRUNCATED_SELECT_ITEM_CLASS}
+                      >
+                        Tất cả thiết bị Drone ({deviceTotalCount})
+                      </SelectItem>
+                      {(filterStation === "ALL"
+                        ? drones
+                        : drones.filter((d) => d.lockerId === filterStation)
+                      ).map((d) => {
+                        const count = deviceCounts[String(d.id)] ?? 0;
+                        const label = `${d.code}${d.lockerName ? ` · ${d.lockerName}` : ""} (${count})`;
+                        return (
+                          <SelectItem
+                            key={d.id}
+                            value={String(d.id)}
+                            title={label}
+                            className={TRUNCATED_SELECT_ITEM_CLASS}
+                          >
+                            {label}
+                          </SelectItem>
+                        );
+                      })}
+                    </>
+                  )}
+                </SelectContent>
+              </Select>
             </div>
 
-            <select
-              value={filterTechnician}
-              onChange={(e) => {
-                setFilterTechnician(
-                  e.target.value === "ALL" ? "ALL" : Number(e.target.value),
-                );
+            <Select
+              value={String(filterTechnician)}
+              onValueChange={(val) => {
+                setFilterTechnician(val === "ALL" ? "ALL" : Number(val));
                 setPage(0);
               }}
-              aria-label="Lọc theo KTV phụ trách"
-              className="h-8 max-w-[220px] rounded-md border px-2 text-xs bg-background border-border/80"
             >
-              <option value="ALL">
-                Tất cả KTV phụ trách ({technicianTotalCount})
-              </option>
-              {(subTab === "kiosk" ? technicians : droneTechnicians).map(
-                (tech: any) => {
-                  const count = technicianCounts[String(tech.id)] ?? 0;
-                  return (
-                    <option key={tech.id} value={tech.id}>
-                      {tech.fullName || tech.name || `KTV #${tech.id}`} ({count}
-                      )
-                    </option>
-                  );
-                },
-              )}
-            </select>
+              <SelectTrigger
+                aria-label="Lọc theo KTV phụ trách"
+                className="h-8 w-[210px] rounded-md px-2.5 text-xs bg-background border-border/80"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent matchTriggerWidth className="max-h-72">
+                <SelectItem
+                  value="ALL"
+                  title={`Tất cả KTV phụ trách (${technicianTotalCount})`}
+                  className={TRUNCATED_SELECT_ITEM_CLASS}
+                >
+                  Tất cả KTV phụ trách ({technicianTotalCount})
+                </SelectItem>
+                {(subTab === "kiosk" ? technicians : droneTechnicians).map(
+                  (tech: any) => {
+                    const count = technicianCounts[String(tech.id)] ?? 0;
+                    const label = `${tech.fullName || tech.name || `KTV #${tech.id}`} (${count})`;
+                    return (
+                      <SelectItem
+                        key={tech.id}
+                        value={String(tech.id)}
+                        title={label}
+                        className={TRUNCATED_SELECT_ITEM_CLASS}
+                      >
+                        {label}
+                      </SelectItem>
+                    );
+                  },
+                )}
+              </SelectContent>
+            </Select>
 
-            <select
+            <Select
               value={filterStatus}
-              onChange={(e) => {
-                setFilterStatus(e.target.value as LifecycleFilter);
+              onValueChange={(val) => {
+                setFilterStatus(val as LifecycleFilter);
                 setPage(0);
               }}
-              aria-label="Lọc theo trạng thái lịch"
-              className="h-8 rounded-md border px-2 text-xs bg-background border-border/80 font-medium"
             >
-              <option value="AWAITING_REVIEW">
-                Cần ghi nhận ({awaitingReviewCount})
-              </option>
-              <option value="ONGOING">Đang hiệu lực ({ongoingCount})</option>
-              <option value="UPCOMING">Chưa bắt đầu ({upcomingCount})</option>
-              <option value="ENDED">Đã kết thúc ({endedCount})</option>
-              <option value="ALL">
-                Tất cả trạng thái ({totalFilteredAll})
-              </option>
-            </select>
+              <SelectTrigger
+                aria-label="Lọc theo trạng thái lịch"
+                className="h-8 w-[180px] rounded-md px-2.5 text-xs bg-background border-border/80 font-medium"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent matchTriggerWidth className="max-h-72">
+                <SelectItem
+                  value="AWAITING_REVIEW"
+                  className={TRUNCATED_SELECT_ITEM_CLASS}
+                >
+                  Cần ghi nhận ({awaitingReviewCount})
+                </SelectItem>
+                <SelectItem
+                  value="ONGOING"
+                  className={TRUNCATED_SELECT_ITEM_CLASS}
+                >
+                  Đang hiệu lực ({ongoingCount})
+                </SelectItem>
+                <SelectItem
+                  value="UPCOMING"
+                  className={TRUNCATED_SELECT_ITEM_CLASS}
+                >
+                  Chưa bắt đầu ({upcomingCount})
+                </SelectItem>
+                <SelectItem
+                  value="ENDED"
+                  className={TRUNCATED_SELECT_ITEM_CLASS}
+                >
+                  Đã kết thúc ({endedCount})
+                </SelectItem>
+                <SelectItem
+                  value="ALL"
+                  className={TRUNCATED_SELECT_ITEM_CLASS}
+                >
+                  Tất cả trạng thái ({totalFilteredAll})
+                </SelectItem>
+              </SelectContent>
+            </Select>
 
             {(searchQuery ||
               filterStation !== "ALL" ||
@@ -2524,49 +2754,68 @@ export function MaintenanceSchedules({
                 }
               >
                 {/* CỘT TRÁI (7/12): THÔNG TIN KẾ HOẠCH */}
-                <div className="lg:col-span-7 space-y-3">
+                <div className="lg:col-span-7 min-w-0 space-y-3">
                   {/* Chọn thiết bị (chỉ khi tạo mới) */}
                   {planModal.mode === "create" && (
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       {planModal.kind === "kiosk" ? (
                         <>
                           <label className="font-semibold text-foreground block">
                             Trạm Kiosk <span className="text-rose-500">*</span>
                           </label>
-                          <select
-                            className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background font-medium ${
-                              planErrors.device
-                                ? "border-rose-500 ring-1 ring-rose-500/40"
-                                : "border-border/80"
-                            }`}
-                            value={planModal.lockerId}
-                            onChange={(e) => {
+                          <Select
+                            value={
+                              planModal.lockerId === ""
+                                ? undefined
+                                : String(planModal.lockerId)
+                            }
+                            onValueChange={(val) => {
                               clearPlanError("device");
                               setPlanModal((p) =>
                                 p
                                   ? {
                                       ...p,
-                                      lockerId: e.target.value
-                                        ? Number(e.target.value)
-                                        : "",
+                                      lockerId: val ? Number(val) : "",
                                     }
                                   : p,
                               );
                             }}
                           >
-                            <option value="">-- Chọn trạm Kiosk --</option>
-                            {(allLockers.length > 0 ? allLockers : lockers).map(
-                              (l: any) => {
+                            <SelectTrigger
+                              className={`w-full h-9 rounded-md px-2.5 text-xs bg-background font-medium ${
+                                planErrors.device
+                                  ? "border-rose-500 ring-1 ring-rose-500/40"
+                                  : "border-border/80"
+                              }`}
+                            >
+                              <SelectValue placeholder="-- Chọn trạm Kiosk --" />
+                            </SelectTrigger>
+                            <SelectContent
+                              matchTriggerWidth
+                              className="z-[60] max-h-72"
+                            >
+                              {(allLockers.length > 0
+                                ? allLockers
+                                : lockers
+                              ).map((l: any) => {
                                 const id = l.id ?? l.lockerId;
+                                if (id == null) return null;
+                                const label = `${l.name} (${l.code})${
+                                  l.address ? ` — ${l.address}` : ""
+                                }`;
                                 return (
-                                  <option key={id} value={id}>
-                                    {l.name} ({l.code})
-                                    {l.address ? ` — ${l.address}` : ""}
-                                  </option>
+                                  <SelectItem
+                                    key={id}
+                                    value={String(id)}
+                                    title={label}
+                                    className={TRUNCATED_SELECT_ITEM_CLASS}
+                                  >
+                                    {label}
+                                  </SelectItem>
                                 );
-                              },
-                            )}
-                          </select>
+                              })}
+                            </SelectContent>
+                          </Select>
                           {planModal.lockerId &&
                             lockerMap.get(Number(planModal.lockerId)) && (
                               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
@@ -2581,17 +2830,19 @@ export function MaintenanceSchedules({
                         </>
                       ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          <div className="space-y-1">
+                          <div className="space-y-1 min-w-0">
                             <label className="font-semibold text-foreground block">
                               Trạm hoạt động (phân bổ theo trạm)
                             </label>
-                            <select
-                              className="w-full h-9 rounded-md border border-border/80 px-2.5 text-xs bg-background font-medium"
-                              value={planModal.stationLockerId}
-                              onChange={(e) => {
-                                const nextStation = e.target.value
-                                  ? Number(e.target.value)
-                                  : "";
+                            <Select
+                              value={
+                                planModal.stationLockerId === ""
+                                  ? "__ALL__"
+                                  : String(planModal.stationLockerId)
+                              }
+                              onValueChange={(val) => {
+                                const nextStation =
+                                  val === "__ALL__" ? "" : Number(val);
                                 clearPlanError("device");
                                 setPlanModal((p) => {
                                   if (!p) return p;
@@ -2609,34 +2860,52 @@ export function MaintenanceSchedules({
                                 });
                               }}
                             >
-                              <option value="">
-                                -- Tất cả trạm ({droneStations.length} trạm) --
-                              </option>
-                              {droneStations.map((st) => (
-                                <option key={st.lockerId} value={st.lockerId}>
-                                  {st.name} ({st.drones.length} Drone)
-                                </option>
-                              ))}
-                            </select>
+                              <SelectTrigger className="w-full h-9 rounded-md border-border/80 px-2.5 text-xs bg-background font-medium">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent
+                                matchTriggerWidth
+                                className="z-[60] max-h-72"
+                              >
+                                <SelectItem
+                                  value="__ALL__"
+                                  title={`-- Tất cả trạm (${droneStations.length} trạm) --`}
+                                  className={TRUNCATED_SELECT_ITEM_CLASS}
+                                >
+                                  -- Tất cả trạm ({droneStations.length} trạm)
+                                  --
+                                </SelectItem>
+                                {droneStations.map((st) => {
+                                  const label = `${st.name} (${st.drones.length} Drone)`;
+                                  return (
+                                    <SelectItem
+                                      key={st.lockerId}
+                                      value={String(st.lockerId)}
+                                      title={label}
+                                      className={TRUNCATED_SELECT_ITEM_CLASS}
+                                    >
+                                      {label}
+                                    </SelectItem>
+                                  );
+                                })}
+                              </SelectContent>
+                            </Select>
                           </div>
 
-                          <div className="space-y-1">
+                          <div className="space-y-1 min-w-0">
                             <label className="font-semibold text-foreground block">
                               Thiết bị Drone{" "}
                               <span className="text-rose-500">*</span>
                             </label>
-                            <select
-                              className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background font-medium ${
-                                planErrors.device
-                                  ? "border-rose-500 ring-1 ring-rose-500/40"
-                                  : "border-border/80"
-                              }`}
-                              value={planModal.droneUnitId}
-                              onChange={(e) => {
+                            <Select
+                              value={
+                                planModal.droneUnitId === ""
+                                  ? undefined
+                                  : String(planModal.droneUnitId)
+                              }
+                              onValueChange={(val) => {
                                 clearPlanError("device");
-                                const nextId = e.target.value
-                                  ? Number(e.target.value)
-                                  : "";
+                                const nextId = val ? Number(val) : "";
                                 const picked =
                                   nextId !== ""
                                     ? drones.find((d) => d.id === nextId)
@@ -2653,36 +2922,68 @@ export function MaintenanceSchedules({
                                 );
                               }}
                             >
-                              <option value="">
-                                -- Chọn thiết bị Drone --
-                              </option>
-                              {planModal.stationLockerId !== ""
-                                ? drones
-                                    .filter(
-                                      (d) =>
-                                        d.lockerId ===
-                                        Number(planModal.stationLockerId),
-                                    )
-                                    .map((d) => (
-                                      <option key={d.id} value={d.id}>
-                                        {d.code} (
-                                        {getDroneStatusLabel(d.status)})
-                                      </option>
-                                    ))
-                                : droneStations.map((st) => (
-                                    <optgroup
-                                      key={st.lockerId}
-                                      label={`${st.name} (${st.drones.length} Drone)`}
-                                    >
-                                      {st.drones.map((d) => (
-                                        <option key={d.id} value={d.id}>
-                                          {d.code} (
-                                          {getDroneStatusLabel(d.status)})
-                                        </option>
-                                      ))}
-                                    </optgroup>
-                                  ))}
-                            </select>
+                              <SelectTrigger
+                                className={`w-full h-9 rounded-md px-2.5 text-xs bg-background font-medium ${
+                                  planErrors.device
+                                    ? "border-rose-500 ring-1 ring-rose-500/40"
+                                    : "border-border/80"
+                                }`}
+                              >
+                                <SelectValue placeholder="-- Chọn thiết bị Drone --" />
+                              </SelectTrigger>
+                              <SelectContent
+                                matchTriggerWidth
+                                className="z-[60] max-h-72"
+                              >
+                                {planModal.stationLockerId !== ""
+                                  ? drones
+                                      .filter(
+                                        (d) =>
+                                          d.lockerId ===
+                                          Number(planModal.stationLockerId),
+                                      )
+                                      .map((d) => {
+                                        const label = `${d.code} (${getDroneStatusLabel(d.status)})`;
+                                        return (
+                                          <SelectItem
+                                            key={d.id}
+                                            value={String(d.id)}
+                                            title={label}
+                                            className={
+                                              TRUNCATED_SELECT_ITEM_CLASS
+                                            }
+                                          >
+                                            {label}
+                                          </SelectItem>
+                                        );
+                                      })
+                                  : droneStations.map((st) => (
+                                      <SelectGroup key={st.lockerId}>
+                                        <SelectLabel
+                                          title={`${st.name} (${st.drones.length} Drone)`}
+                                          className="text-[11px] text-muted-foreground"
+                                        >
+                                          {st.name} ({st.drones.length} Drone)
+                                        </SelectLabel>
+                                        {st.drones.map((d) => {
+                                          const label = `${d.code} (${getDroneStatusLabel(d.status)})`;
+                                          return (
+                                            <SelectItem
+                                              key={d.id}
+                                              value={String(d.id)}
+                                              title={label}
+                                              className={
+                                                TRUNCATED_SELECT_ITEM_CLASS
+                                              }
+                                            >
+                                              {label}
+                                            </SelectItem>
+                                          );
+                                        })}
+                                      </SelectGroup>
+                                    ))}
+                              </SelectContent>
+                            </Select>
                           </div>
                         </div>
                       )}
@@ -2786,39 +3087,65 @@ export function MaintenanceSchedules({
                           ) : null}
                         </div>
 
-                        <div className="space-y-1">
+                        <div className="space-y-1 min-w-0">
                           <label className="font-semibold text-foreground block">
                             Mức độ ưu tiên{" "}
                             <span className="text-rose-500">*</span>
                           </label>
-                          <select
-                            className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background ${
-                              planErrors.priority
-                                ? "border-rose-500 ring-1 ring-rose-500/40"
-                                : "border-border/80"
-                            }`}
-                            value={planModal.priority}
-                            onChange={(e) => {
+                          <Select
+                            value={
+                              planModal.priority === ""
+                                ? undefined
+                                : planModal.priority
+                            }
+                            onValueChange={(val) => {
                               clearPlanError("priority");
                               setPlanModal((p) =>
                                 p
                                   ? {
                                       ...p,
-                                      priority: e.target.value as
+                                      priority: val as
                                         | "NORMAL"
                                         | "HIGH"
-                                        | "URGENT"
-                                        | "",
+                                        | "URGENT",
                                     }
                                   : p,
                               );
                             }}
                           >
-                            <option value="">-- Chọn mức ưu tiên --</option>
-                            <option value="NORMAL">Bình thường</option>
-                            <option value="HIGH">Cao</option>
-                            <option value="URGENT">Khẩn cấp</option>
-                          </select>
+                            <SelectTrigger
+                              className={`w-full h-9 rounded-md px-2.5 text-xs bg-background ${
+                                planErrors.priority
+                                  ? "border-rose-500 ring-1 ring-rose-500/40"
+                                  : "border-border/80"
+                              }`}
+                            >
+                              <SelectValue placeholder="-- Chọn mức ưu tiên --" />
+                            </SelectTrigger>
+                            <SelectContent
+                              matchTriggerWidth
+                              className="z-[60] max-h-72"
+                            >
+                              <SelectItem
+                                value="NORMAL"
+                                className={TRUNCATED_SELECT_ITEM_CLASS}
+                              >
+                                Bình thường
+                              </SelectItem>
+                              <SelectItem
+                                value="HIGH"
+                                className={TRUNCATED_SELECT_ITEM_CLASS}
+                              >
+                                Cao
+                              </SelectItem>
+                              <SelectItem
+                                value="URGENT"
+                                className={TRUNCATED_SELECT_ITEM_CLASS}
+                              >
+                                Khẩn cấp
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
                           {planErrors.priority && (
                             <p className="text-[11px] text-rose-600 font-medium">
                               {planErrors.priority}
@@ -2895,46 +3222,65 @@ export function MaintenanceSchedules({
                         </div>
 
                         {planModal.mode === "create" ? (
-                          <div className="space-y-1">
+                          <div className="space-y-1 min-w-0">
                             <label className="font-semibold text-foreground block">
                               KTV phụ trách{" "}
                               <span className="text-rose-500">*</span>
                             </label>
-                            <select
-                              className={`w-full h-9 rounded-md border px-2.5 text-xs bg-background ${
-                                planErrors.assignedTechnicianId
-                                  ? "border-rose-500 ring-1 ring-rose-500/40"
-                                  : "border-border/80"
-                              }`}
-                              value={planModal.assignedTechnicianId}
-                              onChange={(e) => {
+                            <Select
+                              value={
+                                planModal.assignedTechnicianId === ""
+                                  ? undefined
+                                  : String(planModal.assignedTechnicianId)
+                              }
+                              onValueChange={(val) => {
                                 clearPlanError("assignedTechnicianId");
                                 setPlanModal((p) =>
                                   p
                                     ? {
                                         ...p,
-                                        assignedTechnicianId: e.target.value
-                                          ? Number(e.target.value)
+                                        assignedTechnicianId: val
+                                          ? Number(val)
                                           : "",
                                       }
                                     : p,
                                 );
                               }}
                             >
-                              <option value="">
-                                -- Chọn kỹ thuật viên phụ trách --
-                              </option>
-                              {(planModal.kind === "kiosk"
-                                ? technicians
-                                : droneTechnicians
-                              ).map((tech: any) => (
-                                <option key={tech.id} value={tech.id}>
-                                  {tech.fullName ||
+                              <SelectTrigger
+                                className={`w-full h-9 rounded-md px-2.5 text-xs bg-background ${
+                                  planErrors.assignedTechnicianId
+                                    ? "border-rose-500 ring-1 ring-rose-500/40"
+                                    : "border-border/80"
+                                }`}
+                              >
+                                <SelectValue placeholder="-- Chọn kỹ thuật viên phụ trách --" />
+                              </SelectTrigger>
+                              <SelectContent
+                                matchTriggerWidth
+                                className="z-[60] max-h-72"
+                              >
+                                {(planModal.kind === "kiosk"
+                                  ? technicians
+                                  : droneTechnicians
+                                ).map((tech: any) => {
+                                  const label =
+                                    tech.fullName ||
                                     tech.name ||
-                                    `KTV #${tech.id}`}
-                                </option>
-                              ))}
-                            </select>
+                                    `KTV #${tech.id}`;
+                                  return (
+                                    <SelectItem
+                                      key={tech.id}
+                                      value={String(tech.id)}
+                                      title={label}
+                                      className={TRUNCATED_SELECT_ITEM_CLASS}
+                                    >
+                                      {label}
+                                    </SelectItem>
+                                  );
+                                })}
+                              </SelectContent>
+                            </Select>
                             {planModal.assignedTechnicianId !== "" && (
                               <Link
                                 to={`/admin/technicians/${planModal.assignedTechnicianId}`}
@@ -3036,6 +3382,167 @@ export function MaintenanceSchedules({
                   )}
                 </div>
               </div>
+
+              {/* CẢNH BÁO TRÙNG LỊCH KIỂM TRA (NỘI DUNG TIÊU CHÍ / TÊN KẾ HOẠCH + THỜI GIAN) CHO CÙNG THIẾT BỊ */}
+              {deviceOverlapQueryEnabled &&
+                scheduleOverlapWarnings.length > 0 && (
+                  <div className="p-3.5 rounded-xl border border-amber-300 bg-amber-50/80 text-xs space-y-2.5">
+                    <div className="flex items-start justify-between gap-2 flex-wrap">
+                      <div className="flex items-start gap-2 min-w-0">
+                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                        <div className="space-y-0.5 min-w-0">
+                          <p className="font-bold text-amber-950">
+                            {planModal.firstDueDate || planModal.endDate
+                              ? `Cảnh báo trùng nội dung & thời gian (${scheduleOverlapWarnings.length} lịch đang trùng)`
+                              : `Thiết bị này đã có ${scheduleOverlapWarnings.length} lịch kiểm tra hiệu lực có tiêu chí tương tự`}
+                          </p>
+                          <p className="text-[11px] text-amber-900/90 leading-relaxed">
+                            {planModal.firstDueDate || planModal.endDate
+                              ? "Một số tiêu chí hoặc tên kế hoạch bạn chọn đã nằm trong lịch kiểm tra khác của cùng thiết bị trong khoảng thời gian này. Bấm vào từng lịch để xem chi tiết hoặc gỡ các tiêu chí trùng."
+                              : "Chọn ngày bắt đầu và ngày kết thúc để đối chiếu chính xác khoảng thời gian trùng, hoặc bấm vào từng lịch bên dưới để xem chi tiết."}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {isCheckingDeviceOverlap && (
+                          <span className="text-[11px] text-amber-800/80">
+                            Đang đối chiếu...
+                          </span>
+                        )}
+                        {allOverlappingCriteriaSet.size > 0 && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="h-7 text-[11px] bg-white border-amber-300 text-amber-900 hover:bg-amber-100/70 font-semibold cursor-pointer"
+                            onClick={() => {
+                              const removedCount =
+                                allOverlappingCriteriaSet.size;
+                              setPlanModal((p) => {
+                                if (!p) return p;
+                                const remaining = p.checklistItems.filter(
+                                  (item) =>
+                                    !allOverlappingCriteriaSet.has(item),
+                                );
+                                return { ...p, checklistItems: remaining };
+                              });
+                              toast.info(
+                                `Đã gỡ ${removedCount} tiêu chí bị trùng khỏi kế hoạch đang tạo.`,
+                              );
+                            }}
+                          >
+                            Gỡ {allOverlappingCriteriaSet.size} tiêu chí bị trùng
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      {scheduleOverlapWarnings.map((w) => {
+                        const s = w.schedule;
+                        const scheduleHref = `${
+                          isDroneSchedule(s)
+                            ? "/admin/drone-maintenance"
+                            : "/admin/kiosk-maintenance"
+                        }?tab=schedules&scheduleId=${s.id}`;
+                        const existingRangeLabel =
+                          w.existingStart && w.existingEnd
+                            ? `${formatIsoDateVn(w.existingStart)} – ${formatIsoDateVn(w.existingEnd)}`
+                            : w.existingStart
+                              ? `Từ ${formatIsoDateVn(w.existingStart)} (chưa có ngày kết thúc)`
+                              : w.existingEnd
+                                ? `Đến ${formatIsoDateVn(w.existingEnd)}`
+                                : "Đang hiệu lực";
+                        const overlapRangeLabel =
+                          w.overlapStart && w.overlapEnd
+                            ? w.overlapStart === w.overlapEnd
+                              ? formatIsoDateVn(w.overlapStart)
+                              : `${formatIsoDateVn(w.overlapStart)} – ${formatIsoDateVn(w.overlapEnd)}`
+                            : w.overlapStart
+                              ? `Từ ${formatIsoDateVn(w.overlapStart)}`
+                              : w.overlapEnd
+                                ? `Đến ${formatIsoDateVn(w.overlapEnd)}`
+                                : null;
+
+                        return (
+                          <div
+                            key={s.id}
+                            className="p-2.5 rounded-lg bg-white/90 border border-amber-200/90 space-y-1.5"
+                          >
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <Link
+                                to={scheduleHref}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 font-bold text-blue-700 hover:underline min-w-0 max-w-full"
+                              >
+                                <span className="truncate">{s.title}</span>
+                                <ExternalLink className="w-3 h-3 shrink-0" />
+                              </Link>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <Badge
+                                  variant="outline"
+                                  className="text-[10px] font-semibold bg-amber-50 text-amber-900 border-amber-200"
+                                >
+                                  {s.lifecycleStatus === "UPCOMING"
+                                    ? "Chưa bắt đầu"
+                                    : "Đang hiệu lực"}
+                                </Badge>
+                                {s.intervalDays > 0 && (
+                                  <span className="text-[10px] text-muted-foreground">
+                                    Mỗi {s.intervalDays} ngày
+                                  </span>
+                                )}
+                                {s.assignedTechnicianName && (
+                                  <span className="text-[10px] text-muted-foreground">
+                                    · KTV: {s.assignedTechnicianName}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 flex-wrap text-[11px]">
+                              <span className="inline-flex items-center gap-1 text-muted-foreground">
+                                <Calendar className="w-3 h-3 text-amber-600 shrink-0" />
+                                Hiệu lực:{" "}
+                                <strong className="text-foreground font-mono">
+                                  {existingRangeLabel}
+                                </strong>
+                              </span>
+                              {w.hasDateFilter && overlapRangeLabel && (
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 font-semibold font-mono text-[10px]">
+                                  Trùng thời gian: {overlapRangeLabel}
+                                </span>
+                              )}
+                              {w.titleMatched && (
+                                <span className="px-1.5 py-0.5 rounded bg-orange-100 text-orange-900 font-semibold text-[10px]">
+                                  Trùng tên kế hoạch
+                                </span>
+                              )}
+                            </div>
+
+                            {w.overlappingCriteria.length > 0 && (
+                              <div className="flex items-start gap-1.5 flex-wrap pt-0.5">
+                                <span className="text-[11px] font-semibold text-amber-950 shrink-0">
+                                  Tiêu chí trùng ({w.overlappingCriteria.length}
+                                  ):
+                                </span>
+                                {w.overlappingCriteria.map((criterion) => (
+                                  <span
+                                    key={criterion}
+                                    className="px-1.5 py-0.5 rounded bg-amber-100/80 border border-amber-200 text-amber-950 text-[10px] font-medium"
+                                  >
+                                    {criterion}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
               {/* BẢNG PHÂN BỔ BẢO TRÌ DRONE THEO TRẠM & CẢNH BÁO XUNG ĐỘT CÙNG NGÀY (CHỈ ÁP DỤNG CHO TRẠM >= 2 DRONE) */}
               {planModal.kind === "drone" &&
@@ -4498,31 +5005,57 @@ export function MaintenanceSchedules({
                 </div>
               </div>
 
-              <div className="space-y-1.5" data-tour="sched-assign-tech">
+              <div className="space-y-1.5 min-w-0" data-tour="sched-assign-tech">
                 <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <Wrench className="w-3.5 h-3.5 text-orange-600" />
                   Kỹ thuật viên phụ trách
                 </label>
-                <select
-                  className="w-full h-9 rounded-md border border-border/80 px-3 text-xs bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-amber-500"
-                  value={selectedTechToAssign}
-                  onChange={(e) =>
+                <Select
+                  value={
+                    selectedTechToAssign === ""
+                      ? "__NONE__"
+                      : String(selectedTechToAssign)
+                  }
+                  onValueChange={(val) =>
                     setSelectedTechToAssign(
-                      e.target.value ? Number(e.target.value) : "",
+                      val === "__NONE__" ? "" : Number(val),
                     )
                   }
                 >
-                  <option value="">-- Bỏ phân công --</option>
-                  {(isDroneSchedule(assigningSchedule)
-                    ? droneTechnicians
-                    : technicians
-                  ).map((tech: any) => (
-                    <option key={tech.id} value={tech.id}>
-                      {tech.fullName || tech.name || `KTV #${tech.id}`}
-                      {tech.phoneNumber ? ` · ${tech.phoneNumber}` : ""}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger className="w-full h-9 rounded-md border-border/80 px-3 text-xs bg-background text-foreground focus:ring-amber-500">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent
+                    matchTriggerWidth
+                    className="z-[60] max-h-72"
+                  >
+                    <SelectItem
+                      value="__NONE__"
+                      title="-- Bỏ phân công --"
+                      className={TRUNCATED_SELECT_ITEM_CLASS}
+                    >
+                      -- Bỏ phân công --
+                    </SelectItem>
+                    {(isDroneSchedule(assigningSchedule)
+                      ? droneTechnicians
+                      : technicians
+                    ).map((tech: any) => {
+                      const label = `${tech.fullName || tech.name || `KTV #${tech.id}`}${
+                        tech.phoneNumber ? ` · ${tech.phoneNumber}` : ""
+                      }`;
+                      return (
+                        <SelectItem
+                          key={tech.id}
+                          value={String(tech.id)}
+                          title={label}
+                          className={TRUNCATED_SELECT_ITEM_CLASS}
+                        >
+                          {label}
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
                 {selectedTechToAssign !== "" && (
                   <Link
                     to={`/admin/technicians/${selectedTechToAssign}`}

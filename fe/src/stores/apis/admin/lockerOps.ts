@@ -901,7 +901,12 @@ export const lockerOpsApi = baseApi.injectEndpoints({
     // L5 — bảo trì phòng ngừa (lịch kiểm tra định kỳ), dùng bởi MaintenanceSchedules.tsx
     getMaintenanceSchedules: builder.query<
       ApiResponse<MaintenanceScheduleResponse[]>,
-      { target?: 'LOCKER' | 'DRONE'; status?: string } | void
+      {
+        target?: 'LOCKER' | 'DRONE';
+        status?: string;
+        lockerId?: number;
+        droneUnitId?: number;
+      } | void
     >({
       query: (params) => ({
         url: '/api/maintenance/schedules',
