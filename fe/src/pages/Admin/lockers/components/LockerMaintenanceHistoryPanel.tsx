@@ -704,7 +704,6 @@ export function LockerMaintenanceHistoryPanel({
 
             // Periodic maintenance inspection log
             const { log, scheduleTitle } = item;
-            const statusMeta = INSPECTION_STATUS_META[log.status];
             const techName =
               log.technicianName ||
               (log.technicianId
@@ -728,15 +727,6 @@ export function LockerMaintenanceHistoryPanel({
                         className="text-[10px] font-semibold bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800"
                       >
                         {t("admin.lockers.maintenanceHistory.periodicBadge")}
-                      </Badge>
-                      <Badge
-                        variant="outline"
-                        className={`text-[10px] font-semibold ${
-                          statusMeta?.cls ??
-                          "bg-slate-50 text-slate-700 border-slate-200"
-                        }`}
-                      >
-                        {statusMeta?.label ?? log.status}
                       </Badge>
                       {log.createdReportId && (
                         <Button
