@@ -956,9 +956,11 @@ export default function MaintenanceAdminPage({
               data-tour="maintenance-tab-kiosk"
               className="rounded-lg gap-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
             >
-              <Boxes className="w-4 h-4 text-orange-600" />
+              <span className="relative inline-flex">
+                <Boxes className="w-4 h-4 text-orange-600" />
+                {overdueReports > 0 && <AlertDot label={t("admin.maintenance.tabs.overdueAlert")} />}
+              </span>
               {t("admin.maintenance.tabs.kiosk", { count: openReports + inProgressReports })}
-              {overdueReports > 0 && <AlertDot label={t("admin.maintenance.tabs.overdueAlert")} />}
             </TabsTrigger>
           )}
           {scope === "drone" && (
@@ -967,9 +969,11 @@ export default function MaintenanceAdminPage({
               data-tour="maintenance-tab-drone"
               className="rounded-lg gap-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
             >
-              <DroneIcon className="w-4 h-4 text-blue-600" />
+              <span className="relative inline-flex">
+                <DroneIcon className="w-4 h-4 text-blue-600" />
+                {droneOverdueReports > 0 && <AlertDot label={t("admin.maintenance.tabs.overdueAlert")} />}
+              </span>
               {t("admin.maintenance.tabs.drone", { count: droneOpenReports + droneInProgressReports })}
-              {droneOverdueReports > 0 && <AlertDot label={t("admin.maintenance.tabs.overdueAlert")} />}
             </TabsTrigger>
           )}
           <TabsTrigger
@@ -977,11 +981,13 @@ export default function MaintenanceAdminPage({
             data-tour="maintenance-tab-schedules"
             className="rounded-lg gap-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs transition-all"
           >
-            <CalendarClock className="w-4 h-4 text-emerald-600" />
+            <span className="relative inline-flex">
+              <CalendarClock className="w-4 h-4 text-emerald-600" />
+              {schedulesAwaitingReview > 0 && (
+                <AlertDot label={t("admin.maintenance.tabs.awaitingReviewAlert")} />
+              )}
+            </span>
             {t("admin.maintenance.tabs.schedules")}
-            {schedulesAwaitingReview > 0 && (
-              <AlertDot label={t("admin.maintenance.tabs.awaitingReviewAlert")} />
-            )}
           </TabsTrigger>
         </TabsList>
 

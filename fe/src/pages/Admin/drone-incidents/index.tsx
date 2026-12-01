@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "~/components/shared/page-header";
+import { AlertDot } from "~/components/shared/AlertDot";
 import { CardFilterChip } from "~/components/shared/card-filter-chip";
 import { scrollToList } from "~/lib/scroll-to-list";
 import { Badge } from "~/components/ui/badge";
@@ -523,6 +524,10 @@ export default function DroneIncidentsPage() {
                     className="border-b last:border-0 transition-colors hover:bg-muted/30"
                   >
                     <td className="px-4 py-3 font-mono text-xs font-semibold">
+                      {/* Chấm đỏ: sự cố chưa "Đã giải quyết" / "Đã đóng" — cùng điều kiện chấm trên sidebar */}
+                      {CARD_FILTERS.open(item) && (
+                        <AlertDot inline label={t("admin.droneIncidents.rowAlert")} className="mr-1.5 -mt-0.5" />
+                      )}
                       {item.incidentCode}
                     </td>
                     <td className="px-4 py-3">

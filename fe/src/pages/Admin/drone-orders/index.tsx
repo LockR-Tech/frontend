@@ -50,6 +50,7 @@ import { canCloseAsFailed } from "./homePickupRules";
 import { CANCEL_REASON_LABELS, PARCEL_CATEGORY_LABELS, grams, parcelSize, routeDistance } from "./format";
 import { LockerWeatherOverview, RouteWeatherPanel } from "./WeatherPanels";
 import { HistoryLocation } from "../orders/components/HistoryLocation";
+import { AlertDot } from "~/components/shared/AlertDot";
 
 /** Danh sách hỏi lại server sau mỗi khoảng này để chặng mới tự hiện, không cần tải lại trang. */
 const LIST_POLL_MS = 5000;
@@ -417,6 +418,10 @@ export default function DroneOrdersPage() {
                     className="cursor-pointer border-b last:border-0 hover:bg-muted/40"
                   >
                     <td className="px-4 py-3 font-mono text-xs font-semibold">
+                      {/* Chấm đỏ: drone đang bay — cùng điều kiện chấm trên sidebar */}
+                      {isFlying(order) && (
+                        <AlertDot inline label={t("admin.droneOrders.rowAlert")} className="mr-1.5 -mt-0.5" />
+                      )}
                       {order.orderCode}
                     </td>
                     <td className="px-4 py-3">

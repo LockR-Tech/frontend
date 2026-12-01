@@ -4,24 +4,27 @@ interface AlertDotProps {
   /** Đọc cho trình đọc màn hình và hiện khi rê chuột. */
   label: string;
   className?: string;
-  /** Viền tách chấm khỏi nền phía sau (vd. `ring-sidebar-background`). */
+  /** Viền cùng màu nền phía sau để chấm tách khỏi icon (vd. `ring-sidebar-background`). */
   ringClassName?: string;
+  /** Đứng trong dòng chữ (vd. trước mã đơn trong bảng) thay vì đè lên góc icon. */
+  inline?: boolean;
 }
 
 /**
- * Chấm đỏ nhấp nháy báo "có việc cần vào kiểm tra ngay" — dùng trên sidebar và các tab trong trang.
- * Người bật "giảm chuyển động" chỉ thấy chấm đứng yên.
+ * Chấm báo "có việc cần vào kiểm tra ngay" — cùng kiểu chấm trên nút chuông thông báo ở Header.
+ * Mặc định đè lên góc trên-phải của icon: đặt trong phần tử bọc icon có `relative`.
  */
-export function AlertDot({ label, className, ringClassName = "ring-background" }: AlertDotProps) {
+export function AlertDot({ label, className, ringClassName = "ring-background", inline = false }: AlertDotProps) {
   return (
     <span
       role="status"
       aria-label={label}
       title={label}
-      className={cn("relative inline-flex h-2.5 w-2.5 shrink-0", className)}
-    >
-      <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75 motion-safe:animate-ping" />
-      <span className={cn("relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500 ring-2", ringClassName)} />
-    </span>
+      className={cn(
+        "h-2 w-2 shrink-0 rounded-full bg-rose-500",
+        inline ? "inline-block align-middle" : cn("absolute -top-0.5 -right-0.5 ring-2", ringClassName),
+        className,
+      )}
+    />
   );
 }

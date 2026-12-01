@@ -41,7 +41,7 @@ interface SidebarProps {
   items: NavItem[];
   /// Nhóm thu/mở được, vẽ dưới các mục trên cùng (đã lọc quyền, nhóm rỗng đã bỏ).
   groups?: NavGroup[];
-  /// Đường dẫn mục có việc mới cần admin vào kiểm tra ngay ⇒ hiện chấm đỏ nhấp nháy.
+  /// Đường dẫn mục có việc mới cần admin vào kiểm tra ngay ⇒ hiện chấm đỏ trên icon.
   alerts?: Record<string, boolean>;
   userName?: string;
   onSettingsClick?: () => void;
@@ -188,22 +188,23 @@ export function Sidebar({
           !showLabels && "justify-center px-2",
         )}
       >
-        <Icon
-          size={18}
-          className={cn(
-            "shrink-0 transition-colors",
-            isActive ? "text-sidebar-primary-foreground" : "text-sidebar-muted-foreground group-hover:text-sidebar-accent-foreground",
+        <span className="relative shrink-0 inline-flex">
+          <Icon
+            size={18}
+            className={cn(
+              "transition-colors",
+              isActive ? "text-sidebar-primary-foreground" : "text-sidebar-muted-foreground group-hover:text-sidebar-accent-foreground",
+            )}
+          />
+          {hasAlert && (
+            <AlertDot
+              label={alertLabel}
+              ringClassName={isActive ? "ring-sidebar-primary" : "ring-sidebar-background group-hover:ring-sidebar-accent"}
+            />
           )}
-        />
+        </span>
 
         {showLabels && <span className="truncate flex-1">{label}</span>}
-        {hasAlert && (
-          <AlertDot
-            label={alertLabel}
-            ringClassName="ring-sidebar-background"
-            className={cn(!showLabels && "absolute top-1 right-1")}
-          />
-        )}
       </NavLink>
     );
 
@@ -349,16 +350,24 @@ export function Sidebar({
                   onClick={() => setGroupOpen(group.id, !open)}
                   aria-expanded={open}
                   className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold transition-colors",
+                    "group/nav-group w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold transition-colors",
                     "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                     !open && hasActive && "bg-sidebar-accent",
                   )}
                 >
-                  <GroupIcon size={18} className="shrink-0" />
+                  <span className="relative shrink-0 inline-flex">
+                    <GroupIcon size={18} />
+                    {groupHasAlert && (
+                      <AlertDot
+                        label={t("admin.sidebar.alertHint")}
+                        ringClassName={cn(
+                          "group-hover/nav-group:ring-sidebar-accent",
+                          !open && hasActive ? "ring-sidebar-accent" : "ring-sidebar-background",
+                        )}
+                      />
+                    )}
+                  </span>
                   <span className="truncate flex-1 text-left">{t(group.label)}</span>
-                  {groupHasAlert && (
-                    <AlertDot label={t("admin.sidebar.alertHint")} ringClassName="ring-sidebar-background" />
-                  )}
                   {open ? (
                     <ChevronUp size={14} className="shrink-0 text-sidebar-muted-foreground" />
                   ) : (
