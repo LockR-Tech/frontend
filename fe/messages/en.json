@@ -229,7 +229,8 @@
         "rewards": "Rewards & feedback",
         "system": "System"
       },
-      "auditLogs": "Activity log"
+      "auditLogs": "Activity log",
+      "alertHint": "New items need checking now"
     },
     "dashboard": {
       "title": "Overview",
@@ -3124,6 +3125,7 @@
     },
     "droneOrders": {
       "title": "Drone Journeys",
+      "rowAlert": "Drone in flight",
       "description": "Track every drone delivery from the sending locker to the receiving locker. Refreshes every 5 seconds.",
       "undetermined": "Not determined",
       "notePlaceholderOptional": "Note (optional)",
@@ -3983,6 +3985,7 @@
     },
     "droneIncidents": {
       "title": "Drone Parcel Drop Incidents",
+      "rowAlert": "Incident not resolved yet",
       "description": "Track recovery dispatch, drone inspection, evidence and the resolution offered to the customer.",
       "codes": {
         "gpsSource": {
@@ -5382,7 +5385,9 @@
         "kiosk": "Kiosk Incidents ({{count}})",
         "technicians": "Incident Technicians ({{count}})",
         "drone": "Drone Incidents ({{count}})",
-        "schedules": "Schedules & Logs"
+        "schedules": "Schedules & Logs",
+        "overdueAlert": "Some incident tickets are past their SLA",
+        "awaitingReviewAlert": "Some inspections need your review"
       },
       "status": {
         "inProgress": "In Progress",
@@ -6132,6 +6137,7 @@
     },
     "refunds": {
       "title": "Refund Management",
+      "rowAlert": "Awaiting refund",
       "description": "Track, review, approve and process customer refund requests",
       "viewPayments": "Payment Management",
       "pendingAlert": "There are {{count}} refund requests awaiting approval and transfer",

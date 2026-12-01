@@ -24,6 +24,7 @@ import {
 import { toast } from "sonner";
 import { Trans, useTranslation } from "react-i18next";
 import { DataTable } from "~/components/shared/data-table";
+import { AlertDot } from "~/components/shared/AlertDot";
 import {
   DateRangeFilter,
   MetaBadge,
@@ -361,6 +362,10 @@ export function RefundTable({
             className="font-mono font-bold text-sm text-primary hover:underline cursor-pointer text-left"
             title={t("admin.refunds.page.table.viewTicketDetail")}
           >
+            {/* Chấm đỏ: yêu cầu đang chờ hoàn — cùng điều kiện chấm trên sidebar */}
+            {row.original.status === "PENDING" && (
+              <AlertDot inline label={t("admin.refunds.rowAlert")} className="mr-1.5 -mt-0.5" />
+            )}
             #{row.original.id}
           </button>
           <p className="text-[11px] text-muted-foreground font-mono">

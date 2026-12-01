@@ -622,7 +622,7 @@
     },
     {
       "id": "admin-refunds",
-      "version": 2,
+      "version": 3,
       "order": 80,
       "roles": [
         "ADMIN"
@@ -839,7 +839,7 @@
     },
     {
       "id": "admin-layout-sidebar",
-      "version": 2,
+      "version": 3,
       "order": 110,
       "roles": [
         "ADMIN"
@@ -7088,7 +7088,7 @@
     },
     {
       "id": "admin-maintenance",
-      "version": 1,
+      "version": 2,
       "order": 400,
       "roles": [
         "ADMIN"
@@ -8498,7 +8498,7 @@
     },
     {
       "id": "admin-drone-orders",
-      "version": 1,
+      "version": 2,
       "order": 430,
       "roles": [
         "ADMIN"
@@ -8907,7 +8907,7 @@
     },
     {
       "id": "admin-drone-incidents",
-      "version": 1,
+      "version": 2,
       "order": 450,
       "roles": [
         "ADMIN"

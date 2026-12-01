@@ -229,7 +229,8 @@
         "rewards": "Ưu đãi & phản hồi",
         "system": "Hệ thống"
       },
-      "auditLogs": "Nhật ký thao tác"
+      "auditLogs": "Nhật ký thao tác",
+      "alertHint": "Có việc mới cần kiểm tra ngay"
     },
     "dashboard": {
       "title": "Tổng quan",
@@ -3124,6 +3125,7 @@
     },
     "droneOrders": {
       "title": "Hành trình drone",
+      "rowAlert": "Drone đang bay",
       "description": "Theo dõi từng chuyến giao hàng bằng drone từ tủ gửi tới tủ nhận. Tự cập nhật mỗi 5 giây.",
       "undetermined": "Chưa xác định",
       "notePlaceholderOptional": "Ghi chú (tuỳ chọn)",
@@ -3983,6 +3985,7 @@
     },
     "droneIncidents": {
       "title": "Sự cố rơi kiện Drone",
+      "rowAlert": "Sự cố chưa giải quyết xong",
       "description": "Theo dõi điều phối thu hồi, kiểm tra drone, bằng chứng và phương án xử lý cho khách hàng.",
       "codes": {
         "gpsSource": {
@@ -5382,7 +5385,9 @@
         "kiosk": "Sự cố Kiosk ({{count}})",
         "technicians": "Đội ngũ KTV sự cố ({{count}})",
         "drone": "Sự cố Drone ({{count}})",
-        "schedules": "Lịch bảo trì & Nhật ký"
+        "schedules": "Lịch bảo trì & Nhật ký",
+        "overdueAlert": "Có phiếu sự cố quá hạn SLA",
+        "awaitingReviewAlert": "Có phiếu kiểm tra cần ghi nhận"
       },
       "status": {
         "inProgress": "Đang xử lý",
@@ -6132,6 +6137,7 @@
     },
     "refunds": {
       "title": "Quản lý hoàn tiền",
+      "rowAlert": "Đang chờ hoàn tiền",
       "description": "Theo dõi, xét duyệt và thực hiện chuyển khoản hoàn tiền cho khách hàng",
       "viewPayments": "Quản lý thanh toán",
       "pendingAlert": "Có {{count}} yêu cầu hoàn tiền đang chờ duyệt và thực hiện chuyển khoản",

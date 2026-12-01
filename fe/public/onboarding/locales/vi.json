@@ -1348,7 +1348,7 @@
     },
     "admin-maintenance-tabs": {
       "title": "Ba khu làm việc",
-      "body": "\"Sự cố Kiosk\" và \"Sự cố Drone\" (số trong ngoặc là phiếu đang mở + đang xử lý), \"Lịch bảo trì & Nhật ký\" cho kiểm tra định kỳ."
+      "body": "\"Sự cố Kiosk\" và \"Sự cố Drone\" (số trong ngoặc là phiếu đang mở + đang xử lý), \"Lịch bảo trì & Nhật ký\" cho kiểm tra định kỳ. Chấm đỏ trên tab sự cố: có phiếu quá hạn SLA; trên tab lịch: có phiếu kiểm tra cần ghi nhận."
     },
     "admin-maintenance-kiosk-kpis": {
       "title": "Chỉ số phiếu Kiosk",
@@ -1808,7 +1808,7 @@
     },
     "admin-drone-orders-list": {
       "title": "Danh sách hành trình",
-      "body": "Mã đơn, lộ trình, chặng, drone, điều phối viên, thanh toán, giờ tạo và cập nhật. Bấm dòng để mở chi tiết; đơn rơi kiện có \"Xử lý sự cố rơi kiện →\"."
+      "body": "Mã đơn, lộ trình, chặng, drone, điều phối viên, thanh toán, giờ tạo và cập nhật. Bấm dòng để mở chi tiết; đơn rơi kiện có \"Xử lý sự cố rơi kiện →\". Chấm đỏ trước mã đơn: drone đang bay."
     },
     "admin-drone-order-detail-back": {
       "title": "Quay lại danh sách",
@@ -1924,7 +1924,7 @@
     },
     "admin-drone-incidents-list": {
       "title": "Danh sách sự cố",
-      "body": "Mã sự cố, đơn (bấm để mở) và drone, KTV tìm hàng, trạng thái sự cố / thu hồi / kiểm tra drone, cập nhật cuối và nút \"Chi tiết\"."
+      "body": "Mã sự cố, đơn (bấm để mở) và drone, KTV tìm hàng, trạng thái sự cố / thu hồi / kiểm tra drone, cập nhật cuối và nút \"Chi tiết\". Chấm đỏ trước mã sự cố: sự cố chưa giải quyết xong."
     },
     "admin-drone-incident-detail-header": {
       "title": "Đầu trang",
@@ -2312,7 +2312,7 @@
     },
     "admin-refunds-first-row": {
       "title": "Phiếu hoàn",
-      "body": "Mỗi dòng: mã phiếu (bấm xem chi tiết) và mã thanh toán, khách, đơn (bấm để mở), số hoàn so với số đã trả, tài khoản nhận, trạng thái, thời gian. Nhãn đỏ \"Bồi thường sự cố\" là phiếu bồi thường drone rơi kiện."
+      "body": "Mỗi dòng: mã phiếu (bấm xem chi tiết) và mã thanh toán, khách, đơn (bấm để mở), số hoàn so với số đã trả, tài khoản nhận, trạng thái, thời gian. Nhãn đỏ \"Bồi thường sự cố\" là phiếu bồi thường drone rơi kiện. Chấm đỏ trước mã phiếu: phiếu đang chờ hoàn."
     },
     "admin-refunds-actions": {
       "title": "Duyệt hoặc từ chối",
@@ -3720,7 +3720,7 @@
     },
     "admin-layout-sidebar-groups": {
       "title": "Nhóm menu",
-      "body": "Các trang khác chia nhóm Tủ & vận hành, Drone, Tài chính, Người dùng, Ưu đãi & phản hồi, Hệ thống. Bấm tên nhóm để thu/mở, lựa chọn được nhớ. Chỉ hiện trang tài khoản của bạn được phép xem."
+      "body": "Các trang khác chia nhóm Tủ & vận hành, Drone, Tài chính, Người dùng, Ưu đãi & phản hồi, Hệ thống. Bấm tên nhóm để thu/mở, lựa chọn được nhớ. Chỉ hiện trang tài khoản của bạn được phép xem. Chấm đỏ trên icon của một mục (hoặc của nhóm đang thu) nghĩa là có việc cần vào kiểm tra ngay: drone đang bay, phiếu sự cố quá hạn SLA hoặc phiếu kiểm tra cần ghi nhận, sự cố rơi kiện chưa giải quyết, yêu cầu chờ hoàn tiền."
     },
     "admin-layout-sidebar-account": {
       "title": "Tài khoản của bạn",

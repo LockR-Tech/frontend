@@ -2979,11 +2979,11 @@ export function MaintenanceSchedules({
                             <button
                               key={att.id}
                               type="button"
-                              onClick={() => setEnlargedPhoto(att.secureUrl)}
+                              onClick={() => setEnlargedPhoto(att.url)}
                               className="relative w-12 h-12 rounded-lg overflow-hidden border border-border group cursor-pointer"
                               title={att.stage}
                             >
-                              <img src={att.secureUrl} alt={`Ảnh phiếu ${att.id}`} className="w-full h-full object-cover" />
+                              <img src={att.thumbnailUrl || att.url} alt={`Ảnh phiếu ${att.id}`} className="w-full h-full object-cover" />
                               <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                 <ExternalLink className="w-3 h-3 text-white" />
                               </div>

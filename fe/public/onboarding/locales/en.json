@@ -1348,7 +1348,7 @@
     },
     "admin-maintenance-tabs": {
       "title": "Three work areas",
-      "body": "\"Kiosk Incidents\" and \"Drone Incidents\" (the number counts open + in-progress tickets), and \"Schedules & Logs\" for preventive checks."
+      "body": "\"Kiosk Incidents\" and \"Drone Incidents\" (the number counts open + in-progress tickets), and \"Schedules & Logs\" for preventive checks. A red dot on an incident tab means a ticket is past its SLA; on the schedules tab, an inspection needs your review."
     },
     "admin-maintenance-kiosk-kpis": {
       "title": "Kiosk ticket figures",
@@ -1808,7 +1808,7 @@
     },
     "admin-drone-orders-list": {
       "title": "Journey list",
-      "body": "Order code, route, stage, drone, dispatcher, payment, created and updated time. Click a row for details; dropped parcels show \"Handle parcel drop incident →\"."
+      "body": "Order code, route, stage, drone, dispatcher, payment, created and updated time. Click a row for details; dropped parcels show \"Handle parcel drop incident →\". A red dot before the order code means the drone is in flight."
     },
     "admin-drone-order-detail-back": {
       "title": "Back to list",
@@ -1924,7 +1924,7 @@
     },
     "admin-drone-incidents-list": {
       "title": "Incident list",
-      "body": "Code, order (click to open) and drone, search technician, incident / recovery / inspection status, last update and \"Details\"."
+      "body": "Code, order (click to open) and drone, search technician, incident / recovery / inspection status, last update and \"Details\". A red dot before the code means the incident is not resolved yet."
     },
     "admin-drone-incident-detail-header": {
       "title": "Header",
@@ -2312,7 +2312,7 @@
     },
     "admin-refunds-first-row": {
       "title": "Refund ticket",
-      "body": "Each row: ticket code (click for details) and payment, customer, order (click to open), refund vs. paid amount, receiving account, status and time. The red \"Incident compensation\" tag marks compensation for a dropped drone parcel."
+      "body": "Each row: ticket code (click for details) and payment, customer, order (click to open), refund vs. paid amount, receiving account, status and time. The red \"Incident compensation\" tag marks compensation for a dropped drone parcel. A red dot before the ticket code means it is awaiting refund."
     },
     "admin-refunds-actions": {
       "title": "Approve or reject",
@@ -3720,7 +3720,7 @@
     },
     "admin-layout-sidebar-groups": {
       "title": "Menu groups",
-      "body": "Other pages are grouped into Lockers & operations, Drone, Finance, Users, Rewards & feedback and System. Click a group name to fold or unfold it; the choice is remembered. Only pages your account may see are shown."
+      "body": "Other pages are grouped into Lockers & operations, Drone, Finance, Users, Rewards & feedback and System. Click a group name to fold or unfold it; the choice is remembered. Only pages your account may see are shown. A red dot on an item's icon (or on a folded group's icon) means something needs checking now: a drone in flight, an incident past its SLA or an inspection awaiting review, an unresolved parcel-drop incident, or a refund awaiting processing."
     },
     "admin-layout-sidebar-account": {
       "title": "Your account",
