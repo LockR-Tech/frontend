@@ -52,20 +52,27 @@ export function RepairLogDialog({
   title,
   technicianName,
   report,
-  defaultOpen = false,
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
   "data-tour": tourId,
 }: {
   reportId: number;
   title: string;
   technicianName?: string;
   report?: LockerReportResponse;
-  /** Mở sẵn khi vào trang bằng link tới đúng phiếu (`?reportId=`). */
-  defaultOpen?: boolean;
+  /** Trang tự điều khiển việc mở (vào bằng link `?reportId=`); bỏ trống thì nút tự mở. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Chỉ hiện hộp thoại, không vẽ nút. */
+  hideTrigger?: boolean;
   /** Neo hướng dẫn trên màn hình (data-tour) cho nút mở — chỉ gắn ở dòng đầu danh sách. */
   "data-tour"?: string;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(defaultOpen);
+  const [innerOpen, setInnerOpen] = useState(false);
+  const open = controlledOpen ?? innerOpen;
+  const setOpen = onOpenChange ?? setInnerOpen;
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<"info" | "logs">("info");
 
@@ -159,10 +166,12 @@ export function RepairLogDialog({
 
   return (
     <>
-      <Button size="sm" variant="outline" className="h-8 text-xs gap-1" onClick={() => setOpen(true)} data-tour={tourId}>
-        <FileText className="w-3.5 h-3.5 text-indigo-600" />
-        {t("admin.maintenance.repairLog.button")}
-      </Button>
+      {!hideTrigger && (
+        <Button size="sm" variant="outline" className="h-8 text-xs gap-1" onClick={() => setOpen(true)} data-tour={tourId}>
+          <FileText className="w-3.5 h-3.5 text-indigo-600" />
+          {t("admin.maintenance.repairLog.button")}
+        </Button>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 gap-0 overflow-hidden">

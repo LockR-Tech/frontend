@@ -1,5 +1,5 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   MoreHorizontal,
   MapPin,
@@ -28,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { useTranslation } from "react-i18next";
+import { useStoreRevenue } from "../hooks/useStoreRevenue";
 import { isStoreActive, type StoreRecord } from "~/stores/apis/admin/stores";
 import type { RevenueByStoreItem } from "~/types/admin/reporting";
 
@@ -122,6 +123,8 @@ export function StoreTable({
 }: StoreTableProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  // Cùng khoảng ngày với số đơn trong cột (báo cáo theo cửa hàng).
+  const { range } = useStoreRevenue();
   const columns = [
     columnHelper.accessor("name", {
       header: t("admin.stores.columns.store"),
@@ -191,17 +194,20 @@ export function StoreTable({
         if (!stats) return <span className="text-sm text-muted-foreground">—</span>;
         return (
           <div className="text-sm">
-            <p>
+            <Link to={`/admin/stores/${row.original.id}`} className="block hover:underline">
               <span className="font-semibold text-foreground/80">{stats.lockerCount}</span>{" "}
               <span className="text-xs text-muted-foreground/70">{t("admin.stores.table.lockersUnit")}</span>
               <span className="text-xs text-muted-foreground/70">
                 {" · "}
                 {t("admin.stores.table.boxesCount", { count: stats.boxCount })}
               </span>
-            </p>
-            <p className="text-xs text-muted-foreground/70">
+            </Link>
+            <Link
+              to={`/admin/orders?storeId=${row.original.id}&from=${range.from}&to=${range.to}`}
+              className="block text-xs text-muted-foreground/70 hover:underline"
+            >
               {t("admin.stores.table.ordersPerYear", { count: stats.orderCount })}
-            </p>
+            </Link>
           </div>
         );
       },

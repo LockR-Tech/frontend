@@ -26,6 +26,10 @@ interface ServiceCardProps {
   isSettingsLoading: boolean;
   isRevenueFetching: boolean;
   disabled: boolean;
+  /** Các khoản thu tạo nên doanh thu / số đơn đã thu của dịch vụ. */
+  onShowPayments: () => void;
+  /** Các đơn tạo mới của dịch vụ trong kỳ. */
+  onShowOrders: () => void;
   /** Gắn neo hướng dẫn (data-tour) — chỉ thẻ đầu tiên. */
   tourAnchors?: boolean;
 }
@@ -40,6 +44,8 @@ export function ServiceCard({
   isSettingsLoading,
   isRevenueFetching,
   disabled,
+  onShowPayments,
+  onShowOrders,
   tourAnchors = false,
 }: ServiceCardProps) {
   const { t } = useTranslation();
@@ -97,12 +103,25 @@ export function ServiceCard({
             <Skeleton className="h-12 w-full" />
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <Metric label={t("admin.services.card.revenue")} value={formatCurrency(revenue?.revenue)} />
-              <Metric label={t("admin.services.card.share")} value={formatPercent(revenue?.sharePct)} />
-              <Metric label={t("admin.services.card.newOrders")} value={formatNumber(revenue?.orderCount)} />
+              <Metric
+                label={t("admin.services.card.revenue")}
+                value={formatCurrency(revenue?.revenue)}
+                onClick={onShowPayments}
+              />
+              <Metric
+                label={t("admin.services.card.share")}
+                value={formatPercent(revenue?.sharePct)}
+                onClick={onShowPayments}
+              />
+              <Metric
+                label={t("admin.services.card.newOrders")}
+                value={formatNumber(revenue?.orderCount)}
+                onClick={onShowOrders}
+              />
               <Metric
                 label={t("admin.services.card.paidOrders")}
                 value={formatNumber(revenue?.paidOrderCount)}
+                onClick={onShowPayments}
               />
             </div>
           )}
@@ -144,12 +163,12 @@ export function ServiceCard({
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function Metric({ label, value, onClick }: { label: string; value: string; onClick: () => void }) {
   return (
-    <div className="min-w-0">
+    <button type="button" onClick={onClick} className="min-w-0 rounded-md p-1 text-left hover:bg-muted/60">
       <p className="text-[11px] text-muted-foreground">{label}</p>
       <p className="text-sm font-semibold text-foreground truncate">{value}</p>
-    </div>
+    </button>
   );
 }
 

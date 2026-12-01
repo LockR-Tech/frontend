@@ -18,6 +18,7 @@ import {
   TableRow,
 } from "~/components/ui/table";
 import { formatDateTime } from "~/lib/datetime";
+import { clickableCardProps } from "~/lib/clickable-card";
 import { cn } from "~/lib/utils";
 import type { KnowledgeEvalResult } from "~/stores/apis/admin/knowledge";
 import {
@@ -29,15 +30,33 @@ import {
 } from "./knowledge-utils";
 import { useTranslation } from "react-i18next";
 
+/** Nhóm câu của từng thẻ tổng kết. */
+const RESULT_GROUPS = {
+  ALL: () => true,
+  PASSED: (r: KnowledgeEvalResult) => r.passed,
+  RETRIEVAL: (r: KnowledgeEvalResult) => !r.mustRefuse,
+  REFUSAL: (r: KnowledgeEvalResult) => r.mustRefuse,
+};
+type ResultGroup = keyof typeof RESULT_GROUPS;
+
 /** Tổng kết + bảng từng câu của lần chạy đánh giá gần nhất. */
 export function EvalReportView({ run }: { run: EvalRun }) {
   const { t } = useTranslation();
   const { report, generated, ranAt } = run;
   const [failedOnly, setFailedOnly] = useState(false);
+  const [group, setGroup] = useState<ResultGroup>("ALL");
   const results = useMemo(
-    () => (failedOnly ? report.results.filter((r) => !r.passed) : report.results),
-    [report.results, failedOnly],
+    () => report.results.filter(RESULT_GROUPS[group]).filter((r) => !failedOnly || !r.passed),
+    [report.results, failedOnly, group],
   );
+  // Bấm thẻ số: chỉ còn những câu được tính vào thẻ; bấm lại để xem mọi câu.
+  const tile = (next: ResultGroup) => ({
+    active: group === next,
+    onClick: () => {
+      setFailedOnly(false);
+      setGroup((prev) => (prev === next ? "ALL" : next));
+    },
+  });
   const failed = report.total - report.passed;
 
   return (
@@ -67,16 +86,19 @@ export function EvalReportView({ run }: { run: EvalRun }) {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <SummaryTile
+          {...tile("PASSED")}
           label={t("admin.knowledge.report.passed")}
           value={formatRatio(report.passed, report.total)}
           tone={report.total > 0 && failed === 0 ? "good" : failed > 0 ? "bad" : undefined}
         />
         <SummaryTile
+          {...tile("RETRIEVAL")}
           label={t("admin.knowledge.report.retrievalHits")}
           value={formatRatio(report.retrievalHits, report.retrievalCases)}
           tone={report.retrievalCases > 0 && report.retrievalHits < report.retrievalCases ? "bad" : undefined}
         />
         <SummaryTile
+          {...tile("REFUSAL")}
           label={t("admin.knowledge.report.refusalCorrect")}
           value={formatRatio(report.refusalCorrect, report.refusalCases)}
           tone={report.refusalCases > 0 && report.refusalCorrect < report.refusalCases ? "bad" : undefined}
@@ -129,13 +151,18 @@ function SummaryTile({
   label,
   value,
   tone,
+  active = false,
+  onClick,
 }: {
   label: string;
   value: string;
   tone?: "good" | "bad";
+  active?: boolean;
+  onClick?: () => void;
 }) {
+  const className = "rounded-lg border border-border bg-muted/20 px-3 py-2";
   return (
-    <div className="rounded-lg border border-border bg-muted/20 px-3 py-2">
+    <div {...(onClick ? clickableCardProps(onClick, active, className) : { className })}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p
         className={cn(

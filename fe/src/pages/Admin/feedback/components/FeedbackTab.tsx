@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Eye } from "lucide-react";
+import { CardFilterChip } from "~/components/shared/card-filter-chip";
 import { Card } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -29,17 +30,37 @@ import { formatNumber } from "~/lib/report-format";
 
 const PAGE_SIZE = 20;
 
-export function FeedbackTab() {
+/** Bộ lọc mở từ một con số ở tab "Chỉ số & Thống kê". */
+export interface FeedbackPreset {
+  label: string;
+  minRating?: number;
+  maxRating?: number;
+  isResolved?: boolean;
+  from?: string;
+  to?: string;
+  orderType?: string;
+}
+
+export function FeedbackTab({ preset, onClearPreset }: { preset?: FeedbackPreset; onClearPreset?: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [minRating, setMinRating] = useState<string>("all");
-  const [isResolved, setIsResolved] = useState<string>("all");
+  // Một mức sao / trạng thái xử lý thì đặt luôn vào ô chọn; khoảng sao, ngày, loại đơn nằm ở nhãn "Đang xem".
+  const singleStar = preset?.minRating !== undefined && preset.minRating === preset.maxRating;
+  const [minRating, setMinRating] = useState<string>(singleStar ? String(preset?.minRating) : "all");
+  const [isResolved, setIsResolved] = useState<string>(
+    preset?.isResolved !== undefined ? String(preset.isResolved) : "all",
+  );
   const [page, setPage] = useState(0);
+  const range = singleStar ? {} : { minRating: preset?.minRating, maxRating: preset?.maxRating };
 
   // Lọc đúng số sao đã chọn; backend phân trang (PageResponse: totalElements/totalPages).
   const { data, isLoading, isError, refetch } = useGetAllFeedbackQuery({
     page,
     size: PAGE_SIZE,
+    ...range,
+    from: preset?.from,
+    to: preset?.to,
+    orderType: preset?.orderType,
     ...(minRating !== "all" && { minRating: Number(minRating), maxRating: Number(minRating) }),
     ...(isResolved !== "all" && { isResolved: isResolved === "true" }),
   });
@@ -91,6 +112,19 @@ export function FeedbackTab() {
               <SelectItem value="true">{t("admin.feedback.status.resolved")}</SelectItem>
             </SelectContent>
           </Select>
+
+          {preset && (
+            <CardFilterChip
+              label={preset.label}
+              count={total}
+              onClear={() => {
+                setMinRating("all");
+                setIsResolved("all");
+                setPage(0);
+                onClearPreset?.();
+              }}
+            />
+          )}
         </div>
 
         <span className="text-xs text-muted-foreground">

@@ -49,6 +49,9 @@ import {
 } from "~/stores/apis/admin/stores";
 import type { MediaUpload } from "~/stores/apis/media";
 import { LockerCard } from "./components/LockerCard";
+import { StoreBoxesDialog, type StoreBoxFilter } from "./components/StoreBoxesDialog";
+import { RevenueOrdersModal, type RevenueOrdersTarget } from "../revenue/components/RevenueOrdersModal";
+import { scrollToList } from "~/lib/scroll-to-list";
 import { AddLockerModal } from "./components/AddLockerModal";
 import { formatNumber } from "~/lib/report-format";
 
@@ -66,8 +69,11 @@ export default function StoreDetailPage() {
   const { t } = useTranslation();
   const { storeId } = useParams<{ storeId: string }>();
   const navigate = useNavigate();
-  const { store, lockers, isLoading, refetch, revenueStats, revenueError } =
+  const { store, lockers, isLoading, refetch, revenueStats, revenueError, revenueRange } =
     useStoreDetail(storeId);
+  const [boxFilter, setBoxFilter] = useState<StoreBoxFilter | null>(null);
+  const [ordersTarget, setOrdersTarget] = useState<RevenueOrdersTarget | null>(null);
+  const kiosksRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -533,23 +539,39 @@ export default function StoreDetailPage() {
               <TrendingUp className="h-3.5 w-3.5" /> {t("admin.stores.detail.stats")}
             </p>
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-secondary/60 border border-border/50 rounded-lg p-3 text-center">
+              <button
+                type="button"
+                className="bg-secondary/60 border border-border/50 rounded-lg p-3 text-center transition-all hover:border-primary/40 hover:shadow-sm"
+                onClick={() => scrollToList(kiosksRef.current)}
+              >
                 <p className="text-xl font-bold text-foreground">
                   {lockersList.length}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">{t("admin.stores.detail.totalKiosks")}</p>
-              </div>
-              <div className="bg-secondary/60 border border-border/50 rounded-lg p-3 text-center">
+              </button>
+              <button
+                type="button"
+                className="bg-secondary/60 border border-border/50 rounded-lg p-3 text-center transition-all hover:border-primary/40 hover:shadow-sm"
+                onClick={() => setBoxFilter("ALL")}
+              >
                 <p className="text-xl font-bold text-foreground">{totalBoxes}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">{t("admin.stores.detail.totalBoxes")}</p>
-              </div>
-              <div className="bg-secondary/60 border border-border/50 rounded-lg p-3 text-center">
+              </button>
+              <button
+                type="button"
+                className="bg-secondary/60 border border-border/50 rounded-lg p-3 text-center transition-all hover:border-primary/40 hover:shadow-sm"
+                onClick={() => setBoxFilter("AVAILABLE")}
+              >
                 <p className="text-xl font-bold text-foreground">
                   {availableBoxes}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">{t("admin.stores.detail.freeBoxes")}</p>
-              </div>
-              <div className="bg-secondary/60 border border-border/50 rounded-lg p-3 text-center">
+              </button>
+              <button
+                type="button"
+                className="bg-secondary/60 border border-border/50 rounded-lg p-3 text-center transition-all hover:border-primary/40 hover:shadow-sm"
+                onClick={() => setOrdersTarget({ type: "STORE", storeId: store.id, label: store.name })}
+              >
                 <p className="text-xl font-bold text-foreground">
                   {revenueStats ? formatNumber(revenueStats.orderCount) : "—"}
                 </p>
@@ -559,19 +581,23 @@ export default function StoreDetailPage() {
                 >
                   {t("admin.stores.detail.orders12m")}
                 </p>
-              </div>
+              </button>
             </div>
             <div className="mt-3">
               <div className="flex justify-between text-xs text-muted-foreground mb-1">
                 <span>{t("admin.stores.detail.usageRate")}</span>
-                <span className="font-semibold text-foreground">
+                <button
+                  type="button"
+                  className="font-semibold text-foreground hover:underline"
+                  onClick={() => setBoxFilter("USED")}
+                >
                   {totalBoxes > 0
                     ? Math.round(
                         ((totalBoxes - availableBoxes) / totalBoxes) * 100,
                       )
                     : 0}
                   %
-                </span>
+                </button>
               </div>
               <div className="w-full bg-secondary rounded-full h-1.5 overflow-hidden">
                 <div
@@ -613,8 +639,25 @@ export default function StoreDetailPage() {
         </div>
       </Card>
 
+      <StoreBoxesDialog
+        title={
+          boxFilter === "AVAILABLE"
+            ? t("admin.lockers.boxList.title", { label: t("admin.stores.detail.freeBoxes"), count: availableBoxes })
+            : boxFilter === "USED"
+              ? t("admin.lockers.boxList.title", {
+                  label: t("admin.stores.boxList.used"),
+                  count: totalBoxes - availableBoxes,
+                })
+              : t("admin.lockers.boxList.title", { label: t("admin.stores.detail.totalBoxes"), count: totalBoxes })
+        }
+        filter={boxFilter}
+        lockers={lockersList}
+        onClose={() => setBoxFilter(null)}
+      />
+      <RevenueOrdersModal target={ordersTarget} range={revenueRange} onClose={() => setOrdersTarget(null)} />
+
       {/* Lockers Section */}
-      <Card>
+      <Card ref={kiosksRef} className="scroll-mt-20">
         <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-border/60" data-tour="store-detail-kiosks">
           <h2 className="text-sm font-semibold flex items-center gap-2 text-foreground">
             <Package className="h-4 w-4 text-muted-foreground" />

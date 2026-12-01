@@ -1,8 +1,8 @@
-import { useState, useMemo, useEffect } from "react";
+import { useRef, useState, useMemo, useEffect } from "react";
 import { useMapPointDialog } from "~/components/shared/map/MapPointView";
 import { getLockerStatusLabel } from "~/lib/lockerLayoutHelper";
 import { getDroneStatusLabel } from "~/lib/drone-status";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useSearchParams, useNavigate, Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import {
   ArrowLeft,
@@ -39,6 +39,8 @@ import {
   Search,
   X,
 } from "lucide-react";
+import { clickableCardProps } from "~/lib/clickable-card";
+import { scrollToList } from "~/lib/scroll-to-list";
 import { Input } from "~/components/ui/input";
 import {
   Card,
@@ -167,6 +169,9 @@ const SLA_CONFIG = {
   },
 };
 
+const TICKET_FILTERS = ["ALL", "IN_PROGRESS", "RESOLVED", "OVERDUE"] as const;
+type TicketFilter = (typeof TICKET_FILTERS)[number];
+
 export default function TechnicianDetailPage() {
   const { technicianId } = useParams<{ technicianId: string }>();
   const navigate = useNavigate();
@@ -177,9 +182,13 @@ export default function TechnicianDetailPage() {
   const [activeTab, setActiveTab] = useState("tickets");
   // Đình chỉ chặn đăng nhập và thu hồi phiên của KTV ⇒ luôn hỏi lại; mở khoá thì làm ngay.
   const [suspendConfirmOpen, setSuspendConfirmOpen] = useState(false);
-  const [ticketFilter, setTicketFilter] = useState<
-    "ALL" | "IN_PROGRESS" | "RESOLVED" | "OVERDUE"
-  >("ALL");
+  // `?tickets=` — vào từ con số trên thẻ KTV (danh sách Đội ngũ KTV).
+  const [urlParams] = useSearchParams();
+  const [ticketFilter, setTicketFilter] = useState<TicketFilter>(() => {
+    const requested = urlParams.get("tickets") as TicketFilter | null;
+    return requested && TICKET_FILTERS.includes(requested) ? requested : "ALL";
+  });
+  const ticketsRef = useRef<HTMLDivElement>(null);
   const [ticketSearch, setTicketSearch] = useState("");
   const [assignDialogOpen, setAssignDialogOpen] = useState(false);
   const [selectedReportToAssign, setSelectedReportToAssign] = useState<
@@ -555,6 +564,18 @@ export default function TechnicianDetailPage() {
     });
   }, [techReports, ticketFilter, ticketSearch]);
 
+  // Thẻ số đếm từ chính danh sách phiếu bên dưới (bấm vào là ra đúng danh sách); lúc danh sách chưa tải xong thì dùng số
+  // của endpoint hiệu suất.
+  const kpi = reportsData
+    ? ticketCounts
+    : { all: totalCount, inProgress: inProgressCount, resolved: resolvedCount, overdue: overdueCount };
+  const showTickets = (filter: TicketFilter) => {
+    setTicketSearch("");
+    setTicketFilter(filter);
+    setActiveTab("tickets");
+    scrollToList(ticketsRef.current);
+  };
+
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     toast.success(
@@ -890,7 +911,7 @@ export default function TechnicianDetailPage() {
       {/* ============================================================ */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4" data-tour="tech-detail-kpis">
         {/* Total Assigned */}
-        <Card className="border border-border/80 shadow-xs">
+        <Card {...clickableCardProps(() => showTickets("ALL"), activeTab === "tickets" && ticketFilter === "ALL", "border border-border/80 shadow-xs")}>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <p className="text-xs text-muted-foreground font-medium">
@@ -901,7 +922,7 @@ export default function TechnicianDetailPage() {
               </div>
             </div>
             <p className="text-2xl font-bold tracking-tight text-foreground mt-1.5">
-              {totalCount}
+              {kpi.all}
             </p>
             <p className="text-[11px] text-muted-foreground mt-1">
               {t("admin.maintenance.techDetail.allTime")}
@@ -910,7 +931,7 @@ export default function TechnicianDetailPage() {
         </Card>
 
         {/* In Progress */}
-        <Card className="border border-border/80 shadow-xs">
+        <Card {...clickableCardProps(() => showTickets("IN_PROGRESS"), activeTab === "tickets" && ticketFilter === "IN_PROGRESS", "border border-border/80 shadow-xs")}>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <p className="text-xs text-muted-foreground font-medium">
@@ -921,20 +942,20 @@ export default function TechnicianDetailPage() {
               </div>
             </div>
             <p className="text-2xl font-bold tracking-tight text-foreground mt-1.5">
-              {inProgressCount}
+              {kpi.inProgress}
             </p>
             <p className="text-[11px] text-blue-700 dark:text-blue-300 font-medium mt-1">
-              {inProgressCount === 0
+              {kpi.inProgress === 0
                 ? t("admin.maintenance.techDetail.idleNow")
                 : t("admin.maintenance.techDetail.openCount", {
-                    count: inProgressCount,
+                    count: kpi.inProgress,
                   })}
             </p>
           </CardContent>
         </Card>
 
         {/* Resolved */}
-        <Card className="border border-border/80 shadow-xs">
+        <Card {...clickableCardProps(() => showTickets("RESOLVED"), activeTab === "tickets" && ticketFilter === "RESOLVED", "border border-border/80 shadow-xs")}>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <p className="text-xs text-muted-foreground font-medium">
@@ -945,7 +966,7 @@ export default function TechnicianDetailPage() {
               </div>
             </div>
             <p className="text-2xl font-bold tracking-tight text-foreground mt-1.5">
-              {resolvedCount}
+              {kpi.resolved}
             </p>
             <p className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium mt-1">
               {t("admin.maintenance.techDetail.completionRate", {
@@ -956,7 +977,7 @@ export default function TechnicianDetailPage() {
         </Card>
 
         {/* Overdue SLA */}
-        <Card className="border border-border/80 shadow-xs">
+        <Card {...clickableCardProps(() => showTickets("OVERDUE"), activeTab === "tickets" && ticketFilter === "OVERDUE", "border border-border/80 shadow-xs")}>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <p className="text-xs text-muted-foreground font-medium">
@@ -964,7 +985,7 @@ export default function TechnicianDetailPage() {
               </p>
               <div
                 className={`w-8 h-8 rounded-md border flex items-center justify-center ${
-                  overdueCount > 0
+                  kpi.overdue > 0
                     ? "bg-rose-100 border-rose-300 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
                     : "bg-slate-100 border-slate-300 text-slate-500"
                 }`}
@@ -974,19 +995,19 @@ export default function TechnicianDetailPage() {
             </div>
             <p
               className={`text-2xl font-bold tracking-tight mt-1.5 ${
-                overdueCount > 0
+                kpi.overdue > 0
                   ? "text-rose-700 dark:text-rose-300"
                   : "text-foreground"
               }`}
             >
-              {overdueCount}
+              {kpi.overdue}
             </p>
             <p
-              className={`text-[11px] mt-1 ${overdueCount > 0 ? "text-rose-700 font-medium" : "text-muted-foreground"}`}
+              className={`text-[11px] mt-1 ${kpi.overdue > 0 ? "text-rose-700 font-medium" : "text-muted-foreground"}`}
             >
-              {overdueCount > 0
+              {kpi.overdue > 0
                 ? t("admin.maintenance.techDetail.overdueCount", {
-                    count: overdueCount,
+                    count: kpi.overdue,
                   })
                 : t("admin.maintenance.techDetail.noOverdue")}
             </p>
@@ -1498,7 +1519,7 @@ export default function TechnicianDetailPage() {
         </div>
 
         {/* RIGHT COLUMN: Tabs for Tickets, Timeline, CSAT */}
-        <div className="lg:col-span-2">
+        <div ref={ticketsRef} className="lg:col-span-2 scroll-mt-20">
           <Tabs
             value={activeTab}
             onValueChange={setActiveTab}
@@ -2143,15 +2164,17 @@ export default function TechnicianDetailPage() {
                                   </Badge>
                                 )}
                                 {s.pendingReportId != null && (
-                                  <Badge
-                                    variant="outline"
-                                    className="text-[10px] bg-rose-50 text-rose-700 border-rose-200 font-semibold"
-                                  >
-                                    {t(
-                                      "admin.maintenance.techDetail.pendingReport",
-                                      { id: s.pendingReportId },
-                                    )}
-                                  </Badge>
+                                  <Link to={`/admin/maintenance?reportId=${s.pendingReportId}`}>
+                                    <Badge
+                                      variant="outline"
+                                      className="text-[10px] bg-rose-50 text-rose-700 border-rose-200 font-semibold hover:bg-rose-100"
+                                    >
+                                      {t(
+                                        "admin.maintenance.techDetail.pendingReport",
+                                        { id: s.pendingReportId },
+                                      )}
+                                    </Badge>
+                                  </Link>
                                 )}
                               </div>
                               <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">
@@ -2265,15 +2288,17 @@ export default function TechnicianDetailPage() {
                                   log.status}
                               </Badge>
                               {log.createdReportId && (
-                                <Badge
-                                  variant="outline"
-                                  className="text-[10px] text-rose-600 border-rose-200"
-                                >
-                                  {t(
-                                    "admin.maintenance.techDetail.incidentReport",
-                                    { id: log.createdReportId },
-                                  )}
-                                </Badge>
+                                <Link to={`/admin/maintenance?reportId=${log.createdReportId}`}>
+                                  <Badge
+                                    variant="outline"
+                                    className="text-[10px] text-rose-600 border-rose-200 hover:bg-rose-50"
+                                  >
+                                    {t(
+                                      "admin.maintenance.techDetail.incidentReport",
+                                      { id: log.createdReportId },
+                                    )}
+                                  </Badge>
+                                </Link>
                               )}
                             </div>
                             <span className="text-[11px] font-mono text-muted-foreground font-medium">

@@ -328,6 +328,7 @@ function notificationRoute(n: Notification): string | null {
     return "/admin/drone-incidents";
   }
   if ((refType === "ORDER" || refType === "DELIVERY") && ref != null) return `/admin/orders/${ref}`;
+  if (refType === "LOCKER_REPORT" && ref != null) return `/admin/maintenance?reportId=${ref}`;
   if (refType === "LOCKER_REPORT" || type.startsWith("LOCKER_REPORT") || type.startsWith("LOCKER_SCHEDULE")) {
     return "/admin/maintenance";
   }

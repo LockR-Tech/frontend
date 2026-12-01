@@ -422,7 +422,7 @@
     },
     {
       "id": "admin-lockers",
-      "version": 3,
+      "version": 4,
       "order": 50,
       "roles": [
         "ADMIN"
@@ -1069,7 +1069,7 @@
     },
     {
       "id": "admin-notifications",
-      "version": 2,
+      "version": 3,
       "order": 120,
       "roles": [
         "ADMIN"
@@ -1382,7 +1382,7 @@
     },
     {
       "id": "admin-feedback-analytics",
-      "version": 1,
+      "version": 2,
       "order": 132,
       "roles": [
         "ADMIN"
@@ -1878,7 +1878,7 @@
     },
     {
       "id": "admin-knowledge-documents",
-      "version": 1,
+      "version": 2,
       "order": 160,
       "roles": [
         "ADMIN"
@@ -2785,7 +2785,7 @@
     },
     {
       "id": "admin-user-detail",
-      "version": 2,
+      "version": 3,
       "order": 211,
       "roles": [
         "ADMIN"
@@ -3425,7 +3425,7 @@
     },
     {
       "id": "admin-revenue",
-      "version": 1,
+      "version": 2,
       "order": 240,
       "roles": [
         "ADMIN"
@@ -3704,7 +3704,7 @@
     },
     {
       "id": "admin-revenue-customer-detail",
-      "version": 1,
+      "version": 2,
       "order": 247,
       "roles": [
         "ADMIN"
@@ -4169,7 +4169,7 @@
     },
     {
       "id": "admin-locker-detail",
-      "version": 1,
+      "version": 2,
       "order": 301,
       "roles": [
         "ADMIN"
@@ -4387,7 +4387,7 @@
     },
     {
       "id": "admin-locker-grid",
-      "version": 1,
+      "version": 2,
       "order": 303,
       "roles": [
         "ADMIN"
@@ -5337,7 +5337,7 @@
     },
     {
       "id": "admin-locker-logs",
-      "version": 1,
+      "version": 2,
       "order": 314,
       "roles": [
         "ADMIN"
@@ -5642,7 +5642,7 @@
     },
     {
       "id": "admin-locker-maintenance-history",
-      "version": 1,
+      "version": 2,
       "order": 317,
       "roles": [
         "ADMIN"
@@ -6105,7 +6105,7 @@
     },
     {
       "id": "admin-stores-detail",
-      "version": 1,
+      "version": 2,
       "order": 343,
       "roles": [
         "ADMIN"
@@ -6512,7 +6512,7 @@
     },
     {
       "id": "admin-services",
-      "version": 1,
+      "version": 2,
       "order": 350,
       "roles": [
         "ADMIN"
@@ -6650,7 +6650,7 @@
     },
     {
       "id": "admin-technicians-card",
-      "version": 2,
+      "version": 3,
       "order": 371,
       "roles": [
         "ADMIN"
@@ -6740,7 +6740,7 @@
     },
     {
       "id": "admin-technicians-detail",
-      "version": 1,
+      "version": 2,
       "order": 372,
       "roles": [
         "ADMIN"
@@ -7125,7 +7125,7 @@
     },
     {
       "id": "admin-maintenance-kiosk",
-      "version": 1,
+      "version": 2,
       "order": 401,
       "roles": [
         "ADMIN"
@@ -7410,7 +7410,7 @@
     },
     {
       "id": "admin-maintenance-drone",
-      "version": 1,
+      "version": 2,
       "order": 406,
       "roles": [
         "ADMIN"
@@ -7992,7 +7992,7 @@
     },
     {
       "id": "admin-maintenance-schedule-detail",
-      "version": 3,
+      "version": 4,
       "order": 415,
       "roles": [
         "ADMIN"
@@ -8772,7 +8772,7 @@
     },
     {
       "id": "admin-flight-control",
-      "version": 1,
+      "version": 2,
       "order": 440,
       "roles": [
         "ADMIN"

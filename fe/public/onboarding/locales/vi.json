@@ -1352,7 +1352,7 @@
     },
     "admin-maintenance-kiosk-kpis": {
       "title": "Chỉ số phiếu Kiosk",
-      "body": "\"Sự cố đang mở\", \"Phiếu mới mở\" (chờ KTV nhận), \"Đang xử lý\" và \"Đã hoàn tất\" — chỉ tính phiếu của tủ, không gồm drone."
+      "body": "\"Sự cố đang mở\", \"Phiếu mới mở\" (chờ KTV nhận), \"Đang xử lý\" và \"Đã hoàn tất\" — chỉ tính phiếu của tủ, không gồm drone. Bấm một thẻ để danh sách bên dưới chỉ còn đúng những phiếu được đếm."
     },
     "admin-maintenance-kiosk-overdue": {
       "title": "Cảnh báo quá hạn SLA",
@@ -1364,7 +1364,7 @@
     },
     "admin-maintenance-kiosk-status": {
       "title": "Lọc theo trạng thái",
-      "body": "Chip \"Tất cả / Mới mở / Đang làm / Quá hạn SLA / Đã xong\" kèm số lượng. Khi đang lọc, dòng \"Đang lọc:\" hiện từng điều kiện — bấm X để bỏ; \"Đặt lại bộ lọc\" xoá hết."
+      "body": "Chip \"Tất cả / Đang mở / Mới mở / Đang làm / Quá hạn SLA / Đã xong\" kèm số lượng. Khi đang lọc, dòng \"Đang lọc:\" hiện từng điều kiện — bấm X để bỏ; \"Đặt lại bộ lọc\" xoá hết."
     },
     "admin-maintenance-kiosk-bulk": {
       "title": "Chọn và xoá phiếu",
@@ -1444,7 +1444,7 @@
     },
     "admin-maintenance-drone-kpis": {
       "title": "Chỉ số phiếu Drone",
-      "body": "Sự cố đang mở, phiếu mới chờ KTV Drone, đang xử lý và đã hoàn tất."
+      "body": "Sự cố đang mở, phiếu mới chờ KTV Drone, đang xử lý và đã hoàn tất. Bấm một thẻ để danh sách bên dưới chỉ còn đúng những phiếu được đếm."
     },
     "admin-maintenance-drone-overdue": {
       "title": "Cảnh báo quá hạn SLA",
@@ -1460,7 +1460,7 @@
     },
     "admin-maintenance-drone-status": {
       "title": "Lọc theo trạng thái",
-      "body": "Tất cả / Mới mở / Đang làm / Quá hạn SLA / Đã xong; điều kiện đang lọc hiện kèm nút X để bỏ."
+      "body": "Tất cả / Đang mở / Mới mở / Đang làm / Quá hạn SLA / Đã xong; điều kiện đang lọc hiện kèm nút X để bỏ."
     },
     "admin-maintenance-drone-bulk": {
       "title": "Chọn và xoá phiếu",
@@ -1632,7 +1632,7 @@
     },
     "admin-maintenance-schedule-detail-history": {
       "title": "Lịch sử nghiệm thu",
-      "body": "Mỗi lần kiểm tra: kết quả từng mục, KTV, ghi chú, ảnh và phiếu tự mở khi Không đạt. Lịch drone còn có sự cố drone đã xử lý."
+      "body": "Mỗi lần kiểm tra: kết quả từng mục, KTV, ghi chú, ảnh và phiếu tự mở khi Không đạt. Lịch drone còn có sự cố drone đã xử lý. Bấm nhãn \"Phiếu sự cố RPT-…\" để nhảy sang tab sự cố và mở chi tiết phiếu."
     },
     "admin-maintenance-schedule-detail-actions": {
       "title": "Thao tác",
@@ -1884,11 +1884,11 @@
     },
     "admin-flight-control-summary": {
       "title": "Số lần chặn bay 24 giờ",
-      "body": "Đếm theo nguyên nhân: thời tiết không an toàn, không có dự báo, tạm dừng toàn hệ thống, trạm đang dừng."
+      "body": "Đếm theo nguyên nhân: thời tiết không an toàn, không có dự báo, tạm dừng toàn hệ thống, trạm đang dừng. Bấm một ô để xem đúng các lần chặn đó ở bảng bên dưới."
     },
     "admin-flight-control-stations": {
       "title": "Các trạm bay",
-      "body": "Mỗi tủ có bãi đáp: thời tiết hiện tại, lệnh dừng (ai dừng, từ khi nào, tới khi nào) và số lần chặn 24 giờ."
+      "body": "Mỗi tủ có bãi đáp: thời tiết hiện tại, lệnh dừng (ai dừng, từ khi nào, tới khi nào) và số lần chặn 24 giờ. Bấm số lần chặn để xem các lần chặn của trạm đó."
     },
     "admin-flight-control-station": {
       "title": "Dừng / mở trạm",
@@ -2196,7 +2196,7 @@
     },
     "admin-user-detail-stats": {
       "title": "Số liệu nhanh",
-      "body": "Số đơn và tổng chi tiêu 12 tháng gần nhất (tiền thực thu) và điểm thưởng hiện có."
+      "body": "Số đơn và tổng chi tiêu 12 tháng gần nhất (tiền thực thu) và điểm thưởng hiện có. Bấm thẻ để mở danh sách đơn 12 tháng, chi tiết doanh thu của khách hoặc tab điểm thưởng."
     },
     "admin-user-tab-orders-tabs": {
       "title": "Các tab hoạt động",
@@ -2424,7 +2424,7 @@
     },
     "admin-revenue-service": {
       "title": "Theo dịch vụ",
-      "body": "Mỗi loại đơn: doanh thu, tỉ trọng, hoàn, thực thu, số đơn; \"Xem đơn\" mở danh sách đơn của loại đó. Phí quá hạn tách dòng riêng để không tính hai lần."
+      "body": "Mỗi loại đơn: doanh thu, tỉ trọng, hoàn, thực thu, số đơn; \"Xem đơn\" mở danh sách đơn của loại đó. Phí quá hạn tách dòng riêng để không tính hai lần. Bấm số hoàn, thực thu, đơn tạo mới, đơn đã thu hoặc lượt thanh toán để xem các khoản / đơn tương ứng."
     },
     "admin-revenue-orders-header": {
       "title": "Đối tượng đang xem",
@@ -2504,7 +2504,7 @@
     },
     "admin-revenue-customer-detail-stats": {
       "title": "Số liệu khách",
-      "body": "Đã chi, thực chi sau hoàn, giá trị đơn TB, đơn tạo, đơn đã trả, đơn đầu tiên và gần nhất."
+      "body": "Đã chi, thực chi sau hoàn, giá trị đơn TB, đơn tạo, đơn đã trả, đơn đầu tiên và gần nhất. Bấm thẻ để bảng đơn bên dưới chỉ còn những đơn được tính vào thẻ."
     },
     "admin-revenue-customer-detail-orders": {
       "title": "Đơn trong kỳ",
@@ -2652,7 +2652,7 @@
     },
     "admin-lockers-boxes": {
       "title": "Số ô và ô trống",
-      "body": "Tổng số ô và số ô còn trống; ghi \"Đang bảo trì\", \"Không nhận đơn\" hoặc \"Chưa có KTV · không nhận đơn\" khi tủ đang tạm ngưng."
+      "body": "Tổng số ô và số ô còn trống; ghi \"Đang bảo trì\", \"Không nhận đơn\" hoặc \"Chưa có KTV · không nhận đơn\" khi tủ đang tạm ngưng. Bấm vào số để mở danh sách các ô đó."
     },
     "admin-lockers-menu": {
       "title": "Menu thao tác",
@@ -2700,7 +2700,7 @@
     },
     "admin-locker-detail-kpis": {
       "title": "Số ô theo trạng thái",
-      "body": "\"Tổng số ô vật lý\", \"Ô trống\", \"Đang dùng\", \"Ô hỏng\" và \"Ô chờ KTV kiểm tra\"."
+      "body": "\"Tổng số ô vật lý\", \"Ô trống\", \"Đang dùng\", \"Ô hỏng\" và \"Ô chờ KTV kiểm tra\". Bấm một thẻ để xem danh sách ô được đếm, kèm đơn và phiếu sự cố của từng ô."
     },
     "admin-locker-detail-door": {
       "title": "Cảnh báo cửa mở",
@@ -2756,7 +2756,7 @@
     },
     "admin-locker-grid-legend": {
       "title": "Chú thích màu",
-      "body": "Màu của \"Sẵn sàng\", \"Đang dùng\", \"Hỏng\", \"Chờ KTV kiểm tra\", \"Tạm ngưng\" và \"Cửa mở\"."
+      "body": "Màu của \"Sẵn sàng\", \"Đang dùng\", \"Hỏng\", \"Chờ KTV kiểm tra\", \"Tạm ngưng\" và \"Cửa mở\". Bấm một mục để xem các ô thuộc nhóm đó."
     },
     "admin-locker-grid-cell": {
       "title": "Một ô tủ",
@@ -3080,7 +3080,7 @@
     },
     "admin-locker-logs-kpis": {
       "title": "Số liệu nhật ký",
-      "body": "Tổng bản ghi, số lần trực tuyến (cắm điện), mất kết nối (rút điện) và lỗi, cảnh báo phần cứng."
+      "body": "Tổng bản ghi, số lần trực tuyến (cắm điện), mất kết nối (rút điện) và lỗi, cảnh báo phần cứng. Bấm một thẻ để lọc nhật ký theo đúng nhóm đó, bấm lại để bỏ lọc."
     },
     "admin-locker-logs-gateway": {
       "title": "Tình trạng nguồn",
@@ -3292,7 +3292,7 @@
     },
     "admin-stores-detail-stats": {
       "title": "Thống kê",
-      "body": "Tổng Kiosk, tổng box, box trống, số đơn 12 tháng và tỉ lệ sử dụng ô của địa điểm."
+      "body": "Tổng Kiosk, tổng box, box trống, số đơn 12 tháng và tỉ lệ sử dụng ô của địa điểm. Bấm số nào thì mở danh sách kiosk, ô hoặc đơn tạo nên số đó."
     },
     "admin-stores-detail-history": {
       "title": "Lịch sử",
@@ -3428,7 +3428,7 @@
     },
     "admin-services-performance": {
       "title": "Hiệu quả trong kỳ",
-      "body": "Doanh thu, tỉ trọng, đơn tạo mới và đơn thu được tiền; \"Xem đơn của dịch vụ này\" mở trang Đơn hàng đã lọc sẵn."
+      "body": "Doanh thu, tỉ trọng, đơn tạo mới và đơn thu được tiền; \"Xem đơn của dịch vụ này\" mở trang Đơn hàng đã lọc sẵn. Bấm từng số để xem các khoản thu hoặc đơn tạo nên số đó."
     },
     "admin-services-rules": {
       "title": "Quy tắc áp dụng",
@@ -3488,7 +3488,7 @@
     },
     "admin-technicians-card-metrics": {
       "title": "Số phiếu",
-      "body": "Số phiếu \"Đang làm\", \"Đã xong\" và \"Trễ SLA\" của KTV."
+      "body": "Số phiếu \"Đang làm\", \"Đã xong\" và \"Trễ SLA\" của KTV. Bấm số để mở trang KTV với danh sách phiếu đã lọc sẵn."
     },
     "admin-technicians-card-detail": {
       "title": "Xem chi tiết",
@@ -3524,7 +3524,7 @@
     },
     "admin-technicians-detail-kpis": {
       "title": "Bốn chỉ số",
-      "body": "\"Tổng ca phụ trách\", \"Đang xử lý\", \"Đã hoàn tất\" (kèm tỷ lệ hoàn thành) và \"Trễ hạn SLA\" của KTV."
+      "body": "\"Tổng ca phụ trách\", \"Đang xử lý\", \"Đã hoàn tất\" (kèm tỷ lệ hoàn thành) và \"Trễ hạn SLA\" của KTV. Bấm một chỉ số để tab Phiếu chỉ còn đúng những phiếu đó."
     },
     "admin-technicians-profile-profile": {
       "title": "Hồ sơ kỹ thuật viên",
@@ -3788,7 +3788,7 @@
     },
     "admin-notifications-stats": {
       "title": "Số liệu",
-      "body": "Tổng thông báo, chưa đọc, đã đọc và thời gian đọc trung bình (từ lúc gửi tới lúc người nhận mở)."
+      "body": "Tổng thông báo, chưa đọc, đã đọc và thời gian đọc trung bình (từ lúc gửi tới lúc người nhận mở). Bấm một thẻ để danh sách chỉ còn những thông báo được đếm."
     },
     "admin-notifications-filters": {
       "title": "Tìm và lọc",
@@ -3892,15 +3892,15 @@
     },
     "admin-feedback-analytics-trend": {
       "title": "Xu hướng lượt đánh giá",
-      "body": "Mỗi cột là số lượt đánh giá của một mốc; rê chuột để xem thêm số sao trung bình."
+      "body": "Mỗi cột là số lượt đánh giá của một mốc; rê chuột để xem thêm số sao trung bình. Bấm một cột để xem các đánh giá của mốc đó."
     },
     "admin-feedback-analytics-overview": {
       "title": "\"Tổng quan đánh giá\"",
-      "body": "Điểm trung bình, số lượt hôm nay / tuần này / tháng này, phân bố 1–5 sao và số phản hồi chờ xử lý."
+      "body": "Điểm trung bình, số lượt hôm nay / tuần này / tháng này, phân bố 1–5 sao và số phản hồi chờ xử lý. Bấm số nào thì tab Đánh giá mở ra đúng những đánh giá được đếm."
     },
     "admin-feedback-analytics-satisfaction": {
       "title": "\"Chỉ số hài lòng\"",
-      "body": "Điểm hài lòng 0–100, NPS trên thang 5 sao, tỷ lệ tích cực / tiêu cực, khiếu nại phổ biến 90 ngày qua và điểm theo từng dịch vụ."
+      "body": "Điểm hài lòng 0–100, NPS trên thang 5 sao, tỷ lệ tích cực / tiêu cực, khiếu nại phổ biến 90 ngày qua và điểm theo từng dịch vụ. Bấm điểm, tỷ lệ hoặc một dịch vụ để xem các đánh giá tương ứng."
     },
     "admin-feedback-detail-open": {
       "title": "Mở một đánh giá",
@@ -4048,7 +4048,7 @@
     },
     "admin-knowledge-documents-stats": {
       "title": "Số tài liệu",
-      "body": "Tổng tài liệu, số \"Sẵn sàng\", \"Đang xử lý\" (chờ hoặc đang đánh chỉ mục) và \"Lỗi\"."
+      "body": "Tổng tài liệu, số \"Sẵn sàng\", \"Đang xử lý\" (chờ hoặc đang đánh chỉ mục) và \"Lỗi\". Bấm một thẻ để lọc bảng theo đúng nhóm đó."
     },
     "admin-knowledge-documents-toolbar": {
       "title": "Tìm, làm mới, tải lên",
@@ -6884,7 +6884,7 @@
     },
     "admin-locker-maintenance-history-kpis": {
       "title": "Số liệu nhanh",
-      "body": "Tổng phiếu sự cố, phiếu đang mở, phiếu đã xử lý và số lần kiểm tra định kỳ."
+      "body": "Tổng phiếu sự cố, phiếu đang mở, phiếu đã xử lý và số lần kiểm tra định kỳ. Bấm một thẻ để danh sách bên dưới chỉ còn những mục được đếm."
     },
     "admin-locker-maintenance-history-filters": {
       "title": "Lọc",
