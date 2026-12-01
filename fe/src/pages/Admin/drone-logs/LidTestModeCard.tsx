@@ -48,7 +48,7 @@ export function LidTestModeCard({ lockerLabel }: Props) {
     <Card className={enabled ? 'border-amber-400 dark:border-amber-600' : undefined} data-tour="drone-logs-lid-test">
       <CardContent className="p-4 space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-2.5 min-w-0">
+          <div className="flex items-start gap-2.5 min-w-0 flex-1">
             <FlaskConical
               className={`w-5 h-5 mt-0.5 shrink-0 ${enabled ? 'text-amber-500' : 'text-muted-foreground'}`}
             />
