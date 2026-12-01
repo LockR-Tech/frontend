@@ -4228,7 +4228,7 @@
     },
     "customer-login-links": {
       "title": "OTP and forgotten password",
-      "body": "\"Log in with OTP\": enter your email above and tap it, then type the 6-digit code sent to your email and tap \"Confirm\". \"Forgot password?\" opens the reset page."
+      "body": "\"Log in with OTP\": enter your email above and tap it, then type the 6-digit code sent to your email and tap \"Confirm\". Can't find the code? Check the Updates tab or Spam. \"Forgot password?\" opens the reset page."
     },
     "customer-login-social": {
       "title": "Google or phone number",
@@ -4276,7 +4276,7 @@
     },
     "customer-forgot-password-submit": {
       "title": "Send code and reset",
-      "body": "Tap \"Send OTP code\"; then enter the code, a new password (6+ characters), confirm it and tap \"Reset password\". Tap \"Resend OTP code\" for a new code."
+      "body": "Tap \"Send OTP code\"; then enter the code, a new password (6+ characters), confirm it and tap \"Reset password\". Tap \"Resend OTP code\" for a new code. Can't find the code? Check the Updates tab or Spam."
     },
     "admin-mobile-notice-intro": {
       "title": "Use the web console",
@@ -5872,7 +5872,7 @@
     },
     "kiosk-login-email-send": {
       "title": "\"Gửi mã OTP\" (Send code)",
-      "body": "Emails a 6-digit code and moves to the code screen. No email? Check your Spam folder."
+      "body": "Emails a 6-digit code and moves to the code screen. No email? Check the Updates tab or Spam."
     },
     "kiosk-otp-sent": {
       "title": "Code sent to",
@@ -5880,7 +5880,7 @@
     },
     "kiosk-otp-input": {
       "title": "\"Nhập mã OTP 6 số\" (6-digit code)",
-      "body": "Type the 6 digits from the SMS or email."
+      "body": "Type the 6 digits from the SMS or email. An emailed code may land in the Updates tab or Spam."
     },
     "kiosk-otp-confirm": {
       "title": "\"Xác nhận\" (Confirm)",

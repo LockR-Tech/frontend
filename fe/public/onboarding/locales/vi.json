@@ -4228,7 +4228,7 @@
     },
     "customer-login-links": {
       "title": "OTP và quên mật khẩu",
-      "body": "\"Đăng nhập bằng OTP\": nhập email ở ô trên rồi bấm, nhập mã 6 số gửi tới email và bấm \"Xác nhận\". \"Quên mật khẩu?\" mở trang đặt lại mật khẩu."
+      "body": "\"Đăng nhập bằng OTP\": nhập email ở ô trên rồi bấm, nhập mã 6 số gửi tới email và bấm \"Xác nhận\". Chưa thấy mã? Xem mục Nội dung cập nhật hoặc Spam. \"Quên mật khẩu?\" mở trang đặt lại mật khẩu."
     },
     "customer-login-social": {
       "title": "Google hoặc số điện thoại",
@@ -4276,7 +4276,7 @@
     },
     "customer-forgot-password-submit": {
       "title": "Gửi mã và đặt lại",
-      "body": "Bấm \"Gửi mã OTP\"; sau đó nhập mã, mật khẩu mới (ít nhất 6 ký tự), xác nhận rồi bấm \"Đặt lại mật khẩu\". Cần mã mới thì bấm \"Gửi lại mã OTP\"."
+      "body": "Bấm \"Gửi mã OTP\"; sau đó nhập mã, mật khẩu mới (ít nhất 6 ký tự), xác nhận rồi bấm \"Đặt lại mật khẩu\". Cần mã mới thì bấm \"Gửi lại mã OTP\". Chưa thấy mã? Xem mục Nội dung cập nhật hoặc Spam."
     },
     "admin-mobile-notice-intro": {
       "title": "Dùng bản web để quản trị",
@@ -5872,7 +5872,7 @@
     },
     "kiosk-login-email-send": {
       "title": "\"Gửi mã OTP\"",
-      "body": "Gửi mã 6 số vào email rồi chuyển sang màn nhập mã. Chưa thấy thư thì xem cả mục Spam."
+      "body": "Gửi mã 6 số vào email rồi chuyển sang màn nhập mã. Chưa thấy thư thì xem mục Nội dung cập nhật hoặc Spam."
     },
     "kiosk-otp-sent": {
       "title": "Mã đã gửi tới",
@@ -5880,7 +5880,7 @@
     },
     "kiosk-otp-input": {
       "title": "\"Nhập mã OTP 6 số\"",
-      "body": "Gõ 6 số trong SMS hoặc email vừa nhận."
+      "body": "Gõ 6 số trong SMS hoặc email vừa nhận. Mã gửi qua email có thể nằm ở mục Nội dung cập nhật hoặc Spam."
     },
     "kiosk-otp-confirm": {
       "title": "\"Xác nhận\"",

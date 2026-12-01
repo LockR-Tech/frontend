@@ -9121,7 +9121,7 @@
     },
     {
       "id": "customer-login",
-      "version": 1,
+      "version": 2,
       "order": 1001,
       "roles": [
         "CUSTOMER"
@@ -9303,7 +9303,7 @@
     },
     {
       "id": "customer-forgot-password",
-      "version": 1,
+      "version": 2,
       "order": 1004,
       "roles": [
         "CUSTOMER"
@@ -9903,7 +9903,7 @@
     },
     {
       "id": "kiosk-login-email",
-      "version": 1,
+      "version": 2,
       "order": 1047,
       "roles": [
         "CUSTOMER"
@@ -9932,7 +9932,7 @@
     },
     {
       "id": "kiosk-otp",
-      "version": 1,
+      "version": 2,
       "order": 1048,
       "roles": [
         "CUSTOMER"
