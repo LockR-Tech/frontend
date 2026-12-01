@@ -70,16 +70,44 @@ export function LiveCameraPanel({ order }: { order: DroneOrderTracking }) {
   );
 }
 
+/** Link xem camera có hạn (F1-G16): đổi sang link mới khi link đang phát còn dưới 60 giây hoặc luồng đã đứt. */
+const RENEW_BEFORE_MS = 60_000;
+
+function useStableStreamUrl(camera: DroneCameraMetadata, broken: boolean): string | null {
+  const [active, setActive] = useState<{ url: string; expiresAt: number | null } | null>(null);
+  useEffect(() => {
+    const next = camera.integrationAvailable ? camera.streamUrl ?? null : null;
+    if (!next) {
+      setActive(null);
+      return;
+    }
+    const expiresAt = camera.streamExpiresAt ? Date.parse(camera.streamExpiresAt) : null;
+    setActive((current) => {
+      const base = (url: string) => url.split("?")[0];
+      const stale =
+        !current ||
+        broken ||
+        base(current.url) !== base(next) ||
+        (current.expiresAt !== null && current.expiresAt - Date.now() < RENEW_BEFORE_MS);
+      // Poll 10 giây/lần trả link ký mới mỗi lần: giữ link cũ để luồng không bị nối lại liên tục.
+      return stale ? { url: next, expiresAt } : current;
+    });
+  }, [camera.integrationAvailable, camera.streamUrl, camera.streamExpiresAt, broken]);
+  return active?.url ?? null;
+}
+
 function CameraPlayer({ camera, onRetry }: { camera: DroneCameraMetadata; onRetry: () => void }) {
   const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playerState, setPlayerState] = useState<PlayerState>(camera.status);
+  const mjpeg = (camera.streamType ?? "").toUpperCase() === "MJPEG";
+  const streamUrl = useStableStreamUrl(camera, playerState === "RECONNECTING" || playerState === "ERROR");
 
   useEffect(() => setPlayerState(camera.status), [camera.status]);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !camera.integrationAvailable || !camera.streamUrl) return;
+    if (mjpeg || !video || !camera.integrationAvailable || !camera.streamUrl) return;
     setPlayerState("CONNECTING");
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = camera.streamUrl;
@@ -117,7 +145,7 @@ function CameraPlayer({ camera, onRetry }: { camera: DroneCameraMetadata; onRetr
       }
     });
     return () => hls.destroy();
-  }, [camera.integrationAvailable, camera.streamUrl]);
+  }, [camera.integrationAvailable, camera.streamUrl, mjpeg]);
 
   const unavailable = !camera.integrationAvailable || !camera.streamUrl;
   return (
@@ -129,6 +157,19 @@ function CameraPlayer({ camera, onRetry }: { camera: DroneCameraMetadata; onRetr
             {t("admin.droneOrders.camera.noGateway", { drone: camera.droneCode })}
             <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>{t("admin.droneOrders.camera.reconnect")}</Button>
           </div>
+        ) : mjpeg && streamUrl ? (
+          // Camera Pi qua Cloudflare Tunnel: luồng MJPEG, trình duyệt tự giải mã trong <img>.
+          <img
+            key={streamUrl}
+            src={streamUrl}
+            alt={t("admin.droneOrders.camera.title")}
+            className="max-h-[420px] w-full bg-black object-contain"
+            onLoad={() => setPlayerState("LIVE")}
+            onError={() => {
+              setPlayerState("RECONNECTING");
+              onRetry();
+            }}
+          />
         ) : (
           <video ref={videoRef} controls muted playsInline className="max-h-[420px] w-full bg-black" />
         )}

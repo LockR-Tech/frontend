@@ -5,6 +5,9 @@ Bản ghi mới nhất nằm trên cùng.
 
 | Thời điểm (UTC) | Web admin | Landing | Commit | Người đẩy |
 |---|---|---|---|---|
+| 2026-11-30 15:22 | success | success | [`8563f41`](https://github.com/LockR-Tech/frontend/commit/8563f415c1cc078c32799755290227b6c03e924e) | @LeThiYenVi |
+| 2026-11-30 14:47 | success | success | [`3b1b958`](https://github.com/LockR-Tech/frontend/commit/3b1b958f0b86ec16512f22141a91e80aa49db93b) | @LeThiYenVi |
+| 2026-11-30 14:45 | success | success | [`8450c09`](https://github.com/LockR-Tech/frontend/commit/8450c0968716fc3cb026982d9b2d0479f152391a) | @LeThiYenVi |
 | 2026-11-30 09:58 | success | success | [`b8319f5`](https://github.com/LockR-Tech/frontend/commit/b8319f55c3cc98e538e2abec9e7196d786511275) | @BaoHuy-Dev |
 | 2026-11-30 09:44 | success | success | [`387c08b`](https://github.com/LockR-Tech/frontend/commit/387c08b57ae9b173fe27177a43d954587104d9fa) | @LeThiYenVi |
 | 2026-11-30 09:09 | success | success | [`d312472`](https://github.com/LockR-Tech/frontend/commit/d312472f8147e4871afbba3427aeeac01af76102) | @Kimnha01 |

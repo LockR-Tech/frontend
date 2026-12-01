@@ -3217,7 +3217,8 @@
         "flightIncident": "Flight Incident",
         "pickup": "Home pickup",
         "closeAsFailed": "Confirm unsuccessful delivery",
-        "flightTrack": "Flight position log · newest first"
+        "flightTrack": "Flight position log · newest first",
+        "loadingCheck": "Station check before attaching to the drone"
       },
       "lockerBlock": {
         "source": "Sending locker",
@@ -3418,7 +3419,28 @@
           "CANCELED": "Pickup closed"
         },
         "photo": "Parcel photo at pickup",
-        "photoTitle": "Pickup photo · Order {{code}}"
+        "photoTitle": "Pickup photo · Order {{code}}",
+        "checklist": {
+          "title": "Checklist at the sender's",
+          "weighed": "Weighed at pickup",
+          "weighedValue": "{{weight}} (declared {{declared}}) · attempt {{count}}",
+          "surcharge": "Overweight surcharge",
+          "noSurcharge": "None — matches the declaration",
+          "signer": "Handed over by",
+          "anomalies": "Issues noted",
+          "noAnomalies": "None",
+          "scalePhoto": "Parcel on the scale",
+          "signature": "Handover signature",
+          "photoTitle": "Pickup checklist · Order {{code}}",
+          "anomaly": {
+            "BOX_DENTED": "Box already dented",
+            "BOX_TORN": "Box already torn",
+            "WET": "Parcel is wet",
+            "POOR_PACKAGING": "Poorly packed",
+            "NOT_INSPECTED": "Sender refused inspection",
+            "OTHER": "Other (see technician note)"
+          }
+        }
       },
       "incident": {
         "blocked": "Order affected: {{reason}}",
@@ -3458,7 +3480,8 @@
         "PICKUP_ADDRESS_NOT_FOUND": "Pickup address not found",
         "FLIGHT_INCIDENT": "In-flight incident",
         "OPERATIONAL": "Operational reason",
-        "OTHER": "Other"
+        "OTHER": "Other",
+        "PICKUP_SURCHARGE_DECLINED": "The sender declined the overweight surcharge"
       },
       "weather": {
         "routeTitle": "Route weather",
@@ -3533,6 +3556,22 @@
         "summary": "{{count}} points saved, one every 2 seconds in flight",
         "empty": "No points yet. Positions are saved from take-off; flights before this log existed have no data.",
         "downloadCsv": "Download CSV"
+      },
+      "loadingCheck": {
+        "pending": "Station weight {{station}} is {{diff}} off the pickup weight ({{home}}). The drone cannot launch until an admin approves — call the technician to confirm first.",
+        "notePlaceholder": "Approval note (e.g. confirmed with the technician)",
+        "approve": "Allow launch",
+        "approved": "Weight difference approved — the technician can launch",
+        "approveFailed": "Could not approve the weight difference",
+        "approvedLine": "Weight difference {{diff}} approved · {{by}} · {{time}}",
+        "homeWeight": "Weight at pickup",
+        "stationWeight": "Station weight",
+        "result": "Comparison",
+        "notLoaded": "Not loaded yet",
+        "withinTolerance": "Within tolerance",
+        "operatorNote": "Notes for the operator",
+        "photo": "Photo of the parcel on the drone",
+        "photoTitle": "Loading photo · Order {{code}}"
       }
     },
     "drones": {

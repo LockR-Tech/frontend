@@ -3217,7 +3217,8 @@
         "flightIncident": "Sự cố chuyến bay",
         "pickup": "Lấy hàng tận nhà",
         "closeAsFailed": "Xác nhận giao không hoàn tất",
-        "flightTrack": "Nhật ký vị trí bay · mới nhất trước"
+        "flightTrack": "Nhật ký vị trí bay · mới nhất trước",
+        "loadingCheck": "Kiểm hàng ở trạm trước khi gắn lên drone"
       },
       "lockerBlock": {
         "source": "Tủ gửi",
@@ -3418,7 +3419,28 @@
           "CANCELED": "Việc lấy hàng đã đóng"
         },
         "photo": "Ảnh kiện lúc lấy hàng",
-        "photoTitle": "Ảnh lấy hàng · Đơn {{code}}"
+        "photoTitle": "Ảnh lấy hàng · Đơn {{code}}",
+        "checklist": {
+          "title": "Checklist tại nhà người gửi",
+          "weighed": "Cân tại nhà",
+          "weighedValue": "{{weight}} (khai báo {{declared}}) · lần {{count}}",
+          "surcharge": "Phụ phí cân lệch",
+          "noSurcharge": "Không — đúng khai báo",
+          "signer": "Người giao kiện ký",
+          "anomalies": "Điểm bất thường",
+          "noAnomalies": "Không có",
+          "scalePhoto": "Ảnh kiện trên cân",
+          "signature": "Chữ ký người giao kiện",
+          "photoTitle": "Checklist lấy hàng · Đơn {{code}}",
+          "anomaly": {
+            "BOX_DENTED": "Hộp móp sẵn",
+            "BOX_TORN": "Hộp rách sẵn",
+            "WET": "Kiện bị ướt",
+            "POOR_PACKAGING": "Đóng gói sơ sài",
+            "NOT_INSPECTED": "Người gửi không cho kiểm hàng",
+            "OTHER": "Khác (xem ghi chú KTV)"
+          }
+        }
       },
       "incident": {
         "blocked": "Đơn bị ảnh hưởng: {{reason}}",
@@ -3458,7 +3480,8 @@
         "PICKUP_ADDRESS_NOT_FOUND": "Không tìm thấy địa chỉ",
         "FLIGHT_INCIDENT": "Sự cố trong lúc bay",
         "OPERATIONAL": "Lý do vận hành",
-        "OTHER": "Lý do khác"
+        "OTHER": "Lý do khác",
+        "PICKUP_SURCHARGE_DECLINED": "Người gửi không đồng ý trả phụ phí cân lệch"
       },
       "weather": {
         "routeTitle": "Thời tiết tuyến bay",
@@ -3533,6 +3556,22 @@
         "summary": "{{count}} điểm đã lưu, cứ 2 giây một điểm trong lúc bay",
         "empty": "Chưa có điểm nào. Vị trí được lưu từ lúc drone cất cánh; đơn bay trước ngày có nhật ký này không có số liệu.",
         "downloadCsv": "Tải CSV"
+      },
+      "loadingCheck": {
+        "pending": "Cân ở trạm {{station}} lệch {{diff}} so với lúc lấy tại nhà ({{home}}). Drone chưa được phóng tới khi admin duyệt — gọi KTV xác nhận trước khi cho phóng.",
+        "notePlaceholder": "Ghi chú duyệt (vd. đã gọi KTV xác nhận)",
+        "approve": "Cho phóng",
+        "approved": "Đã duyệt cân lệch — KTV có thể phóng",
+        "approveFailed": "Không duyệt được cân lệch",
+        "approvedLine": "Đã duyệt cân lệch {{diff}} · {{by}} · {{time}}",
+        "homeWeight": "Cân lúc lấy tại nhà",
+        "stationWeight": "Cân ở trạm",
+        "result": "Đối chiếu",
+        "notLoaded": "Chưa nạp kiện",
+        "withinTolerance": "Trong sai số",
+        "operatorNote": "Lưu ý cho người vận hành",
+        "photo": "Ảnh lúc gắn kiện lên drone",
+        "photoTitle": "Ảnh nạp kiện · Đơn {{code}}"
       }
     },
     "drones": {
