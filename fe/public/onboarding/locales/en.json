@@ -198,7 +198,7 @@
     },
     "admin-drone-logs": {
       "title": "IoT communication log",
-      "summary": "MQTT messages between drone, locker and server for each drop-off."
+      "summary": "Messages between the system, drones and lockers, split into tabs by purpose: order deliveries, lid tests, servo tests, other."
     },
     "admin-order-detail": {
       "title": "Order details – main information",
@@ -1139,6 +1139,14 @@
     "admin-maintenance-schedule-create": {
       "title": "Create an inspection plan",
       "summary": "The preventive inspection plan form for a locker or a drone."
+    },
+    "admin-drone-logs-servo": {
+      "title": "IoT log: servo tests",
+      "summary": "Spin a drone's release servo and review each run."
+    },
+    "admin-drone-logs-lid": {
+      "title": "IoT log: lid tests",
+      "summary": "Turn on lid test mode and review each run."
     }
   },
   "steps": {
@@ -1966,25 +1974,21 @@
       "title": "Communication log",
       "body": "The table refreshes every 5 seconds; \"Refresh\" reloads now."
     },
-    "admin-drone-logs-lid": {
-      "title": "ArUco lid test",
-      "body": "Turn on to test: when the camera sees a listed ArUco marker the cell lid really opens for a few seconds, no order needed. Real motor — always stay by the locker."
-    },
     "admin-drone-logs-filters": {
       "title": "Filter messages",
-      "body": "Filter by order ID, drone code, event type and processing status."
+      "body": "Filter by order code (Order deliveries tab), drone code, event type and processing status."
     },
     "admin-drone-logs-table": {
       "title": "Message list",
-      "body": "Time, sender (click to open locker / drone) and receiver, event, message, status. Paginated with page size."
+      "body": "One row per order, latest activity first. Columns: time, order / sender, event, message, status. Paged by order, so no order is split across pages."
     },
     "admin-drone-logs-expand": {
       "title": "Expand / collapse all",
-      "body": "Messages are grouped by order; open or close every group."
+      "body": "Open or close every order on the page."
     },
     "admin-drone-logs-group": {
       "title": "Grouped by order",
-      "body": "Group row: order (click to open), drone, locker, message and error counts, latest event. Click to expand."
+      "body": "Start → latest time, order code (click to open), drone and locker, latest event, message and error counts. Click the row for every message."
     },
     "admin-orders-search": {
       "title": "Search orders",
@@ -7009,6 +7013,26 @@
     "drone-tech-pickup-checklist-confirm": {
       "title": "4. Take the parcel",
       "body": "Enter the pickup code the sender reads out, then tap \"Picked up\". The button turns on only after weighing and once any surcharge is paid."
+    },
+    "admin-drone-logs-tabs": {
+      "title": "Four tabs by purpose",
+      "body": "Order deliveries, Lid tests, Servo tests and Other; the number is the count of orders / runs. Amber dot: lid test mode is on."
+    },
+    "admin-drone-logs-lid-group": {
+      "title": "One lid test run",
+      "body": "Everything from the drone seeing the marker to the lid closing is one row. Click to see each step."
+    },
+    "admin-drone-logs-servo-card": {
+      "title": "Spin the servo",
+      "body": "Pick a drone and click \"Rotate servo\": the latch opens, holds, then closes. Real motor — keep parcels and hands away from the latch."
+    },
+    "admin-drone-logs-servo-group": {
+      "title": "One servo test run",
+      "body": "The command and the drone's result share one row; a command with no reply yet shows on its own."
+    },
+    "admin-drone-logs-lid-card": {
+      "title": "ArUco lid test",
+      "body": "Turn on to test: when the camera sees a listed ArUco marker the cell lid really opens for a few seconds, no order needed. Other tabs show a notice while it is on. Real motor — always stay by the locker."
     }
   }
 }

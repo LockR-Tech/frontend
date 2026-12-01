@@ -6654,13 +6654,13 @@
     },
     "droneLogs": {
       "title": "IoT communication log",
-      "description": "Live view of MQTT messages, responses and processing status, linked to orders, drones and smart lockers",
+      "description": "Live MQTT messages between the system, drones and lockers, grouped by delivery order, lid test and servo test",
       "toast": {
         "refreshed": "IoT communication log updated"
       },
       "filter": {
-        "orderId": "Order ID",
-        "orderIdPlaceholder": "e.g. 1024",
+        "order": "Order code",
+        "orderPlaceholder": "e.g. ORD-20261129-Y5L6BH",
         "dronePlaceholder": "e.g. DRONE-S550-07",
         "allEvents": "All events",
         "processingStatus": "Processing status"
@@ -6690,7 +6690,8 @@
         "toastOff": "Lid test mode turned off",
         "toastError": "Could not change the lid test mode — try again",
         "confirmTitle": "Turn on sliding-lid test mode?",
-        "confirmAction": "Turn on test mode"
+        "confirmAction": "Turn on test mode",
+        "openTab": "Open lid tests tab"
       },
       "servoTest": {
         "title": "Test drone servo rotation",
@@ -6712,9 +6713,12 @@
         "errorCount_other": "{{count}} errors",
         "latest": "Latest:",
         "expandAll": "Expand all",
-        "collapseAll": "Collapse all"
+        "collapseAll": "Collapse all",
+        "lidRun": "Lid test run",
+        "lidRunBox": "Lid test · {{box}}",
+        "servoRun": "Servo test run",
+        "otherSession": "Same session"
       },
-      "listTitle": "Communication messages ({{total}})",
       "col": {
         "event": "Event",
         "message": "Message"
@@ -6785,6 +6789,24 @@
         "LID_CLOSE_FAILED": "Lid close failed",
         "DELIVERY_READY": "Ready for delivery",
         "SAFETY_ABORT": "Safety abort"
+      },
+      "tabs": {
+        "ORDER": "Order deliveries",
+        "LID_TEST": "Lid tests",
+        "SERVO_TEST": "Servo tests",
+        "OTHER": "Other"
+      },
+      "listTitles": {
+        "ORDER": "Drone delivery orders ({{total}})",
+        "LID_TEST": "Lid test runs ({{total}})",
+        "SERVO_TEST": "Servo test runs ({{total}})",
+        "OTHER": "Messages outside orders and tests ({{total}})"
+      },
+      "subjectColumn": {
+        "ORDER": "Order / Sender",
+        "LID_TEST": "Test run / Sender",
+        "SERVO_TEST": "Test run / Sender",
+        "OTHER": "Sender"
       }
     },
     "cabinetControl": {

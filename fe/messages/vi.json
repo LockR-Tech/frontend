@@ -6654,13 +6654,13 @@
     },
     "droneLogs": {
       "title": "Nhật ký giao tiếp IoT",
-      "description": "Theo dõi trực tiếp thông điệp MQTT, nội dung phản hồi, trạng thái xử lý và liên kết tới Đơn hàng, Drone, Tủ thông minh",
+      "description": "Theo dõi trực tiếp thông điệp MQTT giữa hệ thống, drone và tủ, gom theo đơn giao, lượt thử nắp và lượt thử servo",
       "toast": {
         "refreshed": "Đã cập nhật nhật ký giao tiếp IoT"
       },
       "filter": {
-        "orderId": "Mã đơn hàng (ID)",
-        "orderIdPlaceholder": "Ví dụ: 1024",
+        "order": "Mã đơn",
+        "orderPlaceholder": "Ví dụ: ORD-20261129-Y5L6BH",
         "dronePlaceholder": "Ví dụ: DRONE-S550-07",
         "allEvents": "Tất cả sự kiện",
         "processingStatus": "Trạng thái xử lý"
@@ -6689,7 +6689,8 @@
         "toastOff": "Đã tắt chế độ thử nắp",
         "toastError": "Không đổi được chế độ thử nắp — thử lại",
         "confirmTitle": "Bật chế độ thử nắp trượt?",
-        "confirmAction": "Bật chế độ thử"
+        "confirmAction": "Bật chế độ thử",
+        "openTab": "Mở tab thử nắp"
       },
       "servoTest": {
         "title": "Thử xoay servo trên drone",
@@ -6709,9 +6710,12 @@
         "errorCount": "{{count}} lỗi",
         "latest": "Mới nhất:",
         "expandAll": "Mở rộng tất cả",
-        "collapseAll": "Thu gọn tất cả"
+        "collapseAll": "Thu gọn tất cả",
+        "lidRun": "Lượt thử nắp",
+        "lidRunBox": "Thử nắp · {{box}}",
+        "servoRun": "Lượt thử servo",
+        "otherSession": "Cùng một phiên"
       },
-      "listTitle": "Danh sách thông điệp giao tiếp ({{total}})",
       "col": {
         "event": "Sự kiện",
         "message": "Nội dung thông điệp"
@@ -6782,6 +6786,24 @@
         "LID_CLOSE_FAILED": "Đóng nắp thất bại",
         "DELIVERY_READY": "Sẵn sàng nhận hàng",
         "SAFETY_ABORT": "Huỷ vì an toàn"
+      },
+      "tabs": {
+        "ORDER": "Giao hàng theo đơn",
+        "LID_TEST": "Thử nắp trượt",
+        "SERVO_TEST": "Thử servo",
+        "OTHER": "Khác"
+      },
+      "listTitles": {
+        "ORDER": "Đơn giao bằng drone ({{total}})",
+        "LID_TEST": "Lượt thử nắp trượt ({{total}})",
+        "SERVO_TEST": "Lượt thử servo ({{total}})",
+        "OTHER": "Thông điệp không thuộc đơn hay lượt thử ({{total}})"
+      },
+      "subjectColumn": {
+        "ORDER": "Đơn / Người gửi",
+        "LID_TEST": "Lượt thử / Người gửi",
+        "SERVO_TEST": "Lượt thử / Người gửi",
+        "OTHER": "Người gửi"
       }
     },
     "cabinetControl": {

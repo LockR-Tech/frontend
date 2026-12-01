@@ -419,7 +419,44 @@ function commLogs() {
     direction: 'INBOUND', payload, payloadJson: null, publishStatus: null, deliveryStatus: null, ackStatus: null, processingStatus, errorCode,
     errorMessage: errorCode ? payload : null, retryCount: 0, processingDurationMs: 35, timestamp: ago(min), createdAt: ago(min), processedAt: ago(min),
   }));
-  return [...b, ...a];
+  const run = (session, start, events) => events.map(([eventType, src, dst, st, payload], i) => ({
+    ...a[0], id: 977300 + start * 20 + i, messageId: null, correlationId: session, sessionId: session, orderId: null, sourceDevice: src,
+    destinationDevice: dst, eventType, direction: src === 'BACKEND' ? 'OUTBOUND' : 'INBOUND', payload: null, errorMessage: payload,
+    lockerId: eventType.startsWith('SERVO') ? null : 800003, compartmentId: eventType.startsWith('SERVO') ? null : 810412,
+    processingStatus: st, timestamp: ago(start - i * 0.2), createdAt: ago(start - i * 0.2), processedAt: null,
+  })).reverse();
+  const lid = [['TARGET_REQUEST', 'DRONE', 'BACKEND', 'SUCCESS', 'Chế độ thử nắp: gửi mục tiêu ô 12, mã ArUco #12'],
+    ['MARKER_DETECTED', 'DRONE', 'BACKEND', 'SUCCESS', 'Chế độ thử nắp: camera thấy đúng mã ArUco #12'],
+    ['OPEN_LID_REQUESTED', 'BACKEND', 'LOCKER', 'SUCCESS', 'Chế độ thử nắp: gửi lệnh mở nắp trượt ô 12'],
+    ['LID_OPENED', 'LOCKER', 'BACKEND', 'SUCCESS', 'Tủ báo nắp trượt đã mở'],
+    ['LID_TEST_HOLD', 'BACKEND', 'LOCKER', 'SUCCESS', 'Chế độ thử nắp: giữ 5 giây rồi đóng'],
+    ['CLOSE_LID_REQUESTED', 'BACKEND', 'LOCKER', 'SUCCESS', 'Gửi lệnh đóng nắp'],
+    ['LID_CLOSED', 'LOCKER', 'BACKEND', 'SUCCESS', 'Nắp trượt ô tủ đã đóng hoàn toàn và khóa an toàn']];
+  const servo = [['SERVO_TEST_REQUESTED', 'BACKEND', 'DRONE', 'SUCCESS', 'Admin gửi lệnh xoay thử servo tới drone DRN-001'],
+    ['SERVO_TEST_COMPLETED', 'DRONE', 'BACKEND', 'SUCCESS', 'Drone báo đã xoay thử servo xong']];
+  return [...b, ...run('SERVOTEST-2', 90, servo.slice(0, 1).map((e) => [...e.slice(0, 3), 'PENDING', e[4]])), ...run('SERVOTEST-1', 95, servo),
+    ...run('LIDTEST-2', 100, lid), ...run('LIDTEST-1', 130, lid), ...a];
+}
+
+const categoryOf = (log) => (log.eventType.startsWith('SERVO_TEST') ? 'SERVO_TEST' : log.orderId ? 'ORDER'
+  : /^LIDTEST-/.test(log.sessionId ?? '') ? 'LID_TEST' : 'OTHER');
+const groupKeyOf = (log) => (log.orderId ? `O${log.orderId}` : log.sessionId ? `S${log.sessionId}` : `L${log.id}`);
+
+/** Gom nhật ký mẫu như backend: mỗi đơn / lượt thử một nhóm, mới nhất trước. */
+function commLogGroups() {
+  const map = new Map();
+  for (const log of commLogs()) {
+    const key = groupKeyOf(log);
+    const g = map.get(key) ?? { key, category: categoryOf(log), orderId: log.orderId, sessionId: log.sessionId, droneId: log.droneId,
+      lockerId: log.lockerId, compartmentId: log.compartmentId, markerId: log.markerId, messageCount: 0, errorCount: 0,
+      firstAt: log.timestamp, lastAt: log.timestamp, latest: log };
+    g.messageCount += 1;
+    if (['REJECTED', 'FAILED', 'ERROR', 'ABORTED'].includes(log.processingStatus)) g.errorCount += 1;
+    if (log.timestamp < g.firstAt) g.firstAt = log.timestamp;
+    if (log.timestamp > g.lastAt) Object.assign(g, { lastAt: log.timestamp, latest: log });
+    map.set(key, g);
+  }
+  return [...map.values()].sort((x, y) => (x.lastAt < y.lastAt ? 1 : -1));
 }
 
 export default function ({ path, query, method }, h) {
@@ -531,6 +568,16 @@ export default function ({ path, query, method }, h) {
         { markerId: 14, boxId: 810414, boxNumber: 14, cellLockerId: 800003, cellMarkerId: 14, problem: null }] });
   }
   if ((m = path.match(/^\/api\/admin\/drone-locker-logs\/(orders|sessions)\/.+$/))) return h.ok([]);
+  if (path === '/api/admin/drone-locker-logs/groups/counts') {
+    const counts = { ORDER: 0, LID_TEST: 0, SERVO_TEST: 0, OTHER: 0 };
+    for (const g of commLogGroups()) counts[g.category] += 1;
+    return h.ok(counts);
+  }
+  if (path === '/api/admin/drone-locker-logs/groups/logs') return h.ok(commLogs().filter((log) => groupKeyOf(log) === query.key));
+  if (path === '/api/admin/drone-locker-logs/groups') {
+    const content = commLogGroups().filter((g) => g.category === query.category);
+    return h.ok({ content, page: 0, size: Number(query.size ?? 20), totalElements: content.length, totalPages: 1 });
+  }
   if (path === '/api/admin/drone-locker-logs') {
     const content = commLogs();
     return h.ok({ content, page: 0, size: Number(query.size ?? 50), totalElements: content.length, totalPages: 1 });

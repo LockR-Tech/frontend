@@ -198,7 +198,7 @@
     },
     "admin-drone-logs": {
       "title": "Nhật ký giao tiếp IoT",
-      "summary": "Thông điệp MQTT giữa drone, tủ và máy chủ trong mỗi lần thả hàng."
+      "summary": "Thông điệp giữa hệ thống, drone và tủ, chia tab theo mục đích: giao hàng theo đơn, thử nắp, thử servo, còn lại."
     },
     "admin-order-detail": {
       "title": "Chi tiết đơn – thông tin chính",
@@ -1139,6 +1139,14 @@
     "admin-maintenance-schedule-create": {
       "title": "Tạo kế hoạch kiểm tra",
       "summary": "Biểu mẫu kế hoạch kiểm tra định kỳ cho tủ hoặc drone."
+    },
+    "admin-drone-logs-servo": {
+      "title": "Nhật ký IoT: thử servo",
+      "summary": "Xoay thử servo nhả hàng của drone và xem kết quả từng lượt."
+    },
+    "admin-drone-logs-lid": {
+      "title": "Nhật ký IoT: thử nắp trượt",
+      "summary": "Bật chế độ thử nắp và xem lại từng lượt thử."
     }
   },
   "steps": {
@@ -1966,25 +1974,21 @@
       "title": "Nhật ký giao tiếp",
       "body": "Bảng tự làm mới mỗi 5 giây; nút \"Làm mới\" tải lại ngay."
     },
-    "admin-drone-logs-lid": {
-      "title": "Thử nắp trượt ArUco",
-      "body": "Bật để thử: camera thấy mã ArUco trong danh sách thì nắp ô mở thật vài giây rồi đóng, không cần đơn. Motor quay thật — luôn có người cạnh tủ."
-    },
     "admin-drone-logs-filters": {
       "title": "Lọc thông điệp",
-      "body": "Lọc theo mã đơn, mã drone, loại sự kiện và trạng thái xử lý."
+      "body": "Lọc theo mã đơn (tab Giao hàng theo đơn), mã drone, loại sự kiện và trạng thái xử lý."
     },
     "admin-drone-logs-table": {
       "title": "Danh sách thông điệp",
-      "body": "Thời gian, bên gửi (bấm để mở tủ / drone) và bên nhận, sự kiện, nội dung, trạng thái. Có phân trang và chọn số dòng."
+      "body": "Mỗi đơn một dòng, đơn có thông điệp mới nhất đứng trên. Các cột: thời gian, đơn / người gửi, sự kiện, nội dung, trạng thái. Phân trang theo đơn nên không đơn nào bị cắt đôi."
     },
     "admin-drone-logs-expand": {
       "title": "Mở / thu gọn tất cả",
-      "body": "Thông điệp gom theo đơn; mở hết hoặc thu gọn hết các nhóm."
+      "body": "Mở hết hoặc thu gọn hết các đơn của trang."
     },
     "admin-drone-logs-group": {
       "title": "Nhóm theo đơn",
-      "body": "Dòng nhóm: đơn (bấm để mở), drone, tủ, số thông điệp, số lỗi và sự kiện mới nhất. Bấm dòng để xem từng thông điệp."
+      "body": "Thời gian bắt đầu → mới nhất, mã đơn (bấm để mở), drone và tủ, sự kiện mới nhất, số thông điệp và số lỗi. Bấm dòng để xem từng thông điệp."
     },
     "admin-orders-search": {
       "title": "Tìm đơn",
@@ -7009,6 +7013,26 @@
     "drone-tech-pickup-checklist-confirm": {
       "title": "4. Nhận kiện",
       "body": "Nhập mã lấy hàng người gửi đọc rồi bấm \"Đã lấy hàng\". Nút chỉ bật khi đã cân và phụ phí (nếu có) đã trả."
+    },
+    "admin-drone-logs-tabs": {
+      "title": "Bốn tab theo mục đích",
+      "body": "Giao hàng theo đơn, Thử nắp trượt, Thử servo và Khác; số cạnh tên là số đơn / lượt thử. Chấm vàng: chế độ thử nắp đang bật."
+    },
+    "admin-drone-logs-lid-group": {
+      "title": "Một lượt thử nắp",
+      "body": "Từ lúc drone thấy mã tới lúc nắp đóng gom vào một dòng. Bấm để xem từng bước."
+    },
+    "admin-drone-logs-servo-card": {
+      "title": "Xoay thử servo",
+      "body": "Chọn drone rồi bấm \"Xoay servo\": chốt mở, giữ rồi đóng lại. Motor quay thật — không để kiện hàng hoặc tay gần chốt."
+    },
+    "admin-drone-logs-servo-group": {
+      "title": "Một lượt thử servo",
+      "body": "Lệnh đã gửi và kết quả drone báo về nằm chung một dòng; lệnh chưa có phản hồi hiện riêng."
+    },
+    "admin-drone-logs-lid-card": {
+      "title": "Thử nắp trượt ArUco",
+      "body": "Bật để thử: camera thấy mã ArUco trong danh sách thì nắp ô mở thật vài giây rồi đóng, không cần đơn. Khi đang bật, các tab khác hiện dải nhắc. Motor quay thật — luôn có người cạnh tủ."
     }
   }
 }
