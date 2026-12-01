@@ -15,7 +15,7 @@ function actionTone(action: string): string {
   if (/DELETED|LOCKED|DISABLED|FAULT|OUT_OF_SERVICE|MAINTENANCE|DEACTIVATED|UNASSIGNED|REJECTED|FAILED|TIMEOUT|ERROR|OFFLINE|SHIFT_ENDED|CANCELED|DECLINED|DROP_INCIDENT/.test(action)) {
     return "bg-amber-500/10 text-amber-800 border-amber-500/30 dark:text-amber-300";
   }
-  if (/ACTIVATED|ENABLED|BACK_IN_SERVICE|ASSIGNED|CREATED|RESOLVED|SUBMITTED|CLAIMED|SHIFT_STARTED|BOUND|RETURNED_TO_HUB|PICKUP_ACCEPTED|PICKUP_CONFIRMED|MISSION_ACCEPTED|LOADING_CONFIRMED|LAUNCHED|DELIVERY_COMPLETED|PARCEL_RETURNED/.test(action)) {
+  if (/ACTIVATED|ENABLED|BACK_IN_SERVICE|ASSIGNED|CREATED|RESOLVED|REVIEWED|SUBMITTED|CLAIMED|SHIFT_STARTED|BOUND|RETURNED_TO_HUB|PICKUP_ACCEPTED|PICKUP_CONFIRMED|MISSION_ACCEPTED|LOADING_CONFIRMED|LAUNCHED|DELIVERY_COMPLETED|PARCEL_RETURNED/.test(action)) {
     return "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:text-emerald-300";
   }
   return "bg-sky-500/10 text-sky-700 border-sky-500/25 dark:text-sky-300";
@@ -52,8 +52,17 @@ function targetLink(row: ActionLogEntry): string | null {
     case "INSTALLATION":
       return row.lockerId != null ? `/admin/lockers/${row.lockerId}` : null;
     case "REPORT":
+      if (row.targetId != null) {
+        return `/admin/maintenance?reportId=${row.targetId}`;
+      }
+      return row.lockerId != null ? `/admin/lockers/${row.lockerId}` : "/admin/kiosk-maintenance";
     case "SCHEDULE":
-      return row.lockerId != null ? `/admin/lockers/${row.lockerId}` : "/admin/maintenance";
+      if (row.targetId != null) {
+        const looksLikeDrone = /drone|drn-/i.test(row.targetLabel ?? "");
+        const hint = looksLikeDrone ? "&subTab=drone" : "";
+        return `/admin/maintenance?tab=schedules&scheduleId=${row.targetId}${hint}`;
+      }
+      return row.lockerId != null ? "/admin/kiosk-maintenance?tab=schedules" : "/admin/drone-maintenance?tab=schedules";
     case "RECOVERY":
       return row.targetId != null ? `/admin/drone-incidents/${row.targetId}` : null;
     case "DRONE":

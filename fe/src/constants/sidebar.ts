@@ -52,6 +52,12 @@ export const ADMIN_NAV_TOP: NavItem[] = [
     permission: "view_orders",
   },
   {
+    icon: Sparkles,
+    path: "/admin/services",
+    label: "admin.sidebar.services",
+    permission: "manage_services",
+  },
+  {
     icon: Bell,
     path: "/admin/notifications",
     label: "admin.sidebar.notifications",
@@ -79,8 +85,8 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       },
       {
         icon: Wrench,
-        path: "/admin/maintenance",
-        label: "admin.sidebar.maintenance",
+        path: "/admin/kiosk-maintenance",
+        label: "admin.sidebar.kioskMaintenance",
         permission: "admin_access",
       },
       {
@@ -88,12 +94,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         path: "/admin/stores",
         label: "admin.sidebar.stores",
         permission: "manage_stores",
-      },
-      {
-        icon: Sparkles,
-        path: "/admin/services",
-        label: "admin.sidebar.services",
-        permission: "manage_services",
       },
     ],
   },
@@ -121,15 +121,15 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         permission: "admin_access",
       },
       {
-        icon: PackageSearch,
-        path: "/admin/drone-incidents",
-        label: "admin.sidebar.droneIncidents",
+        icon: Wrench,
+        path: "/admin/drone-maintenance",
+        label: "admin.sidebar.droneMaintenance",
         permission: "admin_access",
       },
       {
-        icon: Activity,
-        path: "/admin/drone-logs",
-        label: "admin.sidebar.droneLogs",
+        icon: PackageSearch,
+        path: "/admin/drone-incidents",
+        label: "admin.sidebar.droneIncidents",
         permission: "admin_access",
       },
     ],
@@ -224,6 +224,12 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         icon: ScrollText,
         path: "/admin/audit-logs",
         label: "admin.sidebar.auditLogs",
+        permission: "admin_access",
+      },
+      {
+        icon: Activity,
+        path: "/admin/drone-logs",
+        label: "admin.sidebar.droneLogs",
         permission: "admin_access",
       },
       {

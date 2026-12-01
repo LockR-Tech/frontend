@@ -61,8 +61,8 @@
       "summary": "Tab Điều phối: thời tiết các tủ, trạng thái nhận việc lấy hàng theo ca trực, bộ lọc chặng và trạng thái khi chưa có đơn."
     },
     "admin-maintenance": {
-      "title": "Bảo trì, sự cố thiết bị",
-      "summary": "Trung tâm kỹ thuật: phiếu sự cố Kiosk và Drone, sức khỏe thiết bị, lịch kiểm tra định kỳ và nhật ký hoàn tất."
+      "title": "Bảo trì & sự cố thiết bị",
+      "summary": "Hai trang riêng ở menu: \"Bảo trì & sự cố tủ\" và \"Bảo trì & sự cố Drone\", mỗi trang có phiếu sự cố và lịch bảo trì của loại thiết bị đó."
     },
     "admin-maintenance-kiosk": {
       "title": "Sự cố Kiosk",
@@ -197,7 +197,7 @@
       "summary": "Báo cáo hiện trường, dòng thời gian, chính sách bồi thường và đề xuất gửi khách."
     },
     "admin-drone-logs": {
-      "title": "Nhật ký drone & tủ",
+      "title": "Nhật ký giao tiếp IoT",
       "summary": "Thông điệp MQTT giữa drone, tủ và máy chủ trong mỗi lần thả hàng."
     },
     "admin-order-detail": {
@@ -1340,15 +1340,15 @@
     },
     "admin-maintenance-intro": {
       "title": "Trang bảo trì",
-      "body": "Nơi điều phối kỹ thuật viên (KTV) xử lý sự cố tủ và drone, theo dõi hạn SLA và lập lịch kiểm tra định kỳ. Danh sách phiếu tự làm mới mỗi 15 giây."
+      "body": "Nơi điều phối kỹ thuật viên (KTV) xử lý sự cố, theo dõi hạn SLA và lập lịch kiểm tra định kỳ. Tủ và drone nằm ở hai trang riêng trong menu. Danh sách phiếu tự làm mới mỗi 15 giây."
     },
     "admin-maintenance-sync": {
       "title": "Đồng bộ thiết bị",
       "body": "Bấm \"Đồng bộ thiết bị\" để tải lại ngay phiếu sự cố, ô lỗi, tín hiệu tủ, đội drone và danh sách KTV."
     },
     "admin-maintenance-tabs": {
-      "title": "Ba khu làm việc",
-      "body": "\"Sự cố Kiosk\" và \"Sự cố Drone\" (số trong ngoặc là phiếu đang mở + đang xử lý), \"Lịch bảo trì & Nhật ký\" cho kiểm tra định kỳ."
+      "title": "Hai khu làm việc",
+      "body": "Phiếu sự cố của loại thiết bị (số trong ngoặc là phiếu đang mở + đang xử lý) và \"Lịch bảo trì & Nhật ký\" cho kiểm tra định kỳ."
     },
     "admin-maintenance-kiosk-kpis": {
       "title": "Chỉ số phiếu Kiosk",
@@ -1550,10 +1550,6 @@
       "title": "Sự cố đã hoàn tất",
       "body": "Các phiếu sự cố của drone đã được xử lý xong, kèm thời gian hoàn tất."
     },
-    "admin-maintenance-schedules-subtabs": {
-      "title": "Phần Kiosk / Phần Drone",
-      "body": "Chuyển giữa lịch kiểm tra tủ và lịch bảo dưỡng drone; số trong ngoặc là số kế hoạch."
-    },
     "admin-maintenance-schedules-kpis": {
       "title": "Số liệu kế hoạch",
       "body": "Số kế hoạch Cần ghi nhận (KTV đã nộp kết quả, chờ bạn xác nhận), Đang hiệu lực, Chưa bắt đầu, Đã kết thúc và tổng số."
@@ -1575,8 +1571,8 @@
       "body": "\"Ghi nhận kiểm tra\" (chỉ hiện khi KTV đã nộp kết quả chờ xác nhận), \"Chi tiết & Lịch sử\", \"Phân công\" / \"Đổi KTV\", nút bút để sửa và thùng rác để xoá. Nút không dùng được thì ẩn."
     },
     "admin-maintenance-schedules-drone-tab": {
-      "title": "Phần Drone",
-      "body": "Trong tab \"Lịch bảo trì & Nhật ký\", bấm \"Phần Drone\"."
+      "title": "Lịch của drone",
+      "body": "Ở trang \"Bảo trì & sự cố Drone\", bấm tab \"Lịch bảo trì & Nhật ký\"."
     },
     "admin-maintenance-schedules-drone-kpis": {
       "title": "Số liệu kế hoạch drone",

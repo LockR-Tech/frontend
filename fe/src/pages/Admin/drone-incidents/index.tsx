@@ -1053,7 +1053,7 @@ export function IncidentOrderContext({
         <div className="flex flex-wrap items-center gap-2">
           {inspectionReportId && (
             <Link
-              to={`/admin/maintenance?reportId=${inspectionReportId}`}
+              to={`/admin/drone-maintenance?reportId=${inspectionReportId}`}
               className="text-xs font-semibold text-sky-700 bg-sky-100 hover:bg-sky-200 border border-sky-300 px-3 py-1.5 rounded-lg inline-flex items-center gap-1 transition-colors"
             >
               {t("admin.droneIncidents.listPage.orderContext.inspectionReport", {

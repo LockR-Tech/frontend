@@ -251,10 +251,26 @@ const routesConfig: RouteObject[] = [
         ),
       },
       {
+        path: "kiosk-maintenance",
+        element: (
+          <LazyWrapper>
+            <MaintenanceAdminPage scope="kiosk" />
+          </LazyWrapper>
+        ),
+      },
+      {
+        path: "drone-maintenance",
+        element: (
+          <LazyWrapper>
+            <MaintenanceAdminPage scope="drone" />
+          </LazyWrapper>
+        ),
+      },
+      {
         path: "maintenance",
         element: (
           <LazyWrapper>
-            <MaintenanceAdminPage />
+            <MaintenanceAdminPage scope="all" />
           </LazyWrapper>
         ),
       },

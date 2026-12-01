@@ -88,6 +88,8 @@ const pathLabelKeys: Record<string, string> = {
   "flight-control": "admin.sidebar.flightControl",
   "drone-incidents": "admin.sidebar.droneIncidents",
   maintenance: "admin.sidebar.maintenance",
+  "kiosk-maintenance": "admin.sidebar.kioskMaintenance",
+  "drone-maintenance": "admin.sidebar.droneMaintenance",
   technicians: "admin.sidebar.technicians",
   promotions: "admin.sidebar.promotions",
   knowledge: "admin.sidebar.knowledge",
@@ -328,9 +330,22 @@ function notificationRoute(n: Notification): string | null {
     return "/admin/drone-incidents";
   }
   if ((refType === "ORDER" || refType === "DELIVERY") && ref != null) return `/admin/orders/${ref}`;
-  if (refType === "LOCKER_REPORT" && ref != null) return `/admin/maintenance?reportId=${ref}`;
-  if (refType === "LOCKER_REPORT" || type.startsWith("LOCKER_REPORT") || type.startsWith("LOCKER_SCHEDULE")) {
-    return "/admin/maintenance";
+  if (refType === "MAINTENANCE_SCHEDULE" || type.includes("SCHEDULE")) {
+    const isDrone = type.startsWith("DRONE");
+    const basePath = isDrone ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance";
+    const text = `${n.title ?? ""} ${n.message ?? ""}`.toLowerCase();
+    const isAwaitingReview = text.includes("ghi nhận") || text.includes("đã kiểm tra");
+    const params = new URLSearchParams({ tab: "schedules" });
+    if (ref != null) params.set("scheduleId", String(ref));
+    if (isAwaitingReview) {
+      params.set("status", "AWAITING_REVIEW");
+      params.set("action", "inspect");
+    }
+    return `${basePath}?${params.toString()}`;
+  }
+  if (refType === "LOCKER_REPORT" || type.startsWith("LOCKER_REPORT") || type.startsWith("LOCKER.REPORT") || type.startsWith("DRONE_REPORT") || type.startsWith("DRONE.REPORT")) {
+    const basePath = type.startsWith("DRONE") ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance";
+    return ref != null ? `${basePath}?reportId=${ref}` : basePath;
   }
   if (refType === "LOCKER" && ref != null) return `/admin/lockers/${ref}`;
   if (type.startsWith("REFUND")) return "/admin/refunds";

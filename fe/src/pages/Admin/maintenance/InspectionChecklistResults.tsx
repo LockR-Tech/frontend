@@ -8,6 +8,7 @@ interface InspectionChecklistResultsProps {
   raw?: string | null;
   createdReportId?: number | null;
   createdReportStatus?: string | null;
+  reportBasePath?: string;
   onPhotoClick?: (url: string) => void;
   onNavigateReport?: (reportId: number) => void;
 }
@@ -21,6 +22,7 @@ export function InspectionChecklistResults({
   raw,
   createdReportId,
   createdReportStatus,
+  reportBasePath = "/admin/maintenance",
   onPhotoClick,
   onNavigateReport,
 }: InspectionChecklistResultsProps) {
@@ -64,7 +66,7 @@ export function InspectionChecklistResults({
 
               {isFail && createdReportId != null && (
                 <Link
-                  to={`/admin/maintenance?reportId=${createdReportId}`}
+                  to={`${reportBasePath}?reportId=${createdReportId}`}
                   onClick={() => onNavigateReport?.(createdReportId)}
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-semibold shrink-0 transition-colors ${
                     closed

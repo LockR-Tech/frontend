@@ -62,7 +62,7 @@
     },
     "admin-maintenance": {
       "title": "Maintenance & device incidents",
-      "summary": "Technical hub: Kiosk and Drone incident tickets, device health, preventive inspection schedules and completed history."
+      "summary": "Two menu pages: kiosk maintenance & incidents and drone maintenance & incidents, each with its own tickets and maintenance schedules."
     },
     "admin-maintenance-kiosk": {
       "title": "Kiosk incidents",
@@ -197,7 +197,7 @@
       "summary": "Field report, timeline, compensation policy and proposals to the customer."
     },
     "admin-drone-logs": {
-      "title": "Drone & locker log",
+      "title": "IoT communication log",
       "summary": "MQTT messages between drone, locker and server for each drop-off."
     },
     "admin-order-detail": {
@@ -1340,15 +1340,15 @@
     },
     "admin-maintenance-intro": {
       "title": "Maintenance page",
-      "body": "Dispatch technicians to locker and drone incidents, watch SLA deadlines and plan preventive inspections. Ticket lists refresh every 15 seconds."
+      "body": "Dispatch technicians to incidents, watch SLA deadlines and plan preventive inspections. Kiosks and drones have separate pages in the menu. Ticket lists refresh every 15 seconds."
     },
     "admin-maintenance-sync": {
       "title": "Sync devices",
       "body": "Click \"Sync Devices\" to reload tickets, faulty cells, locker heartbeats, the drone fleet and the technician list right away."
     },
     "admin-maintenance-tabs": {
-      "title": "Three work areas",
-      "body": "\"Kiosk Incidents\" and \"Drone Incidents\" (the number counts open + in-progress tickets), and \"Schedules & Logs\" for preventive checks."
+      "title": "Two work areas",
+      "body": "Incident tickets for this device type (the number counts open + in-progress tickets) and \"Schedules & Logs\" for preventive checks."
     },
     "admin-maintenance-kiosk-kpis": {
       "title": "Kiosk ticket figures",
@@ -1550,10 +1550,6 @@
       "title": "Resolved incidents",
       "body": "The drone's closed incident tickets with their resolution time."
     },
-    "admin-maintenance-schedules-subtabs": {
-      "title": "Kiosk / Drone section",
-      "body": "Switch between locker inspection plans and drone maintenance plans; the number counts plans."
-    },
     "admin-maintenance-schedules-kpis": {
       "title": "Plan figures",
       "body": "Plans that need recording (a technician submitted results awaiting your confirmation), active, not started, ended, and the total."
@@ -1575,8 +1571,8 @@
       "body": "\"Ghi nhận kiểm tra\" (record, shown only when a technician submitted results awaiting confirmation), \"Chi tiết & Lịch sử\" (details), \"Phân công\" / \"Đổi KTV\" (assign / change technician), the pen to edit and the bin to delete. Unavailable buttons are hidden."
     },
     "admin-maintenance-schedules-drone-tab": {
-      "title": "Drone section",
-      "body": "In \"Schedules & Logs\", click \"Drone (n)\"."
+      "title": "Drone schedules",
+      "body": "On the drone maintenance page, click the \"Schedules & Logs\" tab."
     },
     "admin-maintenance-schedules-drone-kpis": {
       "title": "Drone plan figures",

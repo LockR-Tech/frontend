@@ -17,7 +17,7 @@ export const dashboardRecommendations: DashboardRecommendation[] = [
     get description() {
       return i18n.t("admin.dashboard.recommendations.maintenanceDescription");
     },
-    href: "/admin/maintenance",
+    href: "/admin/kiosk-maintenance",
   },
   {
     id: "view-analysis",
