@@ -9033,7 +9033,7 @@
     },
     {
       "id": "admin-drone-logs",
-      "version": 1,
+      "version": 2,
       "order": 460,
       "roles": [
         "ADMIN"

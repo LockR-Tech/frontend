@@ -197,7 +197,7 @@
       "summary": "Field report, timeline, compensation policy and proposals to the customer."
     },
     "admin-drone-logs": {
-      "title": "Drone & locker log",
+      "title": "IoT communication log",
       "summary": "MQTT messages between drone, locker and server for each drop-off."
     },
     "admin-order-detail": {

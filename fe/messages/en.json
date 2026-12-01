@@ -219,7 +219,7 @@
       "droneIncidents": "Dropped parcel incidents",
       "businessSettings": "Business rules",
       "knowledge": "Knowledge base",
-      "droneLogs": "Drone & Locker Logs",
+      "droneLogs": "IoT Communication Log",
       "flightControl": "Weather & flights",
       "groups": {
         "operations": "Lockers & operations",
@@ -6589,10 +6589,10 @@
       }
     },
     "droneLogs": {
-      "title": "Drone & locker communication log",
+      "title": "IoT communication log",
       "description": "Live view of MQTT messages, responses and processing status, linked to orders, drones and smart lockers",
       "toast": {
-        "refreshed": "Drone & locker communication log updated"
+        "refreshed": "IoT communication log updated"
       },
       "filter": {
         "orderId": "Order ID",

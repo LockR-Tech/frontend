@@ -132,12 +132,6 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         label: "admin.sidebar.droneIncidents",
         permission: "admin_access",
       },
-      {
-        icon: Activity,
-        path: "/admin/drone-logs",
-        label: "admin.sidebar.droneLogs",
-        permission: "admin_access",
-      },
     ],
   },
   {
@@ -230,6 +224,12 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         icon: ScrollText,
         path: "/admin/audit-logs",
         label: "admin.sidebar.auditLogs",
+        permission: "admin_access",
+      },
+      {
+        icon: Activity,
+        path: "/admin/drone-logs",
+        label: "admin.sidebar.droneLogs",
         permission: "admin_access",
       },
       {

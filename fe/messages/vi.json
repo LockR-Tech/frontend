@@ -219,7 +219,7 @@
       "droneIncidents": "Sự cố rơi kiện",
       "businessSettings": "Cấu hình nghiệp vụ",
       "knowledge": "Kho tri thức",
-      "droneLogs": "Nhật ký Drone & Tủ",
+      "droneLogs": "Nhật ký giao tiếp IoT",
       "flightControl": "Thời tiết & bay",
       "groups": {
         "operations": "Tủ & vận hành",
@@ -6589,10 +6589,10 @@
       }
     },
     "droneLogs": {
-      "title": "Nhật ký giao tiếp Drone & Tủ",
+      "title": "Nhật ký giao tiếp IoT",
       "description": "Theo dõi trực tiếp thông điệp MQTT, nội dung phản hồi, trạng thái xử lý và liên kết tới Đơn hàng, Drone, Tủ thông minh",
       "toast": {
-        "refreshed": "Đã cập nhật nhật ký giao tiếp Drone & Tủ"
+        "refreshed": "Đã cập nhật nhật ký giao tiếp IoT"
       },
       "filter": {
         "orderId": "Mã đơn hàng (ID)",

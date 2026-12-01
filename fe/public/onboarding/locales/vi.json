@@ -197,7 +197,7 @@
       "summary": "Báo cáo hiện trường, dòng thời gian, chính sách bồi thường và đề xuất gửi khách."
     },
     "admin-drone-logs": {
-      "title": "Nhật ký drone & tủ",
+      "title": "Nhật ký giao tiếp IoT",
       "summary": "Thông điệp MQTT giữa drone, tủ và máy chủ trong mỗi lần thả hàng."
     },
     "admin-order-detail": {
