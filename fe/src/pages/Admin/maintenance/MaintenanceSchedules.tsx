@@ -1939,7 +1939,7 @@ export function MaintenanceSchedules({
                         </Button>
                       )}
 
-                      {!locked && s.lifecycleStatus !== "ENDED" && (
+                      {!locked && (
                         <Button
                           size="sm"
                           variant="outline"
@@ -3388,7 +3388,7 @@ export function MaintenanceSchedules({
               <DialogFooter className="pt-2 border-t">
                 <div className="flex items-center justify-between w-full gap-2 flex-wrap" data-tour="sched-detail-actions">
                   <div>
-                    {!isScheduleLocked(selectedSchedule) && selectedSchedule.lifecycleStatus !== "ENDED" && (
+                    {!isScheduleLocked(selectedSchedule) && (
                       <Button
                         variant="outline"
                         size="sm"
