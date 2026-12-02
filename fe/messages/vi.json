@@ -496,6 +496,28 @@
         "password": "Mật khẩu",
         "passwordSet": "Đã đặt",
         "passwordNotSet": "Chưa đặt",
+        "updatePassword": "Cập nhật mật khẩu",
+        "resetPasswordShortBtn": "Đặt mới",
+        "resetPasswordTitle": "Cập nhật mật khẩu mới",
+        "resetPasswordDesc": "Cấp mật khẩu mới cho tài khoản {{name}} (trạng thái hiện tại: {{state}}). Mọi phiên đăng nhập cũ trên app/web sẽ bị đăng xuất.",
+        "newPasswordLabel": "Mật khẩu mới",
+        "newPasswordPlaceholder": "Nhập ít nhất 6 ký tự",
+        "confirmPasswordLabel": "Nhập lại mật khẩu mới",
+        "confirmPasswordPlaceholder": "Nhập lại mật khẩu mới",
+        "generatePassword": "Tạo mật khẩu ngẫu nhiên",
+        "copyPassword": "Sao chép",
+        "passwordCopied": "Đã sao chép mật khẩu vào bộ nhớ tạm",
+        "copyPasswordFailed": "Không thể sao chép mật khẩu",
+        "showPassword": "Hiện mật khẩu",
+        "hidePassword": "Ẩn mật khẩu",
+        "passwordRequired": "Vui lòng nhập mật khẩu mới",
+        "passwordMin": "Mật khẩu mới phải có ít nhất 6 ký tự",
+        "passwordMax": "Mật khẩu mới tối đa 100 ký tự",
+        "passwordMismatch": "Mật khẩu nhập lại không khớp",
+        "savePassword": "Lưu mật khẩu mới",
+        "savingPassword": "Đang cập nhật...",
+        "resetPasswordSuccess": "Đã cập nhật mật khẩu mới cho người dùng",
+        "resetPasswordFailed": "Không cập nhật được mật khẩu mới",
         "lastLogin": "Đăng nhập gần nhất",
         "termsTitle": "Điều khoản dịch vụ",
         "termsAccepted": "Đã đồng ý",
@@ -566,6 +588,9 @@
         "notificationMessage": "Nội dung",
         "conversationCode": "Mã hội thoại",
         "conversationTitle": "Chủ đề",
+        "customerQuestion": "Câu hỏi khách hàng",
+        "chatbotReply": "Phản hồi chatbot",
+        "noAssistantReply": "Chưa có phản hồi",
         "messageCount": "Số tin nhắn",
         "emptyOrders": "Người dùng chưa đặt đơn nào",
         "emptyReceived": "Người dùng chưa nhận đơn nào",
@@ -574,7 +599,33 @@
         "emptyFeedback": "Người dùng chưa gửi đánh giá",
         "emptyReports": "Người dùng chưa báo sự cố",
         "emptyNotifications": "Chưa có thông báo",
-        "emptyAssistant": "Người dùng chưa trò chuyện với trợ lý"
+        "emptyAssistant": "Người dùng chưa trò chuyện với trợ lý",
+        "filters": {
+          "clearInput": "Xóa từ khóa tìm kiếm",
+          "allTypes": "Tất cả loại",
+          "allStatuses": "Tất cả trạng thái",
+          "allPayments": "Tất cả thanh toán",
+          "allMethods": "Tất cả phương thức",
+          "allRatings": "Tất cả số sao",
+          "ratingFive": "5 sao",
+          "ratingFourPlus": "Từ 4 sao",
+          "ratingLow": "Từ 3 sao trở xuống",
+          "allReplies": "Tất cả phản hồi",
+          "repliedOnly": "Đã trả lời",
+          "refusedOnly": "Từ chối / chưa rõ",
+          "refOrder": "Đơn hàng",
+          "refDelivery": "Giao nhận Drone",
+          "refReport": "Sự cố",
+          "refSystem": "Hệ thống",
+          "ordersPlaceholder": "Tìm mã đơn, ghi chú, người nhận...",
+          "paymentsPlaceholder": "Tìm mã GD, mô tả, mã đơn...",
+          "refundsPlaceholder": "Tìm mã phiếu, mã đơn, lý do...",
+          "loyaltyPlaceholder": "Tìm loại giao dịch, mã đơn, số điểm...",
+          "feedbackPlaceholder": "Tìm nội dung đánh giá, mã đơn...",
+          "reportsPlaceholder": "Tìm mã phiếu, tiêu đề, tủ/ô...",
+          "notificationsPlaceholder": "Tìm tiêu đề, nội dung, mã đơn...",
+          "assistantPlaceholder": "Tìm câu hỏi khách hoặc phản hồi chatbot..."
+        }
       }
     },
     "orders": {
@@ -991,6 +1042,7 @@
       },
       "nextAction": {
         "PAY_AND_DROP": "Khách thanh toán và bỏ đồ vào ô",
+        "DROP_ITEMS": "Khách bỏ đồ vào ô",
         "PICKUP": "Người nhận tới lấy hàng",
         "DONE": "Đơn đã hoàn tất, không cần làm gì thêm",
         "CANCELED": "Đơn đã huỷ, không cần làm gì thêm",
@@ -1005,7 +1057,8 @@
         "UNKNOWN": "Chưa xác định",
         "rental": {
           "PICKUP": "Người thuê dùng ô, lấy đồ và kết thúc thuê",
-          "PAY_AND_DROP": "Người thuê thanh toán và cất đồ vào ô"
+          "PAY_AND_DROP": "Người thuê thanh toán và cất đồ vào ô",
+          "DROP_ITEMS": "Người thuê cất đồ vào ô"
         }
       },
       "openOrderTitle": "Mở chi tiết đơn {{code}}",
@@ -5043,9 +5096,10 @@
       },
       "conversations": {
         "userIdInvalid": "Mã người dùng phải là số nguyên dương.",
-        "filterPlaceholder": "Lọc theo mã người dùng (userId)",
-        "filterAria": "Lọc theo mã người dùng",
+        "filterPlaceholder": "Tìm userId hoặc nội dung hỏi/đáp...",
+        "filterAria": "Tìm theo mã người dùng hoặc nội dung",
         "clearFilter": "Bỏ lọc #{{id}}",
+        "refusedBadge": "Chưa rõ / từ chối",
         "loadFailed": "Không tải được hội thoại",
         "loadFailedMessage": "Không tải được danh sách hội thoại.",
         "columns": {
@@ -7244,7 +7298,8 @@
         "USER_ACTIVATED": "Mở khoá tài khoản",
         "USER_LOCKED": "Khoá tài khoản",
         "USER_ROLES_CHANGED": "Đổi vai trò",
-        "USER_DELETED": "Xoá tài khoản"
+        "USER_DELETED": "Xoá tài khoản",
+        "USER_PASSWORD_RESET": "Cấp lại mật khẩu"
       },
       "values": {
         "ACTIVE": "Hoạt động",

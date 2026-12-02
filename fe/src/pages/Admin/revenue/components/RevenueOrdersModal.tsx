@@ -34,7 +34,7 @@ import {
 } from "~/components/shared/reporting";
 import { useSearchAdminOrdersQuery } from "~/stores/apis/admin/orders";
 import { useSearchAdminPaymentsQuery } from "~/stores/apis/admin/payments";
-import { formatDateTime } from "~/lib/datetime";
+import { formatDate, formatTime } from "~/lib/datetime";
 import { EMPTY_VALUE, formatCurrency, formatNumber } from "~/lib/report-format";
 import type {
   AdminOrder,
@@ -97,7 +97,7 @@ export function RevenueOrdersModal({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
 
   // Đổi target thì reset về trang đầu
   useEffect(() => {
@@ -260,11 +260,11 @@ export function RevenueOrdersModal({
             item.order?.orderCode ??
             (item.orderId ? `#${item.orderId}` : item.referenceId);
           return (
-            <div className="min-w-0">
+            <div className="min-w-0 max-w-[155px]">
               <p className="font-mono font-semibold text-xs text-foreground truncate">
                 {orderCode}
               </p>
-              <p className="text-[10px] text-muted-foreground font-mono">
+              <p className="text-[10px] text-muted-foreground font-mono truncate">
                 {item.referenceId}
               </p>
             </div>
@@ -276,11 +276,11 @@ export function RevenueOrdersModal({
         cell: ({ row }) => {
           const customer = row.original.customer;
           return (
-            <div className="min-w-0">
+            <div className="min-w-0 max-w-[145px]">
               <p className="text-xs font-medium text-foreground truncate">
                 {customer?.fullName || t("admin.orders.lookup.customerName")}
               </p>
-              <p className="text-[10px] text-muted-foreground font-mono">
+              <p className="text-[10px] text-muted-foreground font-mono truncate">
                 {customer?.phoneNumber || EMPTY_VALUE}
               </p>
             </div>
@@ -290,15 +290,14 @@ export function RevenueOrdersModal({
       paymentColumnHelper.accessor("amount", {
         header: t("admin.payments.amount"),
         cell: ({ row }) => (
-          <span className="font-semibold text-xs text-emerald-600 dark:text-emerald-400">
-            {formatCurrency(row.original.amount)}
-          </span>
-        ),
-      }),
-      paymentColumnHelper.accessor("method", {
-        header: t("admin.payments.method"),
-        cell: ({ row }) => (
-          <MetaBadge meta={paymentMethodMeta(row.original.method)} />
+          <div className="min-w-0">
+            <span className="font-semibold text-xs text-emerald-600 dark:text-emerald-400 tabular-nums">
+              {formatCurrency(row.original.amount)}
+            </span>
+            <p className="text-[10px] text-muted-foreground truncate">
+              {paymentMethodMeta(row.original.method).label}
+            </p>
+          </div>
         ),
       }),
       paymentColumnHelper.accessor("order.type", {
@@ -318,7 +317,7 @@ export function RevenueOrdersModal({
           const order = row.original.order;
           if (!order) return <span className="text-xs">{EMPTY_VALUE}</span>;
           return (
-            <div className="space-y-0.5">
+            <div className="flex flex-wrap gap-1">
               <MetaBadge meta={orderStatusMeta(order.status)} hideIcon />
               {order.paymentStatus && (
                 <MetaBadge
@@ -332,11 +331,15 @@ export function RevenueOrdersModal({
       }),
       paymentColumnHelper.accessor("paidAt", {
         header: t("common.time"),
-        cell: ({ row }) => (
-          <span className="font-mono text-[11px] text-muted-foreground whitespace-nowrap">
-            {formatDateTime(row.original.paidAt ?? row.original.createdAt)}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const at = row.original.paidAt ?? row.original.createdAt;
+          return (
+            <div className="font-mono text-[11px] leading-tight text-muted-foreground tabular-nums">
+              <p className="text-foreground">{formatDate(at)}</p>
+              <p className="text-[10px]">{formatTime(at)}</p>
+            </div>
+          );
+        },
       }),
       paymentColumnHelper.display({
         id: "actions",
@@ -373,7 +376,7 @@ export function RevenueOrdersModal({
         cell: ({ row }) => {
           const order = row.original;
           return (
-            <div className="min-w-0">
+            <div className="min-w-0 max-w-[145px]">
               <p className="font-mono font-semibold text-xs text-foreground truncate">
                 {order.orderCode ?? t("admin.orders.noCode")}
               </p>
@@ -387,11 +390,11 @@ export function RevenueOrdersModal({
         cell: ({ row }) => {
           const customer = row.original.customer;
           return (
-            <div className="min-w-0">
+            <div className="min-w-0 max-w-[145px]">
               <p className="text-xs font-medium text-foreground truncate">
                 {customer?.fullName || t("admin.orders.lookup.customerName")}
               </p>
-              <p className="text-[10px] text-muted-foreground font-mono">
+              <p className="text-[10px] text-muted-foreground font-mono truncate">
                 {customer?.phoneNumber || EMPTY_VALUE}
               </p>
             </div>
@@ -409,7 +412,7 @@ export function RevenueOrdersModal({
         cell: ({ row }) => {
           const locker = row.original.locker ?? row.original.destinationLocker;
           return (
-            <div className="min-w-0">
+            <div className="min-w-0 max-w-[150px]">
               <p className="text-xs font-medium truncate">
                 {locker?.name ?? locker?.code ?? EMPTY_VALUE}
               </p>
@@ -425,7 +428,7 @@ export function RevenueOrdersModal({
       orderColumnHelper.accessor("totalPrice", {
         header: t("admin.payments.amount"),
         cell: ({ row }) => (
-          <span className="font-semibold text-xs">
+          <span className="font-semibold text-xs tabular-nums">
             {formatCurrency(row.original.totalPrice)}
           </span>
         ),
@@ -433,7 +436,7 @@ export function RevenueOrdersModal({
       orderColumnHelper.accessor("status", {
         header: t("common.status"),
         cell: ({ row }) => (
-          <div className="space-y-0.5">
+          <div className="flex flex-wrap gap-1">
             <MetaBadge meta={orderStatusMeta(row.original.status)} hideIcon />
             {row.original.paymentStatus && (
               <MetaBadge
@@ -447,9 +450,10 @@ export function RevenueOrdersModal({
       orderColumnHelper.accessor("createdAt", {
         header: t("common.time"),
         cell: ({ row }) => (
-          <span className="font-mono text-[11px] text-muted-foreground whitespace-nowrap">
-            {formatDateTime(row.original.createdAt)}
-          </span>
+          <div className="font-mono text-[11px] leading-tight text-muted-foreground tabular-nums">
+            <p className="text-foreground">{formatDate(row.original.createdAt)}</p>
+            <p className="text-[10px]">{formatTime(row.original.createdAt)}</p>
+          </div>
         ),
       }),
       orderColumnHelper.display({
@@ -479,18 +483,18 @@ export function RevenueOrdersModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-5xl max-h-[88vh] flex flex-col p-6">
-        <DialogHeader className="shrink-0 space-y-1.5 border-b pb-4" data-tour="revenue-orders-header">
+      <DialogContent className="flex flex-col gap-0 p-0 sm:max-w-6xl w-[95vw] max-h-[90vh] overflow-hidden">
+        <DialogHeader className="shrink-0 space-y-1 border-b px-5 py-3.5 pr-12 bg-card" data-tour="revenue-orders-header">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
-              <TargetIcon className="w-5 h-5" />
+            <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
+              <TargetIcon className="w-4 h-4" />
             </div>
             <div>
               <DialogTitle className="text-base sm:text-lg font-bold">
                 {t("admin.revenue.ordersModal.title")} —{" "}
                 <span className="text-primary">{target?.label}</span>
               </DialogTitle>
-              <DialogDescription className="text-xs text-muted-foreground flex items-center gap-2 mt-0.5">
+              <DialogDescription className="text-xs text-muted-foreground flex flex-wrap items-center gap-2 mt-0.5">
                 <span>{getTargetSubtitle()}</span>
                 {range.from && range.to && (
                   <span className="inline-flex items-center gap-1 font-mono text-[11px] bg-muted px-2 py-0.5 rounded">
@@ -503,7 +507,7 @@ export function RevenueOrdersModal({
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto py-3 space-y-3" data-tour="revenue-orders-table">
+        <div className="flex-1 min-h-0 overflow-y-auto px-5 py-3 space-y-2.5" data-tour="revenue-orders-table">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>
               {t("admin.revenue.ordersModal.count", {
@@ -554,7 +558,7 @@ export function RevenueOrdersModal({
         </div>
 
         <DialogFooter
-          className="shrink-0 border-t pt-3 flex flex-row items-center justify-between gap-2 sm:gap-0"
+          className="shrink-0 border-t px-5 py-3 bg-card flex flex-row items-center justify-between gap-2 sm:space-x-0"
           data-tour="revenue-orders-footer"
         >
           <Button

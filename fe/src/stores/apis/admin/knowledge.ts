@@ -98,6 +98,9 @@ export interface AssistantConversationView {
   messageCount: number;
   createdAt: string | null;
   updatedAt: string | null;
+  /** Nội dung phản hồi gần nhất của chatbot (từ backend mới, fallback FE nếu backend chưa cập nhật). */
+  lastAnswer?: string | null;
+  lastAnswerRefused?: boolean;
 }
 
 export interface AssistantSourceView {

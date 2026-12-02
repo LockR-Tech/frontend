@@ -45,6 +45,7 @@ import {
   useUpdateUserMutation,
 } from "~/stores/apis/admin";
 import { UserActivityTabs } from "./components/UserActivityTabs";
+import { ResetPasswordModal } from "./components/ResetPasswordModal";
 import { ImageUploadButton } from "~/components/shared/media";
 import { scrollToList } from "~/lib/scroll-to-list";
 import { ReportStatCard } from "~/components/shared/reporting";
@@ -134,6 +135,7 @@ export default function UserDetailPage() {
   const [isDirty, setIsDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [showResetPassword, setShowResetPassword] = useState(false);
   const [updateUser] = useUpdateUserMutation();
   const loyalty = useGetUserLoyaltySummaryQuery(numUserId, { skip: !numUserId });
   // Ảnh đại diện cập nhật tại chỗ sau PUT/DELETE …/avatar (không reload để giữ dữ liệu form)
@@ -312,6 +314,18 @@ export default function UserDetailPage() {
             </Button>
           )}
           {!isDirty && user && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="gap-2"
+              onClick={() => setShowResetPassword(true)}
+            >
+              <KeyRound className="h-4 w-4" />
+              {t("admin.users.detail.updatePassword")}
+            </Button>
+          )}
+          {!isDirty && user && (
             <Badge
               variant="outline"
               className={
@@ -471,9 +485,20 @@ export default function UserDetailPage() {
                 <span className="font-mono">{user.id}</span>
               </AccountRow>
               <AccountRow icon={KeyRound} label={t("admin.users.detail.password")}>
-                {user.hasPassword == null
-                  ? "—"
-                  : t(user.hasPassword ? "admin.users.detail.passwordSet" : "admin.users.detail.passwordNotSet")}
+                <span className="inline-flex items-center gap-2">
+                  <span>
+                    {user.hasPassword == null
+                      ? "—"
+                      : t(user.hasPassword ? "admin.users.detail.passwordSet" : "admin.users.detail.passwordNotSet")}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowResetPassword(true)}
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    {t("admin.users.detail.resetPasswordShortBtn")}
+                  </button>
+                </span>
               </AccountRow>
               <AccountRow icon={LogIn} label={t("admin.users.detail.lastLogin")}>
                 {formatDateTime(user.lastLoginAt)}
@@ -613,6 +638,14 @@ export default function UserDetailPage() {
           </div>
         </AlertDialogContent>
       </AlertDialog>
+
+      <ResetPasswordModal
+        open={showResetPassword}
+        userId={numUserId}
+        userName={user.name || user.email || String(user.id)}
+        hasPassword={user.hasPassword}
+        onClose={() => setShowResetPassword(false)}
+      />
     </div>
   );
 }

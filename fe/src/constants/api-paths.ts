@@ -60,6 +60,7 @@ export const ADMIN_ENDPOINTS = {
   USER_STATUS: (id: number) => `${ROOT_URI.ADMIN}/users/${id}/status`,
   USER_ROLES: (id: number) => `${ROOT_URI.ADMIN}/users/${id}/roles`,
   USER_AVATAR: (id: number) => `${ROOT_URI.ADMIN}/users/${id}/avatar`,
+  USER_PASSWORD: (id: number) => `${ROOT_URI.ADMIN}/users/${id}/password`,
 
   // Stores Management
   STORES: `${ROOT_URI.ADMIN}/stores`,

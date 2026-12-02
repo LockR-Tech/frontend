@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Coins,
@@ -23,7 +23,9 @@ import {
 import type { PointTransactionDTO } from "~/types/admin/loyalty";
 import { extractList } from "~/lib/extract-list";
 import { formatDateTime } from "~/lib/datetime";
+import { filterLoyaltyHistory } from "~/lib/user-activity-filters";
 import { formatNumber } from "~/lib/report-format";
+import { ActivityFilterBar } from "./ActivityFilterBar";
 
 interface Props {
   userId: number;
@@ -80,12 +82,18 @@ export function UserLoyaltySection({ userId }: Props) {
 
   const [adjustUserPoints, { isLoading: adjusting }] = useAdjustUserPointsMutation();
   const [historyPage, setHistoryPage] = useState(0);
+  const [historySearch, setHistorySearch] = useState("");
+  const [historyType, setHistoryType] = useState("ALL");
   const { data: historyData, isLoading: historyLoading } =
     useGetUserLoyaltyHistoryQuery(userId, { skip: !userId });
   // Backend trả cả danh sách (mới nhất trước) — phân trang tại client.
   const historyList = extractList<PointTransactionDTO>(historyData?.data);
-  const historyTotal = historyList.length;
-  const historyPageItems = historyList.slice(
+  const filteredHistory = useMemo(
+    () => filterLoyaltyHistory(historyList, { q: historySearch, type: historyType }),
+    [historyList, historySearch, historyType],
+  );
+  const historyTotal = filteredHistory.length;
+  const historyPageItems = filteredHistory.slice(
     historyPage * PAGE_SIZE,
     (historyPage + 1) * PAGE_SIZE,
   );
@@ -261,6 +269,40 @@ export function UserLoyaltySection({ userId }: Props) {
           </CardTitle>
         </CardHeader>
         <CardContent>
+          {!historyLoading && historyList.length > 0 && (
+            <ActivityFilterBar
+              search={historySearch}
+              onSearchChange={(v) => {
+                setHistorySearch(v);
+                setHistoryPage(0);
+              }}
+              searchPlaceholder={t("admin.users.activity.filters.loyaltyPlaceholder")}
+              hasActiveFilters={Boolean(historySearch || historyType !== "ALL")}
+              onClear={() => {
+                setHistorySearch("");
+                setHistoryType("ALL");
+                setHistoryPage(0);
+              }}
+              selects={[
+                {
+                  value: historyType,
+                  onChange: (v) => {
+                    setHistoryType(v);
+                    setHistoryPage(0);
+                  },
+                  placeholder: t("admin.users.loyalty.columns.type"),
+                  widthClass: "w-48",
+                  options: [
+                    { value: "ALL", label: t("admin.users.activity.filters.allTypes") },
+                    ...Object.entries(TX_LABEL_KEY).map(([value, key]) => ({
+                      value,
+                      label: t(key),
+                    })),
+                  ],
+                },
+              ]}
+            />
+          )}
           {historyLoading ? (
             <div className="space-y-2">
               {[...Array(5)].map((_, i) => (

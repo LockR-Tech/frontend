@@ -12,11 +12,10 @@ import {
 } from "~/components/ui/dropdown-menu";
 import {
   MetaBadge,
-  orderStatusMeta,
   paymentMethodMeta,
   paymentStatusMeta,
 } from "~/components/shared/reporting";
-import { formatDateTime } from "~/lib/datetime";
+import { formatDate, formatTime } from "~/lib/datetime";
 import { EMPTY_VALUE, formatCurrency } from "~/lib/report-format";
 import type { AdminPayment } from "~/types/admin/reporting";
 
@@ -56,8 +55,8 @@ export function PaymentTable({
         return (
           <div className="min-w-0" data-tour={row.index === 0 ? "payments-first-row" : undefined}>
             {/* Giao dịch không có tên; mã tham chiếu là thứ đối soát được với cổng
-                thanh toán nên đưa lên làm nhãn chính thay cho số thứ tự nội bộ. */}
-            <p className="font-mono font-semibold text-sm text-foreground truncate max-w-[200px]">
+                thanh toán nên đưa lên làm nhãn chính, thu gọn vừa khung bảng (mã cổng đầy đủ ở chi tiết). */}
+            <p className="font-mono font-semibold text-sm text-foreground truncate max-w-[140px]">
               {payment.referenceId ??
                 t("admin.payments.table.transactionId", { id: payment.id })}
             </p>
@@ -77,10 +76,10 @@ export function PaymentTable({
         const { customer } = row.original;
         return (
           <div className="min-w-0">
-            <p className="text-sm font-medium text-foreground truncate">
+            <p className="text-sm font-medium text-foreground truncate max-w-[135px]">
               {customer?.fullName || t("admin.orders.lookup.customerName")}
             </p>
-            <p className="text-[11px] text-muted-foreground font-mono">
+            <p className="text-[11px] text-muted-foreground font-mono truncate max-w-[135px]">
               {customer?.phoneNumber || EMPTY_VALUE}
             </p>
           </div>
@@ -94,27 +93,35 @@ export function PaymentTable({
         const payment = row.original;
         const order = payment.order;
         if (!order) {
-          // `order` rỗng nghĩa là order-service không trả lời — nói thẳng thay vì
-          // hiện một con số mà người xem không tra được thành đơn nào.
+          if (!payment.orderId) {
+            return <span className="text-xs text-muted-foreground">{EMPTY_VALUE}</span>;
+          }
           return (
-            <span className="text-xs text-muted-foreground">
-              {payment.orderId ? t("admin.orders.lookup.order") : EMPTY_VALUE}
-            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/admin/orders/${payment.orderId}`);
+              }}
+              className="text-left text-xs font-mono text-primary hover:underline"
+            >
+              #{payment.orderId}
+            </button>
           );
         }
         return (
           <button
             type="button"
-            onClick={() => navigate(`/admin/orders/${order.id}`)}
-            className="text-left min-w-0 hover:underline"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/admin/orders/${order.id}`);
+            }}
+            className="text-left min-w-0 hover:underline max-w-[125px]"
           >
             <p className="text-sm font-mono text-foreground truncate flex items-center gap-1">
               <Package className="h-3 w-3 text-muted-foreground shrink-0" />
-              {order.orderCode ?? t("admin.orders.noCode")}
+              <span className="truncate">{order.orderCode ?? t("admin.orders.noCode")}</span>
             </p>
-            <div className="mt-0.5">
-              <MetaBadge meta={orderStatusMeta(order.status)} hideIcon />
-            </div>
           </button>
         );
       },
@@ -126,7 +133,7 @@ export function PaymentTable({
         const payment = row.original;
         const refunded = payment.refundedAmount ?? 0;
         return (
-          <div className="text-right">
+          <div className="text-right tabular-nums">
             <p className="font-semibold text-sm text-foreground">
               {formatCurrency(payment.amount)}
             </p>
@@ -142,38 +149,30 @@ export function PaymentTable({
       },
     }),
 
-    columnHelper.accessor("method", {
-      header: t("admin.payments.method"),
-      cell: ({ row }) => (
-        <MetaBadge meta={paymentMethodMeta(row.original.method)} />
-      ),
-    }),
-
     columnHelper.accessor("status", {
       header: t("common.status"),
       cell: ({ row }) => (
-        <MetaBadge meta={paymentStatusMeta(row.original.status)} />
+        <div className="min-w-0">
+          <MetaBadge meta={paymentStatusMeta(row.original.status)} />
+          <p className="text-[11px] text-muted-foreground mt-0.5 truncate max-w-[130px]">
+            {paymentMethodMeta(row.original.method).label}
+          </p>
+        </div>
       ),
     }),
 
     columnHelper.accessor("createdAt", {
-      header: t("common.createdAtTime"),
-      cell: ({ row }) => (
-        <p className="font-mono text-xs text-foreground whitespace-nowrap">
-          {formatDateTime(row.original.createdAt)}
-        </p>
-      ),
-    }),
-
-    columnHelper.accessor("paidAt", {
-      header: t("admin.payments.paidAt"),
+      header: t("common.time"),
       cell: ({ row }) => {
-        // `paidAt` chỉ có khi giao dịch COMPLETED; PENDING/FAILED luôn trống.
-        const paidAt = row.original.paidAt;
+        const primaryAt = row.original.paidAt ?? row.original.createdAt;
+        if (!primaryAt) {
+          return <span className="text-xs text-muted-foreground">{EMPTY_VALUE}</span>;
+        }
         return (
-          <p className="font-mono text-xs whitespace-nowrap text-muted-foreground">
-            {paidAt ? formatDateTime(paidAt) : EMPTY_VALUE}
-          </p>
+          <div className="font-mono text-xs leading-tight tabular-nums">
+            <p className="text-foreground">{formatDate(primaryAt)}</p>
+            <p className="text-[11px] text-muted-foreground">{formatTime(primaryAt)}</p>
+          </div>
         );
       },
     }),
@@ -184,7 +183,12 @@ export function PaymentTable({
       cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={(e) => e.stopPropagation()}
+            >
               <MoreHorizontal size={16} className="text-muted-foreground" />
             </Button>
           </DropdownMenuTrigger>
