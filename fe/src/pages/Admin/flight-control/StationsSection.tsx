@@ -28,6 +28,7 @@ import type { DroneLockerWeather } from "~/stores/apis/admin/droneOrders";
 import { WeatherSummary } from "../drone-orders/WeatherPanels";
 import { getApiErrorMessage } from "../settings/setting-utils";
 import { ReasonConfirmDialog } from "~/components/shared/data-table";
+import { UserName } from "~/components/shared/UserName";
 import { SUSPENSION_REASONS, reasonLabel, vietnamInputToUtc } from "./labels";
 
 // Server nhớ dự báo 5 phút: làm mới mỗi 5 phút là đủ.
@@ -99,6 +100,12 @@ export function StationsSection({
                     {station.suspension.note ? <p>“{station.suspension.note}”</p> : null}
                     {station.suspension.suspendedByUserId == null && station.suspension.reason === "WEATHER" ? (
                       <p className="font-medium text-amber-800">{t("admin.flightControl.stations.autoStop")}</p>
+                    ) : null}
+                    {station.suspension.suspendedByUserId != null && station.suspension.suspendedByUserId > 0 ? (
+                      <p>
+                        {t("admin.flightControl.stations.suspendedBy")}{" "}
+                        <UserName id={station.suspension.suspendedByUserId} />
+                      </p>
                     ) : null}
                     <p>
                       {t("admin.flightControl.stations.since", {

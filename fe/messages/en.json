@@ -6679,6 +6679,7 @@
         "until": "resumes {{time}}",
         "untilManual": "until resumed",
         "autoStop": "Paused automatically by the forecast · resumes when the weather clears",
+        "suspendedBy": "Paused by:",
         "blocks24h": "{{count}} blocked flights in the last 24 hours",
         "suspended": "Flights paused at {{name}}",
         "resumed": "Flights resumed at {{name}}",
