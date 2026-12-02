@@ -7025,6 +7025,46 @@
     "admin-drone-logs-lid-card": {
       "title": "ArUco lid test",
       "body": "Turn on to test: when the camera sees a listed ArUco marker the cell lid really opens for a few seconds, no order needed. Other tabs show a notice while it is on. Real motor — always stay by the locker."
+    },
+    "locker-tech-report-actions-cabinet-tools": {
+      "title": "Locker controls & logs",
+      "body": "While you hold a ticket for a locker, tap here for safe commands and the locker’s control and IoT logs."
+    },
+    "locker-tech-report-actions-cabinet-commands": {
+      "title": "Safe commands",
+      "body": "\"Lid to home\" and \"Test-open box\" ask before sending; \"Stop lid\" is sent at once. A box holding a customer’s parcel cannot be test-opened — use Emergency open to take the parcel out. Lid tuning and hardware settings are done by an admin on the web."
+    },
+    "locker-tech-report-actions-cabinet-logs": {
+      "title": "Control and IoT logs",
+      "body": "Control log: every box-open and lid command sent to the locker and its result. IoT log: code and kiosk opens and hardware alerts. Use them to see when the locker started failing."
+    },
+    "locker-tech-install-detail-cancel-reason": {
+      "title": "Why the job was cancelled",
+      "body": "When an admin cancels the job, the reason shows here and on the job card in the list."
+    },
+    "drone-tech-dispatch-station-pause": {
+      "title": "Pause flights at a station",
+      "body": "Open the locker weather list: the station of a drone you look after, or of a flight you are running, has \"Pause flights at this station\" (you must be on shift). Pick a reason and describe the situation; admins are notified at once and only an admin can resume it."
+    },
+    "drone-tech-dispatch-history": {
+      "title": "Finished orders",
+      "body": "Review the completed, cancelled or expired orders you handled — handy when a customer complains."
+    },
+    "drone-tech-dispatch-history-first": {
+      "title": "Open a past order",
+      "body": "Tap an order to see its detail, journey and drone – locker log just like during delivery."
+    },
+    "drone-tech-order-detail-comm-logs": {
+      "title": "Drone – locker log",
+      "body": "Tap to see the messages between the drone and the locker for this order, newest first. Red rows are errors — when the lid does not open, check here before calling an admin."
+    },
+    "drone-tech-drone-actions-flights": {
+      "title": "Flight history",
+      "body": "A drone you look after has a flight history: route, take-off and end times, battery at take-off and the technician who flew it."
+    },
+    "drone-tech-drone-actions-flights-first": {
+      "title": "One flight",
+      "body": "Flights you handled open the order detail; flights by other technicians show a summary only."
     }
   }
 }

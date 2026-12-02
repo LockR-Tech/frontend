@@ -6733,6 +6733,7 @@
         "until": "tự mở lại {{time}}",
         "untilManual": "tới khi mở lại",
         "autoStop": "Hệ thống tự dừng theo dự báo · tự mở lại khi trời tốt",
+        "suspendedBy": "Người dừng:",
         "blocks24h": "{{count}} lần chặn bay trong 24 giờ qua",
         "suspended": "Đã tạm dừng bay ở {{name}}",
         "resumed": "Đã mở lại bay ở {{name}}",

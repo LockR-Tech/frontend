@@ -7025,6 +7025,46 @@
     "admin-drone-logs-lid-card": {
       "title": "Thử nắp trượt ArUco",
       "body": "Bật để thử: camera thấy mã ArUco trong danh sách thì nắp ô mở thật vài giây rồi đóng, không cần đơn. Khi đang bật, các tab khác hiện dải nhắc. Motor quay thật — luôn có người cạnh tủ."
+    },
+    "locker-tech-report-actions-cabinet-tools": {
+      "title": "Điều khiển & nhật ký tủ",
+      "body": "Khi đang giữ phiếu của một tủ, bấm đây để dùng lệnh an toàn và xem nhật ký điều khiển, nhật ký IoT của tủ."
+    },
+    "locker-tech-report-actions-cabinet-commands": {
+      "title": "Lệnh an toàn",
+      "body": "\"Nắp về gốc\" và \"Mở thử ô\" hỏi lại trước khi gửi; \"Dừng nắp\" gửi ngay. Ô đang giữ hàng của khách không mở thử được — cần lấy hàng thì dùng Mở khẩn cấp. Chỉnh thông số nắp và cấu hình phần cứng do quản trị viên làm trên web."
+    },
+    "locker-tech-report-actions-cabinet-logs": {
+      "title": "Nhật ký điều khiển và IoT",
+      "body": "Nhật ký điều khiển: mọi lệnh mở ô, chạy nắp gửi tới tủ và kết quả. Nhật ký IoT: các lần mở ô bằng mã, kiosk, cảnh báo phần cứng. Dùng để biết tủ hỏng từ lúc nào."
+    },
+    "locker-tech-install-detail-cancel-reason": {
+      "title": "Lý do huỷ hồ sơ",
+      "body": "Hồ sơ bị quản trị viên huỷ thì lý do hiện ở đây và ở thẻ hồ sơ trong danh sách."
+    },
+    "drone-tech-dispatch-station-pause": {
+      "title": "Tạm dừng bay ở trạm",
+      "body": "Mở danh sách thời tiết các tủ: trạm của drone bạn phụ trách hoặc của chuyến bạn đang chạy có nút \"Tạm dừng bay ở trạm này\" (phải đang trong ca). Chọn lý do, ghi rõ tình hình; quản trị viên được báo ngay và chỉ quản trị viên mở lại được."
+    },
+    "drone-tech-dispatch-history": {
+      "title": "Đơn đã xong",
+      "body": "Xem lại các đơn hoàn tất, huỷ hoặc quá hạn mà bạn đã phụ trách — tiện tra cứu khi khách khiếu nại."
+    },
+    "drone-tech-dispatch-history-first": {
+      "title": "Mở lại một đơn",
+      "body": "Bấm một đơn để xem chi tiết, hành trình và nhật ký drone – tủ như lúc đang giao."
+    },
+    "drone-tech-order-detail-comm-logs": {
+      "title": "Nhật ký drone – tủ",
+      "body": "Bấm để xem các thông điệp giữa drone và tủ của đơn, mới nhất trước. Dòng đỏ là lỗi — khi nắp không mở, xem ở đây trước khi gọi quản trị viên."
+    },
+    "drone-tech-drone-actions-flights": {
+      "title": "Lịch sử chuyến bay",
+      "body": "Drone bạn phụ trách có lịch sử chuyến bay: tuyến, giờ cất cánh, giờ kết thúc, pin lúc cất cánh và KTV đã bay."
+    },
+    "drone-tech-drone-actions-flights-first": {
+      "title": "Một chuyến bay",
+      "body": "Chuyến do bạn phụ trách bấm vào xem được chi tiết đơn; chuyến của KTV khác chỉ xem tóm tắt."
     }
   }
 }

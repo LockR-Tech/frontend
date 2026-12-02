@@ -347,6 +347,8 @@ function notificationRoute(n: Notification): string | null {
     const basePath = type.startsWith("DRONE") ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance";
     return ref != null ? `${basePath}?reportId=${ref}` : basePath;
   }
+  // KTV drone tạm dừng bay ở trạm (F3-G19) ⇒ trang Thời tiết & bay, nơi admin mở lại.
+  if (refType === "DRONE_STATION" || type.startsWith("DRONE_STATION")) return "/admin/flight-control";
   if (refType === "LOCKER" && ref != null) return `/admin/lockers/${ref}`;
   if (type.startsWith("REFUND")) return "/admin/refunds";
   if (type.startsWith("PAYMENT")) return "/admin/payments";
