@@ -1147,6 +1147,14 @@
     "admin-drone-logs-lid": {
       "title": "IoT log: lid tests",
       "summary": "Turn on lid test mode and review each run."
+    },
+    "drone-tech-order-history": {
+      "title": "Finished orders",
+      "summary": "Review the completed, cancelled or expired orders you handled."
+    },
+    "drone-tech-flight-history": {
+      "title": "Drone flight history",
+      "summary": "Every drone you look after has a list of the flights it has flown."
     }
   },
   "steps": {
@@ -7050,10 +7058,6 @@
       "title": "Finished orders",
       "body": "Review the completed, cancelled or expired orders you handled — handy when a customer complains."
     },
-    "drone-tech-dispatch-history-first": {
-      "title": "Open a past order",
-      "body": "Tap an order to see its detail, journey and drone – locker log just like during delivery."
-    },
     "drone-tech-order-detail-comm-logs": {
       "title": "Drone – locker log",
       "body": "Tap to see the messages between the drone and the locker for this order, newest first. Red rows are errors — when the lid does not open, check here before calling an admin."
@@ -7062,9 +7066,25 @@
       "title": "Flight history",
       "body": "A drone you look after has a flight history: route, take-off and end times, battery at take-off and the technician who flew it."
     },
-    "drone-tech-drone-actions-flights-first": {
+    "drone-tech-order-history-open": {
+      "title": "Open \"Finished orders\"",
+      "body": "At the end of the Dispatch filter row. Finished orders leave the queue, so look them up here — handy when a customer complains."
+    },
+    "drone-tech-order-history-first": {
+      "title": "A finished order",
+      "body": "Most recently updated first. Tap it to see the detail, journey and drone – locker log as during delivery; \"Load more\" sits at the end of the list."
+    },
+    "drone-tech-flight-history-drone": {
+      "title": "Pick your drone",
+      "body": "In the Fleet tab, tap a drone you look after."
+    },
+    "drone-tech-flight-history-open": {
+      "title": "Flight history",
+      "body": "Only drones you look after have this entry."
+    },
+    "drone-tech-flight-history-first": {
       "title": "One flight",
-      "body": "Flights you handled open the order detail; flights by other technicians show a summary only."
+      "body": "Route, take-off and end times, battery at take-off and the technician who flew it. Flights you handled open the order detail; flights by other technicians show a summary only."
     }
   }
 }

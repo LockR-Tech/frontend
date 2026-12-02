@@ -1,0 +1,16 @@
+{
+  "image": "hdsd/drone-tech-order-history.png",
+  "width": 412,
+  "height": 420,
+  "capturedAt": "2026-12-02",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "drone-tech-order-history-first",
+      "x": 16,
+      "y": 232,
+      "w": 380,
+      "h": 148
+    }
+  ]
+}

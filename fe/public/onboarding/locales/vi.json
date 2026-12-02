@@ -1147,6 +1147,14 @@
     "admin-drone-logs-lid": {
       "title": "Nhật ký IoT: thử nắp trượt",
       "summary": "Bật chế độ thử nắp và xem lại từng lượt thử."
+    },
+    "drone-tech-order-history": {
+      "title": "Đơn đã xong",
+      "summary": "Xem lại các đơn hoàn tất, huỷ hoặc quá hạn mà bạn đã phụ trách."
+    },
+    "drone-tech-flight-history": {
+      "title": "Lịch sử chuyến bay của drone",
+      "summary": "Mỗi drone bạn phụ trách có danh sách các chuyến đã bay."
     }
   },
   "steps": {
@@ -7050,10 +7058,6 @@
       "title": "Đơn đã xong",
       "body": "Xem lại các đơn hoàn tất, huỷ hoặc quá hạn mà bạn đã phụ trách — tiện tra cứu khi khách khiếu nại."
     },
-    "drone-tech-dispatch-history-first": {
-      "title": "Mở lại một đơn",
-      "body": "Bấm một đơn để xem chi tiết, hành trình và nhật ký drone – tủ như lúc đang giao."
-    },
     "drone-tech-order-detail-comm-logs": {
       "title": "Nhật ký drone – tủ",
       "body": "Bấm để xem các thông điệp giữa drone và tủ của đơn, mới nhất trước. Dòng đỏ là lỗi — khi nắp không mở, xem ở đây trước khi gọi quản trị viên."
@@ -7062,9 +7066,25 @@
       "title": "Lịch sử chuyến bay",
       "body": "Drone bạn phụ trách có lịch sử chuyến bay: tuyến, giờ cất cánh, giờ kết thúc, pin lúc cất cánh và KTV đã bay."
     },
-    "drone-tech-drone-actions-flights-first": {
+    "drone-tech-order-history-open": {
+      "title": "Mở \"Đơn đã xong\"",
+      "body": "Ở cuối hàng lọc của tab Điều phối. Đơn đã kết thúc không nằm trong hàng đợi nên xem ở đây — tiện tra cứu khi khách khiếu nại."
+    },
+    "drone-tech-order-history-first": {
+      "title": "Một đơn đã xong",
+      "body": "Mới cập nhật lên đầu. Bấm vào để xem chi tiết, hành trình và nhật ký drone – tủ như lúc đang giao; cuối danh sách có \"Xem thêm\"."
+    },
+    "drone-tech-flight-history-drone": {
+      "title": "Chọn drone của bạn",
+      "body": "Trong tab Đội bay, bấm một drone bạn đang phụ trách."
+    },
+    "drone-tech-flight-history-open": {
+      "title": "Lịch sử chuyến bay",
+      "body": "Chỉ drone bạn phụ trách mới có mục này."
+    },
+    "drone-tech-flight-history-first": {
       "title": "Một chuyến bay",
-      "body": "Chuyến do bạn phụ trách bấm vào xem được chi tiết đơn; chuyến của KTV khác chỉ xem tóm tắt."
+      "body": "Tuyến, giờ cất cánh, giờ kết thúc, pin lúc cất cánh và KTV đã bay. Chuyến do bạn phụ trách bấm vào mở được chi tiết đơn; chuyến của KTV khác chỉ xem tóm tắt."
     }
   }
 }

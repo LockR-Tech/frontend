@@ -1,14 +1,14 @@
 {
   "image": "hdsd/drone-tech-fleet.png",
   "width": 412,
-  "height": 782,
-  "capturedAt": "2026-11-21",
+  "height": 751,
+  "capturedAt": "2026-12-02",
   "marks": [
     {
       "n": 1,
       "stepId": "drone-tech-fleet-banner",
       "x": 12,
-      "y": 337,
+      "y": 306,
       "w": 388,
       "h": 94
     },
@@ -16,7 +16,7 @@
       "n": 2,
       "stepId": "drone-tech-fleet-first",
       "x": 12,
-      "y": 443,
+      "y": 412,
       "w": 388,
       "h": 141
     },
@@ -24,7 +24,7 @@
       "n": 3,
       "stepId": "drone-tech-fleet-unassigned",
       "x": 12,
-      "y": 733,
+      "y": 702,
       "w": 388,
       "h": 20
     }
