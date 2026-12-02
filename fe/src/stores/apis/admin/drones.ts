@@ -29,6 +29,20 @@ export interface DroneDeviceResponse {
   updatedAt: string;
 }
 
+export interface DroneHardwareCameraResponse {
+  droneCode: string;
+  piOnline: boolean;
+  telemetryLive: boolean;
+  mavlinkStatus?: string | null;
+  observedAt?: string | null;
+  status: "CONNECTING" | "LIVE" | "OFFLINE" | "UNAVAILABLE";
+  integrationAvailable: boolean;
+  streamType?: "MJPEG" | "HLS" | null;
+  streamUrl?: string | null;
+  streamSigned?: boolean | null;
+  streamExpiresAt?: string | null;
+}
+
 export interface DroneResponse {
   id: number;
   code: string;
@@ -317,6 +331,11 @@ export const droneManagementApi = baseApi.injectEndpoints({
       },
     }),
 
+    getDroneHardwareCamera: builder.query<ApiResponse<DroneHardwareCameraResponse>, string>({
+      query: (droneCode) => `/api/admin/drone-orders/drones/${encodeURIComponent(droneCode)}/camera`,
+      providesTags: (_result, _error, droneCode) => [{ type: TAG, id: `camera-${droneCode}` }],
+    }),
+
     createDroneIotLog: builder.mutation<
       ApiResponse<DroneIotLogResponse>,
       {
@@ -366,5 +385,6 @@ export const {
   useUnassignDroneDeviceMutation,
   useRegisterDroneDeviceMutation,
   useGetDroneIotLogsQuery,
+  useGetDroneHardwareCameraQuery,
   useCreateDroneIotLogMutation,
 } = droneManagementApi;
