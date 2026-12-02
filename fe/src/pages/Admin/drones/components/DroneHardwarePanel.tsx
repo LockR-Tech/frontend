@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Cpu,
   RadioTower,
@@ -31,14 +31,47 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~
 import { Input } from "~/components/ui/input";
 import { formatDateTime } from "~/lib/datetime";
 import {
-  type DroneDeviceResponse,
+  type DroneHardwareCameraResponse,
   useGetDroneDeviceQuery,
   useGetDroneDevicesQuery,
+  useGetDroneHardwareCameraQuery,
   useAssignDroneDeviceMutation,
   useUnassignDroneDeviceMutation,
   useRegisterDroneDeviceMutation,
 } from "~/stores/apis/admin/drones";
 import { useGetGatewaysQuery } from "~/stores/apis/admin/lockerOps";
+
+const CAMERA_LINK_RENEW_BEFORE_MS = 60_000;
+
+/** Giữ nguyên link ký hiện tại khi poll định kỳ để luồng MJPEG không bị ngắt liên tục; chỉ đổi khi sắp hết hạn hoặc lỗi. */
+function useStableCameraUrl(
+  camera: DroneHardwareCameraResponse | undefined,
+  broken: boolean,
+  reloadKey: number
+): string | null {
+  const [active, setActive] = useState<{ url: string; expiresAt: number | null; reloadKey: number } | null>(null);
+
+  useEffect(() => {
+    const next = camera?.integrationAvailable ? camera.streamUrl ?? null : null;
+    if (!next) {
+      setActive(null);
+      return;
+    }
+    const expiresAt = camera?.streamExpiresAt ? Date.parse(camera.streamExpiresAt) : null;
+    setActive((current) => {
+      const base = (url: string) => url.split("?")[0];
+      const stale =
+        !current ||
+        broken ||
+        current.reloadKey !== reloadKey ||
+        base(current.url) !== base(next) ||
+        (current.expiresAt !== null && current.expiresAt - Date.now() < CAMERA_LINK_RENEW_BEFORE_MS);
+      return stale ? { url: next, expiresAt, reloadKey } : current;
+    });
+  }, [camera?.integrationAvailable, camera?.streamUrl, camera?.streamExpiresAt, broken, reloadKey]);
+
+  return active?.url ?? null;
+}
 
 interface DroneHardwarePanelProps {
   droneId: number;
@@ -102,24 +135,28 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
     }
   }, []);
 
-  // 1. Dữ liệu thiết bị được lưu từ Backend
-  const { data: deviceData, isLoading, refetch, isFetching } = useGetDroneDeviceQuery(droneId, {
+  // 1. Dữ liệu thiết bị & trạng thái kết nối qua MQTT từ Backend (giống cơ chế GatewayPanel của tủ, không cần cùng Wi-Fi)
+  const { data: deviceData, refetch, isFetching } = useGetDroneDeviceQuery(droneId, {
     pollingInterval: 5000,
   });
   const { data: allDevicesData, refetch: refetchAll } = useGetDroneDevicesQuery(undefined, {
     pollingInterval: 6000,
   });
   const { data: gatewaysData, refetch: refetchGateways } = useGetGatewaysQuery(undefined, {
-    pollingInterval: 6000,
+    pollingInterval: 5000,
   });
 
   const backendDevice = deviceData?.data ?? null;
   const allDevices = useMemo(() => allDevicesData?.data ?? [], [allDevicesData]);
   const gateways = useMemo(() => gatewaysData?.data ?? [], [gatewaysData]);
 
-  // 2. Trạng thái telemetry trực tiếp từ Pi qua mạng nội bộ
-  const [livePiStatus, setLivePiStatus] = useState<any>(null);
-  const failCountRef = useRef(0);
+  // 2. Link stream camera HTTPS đã ký qua Cloudflare Tunnel (order-service) — xem được ở mọi mạng
+  const { data: cameraData, refetch: refetchCamera, isFetching: isFetchingCamera } =
+    useGetDroneHardwareCameraQuery(droneCode, {
+      skip: !droneCode,
+      pollingInterval: 10_000,
+    });
+  const cameraMeta = cameraData?.data;
 
   // 3. Modal gán bộ điều khiển
   const [assignModalOpen, setAssignModalOpen] = useState(false);
@@ -127,20 +164,27 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
   const [customIp, setCustomIp] = useState<string>("");
   const [deviceIpInput, setDeviceIpInput] = useState<string>("");
   const [discoveredList, setDiscoveredList] = useState<DiscoveredPi[]>([]);
-  const [probing, setProbing] = useState(false);
 
   const [cameraReloadKey, setCameraReloadKey] = useState<number>(Date.now());
   const [cameraFullscreen, setCameraFullscreen] = useState(false);
+  const [streamError, setStreamError] = useState(false);
 
   const [assignDevice, { isLoading: assigning }] = useAssignDroneDeviceMutation();
   const [unassignDevice, { isLoading: unassigning }] = useUnassignDroneDeviceMutation();
   const [registerDevice, { isLoading: registering }] = useRegisterDroneDeviceMutation();
 
-  // Xác định IP đang kết nối - hoàn toàn từ backend thực tế
+  // Đối chiếu thêm với gateway_devices (MQTT discovery iot/{mac}/discovery/result — giống Pi tủ)
+  const matchingGateway = useMemo(() => {
+    const mac = backendDevice?.macAddress?.trim().toUpperCase();
+    if (!mac) return null;
+    return gateways.find((g) => g.macAddress?.trim().toUpperCase() === mac) ?? null;
+  }, [backendDevice?.macAddress, gateways]);
+
   const targetIp = useMemo(() => {
     if (backendDevice?.ipAddress) return backendDevice.ipAddress;
+    if (matchingGateway?.ipAddress) return matchingGateway.ipAddress;
     return null;
-  }, [backendDevice]);
+  }, [backendDevice?.ipAddress, matchingGateway?.ipAddress]);
 
   // Tự động tổng hợp danh sách các Raspberry Pi hoạt động từ hệ thống
   useEffect(() => {
@@ -265,79 +309,44 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
     return discoveredList.find((p) => p.key === selectedPiKey) ?? null;
   }, [selectedPiKey, discoveredList]);
 
-  // Polling telemetry liên tục từ Pi khi đã xác định được IP từ Backend
-  useEffect(() => {
-    if (!targetIp) return;
+  // Đường dẫn camera HTTPS đã ký qua Cloudflare Tunnel (ổn định giữa các lần poll 10s)
+  const signedTunnelStreamUrl = useStableCameraUrl(cameraMeta, streamError, cameraReloadKey);
 
-    let isMounted = true;
-    const pollPi = async () => {
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 2500);
-        const res = await fetch(`http://${targetIp}:8080/api/status`, {
-          signal: controller.signal,
-        });
-        clearTimeout(timer);
-        if (res.ok) {
-          const data = await res.json();
-          failCountRef.current = 0;
-          if (isMounted) setLivePiStatus({ ...data, online: true });
-        } else {
-          failCountRef.current += 1;
-          if (isMounted) {
-            setLivePiStatus((prev: any) => (prev ? { ...prev, online: false } : { online: false }));
-          }
-        }
-      } catch {
-        failCountRef.current += 1;
-        if (isMounted) {
-          setLivePiStatus((prev: any) => (prev ? { ...prev, online: false } : { online: false }));
-        }
-      }
-    };
-
-    pollPi();
-    const interval = setInterval(pollPi, 3000);
-    return () => {
-      isMounted = false;
-      clearInterval(interval);
-    };
-  }, [targetIp]);
-
-  // Thiết bị tổng hợp để hiển thị trên giao diện (hoàn toàn từ tín hiệu thật)
+  // Thiết bị tổng hợp để hiển thị trên giao diện (100% qua MQTT Backend giống Pi tủ — không gọi http://<LAN-IP> từ trình duyệt)
   const device: EffectiveDroneDevice | null = useMemo(() => {
     if (!backendDevice) return null;
 
-    const rawOnline = livePiStatus !== null ? Boolean(livePiStatus.online) : Boolean(backendDevice.online);
+    const rawOnline = Boolean(
+      backendDevice.online || cameraMeta?.piOnline || matchingGateway?.online
+    );
     const mergedMavlink = rawOnline
-      ? livePiStatus?.mavlinkStatus || backendDevice.mavlinkStatus || "DISCONNECTED"
+      ? backendDevice.mavlinkStatus || cameraMeta?.mavlinkStatus || "DISCONNECTED"
       : "DISCONNECTED";
     const isPixhawkOk = rawOnline && (mergedMavlink === "connected" || mergedMavlink === "CONNECTED");
 
     return {
       ...backendDevice,
+      ipAddress: backendDevice.ipAddress || matchingGateway?.ipAddress || undefined,
+      firmwareVersion: backendDevice.firmwareVersion || matchingGateway?.firmwareVersion || undefined,
+      lastSeenAt: backendDevice.lastSeenAt || matchingGateway?.lastSeenAt || undefined,
       online: rawOnline,
       mavlinkStatus: mergedMavlink,
-      flightMode: isPixhawkOk ? livePiStatus?.flightMode || backendDevice.flightMode : undefined,
-      armed: isPixhawkOk ? livePiStatus?.armed ?? backendDevice.armed : undefined,
-      landedState: isPixhawkOk ? livePiStatus?.landedState || backendDevice.landedState : undefined,
-      gpsFixType: isPixhawkOk ? livePiStatus?.gpsFixType ?? backendDevice.gpsFixType : undefined,
-      gpsSatellites: isPixhawkOk ? livePiStatus?.gpsSatellites ?? backendDevice.gpsSatellites : undefined,
-      batteryPercent: isPixhawkOk ? livePiStatus?.batteryPercent ?? backendDevice.batteryPercent ?? undefined : undefined,
-      voltageV: isPixhawkOk ? livePiStatus?.voltageV ?? backendDevice.voltageV ?? undefined : undefined,
-      currentA: isPixhawkOk ? livePiStatus?.currentA ?? backendDevice.currentA ?? undefined : undefined,
-      cameraStreamUrl:
-        livePiStatus?.cameraStreamUrl ||
-        backendDevice.cameraStreamUrl ||
-        (backendDevice.ipAddress ? `http://${backendDevice.ipAddress}:8080/stream.mjpg` : undefined),
+      flightMode: isPixhawkOk ? backendDevice.flightMode : undefined,
+      armed: isPixhawkOk ? backendDevice.armed : undefined,
+      landedState: isPixhawkOk ? backendDevice.landedState : undefined,
+      gpsFixType: isPixhawkOk ? backendDevice.gpsFixType : undefined,
+      gpsSatellites: isPixhawkOk ? backendDevice.gpsSatellites : undefined,
+      batteryPercent: isPixhawkOk ? backendDevice.batteryPercent ?? undefined : undefined,
+      voltageV: isPixhawkOk ? backendDevice.voltageV ?? undefined : undefined,
+      currentA: isPixhawkOk ? backendDevice.currentA ?? undefined : undefined,
+      cameraStreamUrl: signedTunnelStreamUrl || backendDevice.cameraStreamUrl || undefined,
     };
-  }, [backendDevice, livePiStatus]);
+  }, [backendDevice, cameraMeta, matchingGateway, signedTunnelStreamUrl]);
 
-  // Hành động gán bộ điều khiển (có kiểm tra kết nối IP thực tế & chống gán trùng)
+  // Hành động gán bộ điều khiển qua Backend (không ép trình duyệt ping IP nội bộ — hoạt động ở mọi mạng & HTTPS)
   const handleAssign = async () => {
     let chosenIp = "";
     let chosenMac = "";
-    let chosenHost = "";
     let chosenBackendId: number | null = null;
 
     if (selectedPiKey === "custom") {
@@ -347,14 +356,12 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
         return;
       }
 
-      // Kiểm tra định dạng IP cơ bản
       const ipRegex = /^(\d{1,3}\.){3}\d{1,3}$/;
       if (!ipRegex.test(chosenIp) && !chosenIp.includes("localhost") && !chosenIp.includes(".local")) {
         toast.error(t("admin.drones.hardware.toast.ipInvalid"));
         return;
       }
 
-      // Kiểm tra xem IP này có đang được gán cho drone khác trong allDevices không
       const conflictIp = allDevices.find(
         (d) => d.ipAddress === chosenIp && d.droneId != null && d.droneId !== droneId
       );
@@ -368,46 +375,7 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
         return;
       }
 
-      // Kiểm tra sự tồn tại thực tế của Pi tại IP này
-      setProbing(true);
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3000);
-        const res = await fetch(`http://${chosenIp}:8080/api/status`, {
-          signal: controller.signal,
-          headers: { Accept: "application/json" },
-        });
-        clearTimeout(timeout);
-        if (!res.ok) {
-          toast.error(
-            t("admin.drones.hardware.toast.piNotFoundHttp", { ip: chosenIp, status: res.status })
-          );
-          setProbing(false);
-          return;
-        }
-        const data = await res.json();
-        chosenMac = data.macAddress || `PI-${chosenIp.replace(/\./g, "")}`;
-        chosenHost = data.hostname || `Raspberry Pi (${chosenIp})`;
-      } catch {
-        toast.error(t("admin.drones.hardware.toast.piUnreachablePort", { ip: chosenIp }));
-        setProbing(false);
-        return;
-      }
-
-      // Kiểm tra tiếp MAC nếu có
-      const conflictMac = allDevices.find(
-        (d) => d.macAddress === chosenMac && d.droneId != null && d.droneId !== droneId
-      );
-      if (conflictMac) {
-        toast.error(
-          t("admin.drones.hardware.toast.macTaken", {
-            mac: chosenMac,
-            drone: conflictMac.droneCode || `#${conflictMac.droneId}`,
-          })
-        );
-        setProbing(false);
-        return;
-      }
+      chosenMac = `PI-${chosenIp.replace(/[^a-zA-Z0-9]/g, "").slice(0, 14)}`;
     } else {
       const match = discoveredList.find((p) => p.key === selectedPiKey);
       if (!match) {
@@ -424,75 +392,51 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
         return;
       }
 
-      chosenIp = deviceIpInput.trim() || match.ipAddress;
-      if (!chosenIp) {
-        toast.error(t("admin.drones.hardware.toast.ipRequired"));
-        return;
-      }
-
-      // Kiểm tra xem IP này có đang gán cho drone khác không
-      const conflictIp = allDevices.find(
-        (d) => d.ipAddress === chosenIp && d.droneId != null && d.droneId !== droneId
-      );
-      if (conflictIp) {
-        toast.error(
-          t("admin.drones.hardware.toast.ipTaken", {
-            ip: chosenIp,
-            drone: conflictIp.droneCode || `#${conflictIp.droneId}`,
-          })
+      chosenIp = deviceIpInput.trim() || match.ipAddress || "";
+      if (chosenIp) {
+        const conflictIp = allDevices.find(
+          (d) => d.ipAddress === chosenIp && d.droneId != null && d.droneId !== droneId
         );
-        return;
+        if (conflictIp) {
+          toast.error(
+            t("admin.drones.hardware.toast.ipTaken", {
+              ip: chosenIp,
+              drone: conflictIp.droneCode || `#${conflictIp.droneId}`,
+            })
+          );
+          return;
+        }
       }
 
       chosenMac = match.macAddress;
-      chosenHost = match.hostname;
       if (typeof match.id === "number") {
         chosenBackendId = match.id;
       }
-
-      // Kiểm tra thực tế kết nối tới IP
-      setProbing(true);
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 3000);
-        const res = await fetch(`http://${chosenIp}:8080/api/status`, {
-          signal: controller.signal,
-          headers: { Accept: "application/json" },
-        });
-        clearTimeout(timeout);
-        if (!res.ok) {
-          toast.error(t("admin.drones.hardware.toast.piNotFound", { ip: chosenIp, status: res.status }));
-          setProbing(false);
-          return;
-        }
-        const data = await res.json();
-        if (data.macAddress) chosenMac = data.macAddress;
-      } catch {
-        toast.error(t("admin.drones.hardware.toast.piUnreachable", { ip: chosenIp }));
-        setProbing(false);
-        return;
-      }
     }
 
-    // Gửi request gán vào Backend (lưu vào database)
     try {
       if (chosenBackendId) {
-        await assignDevice({ deviceId: chosenBackendId, droneId, ipAddress: chosenIp }).unwrap();
+        await assignDevice({ deviceId: chosenBackendId, droneId, ipAddress: chosenIp || undefined }).unwrap();
       } else {
         await registerDevice({
           droneId,
           code: droneCode,
           macAddress: chosenMac || `PI-${droneCode}`,
-          ipAddress: chosenIp,
-          cameraStreamUrl: chosenIp ? `http://${chosenIp}:8080/stream.mjpg` : undefined,
-          cameraStatus: chosenIp ? "CONFIGURED" : "OFFLINE",
+          ipAddress: chosenIp || undefined,
+          cameraStatus: "CONFIGURED",
         }).unwrap();
       }
-      toast.success(t("admin.drones.hardware.toast.assigned", { ip: chosenIp, code: droneCode }));
+      toast.success(
+        t("admin.drones.hardware.toast.assigned", {
+          ip: chosenIp || chosenMac,
+          code: droneCode,
+        })
+      );
       setAssignModalOpen(false);
       refetch();
       refetchAll();
       refetchGateways();
+      refetchCamera();
       onOperationLogged?.();
     } catch (err: any) {
       const errorMsg =
@@ -501,8 +445,6 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
         err?.message ||
         t("admin.drones.hardware.toast.assignFailed");
       toast.error(errorMsg);
-    } finally {
-      setProbing(false);
     }
   };
 
@@ -517,23 +459,34 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
       }
     }
 
-    setLivePiStatus(null);
+    setStreamError(false);
     refetch();
     refetchAll();
     refetchGateways();
+    refetchCamera();
     onOperationLogged?.();
   };
 
+  // Chỉ phát luồng HTTPS đã ký qua Cloudflare Tunnel (hoặc HTTP LAN khi trang đang chạy local HTTP).
   const streamUrl = useMemo(() => {
     if (!device) return null;
-    if (device.cameraStreamUrl) {
-      return device.cameraStreamUrl;
+    if (signedTunnelStreamUrl) {
+      return signedTunnelStreamUrl;
     }
-    if (device.ipAddress) {
+    const isHttpPage = typeof window !== "undefined" && window.location.protocol === "http:";
+    const fallbackUrl = backendDevice?.cameraStreamUrl;
+    if (isHttpPage && fallbackUrl && fallbackUrl.startsWith("http://")) {
+      return fallbackUrl;
+    }
+    if (isHttpPage && device.ipAddress) {
       return `http://${device.ipAddress}:8080/stream.mjpg`;
     }
     return null;
-  }, [device]);
+  }, [device, signedTunnelStreamUrl, backendDevice?.cameraStreamUrl]);
+
+  useEffect(() => {
+    setStreamError(false);
+  }, [streamUrl, cameraReloadKey]);
 
   return (
     <Card className="border border-border/80 shadow-xs">
@@ -561,26 +514,13 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
                 refetch();
                 refetchAll();
                 refetchGateways();
+                refetchCamera();
+                setStreamError(false);
                 setCameraReloadKey(Date.now());
-                if (targetIp) {
-                  const controller = new AbortController();
-                  const timer = setTimeout(() => controller.abort(), 2000);
-                  fetch(`http://${targetIp}:8080/api/status`, { signal: controller.signal })
-                    .then((r) => {
-                      clearTimeout(timer);
-                      if (!r.ok) throw new Error("HTTP error");
-                      return r.json();
-                    })
-                    .then((d) => setLivePiStatus({ ...d, online: true }))
-                    .catch(() => {
-                      clearTimeout(timer);
-                      setLivePiStatus((prev: any) => (prev ? { ...prev, online: false } : { online: false }));
-                    });
-                }
               }}
-              disabled={isFetching}
+              disabled={isFetching || isFetchingCamera}
             >
-              <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
+              <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isFetching || isFetchingCamera ? "animate-spin" : ""}`} />
               {t("button.refresh")}
             </Button>
             {device && (
@@ -791,7 +731,7 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
                 <div className="flex items-center gap-2 font-medium">
                   <Camera className="h-4 w-4 text-primary" />
                   <span>{t("admin.drones.hardware.camera.title", { code: droneCode })}</span>
-                  {device.online && streamUrl && (
+                  {device.online && streamUrl && !streamError && (
                     <Badge variant="destructive" className="animate-pulse text-[10px] py-0 px-1.5">
                       ● LIVE
                     </Badge>
@@ -805,7 +745,11 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
                         size="icon"
                         className="h-7 w-7"
                         title={t("admin.drones.hardware.camera.reload")}
-                        onClick={() => setCameraReloadKey(Date.now())}
+                        onClick={() => {
+                          setStreamError(false);
+                          setCameraReloadKey(Date.now());
+                          refetchCamera();
+                        }}
                       >
                         <RefreshCw className="h-3.5 w-3.5" />
                       </Button>
@@ -833,14 +777,15 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
               </div>
 
               <div className={`relative bg-slate-950 flex items-center justify-center overflow-hidden transition-all ${cameraFullscreen ? "h-[640px]" : "h-80 md:h-[380px]"}`}>
-                {device.online && streamUrl ? (
+                {device.online && streamUrl && !streamError ? (
                   <img
-                    key={cameraReloadKey}
+                    key={`${streamUrl}-${cameraReloadKey}`}
                     src={streamUrl}
                     alt={`Live stream from ${droneCode}`}
                     className="h-full w-auto max-w-full object-contain"
-                    onError={(e) => {
-                      (e.target as HTMLElement).style.display = "none";
+                    onError={() => {
+                      setStreamError(true);
+                      refetchCamera();
                     }}
                   />
                 ) : (
@@ -855,9 +800,24 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
                         : t("admin.drones.hardware.camera.piOffline")}
                     </p>
                     {streamUrl && (
-                      <p className="text-[11px] font-mono text-slate-500">
-                        {t("admin.drones.hardware.camera.expectedUrl", { url: streamUrl })}
+                      <p className="text-[11px] font-mono text-slate-500 break-all max-w-lg">
+                        {t("admin.drones.hardware.camera.expectedUrl", { url: streamUrl.split("?")[0] })}
                       </p>
+                    )}
+                    {device.online && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-2 h-7 text-xs"
+                        onClick={() => {
+                          setStreamError(false);
+                          setCameraReloadKey(Date.now());
+                          refetchCamera();
+                        }}
+                      >
+                        <RefreshCw className="mr-1.5 h-3 w-3" />
+                        {t("admin.drones.hardware.camera.reload")}
+                      </Button>
                     )}
                   </div>
                 )}
@@ -1033,11 +993,11 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
                   </div>
                 </div>
 
-                {/* Nếu Pi chưa có IP, bắt buộc nhập IP */}
+                {/* Nếu Pi chưa có IP, có thể để trống (MQTT sẽ tự cập nhật) hoặc nhập tay */}
                 {!selectedPi.ipAddress && (
                   <div className="space-y-1 pt-1">
                     <label className="text-[11px] text-foreground font-semibold flex items-center gap-1">
-                      {t("admin.drones.hardware.assign.enterIp")} <span className="text-destructive">*</span>
+                      {t("admin.drones.hardware.assign.enterIp")}
                     </label>
                     <Input
                       className="h-8 text-xs font-mono"
@@ -1108,20 +1068,18 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
               disabled={
                 assigning ||
                 registering ||
-                probing ||
                 (!selectedPiKey && !customIp) ||
                 (selectedPiKey === "custom" && !customIp.trim()) ||
-                Boolean(selectedPi?.isAssignedOther) ||
-                (selectedPiKey !== "custom" && !selectedPi?.ipAddress && !deviceIpInput.trim())
+                Boolean(selectedPi?.isAssignedOther)
               }
               className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground font-medium px-4"
             >
-              {assigning || registering || probing ? (
+              {assigning || registering ? (
                 <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
               ) : (
                 <RadioTower className="mr-1.5 h-3.5 w-3.5" />
               )}
-              {probing ? t("admin.drones.hardware.assign.probing") : t("admin.drones.hardware.assign.submit")}
+              {t("admin.drones.hardware.assign.submit")}
             </Button>
           </DialogFooter>
         </DialogContent>
