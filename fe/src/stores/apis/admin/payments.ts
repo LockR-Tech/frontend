@@ -79,6 +79,45 @@ export const paymentManagementApi = baseApi.injectEndpoints({
       providesTags: [TAGS.REFUNDS],
     }),
 
+    /** Tải tất cả trang phiếu hoàn tiền (tối đa 2.000 bản ghi) để tổng hợp lịch sử theo người dùng. */
+    getAdminRefundsAll: builder.query<
+      AdminRefund[],
+      Pick<AdminRefundSearchParams, 'status' | 'from' | 'to'> | void
+    >({
+      async queryFn(arg, _api, _extraOptions, fetchWithBQ) {
+        const filters = arg ?? {};
+        const fetchPage = (page: number) =>
+          fetchWithBQ({
+            url: ADMIN_ENDPOINTS.PAYMENT_REFUNDS,
+            params: toQueryParams({
+              ...filters,
+              page,
+              size: 100,
+              sort: 'requestedAt,desc',
+            }),
+          });
+
+        const first = await fetchPage(0);
+        if (first.error) return { error: first.error };
+        const firstPayload = (first.data as ReportEnvelope<ReportPage<AdminRefund>>)?.data;
+        const items = [...(firstPayload?.content ?? [])];
+        const totalPages = Math.min(firstPayload?.totalPages ?? 1, 20);
+
+        if (totalPages > 1) {
+          const rest = await Promise.all(
+            Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 1)),
+          );
+          for (const res of rest) {
+            if (res.error) return { error: res.error };
+            const payload = (res.data as ReportEnvelope<ReportPage<AdminRefund>>)?.data;
+            if (payload?.content) items.push(...payload.content);
+          }
+        }
+        return { data: items };
+      },
+      providesTags: [TAGS.REFUNDS],
+    }),
+
     /** Thống kê giao dịch có so sánh kỳ trước, cho các thẻ tổng quan (§ 2.6). */
     getAdminPaymentStats: builder.query<
       ReportEnvelope<PaymentStatsResponse>,
@@ -126,6 +165,7 @@ export const {
   useSearchAdminPaymentsQuery,
   useGetAdminPaymentDetailQuery,
   useGetAdminRefundsQuery,
+  useGetAdminRefundsAllQuery,
   useGetAdminPaymentStatsQuery,
   useApproveRefundMutation,
   useRejectRefundMutation,

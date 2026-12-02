@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useAuth } from "~/context/auth-context";
+import { computeAdminNavAlerts } from "~/lib/admin-nav-alerts";
 import { useGetAdminDroneOrderListQuery } from "~/pages/Admin/drone-orders/droneOrderListApi";
-import { isDroneReport } from "~/pages/Admin/maintenance/maintenancePhotos";
 import { useGetDroneIncidentsQuery } from "~/stores/apis/admin/droneIncidents";
 import {
   useGetAllAdminReportsQuery,
@@ -14,12 +14,6 @@ import { useGetAdminRefundsQuery } from "~/stores/apis/admin/payments";
  * khi dữ liệu đổi. Tham số query trùng với trang tương ứng nên hai nơi dùng chung một bản cache.
  */
 const POLL_MS = 30_000;
-
-/** Chặng drone đã cất cánh và chưa hạ cánh — giống thẻ "Đang bay" ở trang Hành trình drone. */
-const DRONE_FLIGHT_STAGES = new Set(["LAUNCHING", "DEPARTED", "EN_ROUTE", "APPROACHING", "ARRIVED"]);
-const FINISHED_ORDER_STATUSES = new Set(["COMPLETED", "CANCELED", "EXPIRED"]);
-/** Sự cố rơi kiện đã xong việc — mọi trạng thái khác còn cần admin theo dõi. */
-const DONE_DROP_INCIDENT_STATUSES = new Set(["RESOLVED", "CLOSED"]);
 
 type ScheduleTarget = "LOCKER" | "DRONE";
 
@@ -36,11 +30,7 @@ export function useScheduleAwaitingReviewCount(target: ScheduleTarget, skip = fa
 }
 
 /**
- * Mục sidebar cần hiện chấm đỏ (đường dẫn → true): có việc mới admin phải vào kiểm tra ngay.
- * - Hành trình drone: có đơn drone đang bay.
- * - Bảo trì & sự cố Kiosk / Drone: có phiếu sự cố quá hạn SLA, hoặc lịch bảo trì có phiếu kiểm tra cần ghi nhận.
- * - Sự cố rơi kiện: có sự cố chưa "Đã giải quyết" / "Đã đóng".
- * - Hoàn tiền: có yêu cầu chờ hoàn.
+ * Mục sidebar cần hiện chấm đỏ (đường dẫn → true): có việc mới hoặc quá hạn admin phải vào kiểm tra.
  */
 export function useAdminNavAlerts(): Record<string, boolean> {
   const { hasPermission } = useAuth();
@@ -66,24 +56,16 @@ export function useAdminNavAlerts(): Record<string, boolean> {
     { skip: noPayments, pollingInterval: POLL_MS },
   );
 
-  return useMemo(() => {
-    const flying = (droneOrders?.data ?? []).some(
-      (o) => !FINISHED_ORDER_STATUSES.has(o.status) && DRONE_FLIGHT_STAGES.has(o.deliveryStage ?? ""),
-    );
-    const overdue = (reports?.data ?? []).filter((r) => r.overdue);
-    const kioskOverdue = overdue.some((r) => !isDroneReport(r));
-    const droneOverdue = overdue.some((r) => isDroneReport(r));
-    const openDropIncident = (dropIncidents?.data ?? []).some(
-      (i) => !DONE_DROP_INCIDENT_STATUSES.has(i.status),
-    );
-    const refundsPending = (pendingRefunds?.data?.totalElements ?? 0) > 0;
-
-    return {
-      "/admin/drone-orders": flying,
-      "/admin/kiosk-maintenance": kioskOverdue || lockerAwaitingReview > 0,
-      "/admin/drone-maintenance": droneOverdue || droneAwaitingReview > 0,
-      "/admin/drone-incidents": openDropIncident,
-      "/admin/refunds": refundsPending,
-    };
-  }, [droneOrders, reports, dropIncidents, pendingRefunds, lockerAwaitingReview, droneAwaitingReview]);
+  return useMemo(
+    () =>
+      computeAdminNavAlerts({
+        droneOrders: droneOrders?.data ?? [],
+        reports: reports?.data ?? [],
+        dropIncidents: dropIncidents?.data ?? [],
+        pendingRefundTotal: pendingRefunds?.data?.totalElements ?? 0,
+        lockerAwaitingReview,
+        droneAwaitingReview,
+      }),
+    [droneOrders, reports, dropIncidents, pendingRefunds, lockerAwaitingReview, droneAwaitingReview],
+  );
 }

@@ -1,10 +1,9 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ExternalLink, Home, Package, Receipt } from "lucide-react";
+import { ExternalLink, Home, Package, Receipt, ShieldAlert } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
 import { LabelValue, MetaBadge, paymentMethodMeta } from "~/components/shared/reporting";
-import { Coordinates } from "~/components/shared/Coordinates";
 import { formatDateTime } from "~/lib/datetime";
 import { formatCurrency, formatNumber } from "~/lib/report-format";
 import type { DroneOrderTracking } from "~/stores/apis/admin/droneOrders";
@@ -14,10 +13,16 @@ import {
   PARCEL_CATEGORY_LABELS,
   grams,
   parcelSize,
-  routeDistance,
 } from "../../drone-orders/format";
 import { isDroneInFlight, useLivePosition } from "../../drone-orders/livePosition";
 import { DronePositionValue } from "../../drone-orders/DronePosition";
+import {
+  FailurePanel,
+  IncidentBlockBanner,
+  LoadingCheckPanel,
+  ParcelReturnPanel,
+  PickupPanel,
+} from "../../drone-orders/HomePickupPanels";
 
 // Phần riêng của đơn drone trên trang chi tiết đơn. Số liệu lấy từ `GET /api/admin/drone-orders/{id}`
 // — cùng read model (`DroneDeliveryQueryService`) với màn đơn của khách trên app, nên mã đơn, mã
@@ -182,6 +187,16 @@ export function DroneParcelCard({
           {order.staffNote && (
             <LabelValue label={t("admin.orders.detail.parcel.staffNote")}>{order.staffNote}</LabelValue>
           )}
+          {(drone.parcelReturnNote ?? order.parcelReturnNote) && (
+            <LabelValue label={t("admin.orders.detail.droneInfo.parcelReturnNote")}>
+              {drone.parcelReturnNote ?? order.parcelReturnNote}
+            </LabelValue>
+          )}
+          {order.parcelReturnedBy && (
+            <LabelValue label={t("admin.orders.detail.droneInfo.parcelReturnedBy")}>
+              {order.parcelReturnedBy.fullName ?? `#${order.parcelReturnedBy.id}`}
+            </LabelValue>
+          )}
           {(cancelReason || drone.cancelNote) && (
             <LabelValue label={t("admin.orders.detail.parcel.cancelReason")}>
               {[cancelReason, drone.cancelNote].filter(Boolean).join(" · ")}
@@ -220,64 +235,39 @@ export function DronePickupCard({ drone }: { drone: DroneOrderTracking }) {
         {pickup && (
           <>
             <Separator />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <LabelValue label={t("admin.droneOrders.pickup.status")}>
-                {pickup.status
-                  ? t(`admin.droneOrders.pickup.statusLabel.${pickup.status}`, {
-                      defaultValue: pickup.status,
-                    })
-                  : null}
-              </LabelValue>
-              <LabelValue label={t("admin.droneOrders.pickup.toSourceLocker")}>
-                {routeDistance(pickup.distanceToSourceLockerMeters)}
-              </LabelValue>
-            </div>
-            <LabelValue label={t("admin.droneOrders.pickup.address")}>{pickup.address}</LabelValue>
-            <LabelValue label={t("admin.orders.detail.droneInfo.coordinates")} mono>
-              <Coordinates lat={pickup.latitude} lng={pickup.longitude} />
-            </LabelValue>
-            {pickup.note && <LabelValue label={t("admin.droneOrders.pickup.note")}>{pickup.note}</LabelValue>}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <LabelValue label={t("admin.droneOrders.pickup.technician")}>
-                {pickup.technicianName
-                  ? `${pickup.technicianName}${pickup.technicianPhone ? ` · ${pickup.technicianPhone}` : ""}`
-                  : null}
-              </LabelValue>
-              {pickup.technicianNote && (
-                <LabelValue label={t("admin.droneOrders.pickup.technicianNote")}>{pickup.technicianNote}</LabelValue>
-              )}
-              <LabelValue label={t("admin.droneOrders.pickup.acceptedAt")} mono>
-                {pickup.acceptedAt ? formatDateTime(pickup.acceptedAt) : null}
-              </LabelValue>
-              <LabelValue label={t("admin.droneOrders.pickup.pickedUpAt")} mono>
-                {pickup.pickedUpAt ? formatDateTime(pickup.pickedUpAt) : null}
-              </LabelValue>
-            </div>
-            {(pickup.failureReason || pickup.failureNote) && (
-              <LabelValue label={t("admin.droneOrders.pickup.failure")}>
-                {[pickup.failureReason, pickup.failureNote].filter(Boolean).join(" · ")}
-              </LabelValue>
-            )}
-            {pickup.pickupPhotoUrl && (
-              <div className="space-y-1">
-                <p className="text-[11px] text-muted-foreground">{t("admin.droneOrders.pickup.photo")}</p>
-                <a href={pickup.pickupPhotoUrl} target="_blank" rel="noreferrer">
-                  <img
-                    src={pickup.pickupPhotoUrl}
-                    alt={t("admin.droneOrders.pickup.photoTitle", { code: drone.orderCode })}
-                    className="h-32 w-auto rounded-lg border object-cover"
-                    loading="lazy"
-                  />
-                </a>
-                {pickup.pickupPhotoCapturedAt && (
-                  <p className="text-[11px] text-muted-foreground font-mono">
-                    {formatDateTime(pickup.pickupPhotoCapturedAt)}
-                  </p>
-                )}
-              </div>
-            )}
+            <PickupPanel order={drone} />
           </>
         )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/**
+ * Chi tiết vận hành & kiểm hàng của đơn drone (dùng lại trực tiếp các panel từ /admin/drone-orders):
+ * sự cố chặn bay, lý do thất bại + hoàn tiền, kiểm hàng ở trạm trước khi phóng và trả kiện cho người gửi.
+ */
+export function DroneOpsDetailsCard({ drone }: { drone: DroneOrderTracking }) {
+  const { t } = useTranslation();
+  const hasBlock = Boolean(drone.block);
+  const hasFailure = Boolean(drone.failure);
+  const hasLoadingCheck = Boolean(drone.loadingCheck);
+  const hasReturn = Boolean(drone.parcelReturnPending || drone.parcelReturnedAt);
+  if (!hasBlock && !hasFailure && !hasLoadingCheck && !hasReturn) return null;
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-sm">
+          <ShieldAlert className="h-4 w-4" />
+          {t("admin.orders.detail.droneInfo.opsTitle")}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {hasBlock && <IncidentBlockBanner order={drone} />}
+        {hasFailure && <FailurePanel order={drone} />}
+        {hasLoadingCheck && <LoadingCheckPanel order={drone} />}
+        {hasReturn && <ParcelReturnPanel order={drone} />}
       </CardContent>
     </Card>
   );

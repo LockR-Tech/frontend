@@ -1036,7 +1036,9 @@ export default function MaintenanceAdminPage({
             >
               <span className="relative inline-flex">
                 <Boxes className="w-4 h-4 text-orange-600" />
-                {overdueReports > 0 && <AlertDot label={t("admin.maintenance.tabs.overdueAlert")} />}
+                {(openReports > 0 || overdueReports > 0) && (
+                  <AlertDot label={t("admin.maintenance.tabs.newOrOverdueAlert")} />
+                )}
               </span>
               {t("admin.maintenance.tabs.kiosk", { count: openReports + inProgressReports })}
             </TabsTrigger>
@@ -1049,7 +1051,9 @@ export default function MaintenanceAdminPage({
             >
               <span className="relative inline-flex">
                 <DroneIcon className="w-4 h-4 text-blue-600" />
-                {droneOverdueReports > 0 && <AlertDot label={t("admin.maintenance.tabs.overdueAlert")} />}
+                {(droneOpenReports > 0 || droneOverdueReports > 0) && (
+                  <AlertDot label={t("admin.maintenance.tabs.newOrOverdueAlert")} />
+                )}
               </span>
               {t("admin.maintenance.tabs.drone", { count: droneOpenReports + droneInProgressReports })}
             </TabsTrigger>
@@ -2177,6 +2181,7 @@ export default function MaintenanceAdminPage({
                     const assignedTech = report.assignedToUserId ? techniciansMap[report.assignedToUserId] : undefined;
                     const droneCode = (report as LockerReportResponse & { droneCode?: string }).droneCode;
                     const isNew = report.status === "OPEN";
+                    const isRecent = Boolean(report.createdAt && (Date.now() - timestampOf(report.createdAt)) < 3600000);
                     const isDropIncident = Boolean(
                       report.isDroneDrop ||
                       report.reportCode?.startsWith("DRN-DROP")
@@ -2235,30 +2240,53 @@ export default function MaintenanceAdminPage({
                                 {t("admin.maintenance.ui.drop.emergencyBadge")}
                               </Badge>
                             )}
-                            <Badge
-                              variant="outline"
-                              className={`text-xs ${
-                                isDropIncident
-                                  ? "bg-red-100 text-red-800 border-red-300 font-semibold"
-                                  : REPORT_BADGE[report.status] ?? ""
-                              }`}
-                            >
-                              {report.status === "OPEN"
-                                ? isDropIncident
+                            {isNew && !isDropIncident ? (
+                              <Badge
+                                variant="outline"
+                                className="bg-amber-500 text-white border-amber-600 font-bold text-xs shadow-xs flex items-center gap-1.5 px-2.5 py-0.5 animate-pulse"
+                              >
+                                <span className="relative flex h-2 w-2">
+                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                                  <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                                </span>
+                                {t("admin.maintenance.status.openAwaitingDroneTech")}
+                              </Badge>
+                            ) : (
+                              <Badge
+                                variant="outline"
+                                className={`text-xs ${
+                                  isDropIncident
+                                    ? "bg-red-100 text-red-800 border-red-300 font-semibold"
+                                    : REPORT_BADGE[report.status] ?? ""
+                                }`}
+                              >
+                                {report.status === "OPEN"
                                   ? t("admin.maintenance.ui.drop.openStatus")
-                                  : t("admin.maintenance.status.openAwaitingDroneTech")
-                                : report.status === "IN_PROGRESS"
-                                  ? t("admin.maintenance.status.inProgress")
-                                  : report.status === "RESOLVED"
-                                    ? t("admin.maintenance.status.resolved")
-                                    : report.status}
-                            </Badge>
+                                  : report.status === "IN_PROGRESS"
+                                    ? t("admin.maintenance.status.inProgress")
+                                    : report.status === "RESOLVED"
+                                      ? t("admin.maintenance.status.resolved")
+                                      : report.status === "REJECTED"
+                                        ? t("admin.maintenance.status.rejected")
+                                        : report.status}
+                              </Badge>
+                            )}
+                            {isRecent && !isNew && (
+                              <Badge variant="outline" className="bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold text-[11px] shadow-xs flex items-center gap-1 px-2 py-0.5">
+                                <Sparkles className="w-3 h-3 text-emerald-600" />
+                                {t("admin.maintenance.status.justCreated")}
+                              </Badge>
+                            )}
                             {report.overdue && <Badge variant="outline" className="bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs">{t("admin.maintenance.status.overdueSla")}</Badge>}
                             <SlaCountdownBadge slaDueAt={report.slaDueAt} createdAt={report.createdAt} slaHours={report.slaHours ?? 4} status={report.status} />
                             {report.assignedToUserId ? (
                               <button type="button" onClick={() => navigate(`/admin/technicians/${report.assignedToUserId}`)} className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-300 hover:bg-indigo-200">
                                 <UserCheck className="w-3 h-3" /> {t("admin.maintenance.technicianLabel", { name: assignedTech?.fullName ?? userNames[report.assignedToUserId] ?? t("admin.maintenance.deletedAccount", { id: report.assignedToUserId }) })}
                               </button>
+                            ) : report.status === "OPEN" ? (
+                              <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-300 text-xs font-semibold">
+                                {routingLabel(report)}
+                              </Badge>
                             ) : null}
                           </div>
                           <p className="text-xs text-muted-foreground mt-1">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createColumnHelper } from "@tanstack/react-table";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import {
   CheckCircle2,
   XCircle,
@@ -16,7 +16,6 @@ import {
   Check,
   Upload,
   Image as ImageIcon,
-  Download,
   Trash2,
   Eye,
   FileText,
@@ -40,6 +39,12 @@ import { useGetBusinessSettingsQuery } from "~/stores/apis/admin/businessSetting
 import { useImageUpload } from "~/hooks/useImageUpload";
 import { formatDateTime } from "~/lib/datetime";
 import { cn } from "~/lib/utils";
+import {
+  cleanReason,
+  cleanTransferRef,
+  compensationIncidentCode,
+  getCustomerAttachment,
+} from "~/lib/refund-history";
 import { EMPTY_VALUE, formatCurrency, formatNumber } from "~/lib/report-format";
 import type { AdminRefund } from "~/types/admin/reporting";
 import { Button } from "~/components/ui/button";
@@ -54,44 +59,17 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import { Badge } from "~/components/ui/badge";
+import { PaymentDetailModal } from "~/pages/Admin/payments/components/PaymentDetailModal";
+import { RefundDetailDialog } from "./RefundDetailDialog";
+import {
+  CopyableCode,
+  RefundIncidentLink,
+  RefundOrderLink,
+  RefundPaymentButton,
+  RefundUserLink,
+} from "./RefundEntityLinks";
 
 const columnHelper = createColumnHelper<AdminRefund>();
-
-/** Trích xuất URL ảnh minh chứng khách hàng: ưu tiên customerAttachmentUrl, fallback parse từ reason */
-export const getCustomerAttachment = (r?: AdminRefund | null): string | null => {
-  if (!r) return null;
-  if (r.customerAttachmentUrl && r.customerAttachmentUrl.trim().length > 0) {
-    return r.customerAttachmentUrl;
-  }
-  if (r.reason) {
-    const match = r.reason.match(/\[Ảnh minh chứng:\s*(https?:\/\/[^\s\]]+|data:image\/[^;]+;base64,[^\s\]]+)\]/i);
-    if (match && match[1]) return match[1];
-  }
-  return null;
-};
-
-/** Tách bỏ phần URL ảnh đính kèm trong nội dung lý do để hiển thị văn bản sạch */
-export const cleanReason = (reason?: string | null): string => {
-  if (!reason) return "";
-  return reason.replace(/\s*\[Ảnh minh chứng:\s*(https?:\/\/[^\s\]]+|data:image\/[^;]+;base64,[^\s\]]+)\]/gi, "").trim();
-};
-
-/** Trích xuất URL ảnh UNC từ admin: ưu tiên proofImageUrl, fallback parse từ bankTransferRef */
-export const getAdminProof = (r?: AdminRefund | null): string | null => {
-  if (!r) return null;
-  if (r.proofImageUrl && r.proofImageUrl.trim().length > 0) return r.proofImageUrl;
-  if (r.bankTransferRef) {
-    const match = r.bankTransferRef.match(/https?:\/\/[^\s|]+/i);
-    if (match) return match[0];
-  }
-  return null;
-};
-
-/** Tách bỏ URL ảnh trong mã giao dịch để hiển thị mã GD thuần */
-export const cleanTransferRef = (ref?: string | null): string => {
-  if (!ref) return "";
-  return ref.replace(/\s*\|\s*https?:\/\/[^\s|]+/gi, "").replace(/https?:\/\/[^\s|]+/gi, "").trim();
-};
 
 /** Quy tắc payment-service: bật thì backend từ chối duyệt hoàn (TRANSFER_REF_REQUIRED) khi thiếu mã GD. */
 const REQUIRE_TRANSFER_REF_KEY = "app.payment.refund-require-transfer-ref";
@@ -109,12 +87,6 @@ interface RefundTableProps {
   pendingCount?: number;
 }
 
-/// Phiếu chi bồi thường sự cố rơi kiện: payment-service ghi lý do "[Bồi thường sự cố DPI-…] …".
-function compensationIncidentCode(reason?: string | null): string | null {
-  const match = (reason || "").match(/\[Bồi thường sự cố ([^\]]+)\]/);
-  return match ? match[1].trim() : null;
-}
-
 /// Nội dung chuyển khoản: bồi thường ghi mã sự cố, hoàn tiền ghi mã đơn.
 function transferContentOf(refund: AdminRefund): string {
   const incident = compensationIncidentCode(refund.reason);
@@ -127,11 +99,11 @@ export function RefundTable({
   pendingCount,
 }: RefundTableProps = {}) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(20);
   const [internalStatus, setInternalStatus] = useState<string>("ALL");
   const [range, setRange] = useState({ from: "", to: "" });
+  const [detailPaymentId, setDetailPaymentId] = useState<number | null>(null);
 
   const [searchParams] = useSearchParams();
   const requestedOrderId = Number(searchParams.get("orderId"));
@@ -368,43 +340,41 @@ export function RefundTable({
             )}
             #{row.original.id}
           </button>
-          <p className="text-[11px] text-muted-foreground font-mono">
-            {t("admin.payments.refund.table.paymentRef", { id: row.original.paymentId })}
-          </p>
+          <div>
+            <RefundPaymentButton
+              paymentId={row.original.paymentId}
+              referenceId={row.original.paymentReferenceId}
+              onOpenPayment={setDetailPaymentId}
+            />
+          </div>
         </div>
       ),
     }),
     columnHelper.accessor("customer", {
       header: t("common.customer"),
-      cell: ({ row }) => {
-        const { customer } = row.original;
-        return (
-          <div className="min-w-0">
-            <p className="text-sm font-medium truncate">
-              {customer?.fullName || t("admin.orders.lookup.name")}
-            </p>
-            <p className="text-[11px] text-muted-foreground font-mono">
-              {customer?.phoneNumber || EMPTY_VALUE}
-            </p>
-          </div>
-        );
-      },
+      cell: ({ row }) => (
+        <RefundUserLink
+          userId={row.original.userId}
+          fullName={row.original.customer?.fullName}
+          phoneNumber={row.original.customer?.phoneNumber}
+          email={row.original.customer?.email}
+        />
+      ),
     }),
     columnHelper.accessor("orderId", {
       header: t("common.order"),
       cell: ({ row }) => {
-        const { order, orderId } = row.original;
-        if (!orderId) return <span className="text-xs">{EMPTY_VALUE}</span>;
+        const item = row.original;
         return (
-          <button
-            type="button"
-            onClick={() => navigate(`/admin/orders/${orderId}`)}
-            className="font-mono text-xs text-primary hover:underline flex items-center gap-1 font-semibold"
-            title={t("admin.refunds.page.table.viewOrderDetail")}
-          >
-            {order?.orderCode ?? t("admin.orders.orderNumber", { id: orderId })}
-            <ExternalLink className="h-3 w-3 inline opacity-60" />
-          </button>
+          <div className="space-y-1">
+            <div>
+              <RefundOrderLink orderId={item.orderId} order={item.order} />
+            </div>
+            <RefundIncidentLink
+              reason={item.reason}
+              orderCode={item.order?.orderCode}
+            />
+          </div>
         );
       },
     }),
@@ -481,10 +451,13 @@ export function RefundTable({
         <div className="space-y-1">
           <MetaBadge meta={refundStatusMeta(row.original.status)} />
           {cleanTransferRef(row.original.bankTransferRef) && (
-            <p className="text-[10px] text-muted-foreground font-mono flex items-center gap-1">
+            <div className="text-[10px] text-muted-foreground font-mono flex items-center gap-1">
               <span>{t("admin.refunds.page.table.transferRef")}</span>
-              <span className="font-semibold">{cleanTransferRef(row.original.bankTransferRef)}</span>
-            </p>
+              <CopyableCode
+                value={cleanTransferRef(row.original.bankTransferRef)}
+                className="text-[10px]"
+              />
+            </div>
           )}
           {row.original.rejectionReason && (
             <p className="text-[11px] text-rose-600 max-w-[140px] truncate" title={row.original.rejectionReason}>
@@ -754,19 +727,44 @@ export function RefundTable({
                   <div className="space-y-2 text-xs">
                     <div className="flex justify-between items-center py-1 border-b border-border/40">
                       <span className="text-muted-foreground">{t("admin.refunds.page.approve.orderToRefund")}</span>
-                      {selectedRefund.orderId ? (
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/admin/orders/${selectedRefund.orderId}`)}
-                          className="font-mono text-primary font-semibold hover:underline flex items-center gap-1"
-                        >
-                          {selectedRefund.order?.orderCode ?? `#${selectedRefund.orderId}`}
-                          <ExternalLink className="w-3 h-3" />
-                        </button>
-                      ) : (
-                        <span className="font-mono">{EMPTY_VALUE}</span>
-                      )}
+                      <RefundOrderLink
+                        orderId={selectedRefund.orderId}
+                        order={selectedRefund.order}
+                        onNavigate={handleCloseModal}
+                      />
                     </div>
+
+                    <div className="flex justify-between items-center py-1 border-b border-border/40">
+                      <span className="text-muted-foreground">{t("admin.users.activity.paymentCode")}:</span>
+                      <RefundPaymentButton
+                        paymentId={selectedRefund.paymentId}
+                        referenceId={selectedRefund.paymentReferenceId}
+                        onOpenPayment={setDetailPaymentId}
+                        className="text-xs"
+                      />
+                    </div>
+
+                    <div className="flex justify-between items-center py-1 border-b border-border/40">
+                      <span className="text-muted-foreground">{t("common.customer")}:</span>
+                      <RefundUserLink
+                        userId={selectedRefund.userId}
+                        fullName={selectedRefund.customer?.fullName}
+                        phoneNumber={selectedRefund.customer?.phoneNumber}
+                        compact
+                        onNavigate={handleCloseModal}
+                      />
+                    </div>
+
+                    {selectedIncidentCode && (
+                      <div className="flex justify-between items-center py-1 border-b border-border/40">
+                        <span className="text-muted-foreground">{t("admin.refunds.page.links.incidentCode")}:</span>
+                        <RefundIncidentLink
+                          reason={selectedRefund.reason}
+                          orderCode={selectedRefund.order?.orderCode}
+                          onNavigate={handleCloseModal}
+                        />
+                      </div>
+                    )}
 
                     <div className="flex justify-between items-center py-1 border-b border-border/40">
                       <span className="text-muted-foreground">{t("admin.refunds.page.approve.originalPaidAmount")}</span>
@@ -1096,11 +1094,38 @@ export function RefundTable({
           {selectedRefund && (
             <div className="space-y-3 py-1">
               <div className="bg-muted/60 p-3 rounded-lg space-y-1.5 text-xs border border-border/40" data-tour="refund-reject-info">
-                <div className="flex justify-between">
+                <div className="flex justify-between items-center">
                   <span className="text-muted-foreground">{t("admin.payments.refund.table.ticket")}:</span>
                   <span className="font-mono font-semibold">#{selectedRefund.id}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between items-center">
+                  <span className="text-muted-foreground">{t("common.order")}:</span>
+                  <RefundOrderLink
+                    orderId={selectedRefund.orderId}
+                    order={selectedRefund.order}
+                    onNavigate={handleCloseModal}
+                  />
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-muted-foreground">{t("admin.users.activity.paymentCode")}:</span>
+                  <RefundPaymentButton
+                    paymentId={selectedRefund.paymentId}
+                    referenceId={selectedRefund.paymentReferenceId}
+                    onOpenPayment={setDetailPaymentId}
+                    className="text-xs"
+                  />
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-muted-foreground">{t("common.customer")}:</span>
+                  <RefundUserLink
+                    userId={selectedRefund.userId}
+                    fullName={selectedRefund.customer?.fullName}
+                    phoneNumber={selectedRefund.customer?.phoneNumber}
+                    compact
+                    onNavigate={handleCloseModal}
+                  />
+                </div>
+                <div className="flex justify-between items-center">
                   <span className="text-muted-foreground">{t("admin.payments.refund.reject.requestedAmount")}:</span>
                   <span className="font-mono font-bold text-rose-600">
                     {formatCurrency(selectedRefund.amount)}
@@ -1190,190 +1215,20 @@ export function RefundTable({
         </DialogContent>
       </Dialog>
 
-      {/* ========================================================================= */}
-      {/* MODAL XEM CHI TIẾT HOÀN TIỀN (Kèm ảnh minh chứng nếu có) */}
-      {/* ========================================================================= */}
-      <Dialog
-        open={actionType === "DETAIL" && !!selectedRefund}
-        onOpenChange={handleCloseModal}
-      >
-        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              {t("admin.payments.refund.detail.title", { id: selectedRefund?.id ?? "" })}
-            </DialogTitle>
-          </DialogHeader>
+      <RefundDetailDialog
+        refund={actionType === "DETAIL" ? selectedRefund : null}
+        onClose={handleCloseModal}
+        onOpenPayment={setDetailPaymentId}
+      />
 
-          {selectedRefund && (
-            <div className="space-y-3.5 py-1 text-xs">
-              <div className="bg-muted/60 p-3.5 rounded-xl space-y-2.5 border border-border/60" data-tour="refund-detail-info">
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">{t("common.status")}:</span>
-                  <MetaBadge meta={refundStatusMeta(selectedRefund.status)} />
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">{t("admin.refunds.page.detail.orderCode")}</span>
-                  <span className="font-mono font-bold text-foreground">
-                    {selectedRefund.order?.orderCode || (selectedRefund.orderId ? `#${selectedRefund.orderId}` : EMPTY_VALUE)}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">{t("admin.payments.detail.refundTxnId")}:</span>
-                  <span className="font-mono font-bold text-foreground">
-                    {selectedRefund.transactionId || `RF-${selectedRefund.id}`}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">{t("common.customer")}:</span>
-                  <span className="font-medium text-foreground">
-                    {selectedRefund.customer?.fullName || EMPTY_VALUE} {selectedRefund.customer?.phoneNumber ? `(${selectedRefund.customer.phoneNumber})` : ""}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">{t("admin.payments.refund.table.amount")}:</span>
-                  <span className="font-mono font-bold text-base text-emerald-600">
-                    {formatCurrency(selectedRefund.amount)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t("admin.payments.refund.detail.receivingBank")}:</span>
-                  <span className="font-semibold text-foreground">
-                    {selectedRefund.bankName} ({selectedRefund.bankCode})
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t("admin.payments.bank.accountNumber")}:</span>
-                  <span className="font-mono font-bold text-foreground">
-                    {selectedRefund.accountNumber || EMPTY_VALUE}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t("admin.payments.bank.accountHolder")}:</span>
-                  <span className="font-semibold uppercase text-foreground">
-                    {selectedRefund.accountHolderName || EMPTY_VALUE}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">{t("admin.refunds.page.detail.bankTransferRef")}</span>
-                  {cleanTransferRef(selectedRefund.bankTransferRef) ? (
-                    <span className="font-mono font-bold text-emerald-600">
-                      {cleanTransferRef(selectedRefund.bankTransferRef)}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground italic">{t("admin.refunds.page.detail.noTransferRef")}</span>
-                  )}
-                </div>
-                {selectedRefund.rejectionReason && (
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">{t("admin.payments.rejectionReason")}:</span>
-                    <span className="text-rose-600 font-medium">
-                      {selectedRefund.rejectionReason}
-                    </span>
-                  </div>
-                )}
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">{t("admin.refunds.page.detail.requestedAt")}</span>
-                  <span className="font-mono">{formatDateTime(selectedRefund.requestedAt)}</span>
-                </div>
-                {selectedRefund.processedAt && (
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">{t("admin.refunds.page.detail.processedAt")}</span>
-                    <span className="font-mono">{formatDateTime(selectedRefund.processedAt)}</span>
-                  </div>
-                )}
-                <div className="pt-2 border-t border-border/40 space-y-1.5" data-tour="refund-detail-reason">
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground font-medium">{t("admin.payments.refund.detail.originalReason")}:</span>
-                    {cleanReason(selectedRefund.reason).includes("[Bồi thường sự cố") && (
-                      <Badge variant="outline" className="bg-rose-50 text-rose-700 border-rose-300 text-[10px] py-0 px-1.5 font-semibold">
-                        {t("admin.refunds.page.detail.compensationDropBadge")}
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="p-2.5 rounded-lg bg-background border border-border/60 text-foreground/90 italic leading-relaxed whitespace-pre-wrap">
-                    {cleanReason(selectedRefund.reason) ? `"${cleanReason(selectedRefund.reason)}"` : EMPTY_VALUE}
-                  </p>
-                </div>
-              </div>
-
-              {/* Ảnh đính kèm từ khách hàng (nếu có) */}
-              {getCustomerAttachment(selectedRefund) ? (
-                <div className="space-y-1.5 p-3 rounded-xl bg-card border border-border/80" data-tour="refund-detail-customer-proof">
-                  <span className="font-semibold text-foreground flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-1.5 text-blue-600">
-                      <ImageIcon className="w-3.5 h-3.5" />
-                      {t("admin.refunds.page.detail.customerProof")}:
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setViewingProofUrl(getCustomerAttachment(selectedRefund)!)}
-                      className="text-primary hover:underline text-[11px] flex items-center gap-1 font-semibold"
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                      {t("admin.refunds.page.zoom")}
-                    </button>
-                  </span>
-                  <div className="relative rounded-lg overflow-hidden border border-border/60 bg-muted/30">
-                    <img
-                      src={getCustomerAttachment(selectedRefund)!}
-                      alt={t("admin.refunds.page.detail.customerProof")}
-                      className="w-full max-h-64 object-contain rounded-md bg-white cursor-pointer hover:opacity-95 transition-opacity"
-                      onClick={() => setViewingProofUrl(getCustomerAttachment(selectedRefund)!)}
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="p-3 rounded-lg bg-muted/40 text-muted-foreground text-center text-[11px] italic" data-tour="refund-detail-customer-proof">
-                  {t("admin.refunds.page.detail.noCustomerProof")}
-                </div>
-              )}
-
-              {/* Ảnh minh chứng chuyển khoản từ Admin (nếu có) */}
-              {getAdminProof(selectedRefund) ? (
-                <div className="space-y-1.5 p-3 rounded-xl bg-card border border-border/80" data-tour="refund-detail-transfer-proof">
-                  <span className="font-semibold text-foreground flex items-center gap-1.5">
-                    <ImageIcon className="w-3.5 h-3.5 text-primary" />
-                    {t("admin.refunds.page.transferProof")}:
-                  </span>
-                  <div className="relative rounded-lg overflow-hidden border border-border/60 bg-muted/30">
-                    <img
-                      src={getAdminProof(selectedRefund)!}
-                      alt={t("admin.refunds.page.transferProof")}
-                      className="w-full max-h-64 object-contain rounded-md bg-white cursor-pointer hover:opacity-95 transition-opacity"
-                      onClick={() => setViewingProofUrl(getAdminProof(selectedRefund)!)}
-                    />
-                  </div>
-                  <div className="flex justify-end pt-1">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-7 text-xs gap-1"
-                      asChild
-                    >
-                      <a href={getAdminProof(selectedRefund)!} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="w-3.5 h-3.5" /> {t("admin.refunds.page.detail.openOriginal")}
-                      </a>
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-3 rounded-lg bg-muted/40 text-muted-foreground text-center text-[11px] italic" data-tour="refund-detail-transfer-proof">
-                  {t("admin.refunds.page.detail.noTransferProof")}
-                </div>
-              )}
-            </div>
-          )}
-
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={handleCloseModal}>
-              {t("button.close")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <PaymentDetailModal
+        paymentId={detailPaymentId}
+        onClose={() => setDetailPaymentId(null)}
+        onUpdated={refetch}
+      />
 
       {/* ========================================================================= */}
-      {/* LIGHTBOX XEM ẢNH MINH CHỨNG PHÓNG TO */}
+      {/* LIGHTBOX XEM ẢNH MINH CHỨNG PHÓNG TO (khi duyệt / từ chối) */}
       {/* ========================================================================= */}
       <Dialog open={!!viewingProofUrl} onOpenChange={() => setViewingProofUrl(null)}>
         <DialogContent className="sm:max-w-3xl p-4">

@@ -110,24 +110,8 @@ export const calculateDurationText = (startStr?: string | null, endStr?: string 
     : i18n.t("admin.maintenance.photos.duration.hours", { hours });
 };
 
-/** Phát hiện phiếu sự cố liên quan đến Drone để loại khỏi tab Bảo trì Kiosk / KTV Kiosk.
- *  Ưu tiên `category` của backend; phiếu cũ chưa có thì đoán như _isDroneReport() trên Mobile. */
-export function isDroneReport(r: LockerReportResponse): boolean {
-  if (r.category) return r.category === "DRONE";
-  if ((r as any).droneUnitId != null) return true;
-  const t = (r.title ?? "").toLowerCase();
-  const d = (r.description ?? "").toLowerCase();
-  const ct = (r.cellType ?? "").toUpperCase();
-  const ln = (r.lockerName ?? "").toLowerCase();
-  const lc = ((r as any).lockerCode ?? "").toLowerCase();
-  if (ct === "DRONE") return true;
-  if (ln.includes("drone") || lc.includes("drone")) return true;
-  const droneKeywords = [
-    "drone", "đội bay", "pin drone", "gãy càng", "mất thăng bằng",
-    "hạ cánh", "bãi đáp", "cánh quay", "hiệu chuẩn bay",
-  ];
-  return droneKeywords.some((kw) => t.includes(kw) || d.includes(kw));
-}
+/** Phát hiện phiếu sự cố liên quan đến Drone để loại khỏi tab Bảo trì Kiosk / KTV Kiosk. */
+export { isDroneReport } from "~/lib/admin-nav-alerts";
 
 // ---- Kiểm tra định kỳ: nhãn kết quả + biên bản checklist ----
 
