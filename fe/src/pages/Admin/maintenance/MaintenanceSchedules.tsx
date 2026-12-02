@@ -1113,6 +1113,93 @@ export function MaintenanceSchedules({
     return set;
   }, [scheduleOverlapWarnings]);
 
+  // Tự động tra cứu KTV đang phụ trách thiết bị (Kiosk / Drone) khi tạo kế hoạch mới
+  const selectedDeviceTechnician = useMemo(() => {
+    if (!planModal || planModal.mode !== "create") return null;
+    if (planModal.kind === "kiosk") {
+      if (planModal.lockerId === "") return null;
+      const lockerIdNum = Number(planModal.lockerId);
+      const lk =
+        allLockers.find((l: any) => (l.id ?? l.lockerId) === lockerIdNum) ??
+        lockerMap.get(lockerIdNum);
+      const techId = lk?.assignedTechnicianId ?? null;
+      if (techId == null) {
+        return {
+          hasDevice: true as const,
+          technicianId: null as number | null,
+          name: null as string | null,
+          phoneNumber: null as string | null,
+          email: null as string | null,
+        };
+      }
+      const techUser = technicians.find((u: any) => u.id === Number(techId));
+      return {
+        hasDevice: true as const,
+        technicianId: Number(techId),
+        name:
+          lk?.assignedTechnicianName ||
+          techUser?.fullName ||
+          techUser?.name ||
+          `KTV #${techId}`,
+        phoneNumber: techUser?.phoneNumber ?? null,
+        email: techUser?.email ?? null,
+      };
+    }
+
+    if (planModal.droneUnitId === "") return null;
+    const droneIdNum = Number(planModal.droneUnitId);
+    const dr = drones.find((d) => d.id === droneIdNum);
+    const techId = dr?.assignedTechnicianId ?? null;
+    if (techId == null) {
+      return {
+        hasDevice: true as const,
+        technicianId: null as number | null,
+        name: null as string | null,
+        phoneNumber: null as string | null,
+        email: null as string | null,
+      };
+    }
+    const techUser = droneTechnicians.find((u: any) => u.id === Number(techId));
+    return {
+      hasDevice: true as const,
+      technicianId: Number(techId),
+      name:
+        dr?.assignedTechnicianName ||
+        techUser?.fullName ||
+        techUser?.name ||
+        `KTV #${techId}`,
+      phoneNumber: techUser?.phoneNumber ?? null,
+      email: techUser?.email ?? null,
+    };
+  }, [planModal, allLockers, lockerMap, drones, technicians, droneTechnicians]);
+
+  // Đồng bộ tự động assignedTechnicianId khi chọn thiết bị hoặc khi danh sách tủ/drone vừa tải xong
+  useEffect(() => {
+    if (!planModal || planModal.mode !== "create") return;
+    if (selectedDeviceTechnician?.technicianId != null) {
+      if (
+        planModal.assignedTechnicianId !== selectedDeviceTechnician.technicianId
+      ) {
+        clearPlanError("assignedTechnicianId");
+        setPlanModal((p) =>
+          p
+            ? {
+                ...p,
+                assignedTechnicianId: selectedDeviceTechnician.technicianId!,
+              }
+            : p,
+        );
+      }
+    }
+  }, [
+    planModal?.mode,
+    planModal?.kind,
+    planModal?.lockerId,
+    planModal?.droneUnitId,
+    planModal?.assignedTechnicianId,
+    selectedDeviceTechnician?.technicianId,
+  ]);
+
   const clearPlanError = (key: PlanFormErrorKey) =>
     setPlanErrors((prev) => {
       if (!prev[key]) return prev;
@@ -1361,13 +1448,18 @@ export function MaintenanceSchedules({
     const todayStr = getTodayVnDateStr();
 
     if (form.mode === "create") {
+      const hasDeviceSelected =
+        form.kind === "kiosk"
+          ? Boolean(form.lockerId)
+          : Boolean(form.droneUnitId);
       if (form.kind === "kiosk" && !form.lockerId) {
         errors.device = "Vui lòng chọn trạm Kiosk cần thiết lập lịch.";
       } else if (form.kind === "drone" && !form.droneUnitId) {
         errors.device = "Vui lòng chọn thiết bị Drone cần thiết lập lịch.";
       }
-      if (!form.assignedTechnicianId) {
-        errors.assignedTechnicianId = "Vui lòng chọn kỹ thuật viên phụ trách.";
+      if (hasDeviceSelected && !form.assignedTechnicianId) {
+        errors.assignedTechnicianId =
+          "Thiết bị chưa có KTV phụ trách mặc định — vui lòng chọn kỹ thuật viên cho lịch này.";
       }
     }
 
@@ -2829,11 +2921,23 @@ export function MaintenanceSchedules({
                             }
                             onValueChange={(val) => {
                               clearPlanError("device");
+                              clearPlanError("assignedTechnicianId");
+                              const nextLockerId = val ? Number(val) : "";
+                              const pickedLocker =
+                                nextLockerId !== ""
+                                  ? (allLockers.find(
+                                      (l: any) =>
+                                        (l.id ?? l.lockerId) === nextLockerId,
+                                    ) ?? lockerMap.get(nextLockerId))
+                                  : null;
+                              const deviceTechId =
+                                pickedLocker?.assignedTechnicianId ?? "";
                               setPlanModal((p) =>
                                 p
                                   ? {
                                       ...p,
-                                      lockerId: val ? Number(val) : "",
+                                      lockerId: nextLockerId,
+                                      assignedTechnicianId: deviceTechId,
                                     }
                                   : p,
                               );
@@ -2902,6 +3006,7 @@ export function MaintenanceSchedules({
                                 const nextStation =
                                   val === "__ALL__" ? "" : Number(val);
                                 clearPlanError("device");
+                                clearPlanError("assignedTechnicianId");
                                 setPlanModal((p) => {
                                   if (!p) return p;
                                   const selectedDrone = drones.find(
@@ -2914,6 +3019,9 @@ export function MaintenanceSchedules({
                                     ...p,
                                     stationLockerId: nextStation,
                                     droneUnitId: keepDrone ? p.droneUnitId : "",
+                                    assignedTechnicianId: keepDrone
+                                      ? p.assignedTechnicianId
+                                      : "",
                                   };
                                 });
                               }}
@@ -2963,6 +3071,7 @@ export function MaintenanceSchedules({
                               }
                               onValueChange={(val) => {
                                 clearPlanError("device");
+                                clearPlanError("assignedTechnicianId");
                                 const nextId = val ? Number(val) : "";
                                 const picked =
                                   nextId !== ""
@@ -2975,6 +3084,8 @@ export function MaintenanceSchedules({
                                         droneUnitId: nextId,
                                         stationLockerId:
                                           picked?.lockerId ?? p.stationLockerId,
+                                        assignedTechnicianId:
+                                          picked?.assignedTechnicianId ?? "",
                                       }
                                     : p,
                                 );
@@ -3282,72 +3393,145 @@ export function MaintenanceSchedules({
                         {planModal.mode === "create" ? (
                           <div className="space-y-1 min-w-0">
                             <label className="font-semibold text-foreground block">
-                              KTV phụ trách{" "}
+                              KTV phụ trách thiết bị{" "}
                               <span className="text-rose-500">*</span>
                             </label>
-                            <Select
-                              value={
-                                planModal.assignedTechnicianId === ""
-                                  ? undefined
-                                  : String(planModal.assignedTechnicianId)
-                              }
-                              onValueChange={(val) => {
-                                clearPlanError("assignedTechnicianId");
-                                setPlanModal((p) =>
-                                  p
-                                    ? {
-                                        ...p,
-                                        assignedTechnicianId: val
-                                          ? Number(val)
-                                          : "",
-                                      }
-                                    : p,
-                                );
-                              }}
-                            >
-                              <SelectTrigger
-                                className={`w-full h-9 rounded-md px-2.5 text-xs bg-background ${
-                                  planErrors.assignedTechnicianId
-                                    ? "border-rose-500 ring-1 ring-rose-500/40"
-                                    : "border-border/80"
-                                }`}
-                              >
-                                <SelectValue placeholder="-- Chọn kỹ thuật viên phụ trách --" />
-                              </SelectTrigger>
-                              <SelectContent
-                                matchTriggerWidth
-                                className="z-[60] max-h-72"
-                              >
-                                {(planModal.kind === "kiosk"
-                                  ? technicians
-                                  : droneTechnicians
-                                ).map((tech: any) => {
-                                  const label =
-                                    tech.fullName ||
-                                    tech.name ||
-                                    `KTV #${tech.id}`;
-                                  return (
-                                    <SelectItem
-                                      key={tech.id}
-                                      value={String(tech.id)}
-                                      title={label}
-                                      className={TRUNCATED_SELECT_ITEM_CLASS}
+                            {!selectedDeviceTechnician ? (
+                              <div className="h-9 px-2.5 rounded-md border border-dashed border-border/80 bg-muted/25 flex items-center gap-1.5 text-xs text-muted-foreground">
+                                <UserCheck className="w-3.5 h-3.5 shrink-0 opacity-70" />
+                                <span className="truncate">
+                                  {planModal.kind === "kiosk"
+                                    ? "Chọn trạm Kiosk để tự động lấy KTV phụ trách"
+                                    : "Chọn thiết bị Drone để tự động lấy KTV phụ trách"}
+                                </span>
+                              </div>
+                            ) : selectedDeviceTechnician.technicianId !=
+                              null ? (
+                              <div className="space-y-1">
+                                <div className="rounded-md border border-blue-200/90 bg-blue-50/50 px-2.5 py-2 space-y-1">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <Link
+                                      to={`/admin/technicians/${selectedDeviceTechnician.technicianId}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:underline min-w-0"
                                     >
-                                      {label}
-                                    </SelectItem>
-                                  );
-                                })}
-                              </SelectContent>
-                            </Select>
-                            {planModal.assignedTechnicianId !== "" && (
-                              <Link
-                                to={`/admin/technicians/${planModal.assignedTechnicianId}`}
-                                onClick={() => setPlanModal(null)}
-                                className="inline-flex items-center gap-1 text-[11px] text-blue-700 hover:underline pt-0.5"
-                              >
-                                Xem hồ sơ KTV{" "}
-                                <ExternalLink className="w-3 h-3" />
-                              </Link>
+                                      <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                                      <span className="truncate">
+                                        {selectedDeviceTechnician.name}
+                                      </span>
+                                      <ExternalLink className="w-3 h-3 shrink-0" />
+                                    </Link>
+                                    <Badge
+                                      variant="outline"
+                                      className="shrink-0 bg-blue-100/80 text-blue-800 border-blue-200 text-[10px] font-semibold px-1.5 py-0"
+                                    >
+                                      Theo thiết bị
+                                    </Badge>
+                                  </div>
+                                  {(selectedDeviceTechnician.phoneNumber ||
+                                    selectedDeviceTechnician.email) && (
+                                    <p className="text-[11px] text-muted-foreground truncate">
+                                      {[
+                                        selectedDeviceTechnician.phoneNumber,
+                                        selectedDeviceTechnician.email,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(" · ")}
+                                    </p>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-muted-foreground">
+                                  Tự động gán cho KTV phụ trách thiết bị này.
+                                  Sau khi tạo vẫn có thể dùng nút{" "}
+                                  <strong className="text-foreground">
+                                    Đổi KTV
+                                  </strong>
+                                  .
+                                </p>
+                              </div>
+                            ) : (
+                              <div className="space-y-1.5">
+                                <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                                  <span>
+                                    Thiết bị này chưa có KTV phụ trách mặc định.
+                                    Vui lòng chọn KTV cho lịch bảo trì.
+                                  </span>
+                                </div>
+                                <Select
+                                  value={
+                                    planModal.assignedTechnicianId === ""
+                                      ? undefined
+                                      : String(planModal.assignedTechnicianId)
+                                  }
+                                  onValueChange={(val) => {
+                                    clearPlanError("assignedTechnicianId");
+                                    setPlanModal((p) =>
+                                      p
+                                        ? {
+                                            ...p,
+                                            assignedTechnicianId: val
+                                              ? Number(val)
+                                              : "",
+                                          }
+                                        : p,
+                                    );
+                                  }}
+                                >
+                                  <SelectTrigger
+                                    className={`w-full h-9 rounded-md px-2.5 text-xs bg-background ${
+                                      planErrors.assignedTechnicianId
+                                        ? "border-rose-500 ring-1 ring-rose-500/40"
+                                        : "border-border/80"
+                                    }`}
+                                  >
+                                    <SelectValue placeholder="-- Chọn kỹ thuật viên phụ trách --" />
+                                  </SelectTrigger>
+                                  <SelectContent
+                                    matchTriggerWidth
+                                    className="z-[60] max-h-72"
+                                  >
+                                    {(planModal.kind === "kiosk"
+                                      ? technicians
+                                      : droneTechnicians
+                                    ).map((tech: any) => {
+                                      const label = `${
+                                        tech.fullName ||
+                                        tech.name ||
+                                        `KTV #${tech.id}`
+                                      }${
+                                        tech.phoneNumber
+                                          ? ` · ${tech.phoneNumber}`
+                                          : ""
+                                      }`;
+                                      return (
+                                        <SelectItem
+                                          key={tech.id}
+                                          value={String(tech.id)}
+                                          title={label}
+                                          className={
+                                            TRUNCATED_SELECT_ITEM_CLASS
+                                          }
+                                        >
+                                          {label}
+                                        </SelectItem>
+                                      );
+                                    })}
+                                  </SelectContent>
+                                </Select>
+                                {planModal.assignedTechnicianId !== "" && (
+                                  <Link
+                                    to={`/admin/technicians/${planModal.assignedTechnicianId}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-[11px] text-blue-700 hover:underline pt-0.5"
+                                  >
+                                    Xem hồ sơ KTV{" "}
+                                    <ExternalLink className="w-3 h-3" />
+                                  </Link>
+                                )}
+                              </div>
                             )}
                             {planErrors.assignedTechnicianId && (
                               <p className="text-[11px] text-rose-600 font-medium">
