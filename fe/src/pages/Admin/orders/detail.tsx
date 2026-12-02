@@ -65,6 +65,7 @@ import { StorageHandoverRecord } from "../storage/components/StorageHandoverReco
 import { adminOrderNextStatuses } from "~/types/admin/reporting";
 import type { AdminOrder, AdminOrderFees, CustomerOrderView } from "~/types/admin/reporting";
 import { CANCEL_REASON_LABELS } from "../drone-orders/format";
+import { formatOrderNextAction } from "./lib/order-next-action";
 
 function getIncidentShortStatus(incident: DroneParcelIncident, t: TFunction): string {
   // Trạng thái sự cố trước, trạng thái thu hồi sau — khớp trang Đơn drone (drone-orders/index.tsx).
@@ -777,16 +778,7 @@ export default function OrderDetailPage() {
   const pendingExtFee = view?.pendingExtensionFee ?? order.pendingExtensionFee ?? 0;
   const boxIncidentAt = view?.boxIncidentOpenedAt ?? order.boxIncidentOpenedAt;
   const boxIncidentBlocked = Boolean(order.boxIncidentBlocksAccess);
-  const isOpen = !["COMPLETED", "CANCELED", "EXPIRED"].includes(order.status);
-  const nextStepText =
-    isOpen && order.nextAction && order.nextAction !== "DONE"
-      ? t(
-          order.type === "RENTAL"
-            ? [`admin.orders.nextAction.rental.${order.nextAction}`, `admin.orders.nextAction.${order.nextAction}`]
-            : `admin.orders.nextAction.${order.nextAction}`,
-          { defaultValue: order.nextActionMessage ?? order.nextAction },
-        )
-      : null;
+  const nextStepText = formatOrderNextAction(order, view, t);
   const cancelReasonText =
     order.cancelReason !== null && order.cancelReason !== undefined
       ? CANCEL_REASON_LABELS[order.cancelReason]

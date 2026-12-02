@@ -628,334 +628,365 @@ export function RefundTable({
       />
 
       {/* ========================================================================= */}
-      {/* MODAL DUYỆT & CHUYỂN KHOẢN HOÀN TIỀN (Chia 2 phần: Trái & Phải) */}
+      {/* MODAL DUYỆT & CHUYỂN KHOẢN HOÀN TIỀN (3 cột gọn vừa 1 màn hình, nút cố định) */}
       {/* ========================================================================= */}
       <Dialog
         open={actionType === "APPROVE" && !!selectedRefund}
         onOpenChange={handleCloseModal}
       >
-        <DialogContent className="sm:max-w-4xl max-h-[92vh] overflow-y-auto p-6">
-          <DialogHeader className="pb-3 border-b">
-            <DialogTitle className="flex items-center gap-2 text-emerald-600 text-lg">
-              <CheckCircle2 className="h-5 w-5" />
-              {t("admin.payments.refund.approve.title")}
-            </DialogTitle>
+        <DialogContent className="flex flex-col gap-0 p-0 sm:max-w-6xl w-[95vw] max-h-[92vh] overflow-hidden">
+          <DialogHeader className="shrink-0 px-5 py-3.5 pr-12 border-b bg-card">
+            <div className="flex flex-wrap items-center gap-2">
+              <DialogTitle className="flex items-center gap-2 text-emerald-600 text-base sm:text-lg">
+                <CheckCircle2 className="h-5 w-5 shrink-0" />
+                {t("admin.payments.refund.approve.title")}
+              </DialogTitle>
+              {selectedRefund && (
+                <Badge variant="outline" className="text-[11px] font-mono">
+                  {t("admin.refunds.page.approve.ticketBadge", { id: selectedRefund.id })}
+                </Badge>
+              )}
+            </div>
             <DialogDescription className="text-xs">
               {t("admin.payments.refund.approve.description")}
             </DialogDescription>
           </DialogHeader>
 
           {selectedRefund && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 py-2">
-              {/* PHẦN BÊN TRÁI (7 CỘT): Thông tin STK, Chi tiết đơn hàng, Lý do & Tải ảnh minh chứng */}
-              <div className="lg:col-span-7 space-y-4">
-                {/* 1. Thông tin STK của customer */}
-                <div className="bg-card border border-border/80 rounded-xl p-3.5 space-y-2.5 shadow-2xs" data-tour="refund-approve-account">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+            <div className="flex-1 min-h-0 overflow-y-auto px-5 py-3.5">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+                {/* CỘT 1 (4/12): Tài khoản nhận & Thông tin đơn đối soát */}
+                <div className="lg:col-span-4 flex flex-col gap-3">
+                  {/* 1. Thông tin STK của customer */}
+                  <div
+                    className="bg-card border border-border/80 rounded-xl p-3 space-y-2 shadow-2xs"
+                    data-tour="refund-approve-account"
+                  >
+                    <span className="text-[11px] font-semibold text-foreground uppercase tracking-wide flex items-center gap-1.5">
                       <CreditCard className="w-3.5 h-3.5 text-primary" />
                       {t("admin.refunds.page.approve.accountInfoTitle")}
                     </span>
-                    <Badge variant="outline" className="text-[10px] font-mono">
-                      {t("admin.refunds.page.approve.ticketBadge", { id: selectedRefund.id })}
-                    </Badge>
-                  </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-muted/40 p-3 rounded-lg border border-border/40">
-                    <div className="space-y-0.5">
-                      <span className="text-[11px] text-muted-foreground">{t("admin.payments.bank.bank")}:</span>
-                      <p className="font-semibold text-foreground">
-                        {selectedRefund.bankName || selectedRefund.bankCode || t("admin.refunds.page.approve.notUpdated")}
-                      </p>
-                    </div>
-
-                    <div className="space-y-0.5">
-                      <span className="text-[11px] text-muted-foreground">{t("admin.payments.bank.accountNumber")}:</span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-foreground">
-                          {selectedRefund.accountNumber || t("admin.payments.bank.none")}
-                        </span>
-                        {selectedRefund.accountNumber && (
-                          <button
-                            type="button"
-                            onClick={() => handleCopy(selectedRefund.accountNumber!, "acc")}
-                            className="text-muted-foreground hover:text-foreground"
-                            title={t("admin.refunds.page.approve.copyAccountNumber")}
-                          >
-                            {copiedKey === "acc" ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        )}
+                    <div className="grid grid-cols-2 gap-2 text-xs bg-muted/40 p-2.5 rounded-lg border border-border/40">
+                      <div className="space-y-0.5 min-w-0">
+                        <span className="text-[11px] text-muted-foreground">{t("admin.payments.bank.bank")}:</span>
+                        <p className="font-semibold text-foreground truncate">
+                          {selectedRefund.bankName || selectedRefund.bankCode || t("admin.refunds.page.approve.notUpdated")}
+                        </p>
                       </div>
-                    </div>
 
-                    <div className="space-y-0.5 sm:col-span-2 pt-1 border-t border-border/40">
-                      <span className="text-[11px] text-muted-foreground">{t("admin.refunds.page.approve.accountHolderName")}</span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-bold uppercase tracking-wider text-foreground">
-                          {selectedRefund.accountHolderName || t("admin.refunds.page.approve.notUpdated")}
-                        </span>
-                        {selectedRefund.accountHolderName && (
-                          <button
-                            type="button"
-                            onClick={() => handleCopy(selectedRefund.accountHolderName!, "holder")}
-                            className="text-muted-foreground hover:text-foreground"
-                            title={t("admin.refunds.page.approve.copyAccountHolder")}
-                          >
-                            {copiedKey === "holder" ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            ) : (
-                              <Copy className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        )}
+                      <div className="space-y-0.5 min-w-0">
+                        <span className="text-[11px] text-muted-foreground">{t("admin.payments.bank.accountNumber")}:</span>
+                        <div className="flex items-center gap-1">
+                          <span className="font-mono font-bold text-foreground truncate">
+                            {selectedRefund.accountNumber || t("admin.payments.bank.none")}
+                          </span>
+                          {selectedRefund.accountNumber && (
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(selectedRefund.accountNumber!, "acc")}
+                              className="text-muted-foreground hover:text-foreground shrink-0"
+                              title={t("admin.refunds.page.approve.copyAccountNumber")}
+                            >
+                              {copiedKey === "acc" ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="space-y-0.5 col-span-2 pt-1.5 border-t border-border/40">
+                        <span className="text-[11px] text-muted-foreground">{t("admin.refunds.page.approve.accountHolderName")}</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold uppercase tracking-wider text-foreground truncate">
+                            {selectedRefund.accountHolderName || t("admin.refunds.page.approve.notUpdated")}
+                          </span>
+                          {selectedRefund.accountHolderName && (
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(selectedRefund.accountHolderName!, "holder")}
+                              className="text-muted-foreground hover:text-foreground shrink-0"
+                              title={t("admin.refunds.page.approve.copyAccountHolder")}
+                            >
+                              {copiedKey === "holder" ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                {/* 2. Nội dung customer yêu cầu hoàn tiền cho đơn nào & lý do */}
-                <div className="bg-card border border-border/80 rounded-xl p-3.5 space-y-2.5 shadow-2xs" data-tour="refund-approve-order">
-                  <span className="text-xs font-semibold text-foreground uppercase tracking-wide flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-primary" />
-                    {t("admin.refunds.page.approve.orderInfoTitle")}
-                  </span>
+                  {/* 2. Thông tin đơn, số tiền & lý do */}
+                  <div
+                    className="bg-card border border-border/80 rounded-xl p-3 space-y-2 shadow-2xs flex-1 flex flex-col"
+                    data-tour="refund-approve-order"
+                  >
+                    <span className="text-[11px] font-semibold text-foreground uppercase tracking-wide flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5 text-primary" />
+                      {t("admin.refunds.page.approve.orderInfoTitle")}
+                    </span>
 
-                  <div className="space-y-2 text-xs">
-                    <div className="flex justify-between items-center py-1 border-b border-border/40">
-                      <span className="text-muted-foreground">{t("admin.refunds.page.approve.orderToRefund")}</span>
-                      <RefundOrderLink
-                        orderId={selectedRefund.orderId}
-                        order={selectedRefund.order}
-                        onNavigate={handleCloseModal}
-                      />
-                    </div>
-
-                    <div className="flex justify-between items-center py-1 border-b border-border/40">
-                      <span className="text-muted-foreground">{t("admin.users.activity.paymentCode")}:</span>
-                      <RefundPaymentButton
-                        paymentId={selectedRefund.paymentId}
-                        referenceId={selectedRefund.paymentReferenceId}
-                        onOpenPayment={setDetailPaymentId}
-                        className="text-xs"
-                      />
-                    </div>
-
-                    <div className="flex justify-between items-center py-1 border-b border-border/40">
-                      <span className="text-muted-foreground">{t("common.customer")}:</span>
-                      <RefundUserLink
-                        userId={selectedRefund.userId}
-                        fullName={selectedRefund.customer?.fullName}
-                        phoneNumber={selectedRefund.customer?.phoneNumber}
-                        compact
-                        onNavigate={handleCloseModal}
-                      />
-                    </div>
-
-                    {selectedIncidentCode && (
-                      <div className="flex justify-between items-center py-1 border-b border-border/40">
-                        <span className="text-muted-foreground">{t("admin.refunds.page.links.incidentCode")}:</span>
-                        <RefundIncidentLink
-                          reason={selectedRefund.reason}
-                          orderCode={selectedRefund.order?.orderCode}
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                      <div className="space-y-0.5 min-w-0">
+                        <span className="text-[11px] text-muted-foreground block">{t("admin.refunds.page.approve.orderToRefund")}</span>
+                        <RefundOrderLink
+                          orderId={selectedRefund.orderId}
+                          order={selectedRefund.order}
                           onNavigate={handleCloseModal}
                         />
                       </div>
-                    )}
 
-                    <div className="flex justify-between items-center py-1 border-b border-border/40">
-                      <span className="text-muted-foreground">{t("admin.refunds.page.approve.originalPaidAmount")}</span>
-                      <span className="font-mono text-foreground">
-                        {formatCurrency(selectedRefund.paymentAmount)}
-                      </span>
-                    </div>
+                      <div className="space-y-0.5 min-w-0">
+                        <span className="text-[11px] text-muted-foreground block">{t("admin.users.activity.paymentCode")}:</span>
+                        <RefundPaymentButton
+                          paymentId={selectedRefund.paymentId}
+                          referenceId={selectedRefund.paymentReferenceId}
+                          onOpenPayment={setDetailPaymentId}
+                          className="text-xs"
+                        />
+                      </div>
 
-                    <div className="flex justify-between items-center py-1 border-b border-border/40">
-                      <span className="text-muted-foreground font-medium">{t("admin.refunds.page.approve.requestedAmount")}</span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-base text-emerald-600 dark:text-emerald-400">
-                          {formatCurrency(selectedRefund.amount)}
+                      <div className="space-y-0.5 min-w-0">
+                        <span className="text-[11px] text-muted-foreground block">{t("common.customer")}:</span>
+                        <RefundUserLink
+                          userId={selectedRefund.userId}
+                          fullName={selectedRefund.customer?.fullName}
+                          phoneNumber={selectedRefund.customer?.phoneNumber}
+                          compact
+                          onNavigate={handleCloseModal}
+                        />
+                      </div>
+
+                      {selectedIncidentCode && (
+                        <div className="space-y-0.5 min-w-0">
+                          <span className="text-[11px] text-muted-foreground block">{t("admin.refunds.page.links.incidentCode")}:</span>
+                          <RefundIncidentLink
+                            reason={selectedRefund.reason}
+                            orderCode={selectedRefund.order?.orderCode}
+                            onNavigate={handleCloseModal}
+                          />
+                        </div>
+                      )}
+
+                      <div className="space-y-0.5">
+                        <span className="text-[11px] text-muted-foreground block">{t("admin.refunds.page.approve.originalPaidAmount")}</span>
+                        <span className="font-mono text-foreground font-medium">
+                          {formatCurrency(selectedRefund.paymentAmount)}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(selectedRefund.amount.toString(), "amount")}
-                          className="text-muted-foreground hover:text-foreground"
-                          title={t("admin.refunds.page.approve.copyAmount")}
-                        >
-                          {copiedKey === "amount" ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </button>
+                      </div>
+
+                      <div className="space-y-0.5">
+                        <span className="text-[11px] text-muted-foreground block">{t("admin.refunds.page.approve.requestedAmount")}</span>
+                        <div className="flex items-center gap-1">
+                          <span className="font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">
+                            {formatCurrency(selectedRefund.amount)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(selectedRefund.amount.toString(), "amount")}
+                            className="text-muted-foreground hover:text-foreground shrink-0"
+                            title={t("admin.refunds.page.approve.copyAmount")}
+                          >
+                            {copiedKey === "amount" ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
 
-                    <div className="pt-1 space-y-1">
-                      <span className="text-muted-foreground">{t("admin.refunds.page.customerReason")}</span>
-                      <p className="p-2.5 rounded-lg bg-muted/40 border border-border/40 text-foreground/90 italic leading-relaxed">
+                    <div className="pt-1 border-t border-border/40 space-y-1 text-xs">
+                      <span className="text-[11px] text-muted-foreground">{t("admin.refunds.page.customerReason")}</span>
+                      <p className="p-2 rounded-lg bg-muted/40 border border-border/40 text-foreground/90 italic leading-snug line-clamp-2" title={cleanReason(selectedRefund.reason) ?? undefined}>
                         {cleanReason(selectedRefund.reason) ? `"${cleanReason(selectedRefund.reason)}"` : t("admin.refunds.page.noReasonNote")}
                       </p>
                     </div>
 
                     {getCustomerAttachment(selectedRefund) && (
-                      <div className="pt-1 space-y-1.5">
-                        <span className="text-muted-foreground flex items-center justify-between">
-                          <span className="font-medium text-foreground flex items-center gap-1 text-blue-600">
-                            <ImageIcon className="w-3.5 h-3.5" />
-                            {t("admin.refunds.page.approve.customerAttachment")}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setViewingProofUrl(getCustomerAttachment(selectedRefund)!)}
-                            className="text-primary hover:underline text-[11px] flex items-center gap-1 font-semibold"
-                          >
-                            <ExternalLink className="w-3 h-3" />
-                            {t("admin.refunds.page.zoom")}
-                          </button>
-                        </span>
-                        <div
-                          className="relative rounded-lg overflow-hidden border border-border/60 bg-muted/30 cursor-pointer group max-h-44 flex items-center justify-center p-1"
-                          onClick={() => setViewingProofUrl(getCustomerAttachment(selectedRefund)!)}
-                        >
+                      <div className="pt-1 border-t border-border/40 flex items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2 min-w-0">
                           <img
                             src={getCustomerAttachment(selectedRefund)!}
                             alt={t("admin.refunds.page.approve.customerAttachmentAlt")}
-                            className="w-full h-auto max-h-44 object-contain rounded group-hover:scale-105 transition-transform"
+                            className="w-11 h-11 object-cover rounded-md border border-border/60 bg-muted/30 cursor-pointer shrink-0"
+                            onClick={() => setViewingProofUrl(getCustomerAttachment(selectedRefund)!)}
                           />
+                          <span className="font-medium text-blue-600 flex items-center gap-1 text-[11px] truncate">
+                            <ImageIcon className="w-3.5 h-3.5 shrink-0" />
+                            <span className="truncate">{t("admin.refunds.page.approve.customerAttachment")}</span>
+                          </span>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => setViewingProofUrl(getCustomerAttachment(selectedRefund)!)}
+                          className="text-primary hover:underline text-[11px] flex items-center gap-1 font-semibold shrink-0"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                          {t("admin.refunds.page.zoom")}
+                        </button>
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* 3. Nhập Mã tham chiếu giao dịch ngân hàng / UNC */}
-                <div className="space-y-1.5" data-tour="refund-approve-ref">
-                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                    <span>
-                      {t("admin.payments.refund.approve.transferRefLabel")}
-                      {transferRefRequired ? (
-                        <span className="text-rose-500 ml-0.5">*</span>
-                      ) : (
-                        <span className="text-muted-foreground font-normal ml-1">{t("admin.payments.optional")}</span>
-                      )}
-                    </span>
-                  </label>
-                  <Input
-                    placeholder={t("admin.refunds.page.approve.transferRefPlaceholder")}
-                    value={bankTransferRef}
-                    onChange={(e) => setBankTransferRef(e.target.value)}
-                    className="text-xs font-mono h-9"
-                  />
-                  {transferRefRequired && (
-                    <p className="text-[11px] text-muted-foreground">
-                      {t("admin.payments.refund.approve.transferRefRequiredHint")}
-                    </p>
-                  )}
-                </div>
-
-                {/* 4. Tải ảnh minh chứng chuyển khoản */}
-                <div className="space-y-2" data-tour="refund-approve-proof">
-                  <label className="text-xs font-semibold text-foreground flex items-center justify-between">
-                    <span className="flex items-center gap-1.5">
-                      <Upload className="w-3.5 h-3.5 text-primary" />
-                      {t("admin.refunds.page.approve.proofLabel")}
-                      <span className="text-rose-500 font-bold">*</span>:
-                    </span>
-                    <span className="text-[11px] font-medium text-rose-500">{t("admin.refunds.page.approve.proofRequired")}</span>
-                  </label>
-
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => handleProofFileChange(e.target.files?.[0])}
-                  />
-
-                  {proofPreviewUrl ? (
-                    <div className="relative rounded-xl overflow-hidden border border-border bg-muted/30 p-2 flex items-center gap-3">
-                      <img
-                        src={proofPreviewUrl}
-                        alt={t("admin.refunds.page.approve.proofAlt")}
-                        className="w-20 h-20 object-cover rounded-lg border bg-white shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
-                        onClick={() => setViewingProofUrl(proofPreviewUrl)}
-                        title={t("admin.refunds.page.approve.clickToEnlarge")}
+                {/* CỘT 2 (4/12): Nhập mã GD, tải ảnh UNC & cảnh báo */}
+                <div className="lg:col-span-4 flex flex-col justify-between gap-3 bg-card border border-border/80 rounded-xl p-3 shadow-2xs">
+                  <div className="space-y-3">
+                    {/* 3. Nhập Mã tham chiếu giao dịch ngân hàng / UNC */}
+                    <div className="space-y-1.5" data-tour="refund-approve-ref">
+                      <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                        <span>
+                          {t("admin.payments.refund.approve.transferRefLabel")}
+                          {transferRefRequired ? (
+                            <span className="text-rose-500 ml-0.5">*</span>
+                          ) : (
+                            <span className="text-muted-foreground font-normal ml-1">{t("admin.payments.optional")}</span>
+                          )}
+                        </span>
+                      </label>
+                      <Input
+                        placeholder={t("admin.refunds.page.approve.transferRefPlaceholder")}
+                        value={bankTransferRef}
+                        onChange={(e) => setBankTransferRef(e.target.value)}
+                        className="text-xs font-mono h-9"
                       />
-                      <div className="min-w-0 flex-1 space-y-1 text-xs">
-                        <p className="font-medium text-foreground truncate">
-                          {proofFile?.name || t("admin.refunds.page.transferProof")}
+                      {transferRefRequired && (
+                        <p className="text-[11px] text-muted-foreground leading-tight">
+                          {t("admin.payments.refund.approve.transferRefRequiredHint")}
                         </p>
-                        <p className="text-[11px] text-emerald-600 flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          {t("admin.refunds.page.approve.proofSelected")}
-                        </p>
-                        <div className="flex items-center gap-2 pt-1">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="h-7 text-xs px-2"
-                            onClick={() => fileInputRef.current?.click()}
-                          >
-                            {t("admin.refunds.page.approve.changeImage")}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="h-7 text-xs px-2 text-rose-600 hover:text-rose-700 hover:bg-rose-50"
-                            onClick={handleRemoveProofFile}
-                          >
-                            <Trash2 className="w-3.5 h-3.5 mr-1" />
-                            {t("button.delete")}
-                          </Button>
-                        </div>
-                      </div>
+                      )}
                     </div>
-                  ) : (
-                    <div
-                      onClick={() => fileInputRef.current?.click()}
-                      className="border-2 border-dashed border-border/80 hover:border-primary/60 hover:bg-primary/5 rounded-xl p-4 text-center cursor-pointer transition-all space-y-1.5"
-                    >
-                      <div className="mx-auto w-10 h-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
-                        <Upload className="w-5 h-5 text-primary" />
-                      </div>
-                      <p className="text-xs font-semibold text-foreground">
-                        {t("admin.refunds.page.approve.uploadPrompt")}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        {t("admin.refunds.page.approve.uploadFormats")}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
 
-              {/* PHẦN BÊN PHẢI (5 CỘT): Mã QR Code ngân hàng (VietQR) quét chuyển khoản */}
-              <div className="lg:col-span-5 flex flex-col justify-between space-y-4 bg-muted/20 border border-border/80 rounded-xl p-4">
-                <div className="space-y-3" data-tour="refund-approve-qr">
-                  <div className="text-center space-y-1">
-                    <span className="text-xs font-semibold text-foreground uppercase tracking-wide flex items-center justify-center gap-1.5">
-                      <QrCode className="w-4 h-4 text-emerald-600" />
-                      {t("admin.refunds.page.approve.vietQrTitle")}
-                    </span>
-                    <p className="text-[11px] text-muted-foreground">
-                      {t("admin.refunds.page.approve.vietQrHint")}
-                    </p>
+                    {/* 4. Tải ảnh minh chứng chuyển khoản */}
+                    <div className="space-y-1.5" data-tour="refund-approve-proof">
+                      <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                        <span className="flex items-center gap-1.5">
+                          <Upload className="w-3.5 h-3.5 text-primary" />
+                          {t("admin.refunds.page.approve.proofLabel")}
+                          <span className="text-rose-500 font-bold">*</span>:
+                        </span>
+                        <span className="text-[11px] font-medium text-rose-500">{t("admin.refunds.page.approve.proofRequired")}</span>
+                      </label>
+
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => handleProofFileChange(e.target.files?.[0])}
+                      />
+
+                      {proofPreviewUrl ? (
+                        <div className="relative rounded-xl overflow-hidden border border-border bg-muted/30 p-2 flex items-center gap-2.5">
+                          <img
+                            src={proofPreviewUrl}
+                            alt={t("admin.refunds.page.approve.proofAlt")}
+                            className="w-16 h-16 object-cover rounded-lg border bg-white shrink-0 cursor-pointer hover:opacity-90 transition-opacity"
+                            onClick={() => setViewingProofUrl(proofPreviewUrl)}
+                            title={t("admin.refunds.page.approve.clickToEnlarge")}
+                          />
+                          <div className="min-w-0 flex-1 space-y-1 text-xs">
+                            <p className="font-medium text-foreground truncate">
+                              {proofFile?.name || t("admin.refunds.page.transferProof")}
+                            </p>
+                            <p className="text-[11px] text-emerald-600 flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">{t("admin.refunds.page.approve.proofSelected")}</span>
+                            </p>
+                            <div className="flex items-center gap-1.5 pt-0.5">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="h-7 text-xs px-2"
+                                onClick={() => fileInputRef.current?.click()}
+                              >
+                                {t("admin.refunds.page.approve.changeImage")}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 text-xs px-2 text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                                onClick={handleRemoveProofFile}
+                              >
+                                <Trash2 className="w-3.5 h-3.5 mr-1" />
+                                {t("button.delete")}
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          onClick={() => fileInputRef.current?.click()}
+                          className="border-2 border-dashed border-border/80 hover:border-primary/60 hover:bg-primary/5 rounded-xl p-4 text-center cursor-pointer transition-all space-y-1.5"
+                        >
+                          <div className="mx-auto w-9 h-9 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
+                            <Upload className="w-4 h-4 text-primary" />
+                          </div>
+                          <p className="text-xs font-semibold text-foreground">
+                            {t("admin.refunds.page.approve.uploadPrompt")}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground">
+                            {t("admin.refunds.page.approve.uploadFormats")}
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  {qrUrl ? (
-                    <div className="flex flex-col items-center justify-center p-3.5 bg-white dark:bg-card border border-border/80 rounded-xl shadow-xs space-y-2">
-                      <img
-                        src={qrUrl}
-                        alt={t("common.a11y.vietQr")}
-                        className="w-52 h-auto object-contain rounded-lg"
-                      />
-                      <div className="flex items-center gap-2 pt-1">
+                  {/* Cảnh báo hành động */}
+                  <div
+                    data-tour="refund-approve-warning"
+                    className="flex items-start gap-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs"
+                  >
+                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+                    <p className="leading-snug text-[11px]">
+                      {selectedIncidentCode ? (
+                        <Trans
+                          i18nKey="admin.refunds.page.approve.warningCompensation"
+                          values={{ code: selectedIncidentCode }}
+                          components={{ b: <strong /> }}
+                        />
+                      ) : (
+                        <Trans
+                          i18nKey="admin.refunds.page.approve.warningRefund"
+                          components={{ b: <strong /> }}
+                        />
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                {/* CỘT 3 (4/12): Mã QR Code ngân hàng (VietQR) */}
+                <div className="lg:col-span-4 flex flex-col justify-between gap-2.5 bg-muted/20 border border-border/80 rounded-xl p-3">
+                  <div className="space-y-2.5" data-tour="refund-approve-qr">
+                    <div className="text-center space-y-0.5">
+                      <span className="text-[11px] font-semibold text-foreground uppercase tracking-wide flex items-center justify-center gap-1.5">
+                        <QrCode className="w-4 h-4 text-emerald-600" />
+                        {t("admin.refunds.page.approve.vietQrTitle")}
+                      </span>
+                      <p className="text-[11px] text-muted-foreground">
+                        {t("admin.refunds.page.approve.vietQrHint")}
+                      </p>
+                    </div>
+
+                    {qrUrl ? (
+                      <div className="flex flex-col items-center justify-center p-2.5 bg-white dark:bg-card border border-border/80 rounded-xl shadow-xs space-y-1.5">
+                        <img
+                          src={qrUrl}
+                          alt={t("common.a11y.vietQr")}
+                          className="w-44 h-44 object-contain rounded-lg"
+                        />
                         <a
                           href={qrUrl}
                           target="_blank"
@@ -966,26 +997,26 @@ export function RefundTable({
                           {t("admin.refunds.page.approve.openQrLarge")}
                         </a>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="p-4 rounded-xl bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 text-xs flex items-center gap-2.5">
-                      <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" />
-                      <span>{t("admin.refunds.page.approve.missingBankInfo")}</span>
-                    </div>
-                  )}
+                    ) : (
+                      <div className="p-3 rounded-xl bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 text-xs flex items-center gap-2">
+                        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                        <span>{t("admin.refunds.page.approve.missingBankInfo")}</span>
+                      </div>
+                    )}
+                  </div>
 
                   {/* Bảng cú pháp sao chép nhanh */}
-                  <div className="bg-card border border-border/80 rounded-lg p-3 space-y-2 text-xs">
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground text-[11px]">{t("admin.refunds.page.approve.transferContent")}</span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono font-bold text-foreground">
+                  <div className="bg-card border border-border/80 rounded-lg p-2.5 space-y-1.5 text-xs">
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="text-muted-foreground text-[11px] shrink-0">{t("admin.refunds.page.approve.transferContent")}</span>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="font-mono font-bold text-foreground truncate">
                           {transferContent}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleCopy(transferContent, "content")}
-                          className="text-muted-foreground hover:text-foreground"
+                          className="text-muted-foreground hover:text-foreground shrink-0"
                           title={t("admin.refunds.page.approve.copyContent")}
                         >
                           {copiedKey === "content" ? (
@@ -997,8 +1028,8 @@ export function RefundTable({
                       </div>
                     </div>
 
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground text-[11px]">{t("admin.refunds.page.approve.transferAmount")}</span>
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="text-muted-foreground text-[11px] shrink-0">{t("admin.refunds.page.approve.transferAmount")}</span>
                       <div className="flex items-center gap-1.5">
                         <span className="font-mono font-bold text-emerald-600">
                           {formatCurrency(selectedRefund.amount)}
@@ -1006,7 +1037,7 @@ export function RefundTable({
                         <button
                           type="button"
                           onClick={() => handleCopy(selectedRefund.amount.toString(), "amount2")}
-                          className="text-muted-foreground hover:text-foreground"
+                          className="text-muted-foreground hover:text-foreground shrink-0"
                           title={t("admin.refunds.page.approve.copyAmount")}
                         >
                           {copiedKey === "amount2" ? (
@@ -1019,44 +1050,26 @@ export function RefundTable({
                     </div>
                   </div>
                 </div>
-
-                {/* Cảnh báo hành động */}
-                <div data-tour="refund-approve-warning" className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs">
-                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
-                  <p className="leading-relaxed text-[11px]">
-                    {selectedIncidentCode ? (
-                      <Trans
-                        i18nKey="admin.refunds.page.approve.warningCompensation"
-                        values={{ code: selectedIncidentCode }}
-                        components={{ b: <strong /> }}
-                      />
-                    ) : (
-                      <Trans
-                        i18nKey="admin.refunds.page.approve.warningRefund"
-                        components={{ b: <strong /> }}
-                      />
-                    )}
-                  </p>
-                </div>
               </div>
             </div>
           )}
 
-          <DialogFooter className="gap-2 sm:gap-0 pt-3 border-t" data-tour="refund-approve-actions">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleCloseModal}
-              disabled={isSubmittingApproval || isCloudinaryUploading}
-            >
-              {t("button.cancel")}
-            </Button>
-            <div className="flex flex-col sm:flex-row items-center gap-2">
-              {proofMissing && (
-                <span className="text-[11px] text-rose-500 font-medium">
-                  {t("admin.refunds.page.approve.proofMissingHint")}
-                </span>
-              )}
+          <DialogFooter
+            className="shrink-0 px-5 py-3 border-t bg-card flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2 sm:space-x-0"
+            data-tour="refund-approve-actions"
+          >
+            <div className="text-[11px] text-rose-500 font-medium">
+              {proofMissing ? t("admin.refunds.page.approve.proofMissingHint") : null}
+            </div>
+            <div className="flex items-center justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCloseModal}
+                disabled={isSubmittingApproval || isCloudinaryUploading}
+              >
+                {t("button.cancel")}
+              </Button>
               <Button
                 type="button"
                 className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"

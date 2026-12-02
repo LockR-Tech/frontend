@@ -496,6 +496,28 @@
         "password": "Password",
         "passwordSet": "Set",
         "passwordNotSet": "Not set",
+        "updatePassword": "Update password",
+        "resetPasswordShortBtn": "Set new",
+        "resetPasswordTitle": "Set new password",
+        "resetPasswordDesc": "Assign a new password for {{name}} (current state: {{state}}). Existing app/web sessions will be signed out.",
+        "newPasswordLabel": "New password",
+        "newPasswordPlaceholder": "At least 6 characters",
+        "confirmPasswordLabel": "Confirm new password",
+        "confirmPasswordPlaceholder": "Re-enter new password",
+        "generatePassword": "Generate random",
+        "copyPassword": "Copy",
+        "passwordCopied": "Password copied to clipboard",
+        "copyPasswordFailed": "Could not copy password",
+        "showPassword": "Show password",
+        "hidePassword": "Hide password",
+        "passwordRequired": "Please enter a new password",
+        "passwordMin": "New password must be at least 6 characters",
+        "passwordMax": "New password must be at most 100 characters",
+        "passwordMismatch": "Confirmation password does not match",
+        "savePassword": "Save new password",
+        "savingPassword": "Updating...",
+        "resetPasswordSuccess": "Updated user password successfully",
+        "resetPasswordFailed": "Could not update password",
         "lastLogin": "Last sign-in",
         "termsTitle": "Terms of service",
         "termsAccepted": "Accepted",
@@ -566,6 +588,9 @@
         "notificationMessage": "Message",
         "conversationCode": "Conversation",
         "conversationTitle": "Topic",
+        "customerQuestion": "Customer question",
+        "chatbotReply": "Chatbot reply",
+        "noAssistantReply": "No reply yet",
         "messageCount": "Messages",
         "emptyOrders": "This user has not placed any orders",
         "emptyReceived": "This user has not received any orders",
@@ -574,7 +599,33 @@
         "emptyFeedback": "This user has not left any feedback",
         "emptyReports": "This user has not reported any issues",
         "emptyNotifications": "No notifications yet",
-        "emptyAssistant": "This user has not chatted with the assistant"
+        "emptyAssistant": "This user has not chatted with the assistant",
+        "filters": {
+          "clearInput": "Clear search text",
+          "allTypes": "All types",
+          "allStatuses": "All statuses",
+          "allPayments": "All payment states",
+          "allMethods": "All methods",
+          "allRatings": "All ratings",
+          "ratingFive": "5 stars",
+          "ratingFourPlus": "4+ stars",
+          "ratingLow": "3 stars & below",
+          "allReplies": "All replies",
+          "repliedOnly": "Answered",
+          "refusedOnly": "Refused / uncertain",
+          "refOrder": "Order",
+          "refDelivery": "Drone delivery",
+          "refReport": "Incident",
+          "refSystem": "System",
+          "ordersPlaceholder": "Search order code, note, receiver...",
+          "paymentsPlaceholder": "Search txn ID, description, order...",
+          "refundsPlaceholder": "Search ticket, order code, reason...",
+          "loyaltyPlaceholder": "Search type, order ID, points...",
+          "feedbackPlaceholder": "Search comment, order code...",
+          "reportsPlaceholder": "Search ticket, title, locker/box...",
+          "notificationsPlaceholder": "Search title, message, order ID...",
+          "assistantPlaceholder": "Search customer question or bot reply..."
+        }
       }
     },
     "orders": {
@@ -991,6 +1042,7 @@
       },
       "nextAction": {
         "PAY_AND_DROP": "Customer pays and places items in the box",
+        "DROP_ITEMS": "Customer places items in the box",
         "PICKUP": "Recipient picks up the items",
         "DONE": "Order completed, nothing left to do",
         "CANCELED": "Order canceled, nothing left to do",
@@ -1005,7 +1057,8 @@
         "UNKNOWN": "Not determined",
         "rental": {
           "PICKUP": "The renter uses the box, takes the items and ends the rental",
-          "PAY_AND_DROP": "The renter pays and puts items in the box"
+          "PAY_AND_DROP": "The renter pays and puts items in the box",
+          "DROP_ITEMS": "The renter puts items in the box"
         }
       },
       "openOrderTitle": "Open order {{code}}",
@@ -5043,9 +5096,10 @@
       },
       "conversations": {
         "userIdInvalid": "User ID must be a positive integer.",
-        "filterPlaceholder": "Filter by user ID (userId)",
-        "filterAria": "Filter by user ID",
+        "filterPlaceholder": "Search userId, question, or reply...",
+        "filterAria": "Search by user ID or conversation content",
         "clearFilter": "Clear filter #{{id}}",
+        "refusedBadge": "Refused / uncertain",
         "loadFailed": "Couldn't load conversations",
         "loadFailedMessage": "Couldn't load the conversation list.",
         "columns": {
@@ -7247,7 +7301,8 @@
         "USER_ACTIVATED": "Account unlocked",
         "USER_LOCKED": "Account locked",
         "USER_ROLES_CHANGED": "Roles changed",
-        "USER_DELETED": "Account deleted"
+        "USER_DELETED": "Account deleted",
+        "USER_PASSWORD_RESET": "Password reset by admin"
       },
       "values": {
         "ACTIVE": "Active",

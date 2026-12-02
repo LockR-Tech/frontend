@@ -23,6 +23,7 @@ import type {
   CustomerOrderView,
 } from "~/types/admin/reporting";
 import { CANCEL_REASON_LABELS, PARCEL_CATEGORY_LABELS, routeDistance } from "../../drone-orders/format";
+import { formatOrderNextAction } from "../lib/order-next-action";
 import { DronePaymentCodes } from "./DroneOrderSections";
 
 // Các khối giúp trang chi tiết đơn admin hiện đúng những gì khách thấy trên app (màn "Chi tiết đơn"):
@@ -501,7 +502,7 @@ export function PaymentFullCard({
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <MetaBadge meta={orderPaymentStatusMeta(order.paymentStatus)} />
-          {order.paymentRequired === false && !(Number(due ?? 0) > 0) && (
+          {(order.paymentRequired === false || order.paymentStatus === "PAID") && !(Number(due ?? 0) > 0) && (
             <span className="text-[11px] text-muted-foreground">{t("admin.orders.detail.payment.noMoreDue")}</span>
           )}
         </div>
@@ -670,16 +671,7 @@ export function ParcelNotesCard({ order, view }: { order: AdminOrder; view: Cust
       ? rawParcel
       : null;
   const customerNote = view?.customerNote ?? order.customerNote;
-  const open = !["COMPLETED", "CANCELED"].includes(order.status);
-  const nextAction =
-    open && order.nextAction && order.nextAction !== "DONE"
-      ? t(
-          order.type === "RENTAL"
-            ? [`admin.orders.nextAction.rental.${order.nextAction}`, `admin.orders.nextAction.${order.nextAction}`]
-            : `admin.orders.nextAction.${order.nextAction}`,
-          { defaultValue: order.nextActionMessage ?? order.nextAction },
-        )
-      : null;
+  const nextAction = formatOrderNextAction(order, view, t);
   const cancelReason =
     order.cancelReason !== null && order.cancelReason !== undefined
       ? CANCEL_REASON_LABELS[order.cancelReason]

@@ -57,7 +57,7 @@ export default function AuditLogsPage() {
 
   // Gõ xong một nhịp mới tìm, không gọi server mỗi phím.
   useEffect(() => {
-    const timer = setTimeout(() => setQuery(search.trim()), 350);
+    const timer = setTimeout(() => setQuery(search.trim()), 150);
     return () => clearTimeout(timer);
   }, [search]);
   useEffect(() => setPage(0), [query, targetType, group, actor, from, to]);

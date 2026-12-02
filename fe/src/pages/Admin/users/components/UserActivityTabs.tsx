@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -28,19 +28,33 @@ import {
 import { extractList } from "~/lib/extract-list";
 import { formatDateTime } from "~/lib/datetime";
 import { formatCurrency, formatDayLabel } from "~/lib/report-format";
+import {
+  filterAssistantConversations,
+  filterFeedbacks,
+  filterNotifications,
+  filterRefunds,
+  filterReports,
+} from "~/lib/user-activity-filters";
 import { CardFilterChip } from "~/components/shared/card-filter-chip";
 import type { AdminNotificationResponse } from "~/types";
-import type {
-  AdminOrder,
-  AdminPayment,
-  AdminRefund,
+import {
+  ADMIN_ORDER_PAYMENT_STATUSES,
+  ADMIN_ORDER_STATUSES,
+  ADMIN_ORDER_TYPES,
+  ADMIN_PAYMENT_METHODS,
+  ADMIN_PAYMENT_STATUSES,
+  type AdminOrder,
+  type AdminPayment,
+  type AdminRefund,
 } from "~/types/admin/reporting";
 import type { FeedbackDTO } from "~/types/admin/feedback";
 import type { AssistantConversationView } from "~/stores/apis/admin/knowledge";
 import type { LockerReportResponse } from "~/stores/apis/admin/lockerOps";
+import { AssistantReplyPreview } from "../../knowledge/AssistantReplyPreview";
 import { ConversationDetailSheet } from "../../knowledge/ConversationDetailSheet";
 import { PaymentDetailModal } from "../../payments/components/PaymentDetailModal";
 import { ActionLogPanel } from "../../audit-logs/components/ActionLogPanel";
+import { ActivityFilterBar } from "./ActivityFilterBar";
 import { UserLoyaltySection } from "./UserLoyaltySection";
 
 const PAGE_SIZE = 10;
@@ -67,10 +81,28 @@ const REPORT_STATUS_KEY: Record<string, string> = {
   REJECTED: "admin.maintenance.status.rejected",
 };
 
-const LINK_CLASS ="font-mono text-xs font-medium text-primary hover:underline";
+const LINK_CLASS = "font-mono text-xs font-medium text-primary hover:underline";
+
+function useDebouncedValue(value: string, delayMs = 150) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const trimmed = value.trim();
+    if (!trimmed) {
+      setDebounced("");
+      return;
+    }
+    const timer = setTimeout(() => setDebounced(trimmed), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
+  return debounced;
+}
 
 function Time({ value }: { value: string | null | undefined }) {
-  return <span className="text-xs text-muted-foreground whitespace-nowrap">{value ? formatDateTime(value) : "—"}</span>;
+  return (
+    <span className="text-xs text-muted-foreground whitespace-nowrap">
+      {value ? formatDateTime(value) : "—"}
+    </span>
+  );
 }
 
 function OrderLink({ id, code }: { id: number | null | undefined; code?: string | null }) {
@@ -88,6 +120,7 @@ function usePaging() {
   return {
     page,
     size,
+    setPage,
     pagination: (total: number, pages: number) => ({
       pageIndex: page,
       pageSize: size,
@@ -138,13 +171,27 @@ function OrdersPanel({
   onClearRange?: () => void;
 }) {
   const { t } = useTranslation();
-  const { page, size, pagination } = usePaging();
+  const { page, size, setPage, pagination } = usePaging();
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("ALL");
+  const [type, setType] = useState("ALL");
+  const [paymentStatus, setPaymentStatus] = useState("ALL");
+  const q = useDebouncedValue(search);
+
+  useEffect(() => {
+    setPage(0);
+  }, [q, status, type, paymentStatus, setPage]);
+
   const { data, isLoading, error, refetch } = useSearchAdminOrdersQuery({
     page,
     size,
     sort: NEWEST_FIRST,
     ...(received ? { receiverUserId: userId } : { userId }),
     ...(range ?? {}),
+    ...(q ? { q } : {}),
+    ...(status !== "ALL" ? { status: [status] } : {}),
+    ...(type !== "ALL" ? { type: [type] } : {}),
+    ...(paymentStatus !== "ALL" ? { paymentStatus: [paymentStatus] } : {}),
   });
   const result = data?.data;
 
@@ -184,8 +231,58 @@ function OrdersPanel({
     [t],
   );
 
+  const hasFilters = Boolean(search || status !== "ALL" || type !== "ALL" || paymentStatus !== "ALL");
+  const clearFilters = () => {
+    setSearch("");
+    setStatus("ALL");
+    setType("ALL");
+    setPaymentStatus("ALL");
+  };
+
   return (
     <Panel error={error} onRetry={refetch}>
+      <ActivityFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("admin.users.activity.filters.ordersPlaceholder")}
+        hasActiveFilters={hasFilters}
+        onClear={clearFilters}
+        selects={[
+          {
+            value: type,
+            onChange: setType,
+            placeholder: t("admin.users.activity.type"),
+            widthClass: "w-36",
+            options: [
+              { value: "ALL", label: t("admin.users.activity.filters.allTypes") },
+              ...ADMIN_ORDER_TYPES.map((v) => ({ value: v, label: orderTypeMeta(v).label })),
+            ],
+          },
+          {
+            value: status,
+            onChange: setStatus,
+            placeholder: t("common.status"),
+            widthClass: "w-40",
+            options: [
+              { value: "ALL", label: t("admin.users.activity.filters.allStatuses") },
+              ...ADMIN_ORDER_STATUSES.map((v) => ({ value: v, label: orderStatusMeta(v).label })),
+            ],
+          },
+          {
+            value: paymentStatus,
+            onChange: setPaymentStatus,
+            placeholder: t("admin.users.activity.paymentStatus"),
+            widthClass: "w-40",
+            options: [
+              { value: "ALL", label: t("admin.users.activity.filters.allPayments") },
+              ...ADMIN_ORDER_PAYMENT_STATUSES.map((v) => ({
+                value: v,
+                label: orderPaymentStatusMeta(v).label,
+              })),
+            ],
+          },
+        ]}
+      />
       {range && (
         <div className="mb-3">
           <CardFilterChip
@@ -211,12 +308,24 @@ function OrdersPanel({
 
 function PaymentsPanel({ userId, onOpenPayment }: { userId: number; onOpenPayment: (id: number) => void }) {
   const { t } = useTranslation();
-  const { page, size, pagination } = usePaging();
+  const { page, size, setPage, pagination } = usePaging();
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("ALL");
+  const [method, setMethod] = useState("ALL");
+  const q = useDebouncedValue(search);
+
+  useEffect(() => {
+    setPage(0);
+  }, [q, status, method, setPage]);
+
   const { data, isLoading, error, refetch } = useSearchAdminPaymentsQuery({
     page,
     size,
     userId,
     sort: NEWEST_FIRST,
+    ...(q ? { q } : {}),
+    ...(status !== "ALL" ? { status: [status] } : {}),
+    ...(method !== "ALL" ? { method: [method] } : {}),
   });
   const result = data?.data;
 
@@ -262,8 +371,44 @@ function PaymentsPanel({ userId, onOpenPayment }: { userId: number; onOpenPaymen
     [t, onOpenPayment],
   );
 
+  const hasFilters = Boolean(search || status !== "ALL" || method !== "ALL");
+  const clearFilters = () => {
+    setSearch("");
+    setStatus("ALL");
+    setMethod("ALL");
+  };
+
   return (
     <Panel error={error} onRetry={refetch}>
+      <ActivityFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("admin.users.activity.filters.paymentsPlaceholder")}
+        hasActiveFilters={hasFilters}
+        onClear={clearFilters}
+        selects={[
+          {
+            value: status,
+            onChange: setStatus,
+            placeholder: t("common.status"),
+            widthClass: "w-40",
+            options: [
+              { value: "ALL", label: t("admin.users.activity.filters.allStatuses") },
+              ...ADMIN_PAYMENT_STATUSES.map((v) => ({ value: v, label: paymentStatusMeta(v).label })),
+            ],
+          },
+          {
+            value: method,
+            onChange: setMethod,
+            placeholder: t("admin.users.activity.method"),
+            widthClass: "w-40",
+            options: [
+              { value: "ALL", label: t("admin.users.activity.filters.allMethods") },
+              ...ADMIN_PAYMENT_METHODS.map((v) => ({ value: v, label: paymentMethodMeta(v).label })),
+            ],
+          },
+        ]}
+      />
       <DataTable
         columns={columns}
         data={result?.content ?? []}
@@ -277,9 +422,22 @@ function PaymentsPanel({ userId, onOpenPayment }: { userId: number; onOpenPaymen
 
 function RefundsPanel({ userId, onOpenPayment }: { userId: number; onOpenPayment: (id: number) => void }) {
   const { t } = useTranslation();
-  const { page, size, pagination } = usePaging();
-  const { data, isLoading, error, refetch } = useGetAdminRefundsQuery({ page, size, userId });
+  const { page, size, setPage, pagination } = usePaging();
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("ALL");
+
+  useEffect(() => {
+    setPage(0);
+  }, [status, setPage]);
+
+  const { data, isLoading, error, refetch } = useGetAdminRefundsQuery({
+    page,
+    size,
+    userId,
+    ...(status !== "ALL" ? { status: [status] } : {}),
+  });
   const result = data?.data;
+  const rows = useMemo(() => filterRefunds(result?.content ?? [], { q: search }), [result?.content, search]);
 
   const columns = useMemo<ColumnDef<AdminRefund>[]>(
     () => [
@@ -337,11 +495,39 @@ function RefundsPanel({ userId, onOpenPayment }: { userId: number; onOpenPayment
     [t, onOpenPayment],
   );
 
+  const hasFilters = Boolean(search || status !== "ALL");
+  const clearFilters = () => {
+    setSearch("");
+    setStatus("ALL");
+  };
+
   return (
     <Panel error={error} onRetry={refetch}>
+      <ActivityFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("admin.users.activity.filters.refundsPlaceholder")}
+        hasActiveFilters={hasFilters}
+        onClear={clearFilters}
+        selects={[
+          {
+            value: status,
+            onChange: setStatus,
+            placeholder: t("common.status"),
+            widthClass: "w-40",
+            options: [
+              { value: "ALL", label: t("admin.users.activity.filters.allStatuses") },
+              { value: "PENDING", label: refundStatusMeta("PENDING").label },
+              { value: "COMPLETED", label: refundStatusMeta("COMPLETED").label },
+              { value: "REJECTED", label: refundStatusMeta("REJECTED").label },
+              { value: "FAILED", label: refundStatusMeta("FAILED").label },
+            ],
+          },
+        ]}
+      />
       <DataTable
         columns={columns}
-        data={result?.content ?? []}
+        data={rows}
         isLoading={isLoading}
         emptyMessage={t("admin.users.activity.emptyRefunds")}
         serverPagination={pagination(result?.totalElements ?? 0, result?.totalPages ?? 1)}
@@ -352,9 +538,30 @@ function RefundsPanel({ userId, onOpenPayment }: { userId: number; onOpenPayment
 
 function FeedbackPanel({ userId }: { userId: number }) {
   const { t } = useTranslation();
-  const { page, size, pagination } = usePaging();
-  const { data, isLoading, error, refetch } = useGetAllFeedbackQuery({ page, size, userId });
+  const { page, size, setPage, pagination } = usePaging();
+  const [search, setSearch] = useState("");
+  const [resolvedFilter, setResolvedFilter] = useState("ALL");
+  const [ratingFilter, setRatingFilter] = useState<"ALL" | "5" | "4_PLUS" | "LOW">("ALL");
+
+  useEffect(() => {
+    setPage(0);
+  }, [resolvedFilter, setPage]);
+
+  const { data, isLoading, error, refetch } = useGetAllFeedbackQuery({
+    page,
+    size,
+    userId,
+    ...(resolvedFilter === "RESOLVED"
+      ? { isResolved: true }
+      : resolvedFilter === "PENDING"
+        ? { isResolved: false }
+        : {}),
+  });
   const result = data?.data;
+  const rows = useMemo(
+    () => filterFeedbacks(result?.content ?? [], { q: search, ratingFilter }),
+    [result?.content, search, ratingFilter],
+  );
 
   const columns = useMemo<ColumnDef<FeedbackDTO>[]>(
     () => [
@@ -407,11 +614,50 @@ function FeedbackPanel({ userId }: { userId: number }) {
     [t],
   );
 
+  const hasFilters = Boolean(search || resolvedFilter !== "ALL" || ratingFilter !== "ALL");
+  const clearFilters = () => {
+    setSearch("");
+    setResolvedFilter("ALL");
+    setRatingFilter("ALL");
+  };
+
   return (
     <Panel error={error} onRetry={refetch}>
+      <ActivityFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("admin.users.activity.filters.feedbackPlaceholder")}
+        hasActiveFilters={hasFilters}
+        onClear={clearFilters}
+        selects={[
+          {
+            value: resolvedFilter,
+            onChange: setResolvedFilter,
+            placeholder: t("common.status"),
+            widthClass: "w-36",
+            options: [
+              { value: "ALL", label: t("admin.users.activity.filters.allStatuses") },
+              { value: "RESOLVED", label: t("admin.users.activity.resolved") },
+              { value: "PENDING", label: t("admin.users.activity.unresolved") },
+            ],
+          },
+          {
+            value: ratingFilter,
+            onChange: (v) => setRatingFilter(v as "ALL" | "5" | "4_PLUS" | "LOW"),
+            placeholder: t("admin.users.activity.rating"),
+            widthClass: "w-36",
+            options: [
+              { value: "ALL", label: t("admin.users.activity.filters.allRatings") },
+              { value: "5", label: t("admin.users.activity.filters.ratingFive") },
+              { value: "4_PLUS", label: t("admin.users.activity.filters.ratingFourPlus") },
+              { value: "LOW", label: t("admin.users.activity.filters.ratingLow") },
+            ],
+          },
+        ]}
+      />
       <DataTable
         columns={columns}
-        data={result?.content ?? []}
+        data={rows}
         isLoading={isLoading}
         emptyMessage={t("admin.users.activity.emptyFeedback")}
         serverPagination={pagination(result?.totalElements ?? 0, result?.totalPages ?? 1)}
@@ -422,8 +668,14 @@ function FeedbackPanel({ userId }: { userId: number }) {
 
 function ReportsPanel({ userId }: { userId: number }) {
   const { t } = useTranslation();
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("ALL");
   const { data, isLoading, error, refetch } = useGetAllAdminReportsQuery({ userId });
   const reports = useMemo(() => extractList<LockerReportResponse>(data?.data), [data]);
+  const filteredReports = useMemo(
+    () => filterReports(reports, { q: search, status }),
+    [reports, search, status],
+  );
 
   const columns = useMemo<ColumnDef<LockerReportResponse>[]>(
     () => [
@@ -469,11 +721,39 @@ function ReportsPanel({ userId }: { userId: number }) {
     [t],
   );
 
+  const hasFilters = Boolean(search || status !== "ALL");
+  const clearFilters = () => {
+    setSearch("");
+    setStatus("ALL");
+  };
+
   return (
     <Panel error={error} onRetry={refetch}>
+      <ActivityFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("admin.users.activity.filters.reportsPlaceholder")}
+        hasActiveFilters={hasFilters}
+        onClear={clearFilters}
+        selects={[
+          {
+            value: status,
+            onChange: setStatus,
+            placeholder: t("common.status"),
+            widthClass: "w-44",
+            options: [
+              { value: "ALL", label: t("admin.users.activity.filters.allStatuses") },
+              ...Object.entries(REPORT_STATUS_KEY).map(([value, key]) => ({
+                value,
+                label: t(key),
+              })),
+            ],
+          },
+        ]}
+      />
       <DataTable
         columns={columns}
-        data={reports}
+        data={filteredReports}
         isLoading={isLoading}
         pageSize={PAGE_SIZE}
         emptyMessage={t("admin.users.activity.emptyReports")}
@@ -484,8 +764,14 @@ function ReportsPanel({ userId }: { userId: number }) {
 
 function NotificationsPanel({ userId }: { userId: number }) {
   const { t } = useTranslation();
+  const [search, setSearch] = useState("");
+  const [referenceType, setReferenceType] = useState("ALL");
   const { data, isLoading, error, refetch } = useGetAllNotificationsQuery({ userId });
   const notifications = useMemo(() => extractList<AdminNotificationResponse>(data?.data), [data]);
+  const filteredNotifications = useMemo(
+    () => filterNotifications(notifications, { q: search, referenceType }),
+    [notifications, search, referenceType],
+  );
 
   const columns = useMemo<ColumnDef<AdminNotificationResponse>[]>(
     () => [
@@ -517,11 +803,39 @@ function NotificationsPanel({ userId }: { userId: number }) {
     [t],
   );
 
+  const hasFilters = Boolean(search || referenceType !== "ALL");
+  const clearFilters = () => {
+    setSearch("");
+    setReferenceType("ALL");
+  };
+
   return (
     <Panel error={error} onRetry={refetch}>
+      <ActivityFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("admin.users.activity.filters.notificationsPlaceholder")}
+        hasActiveFilters={hasFilters}
+        onClear={clearFilters}
+        selects={[
+          {
+            value: referenceType,
+            onChange: setReferenceType,
+            placeholder: t("admin.users.activity.type"),
+            widthClass: "w-40",
+            options: [
+              { value: "ALL", label: t("admin.users.activity.filters.allTypes") },
+              { value: "ORDER", label: t("admin.users.activity.filters.refOrder") },
+              { value: "DELIVERY", label: t("admin.users.activity.filters.refDelivery") },
+              { value: "REPORT", label: t("admin.users.activity.filters.refReport") },
+              { value: "SYSTEM", label: t("admin.users.activity.filters.refSystem") },
+            ],
+          },
+        ]}
+      />
       <DataTable
         columns={columns}
-        data={notifications}
+        data={filteredNotifications}
         isLoading={isLoading}
         pageSize={PAGE_SIZE}
         emptyMessage={t("admin.users.activity.emptyNotifications")}
@@ -534,8 +848,20 @@ function AssistantPanel({ userId }: { userId: number }) {
   const { t } = useTranslation();
   const [openId, setOpenId] = useState<number | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [replyState, setReplyState] = useState<"ALL" | "ANSWERED" | "REFUSED">("ALL");
+
   const { data, isLoading, error, refetch } = useGetAssistantConversationsQuery({ userId, size: 100 });
   const conversations = useMemo(() => extractList<AssistantConversationView>(data?.data), [data]);
+  const filteredConversations = useMemo(
+    () => filterAssistantConversations(conversations, { q: search, replyState }),
+    [conversations, search, replyState],
+  );
+
+  const openDetail = (id: number) => {
+    setOpenId(id);
+    setSheetOpen(true);
+  };
 
   const columns = useMemo<ColumnDef<AssistantConversationView>[]>(
     () => [
@@ -546,10 +872,7 @@ function AssistantPanel({ userId }: { userId: number }) {
           <button
             type="button"
             className={LINK_CLASS}
-            onClick={() => {
-              setOpenId(row.original.id);
-              setSheetOpen(true);
-            }}
+            onClick={() => openDetail(row.original.id)}
           >
             #{row.original.id}
           </button>
@@ -557,9 +880,27 @@ function AssistantPanel({ userId }: { userId: number }) {
       },
       {
         id: "title",
-        header: t("admin.users.activity.conversationTitle"),
+        header: t("admin.users.activity.customerQuestion"),
         cell: ({ row }) => (
-          <span className="line-clamp-2 max-w-[420px] text-xs">{row.original.title || "—"}</span>
+          <button
+            type="button"
+            onClick={() => openDetail(row.original.id)}
+            className="text-left hover:text-primary transition-colors cursor-pointer"
+          >
+            <span className="line-clamp-2 max-w-[320px] text-xs font-medium text-foreground">
+              {row.original.title || "—"}
+            </span>
+          </button>
+        ),
+      },
+      {
+        id: "reply",
+        header: t("admin.users.activity.chatbotReply"),
+        cell: ({ row }) => (
+          <AssistantReplyPreview
+            conversation={row.original}
+            onOpen={() => openDetail(row.original.id)}
+          />
         ),
       },
       {
@@ -576,11 +917,37 @@ function AssistantPanel({ userId }: { userId: number }) {
     [t],
   );
 
+  const hasFilters = Boolean(search || replyState !== "ALL");
+  const clearFilters = () => {
+    setSearch("");
+    setReplyState("ALL");
+  };
+
   return (
     <Panel error={error} onRetry={refetch}>
+      <ActivityFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("admin.users.activity.filters.assistantPlaceholder")}
+        hasActiveFilters={hasFilters}
+        onClear={clearFilters}
+        selects={[
+          {
+            value: replyState,
+            onChange: (v) => setReplyState(v as "ALL" | "ANSWERED" | "REFUSED"),
+            placeholder: t("common.status"),
+            widthClass: "w-44",
+            options: [
+              { value: "ALL", label: t("admin.users.activity.filters.allReplies") },
+              { value: "ANSWERED", label: t("admin.users.activity.filters.repliedOnly") },
+              { value: "REFUSED", label: t("admin.users.activity.filters.refusedOnly") },
+            ],
+          },
+        ]}
+      />
       <DataTable
         columns={columns}
-        data={conversations}
+        data={filteredConversations}
         isLoading={isLoading}
         pageSize={PAGE_SIZE}
         emptyMessage={t("admin.users.activity.emptyAssistant")}

@@ -129,45 +129,65 @@ export function PaymentDetailModal({
           <div className="space-y-5">
             <PaymentSummary payment={payment} />
 
-            {payment.order && (
+            {(payment.order || payment.orderId) && (
               <section className="space-y-2" data-tour="payment-detail-order">
                 <SectionTitle icon={Package}>{t("admin.payments.detail.relatedOrder")}</SectionTitle>
                 <div className="rounded-xl border border-border p-3 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-sm font-semibold">
-                      {payment.order.orderCode ?? t("admin.orders.noCode")}
-                    </span>
-                    <MetaBadge meta={orderStatusMeta(payment.order.status)} hideIcon />
-                    <MetaBadge
-                      meta={orderPaymentStatusMeta(payment.order.paymentStatus)}
-                      hideIcon
-                    />
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="ml-auto h-7 text-xs"
-                      onClick={() => {
-                        onClose();
-                        navigate(`/admin/orders/${payment.order!.id}`);
-                      }}
-                    >
-                      {t("admin.payments.detail.openOrder")}
-                      <ExternalLink className="ml-1.5 h-3 w-3" />
-                    </Button>
-                  </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <LabelValue label={t("admin.orders.fields.orderType")}>
-                      {payment.order.type ? orderTypeMeta(payment.order.type).label : null}
-                    </LabelValue>
-                    <LabelValue label={t("admin.payments.detail.orderTotal")}>
-                      {formatCurrency(payment.order.totalPrice)}
-                    </LabelValue>
-                    <LabelValue label={t("admin.payments.detail.orderCreatedAt")}>
-                      {payment.order.createdAt
-                        ? formatDateTime(payment.order.createdAt)
-                        : null}
-                    </LabelValue>
-                  </div>
+                  {payment.order ? (
+                    <>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-sm font-semibold">
+                          {payment.order.orderCode ?? t("admin.orders.noCode")}
+                        </span>
+                        <MetaBadge meta={orderStatusMeta(payment.order.status)} hideIcon />
+                        <MetaBadge
+                          meta={orderPaymentStatusMeta(payment.order.paymentStatus)}
+                          hideIcon
+                        />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="ml-auto h-7 text-xs"
+                          onClick={() => {
+                            onClose();
+                            navigate(`/admin/orders/${payment.order!.id}`);
+                          }}
+                        >
+                          {t("admin.payments.detail.openOrder")}
+                          <ExternalLink className="ml-1.5 h-3 w-3" />
+                        </Button>
+                      </div>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <LabelValue label={t("admin.orders.fields.orderType")}>
+                          {payment.order.type ? orderTypeMeta(payment.order.type).label : null}
+                        </LabelValue>
+                        <LabelValue label={t("admin.payments.detail.orderTotal")}>
+                          {formatCurrency(payment.order.totalPrice)}
+                        </LabelValue>
+                        <LabelValue label={t("admin.payments.detail.orderCreatedAt")}>
+                          {payment.order.createdAt
+                            ? formatDateTime(payment.order.createdAt)
+                            : null}
+                        </LabelValue>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-sm font-semibold">#{payment.orderId}</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 text-xs"
+                        onClick={() => {
+                          onClose();
+                          navigate(`/admin/orders/${payment.orderId}`);
+                        }}
+                      >
+                        {t("admin.payments.detail.openOrder")}
+                        <ExternalLink className="ml-1.5 h-3 w-3" />
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </section>
             )}
@@ -281,6 +301,9 @@ function PaymentSummary({ payment }: { payment: AdminPayment }) {
         <LabelValue label={t("common.phoneShort")} mono>
           {payment.customer?.phoneNumber}
         </LabelValue>
+        {payment.customer?.email && (
+          <LabelValue label={t("common.email")}>{payment.customer.email}</LabelValue>
+        )}
         <LabelValue label={t("common.createdAtTime")}>{formatDateTime(payment.createdAt)}</LabelValue>
         <LabelValue label={t("admin.payments.paidAt")}>
           {payment.paidAt ? formatDateTime(payment.paidAt) : null}
@@ -299,10 +322,11 @@ function PaymentSummary({ payment }: { payment: AdminPayment }) {
         </LabelValue>
       </div>
 
-      {(payment.description || payment.content) && (
-        <LabelValue label={t("admin.payments.detail.content")}>
-          {payment.description ?? payment.content}
-        </LabelValue>
+      {payment.description && (
+        <LabelValue label={t("common.description")}>{payment.description}</LabelValue>
+      )}
+      {payment.content && payment.content !== payment.description && (
+        <LabelValue label={t("admin.payments.detail.content")}>{payment.content}</LabelValue>
       )}
     </div>
   );

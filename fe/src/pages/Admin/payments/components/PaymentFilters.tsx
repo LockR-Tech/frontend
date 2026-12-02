@@ -68,7 +68,7 @@ export function PaymentFilters({
 
   useEffect(() => {
     if (searchDraft === filters.q) return;
-    const timer = setTimeout(() => onFilterChange("q", searchDraft), 400);
+    const timer = setTimeout(() => onFilterChange("q", searchDraft), 150);
     return () => clearTimeout(timer);
   }, [searchDraft, filters.q, onFilterChange]);
 
