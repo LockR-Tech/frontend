@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -146,7 +146,10 @@ export function PaymentDetailModal({
                       variant="ghost"
                       size="sm"
                       className="ml-auto h-7 text-xs"
-                      onClick={() => navigate(`/admin/orders/${payment.order!.id}`)}
+                      onClick={() => {
+                        onClose();
+                        navigate(`/admin/orders/${payment.order!.id}`);
+                      }}
                     >
                       {t("admin.payments.detail.openOrder")}
                       <ExternalLink className="ml-1.5 h-3 w-3" />
@@ -261,8 +264,19 @@ function PaymentSummary({ payment }: { payment: AdminPayment }) {
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <LabelValue label={t("common.customer")}>
-          {payment.customer?.fullName ??
-            t("admin.orders.lookup.customerName")}
+          {payment.userId ? (
+            <Link
+              to={`/admin/users/${payment.userId}?tab=payments`}
+              className="inline-flex items-center gap-1 text-primary hover:underline font-medium"
+            >
+              <span>
+                {payment.customer?.fullName ?? t("admin.orders.lookup.customerName")}
+              </span>
+              <ExternalLink className="h-3 w-3 shrink-0 opacity-65" />
+            </Link>
+          ) : (
+            payment.customer?.fullName ?? t("admin.orders.lookup.customerName")
+          )}
         </LabelValue>
         <LabelValue label={t("common.phoneShort")} mono>
           {payment.customer?.phoneNumber}
@@ -329,8 +343,17 @@ function RefundSection({ refunds }: { refunds: AdminRefund[] }) {
                   {refund.transactionId}
                 </LabelValue>
                 <LabelValue label={t("admin.payments.detail.processedBy")}>
-                  {refund.processedBy?.fullName ??
-                    (refund.processedByUserId ? t("admin.orders.lookup.name") : null)}
+                  {refund.processedByUserId ? (
+                    <Link
+                      to={`/admin/users/${refund.processedByUserId}`}
+                      className="inline-flex items-center gap-1 text-primary hover:underline"
+                    >
+                      <span>{refund.processedBy?.fullName ?? t("admin.orders.lookup.name")}</span>
+                      <ExternalLink className="h-3 w-3 shrink-0 opacity-65" />
+                    </Link>
+                  ) : (
+                    refund.processedBy?.fullName ?? null
+                  )}
                 </LabelValue>
               </div>
             </div>

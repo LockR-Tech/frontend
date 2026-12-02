@@ -372,6 +372,55 @@ export interface AdminOrder {
   boxIncidentBlocksAccess?: boolean | null;
   rentalCellType?: string | null;
   pointsRefundedAt?: string | null;
+  staff?: CustomerSummary | null;
+  sourceLockerId?: number | null;
+  sourceLocker?: LockerSummary | null;
+  sourceBoxId?: number | null;
+  sourceBoxNumber?: number | null;
+  parcel?: CustomerOrderParcel | null;
+  delegate?: AdminOrderDelegate | null;
+  incidentPolicy?: AdminOrderIncidentPolicy | null;
+  rating?: AdminOrderRating | null;
+  complaints?: AdminOrderComplaint[] | null;
+  parcelReturnedBy?: CustomerSummary | null;
+  parcelReturnNote?: string | null;
+}
+
+export interface AdminOrderDelegate {
+  name: string | null;
+  phone: string | null;
+  note: string | null;
+  delegatedAt: string | null;
+}
+
+export interface AdminOrderIncidentPolicy {
+  version: string | null;
+  compensationEnabled: boolean | null;
+  compensationRate: number | null;
+  compensationCap: number | null;
+  freeRedelivery: boolean | null;
+  refundShippingFee: boolean | null;
+  recoverySlaHours: number | null;
+  approvalRequired: boolean | null;
+  disputeAllowed: boolean | null;
+}
+
+export interface AdminOrderRating {
+  id: number;
+  rating: number;
+  comment: string | null;
+  adminReply: string | null;
+  resolved: boolean;
+  createdAt: string | null;
+  repliedAt: string | null;
+}
+
+export interface AdminOrderComplaint {
+  id: number;
+  type: string;
+  description: string;
+  status: string;
+  createdAt: string | null;
 }
 
 export type HandoverRecipientType = "SENDER" | "RECEIVER" | "DELEGATE" | "OTHER";

@@ -136,6 +136,19 @@ export const orderManagementApi = baseApi.injectEndpoints({
       ],
     }),
 
+    resolveBoxIncident: builder.mutation<ReportEnvelope<OrderResponse>, number>({
+      query: (id) => ({
+        url: ADMIN_ENDPOINTS.ORDER_BOX_INCIDENT_RESOLVED(id),
+        method: "POST",
+      }),
+      invalidatesTags: (_result, _error, id) => [
+        { type: TAGS.ORDERS, id },
+        { type: TAGS.ORDERS, id: `customer-${id}` },
+        TAGS.ORDERS,
+        TAGS.DASHBOARD,
+      ],
+    }),
+
     getOrderStatistics: builder.query<
       ApiResponse<OrderStatisticsResponse>,
       void
@@ -162,4 +175,5 @@ export const {
   useGetAdminOrderDetailQuery,
   useUpdateAdminOrderStatusMutation,
   useStorageHandoverMutation,
+  useResolveBoxIncidentMutation,
 } = orderManagementApi;

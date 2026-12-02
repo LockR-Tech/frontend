@@ -686,9 +686,47 @@
           "pendingExtension": "Awaiting extension payment +{{hours}}h ({{fee}}) — the new deadline only takes effect once paid.",
           "boxIncidentBlocked": "Box incident active (code access blocked) since {{time}} — overtime fee is paused pending technician resolution.",
           "boxIncidentPending": "Customer reported a box incident at {{time}} — overtime fee is paused while awaiting inspection.",
+          "viewError": "Could not load customer-view data (/api/orders) — core admin fields are still shown from the admin dataset.",
           "canceled": "Order canceled — {{reason}}",
           "canceledNoReason": "Order canceled.",
           "nextStep": "Next step: {{action}}"
+        },
+        "resolveBoxIncident": "Mark box incident resolved",
+        "resolveBoxIncidentConfirm": "Confirm that the box incident for order {{code}} has been resolved? Overtime tracking and code access will resume under normal rules.",
+        "resolveBoxIncidentSuccess": "Box incident resolved for order {{code}}.",
+        "resolveBoxIncidentFailed": "Could not resolve box incident",
+        "crossLinks": {
+          "title": "Quick operational links",
+          "iotLogs": "Drone ↔ locker logs",
+          "maintenance": "Maintenance tickets",
+          "feedback": "Feedback & ratings",
+          "auditLogs": "Audit logs"
+        },
+        "policy": {
+          "title": "Frozen incident policy snapshot",
+          "version": "Policy version",
+          "compensation": "Incident compensation",
+          "enabled": "Enabled ({{rate}}%, cap {{cap}})",
+          "disabled": "Disabled",
+          "sla": "Recovery SLA",
+          "slaHours": "{{hours}} hour(s)",
+          "freeRedelivery": "Free redelivery",
+          "refundShipping": "Refund shipping fee",
+          "approvalRequired": "Approval required before payout",
+          "disputeAllowed": "Dispute allowed",
+          "yes": "Yes",
+          "no": "No"
+        },
+        "feedback": {
+          "title": "Customer rating & complaints",
+          "rating": "Rating",
+          "stars": "{{stars}}/5 stars",
+          "noComment": "No comment left by customer.",
+          "adminReply": "Admin reply",
+          "resolved": "Resolved",
+          "pending": "Pending",
+          "viewDetail": "Open feedback detail",
+          "complaints": "Complaints ({{count}})"
         },
         "customer": {
           "receiverName": "Name on order",
@@ -721,7 +759,11 @@
           "qrCode": "QR code",
           "receiveLocker": "Receiving locker",
           "receiveLockerAddress": "Receiving locker address",
-          "droneNoSendBox": "Drone orders only deliver into the receiving locker, so there is no drop-off box — the drone departs from a system-chosen locker (see the Drone card).",
+          "sourceLocker": "Sending locker",
+          "sourceLockerAddress": "Sending locker address",
+          "sourceBox": "Station drop-off box",
+          "sourceHomePickup": "Home pickup by technician (no drop-off box)",
+          "droneNoSendBox": "Drone orders deliver into the receiving locker; if the sender drops the parcel at a sending locker, that box appears here.",
           "locker": "Locker",
           "lockerAddress": "Locker address",
           "rentalBox": "Rented box",
@@ -765,7 +807,20 @@
           "sourceLocker": "Departure locker",
           "readyToLaunch": "Ready to launch",
           "launching": "Launch started",
-          "missionCreated": "Mission created"
+          "missionCreated": "Mission created",
+          "batteryAtLaunch": "Battery at launch",
+          "etaMinutes": "Estimated arrival",
+          "etaMinutesValue": "~{{minutes}} min",
+          "loadedBy": "Loaded by",
+          "loadedAt": "Loaded at",
+          "safetyChecks": "Payload checks",
+          "parcelMatched": "Parcel matched",
+          "payloadSecured": "Payload secured",
+          "compartmentLocked": "Compartment locked",
+          "landedAt": "Landed at",
+          "depositedAt": "Deposited into box at",
+          "depositedBy": "Deposited by",
+          "missionEndedAt": "Mission ended at"
         },
         "fees": {
           "title": "Fee Breakdown",
@@ -798,7 +853,10 @@
           "senderOnOrder": "Sender on the order",
           "coordinates": "Pickup coordinates",
           "openJourney": "View drone journey",
-          "loadFailed": "Could not load the drone-specific data (pickup, fees, payment codes) — the cards below show generic order data and may be incomplete."
+          "loadFailed": "Could not load the drone-specific data (pickup, fees, payment codes) — the cards below show generic order data and may be incomplete.",
+          "parcelReturnNote": "Return note",
+          "parcelReturnedBy": "Returned by",
+          "opsTitle": "Drone operations & inspection"
         },
         "parcel": {
           "title": "Parcel & Notes",
@@ -830,6 +888,7 @@
           "title": "Order information",
           "subtitle": "The same rows the customer sees on the app's order detail screen.",
           "createdAt": "Ordered at",
+          "staff": "Assigned staff",
           "rentalHours": "Rental duration",
           "intendedReceive": "Expected pickup by receiver",
           "deliveryAddress": "Delivery address",
@@ -5037,6 +5096,10 @@
     "maintenance": {
       "schedules": {
         "noAddress": "No address yet",
+        "newBadge": "New",
+        "newCreatedBanner": "{{count}} newly created maintenance schedule(s) in the last 24h have not been inspected yet.",
+        "viewNewOngoing": "View ongoing ({{count}})",
+        "viewNewUpcoming": "View upcoming ({{count}})",
         "header": {
           "title": "Kiosk & Drone Preventive Maintenance Plans",
           "description": "Set preventive inspection intervals, assign technicians and monitor station operating quality",
@@ -5407,6 +5470,7 @@
         "drone": "Drone Incidents ({{count}})",
         "schedules": "Schedules & Logs",
         "overdueAlert": "Some incident tickets are past their SLA",
+        "newOrOverdueAlert": "New or SLA-overdue incident tickets",
         "awaitingReviewAlert": "Some inspections need your review"
       },
       "status": {
@@ -6261,6 +6325,40 @@
           "title": "Refund transfer proof",
           "alt": "Proof image",
           "caption": "Bank transfer proof for reconciliation"
+        },
+        "links": {
+          "viewUserDetail": "View user details",
+          "viewPaymentDetail": "View payment transaction details",
+          "viewIncidentDetail": "View drop incident",
+          "incidentCode": "Incident code:",
+          "copyCode": "Copy code"
+        },
+        "historyUsers": {
+          "viewByUsers": "By user",
+          "viewByTickets": "All refund tickets",
+          "openUserProfile": "Open user profile",
+          "guestUser": "Unlinked user",
+          "modalTitle": "Refund history — {{name}}",
+          "kpiTotal": "Total refund requests",
+          "kpiCompleted": "Refunded ({{count}} times)",
+          "kpiPendingRejected": "Pending & Rejected",
+          "completedShort": "Completed: {{count}}",
+          "pendingShort": "Pending: {{count}}",
+          "rejectedShort": "Rejected: {{count}}",
+          "timesCount": "{{count}}x",
+          "pendingAmountNote": "Pending: {{amount}}",
+          "viewHistory": "View history",
+          "searchPlaceholder": "Search name, phone, email, order code, txn ID...",
+          "summaryCount": "{{users}} user(s) ({{tickets}} refund ticket(s)).",
+          "empty": "No users with refund history yet",
+          "prevPage": "Previous",
+          "nextPage": "Next",
+          "columns": {
+            "count": "Refund count",
+            "refundedTotal": "Total refunded",
+            "latestRef": "Latest order & ticket",
+            "latestAt": "Latest request"
+          }
         },
         "guide": {
           "title": "Verification rules & refund review guide",
