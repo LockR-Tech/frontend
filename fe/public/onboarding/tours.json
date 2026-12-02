@@ -11818,16 +11818,6 @@
           "mobileRoute": "/locker/send-parcel"
         },
         {
-          "id": "customer-send-done-share",
-          "anchor": "send-share",
-          "platforms": [
-            "mobile"
-          ],
-          "placement": "top",
-          "mobileRoute": "/locker/send-parcel",
-          "optional": true
-        },
-        {
           "id": "customer-send-done-deadline",
           "anchor": "send-deadline",
           "platforms": [
@@ -13017,17 +13007,6 @@
         {
           "id": "customer-receiver-detail-track",
           "anchor": "recv-detail-track",
-          "platforms": [
-            "mobile"
-          ],
-          "placement": "top",
-          "mobileRoute": "/orders",
-          "via": "recv-card-head",
-          "optional": true
-        },
-        {
-          "id": "customer-receiver-detail-email",
-          "anchor": "recv-detail-email",
           "platforms": [
             "mobile"
           ],

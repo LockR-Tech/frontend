@@ -64,6 +64,13 @@ export function OrderInfoCard({
   const parcelDroppedAt = view?.parcelDroppedAt ?? order.parcelDroppedAt;
   const pendingExtHours = view?.pendingExtensionHours ?? order.pendingExtensionHours ?? 0;
   const pendingExtFee = view?.pendingExtensionFee ?? order.pendingExtensionFee ?? 0;
+  const extendedHours = view?.extendedHours ?? order.extendedHours ?? 0;
+  const initialDurationHours =
+    view?.initialDurationHours ??
+    order.initialDurationHours ??
+    (extendedHours > 0 && order.rentalDurationHours != null && order.rentalDurationHours >= extendedHours
+      ? order.rentalDurationHours - extendedHours
+      : null);
   const intendedReceive = view?.intendedReceiveAt ?? order.intendedReceiveAt;
   const deliveryAddress = view?.deliveryAddress ?? order.deliveryAddress;
   const deadlineLabel = isRental
@@ -94,15 +101,36 @@ export function OrderInfoCard({
           {modeLabel && (
             <LabelValue label={t("admin.orders.detail.view.fulfillmentMode")}>{modeLabel}</LabelValue>
           )}
-          {(isRental || (isSend && order.rentalDurationHours != null)) && (
-            <LabelValue
-              label={isRental ? t("admin.orders.detail.view.rentalHours") : t("admin.orders.detail.view.holdHours")}
-            >
-              {order.rentalDurationHours !== null && order.rentalDurationHours !== undefined
-                ? t("admin.orders.detail.parcel.hours", { hours: formatNumber(order.rentalDurationHours) })
-                : null}
-            </LabelValue>
-          )}
+          {(isRental || (isSend && order.rentalDurationHours != null)) &&
+            (extendedHours > 0 && initialDurationHours != null ? (
+              <>
+                <LabelValue label={t("admin.orders.detail.view.initialHours")}>
+                  {t("admin.orders.detail.parcel.hours", { hours: formatNumber(initialDurationHours) })}
+                </LabelValue>
+                <LabelValue label={t("admin.orders.detail.view.extendedHours")}>
+                  {t("admin.orders.detail.view.extendedHoursValue", { hours: formatNumber(extendedHours) })}
+                </LabelValue>
+                <LabelValue
+                  label={
+                    isRental
+                      ? t("admin.orders.detail.view.totalRentalHours")
+                      : t("admin.orders.detail.view.totalHoldHours")
+                  }
+                >
+                  {order.rentalDurationHours !== null && order.rentalDurationHours !== undefined
+                    ? t("admin.orders.detail.parcel.hours", { hours: formatNumber(order.rentalDurationHours) })
+                    : null}
+                </LabelValue>
+              </>
+            ) : (
+              <LabelValue
+                label={isRental ? t("admin.orders.detail.view.rentalHours") : t("admin.orders.detail.view.holdHours")}
+              >
+                {order.rentalDurationHours !== null && order.rentalDurationHours !== undefined
+                  ? t("admin.orders.detail.parcel.hours", { hours: formatNumber(order.rentalDurationHours) })
+                  : null}
+              </LabelValue>
+            ))}
           <LabelValue label={deadlineLabel}>{at(order.pickupDeadline)}</LabelValue>
           {pendingExtHours > 0 && (
             <LabelValue label={t("admin.orders.detail.view.pendingExtension")}>
