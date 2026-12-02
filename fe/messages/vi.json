@@ -4044,7 +4044,7 @@
             "piController": "Bộ điều khiển Pi",
             "pixhawk": "Bộ lái tự động Pixhawk",
             "cargoHook": "Móc treo hàng",
-            "visionCamera": "Camera AI thị giác",
+            "visionCamera": "Camera ArUco",
             "batteryPower": "Nguồn & Pin",
             "telemetry": "Đường truyền telemetry"
           },

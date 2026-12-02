@@ -4044,7 +4044,7 @@
             "piController": "Pi controller",
             "pixhawk": "Pixhawk autopilot",
             "cargoHook": "Cargo hook",
-            "visionCamera": "AI vision camera",
+            "visionCamera": "ArUco camera",
             "batteryPower": "Power & battery",
             "telemetry": "Telemetry link"
           },
