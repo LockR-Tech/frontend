@@ -16636,7 +16636,7 @@
     },
     {
       "id": "drone-tech-dispatch",
-      "version": 4,
+      "version": 5,
       "order": 3020,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -16707,9 +16707,30 @@
           "mobileRoute": "/maintenance-home",
           "via": "drone-tab-dispatch",
           "optional": true
+        }
+      ]
+    },
+    {
+      "id": "drone-tech-order-history",
+      "version": 1,
+      "order": 3025,
+      "roles": [
+        "DRONE_TECHNICIAN"
+      ],
+      "steps": [
+        {
+          "id": "drone-tech-order-history-open",
+          "anchor": "drone-dispatch-history",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-tab-dispatch",
+          "optional": true
         },
         {
-          "id": "drone-tech-dispatch-history-first",
+          "id": "drone-tech-order-history-first",
           "anchor": "drone-history-first",
           "platforms": [
             "mobile"
@@ -17076,7 +17097,7 @@
     },
     {
       "id": "drone-tech-drone-actions",
-      "version": 2,
+      "version": 3,
       "order": 3150,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -17142,9 +17163,41 @@
           "placement": "top",
           "mobileRoute": "/maintenance-home",
           "optional": true
+        }
+      ]
+    },
+    {
+      "id": "drone-tech-flight-history",
+      "version": 1,
+      "order": 3155,
+      "roles": [
+        "DRONE_TECHNICIAN"
+      ],
+      "steps": [
+        {
+          "id": "drone-tech-flight-history-drone",
+          "anchor": "drone-fleet-first",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-tab-fleet",
+          "optional": true
         },
         {
-          "id": "drone-tech-drone-actions-flights-first",
+          "id": "drone-tech-flight-history-open",
+          "anchor": "drone-actions-flights",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-fleet-first",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-flight-history-first",
           "anchor": "drone-flights-first",
           "platforms": [
             "mobile"

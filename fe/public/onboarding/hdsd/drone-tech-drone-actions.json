@@ -2,13 +2,13 @@
   "image": "hdsd/drone-tech-drone-actions.png",
   "width": 412,
   "height": 892,
-  "capturedAt": "2026-11-21",
+  "capturedAt": "2026-12-02",
   "marks": [
     {
       "n": 1,
       "stepId": "drone-tech-drone-actions-head",
       "x": 20,
-      "y": 584,
+      "y": 526,
       "w": 372,
       "h": 27
     },
@@ -16,7 +16,7 @@
       "n": 2,
       "stepId": "drone-tech-drone-actions-assign",
       "x": 20,
-      "y": 648,
+      "y": 590,
       "w": 372,
       "h": 58
     },
@@ -24,7 +24,7 @@
       "n": 3,
       "stepId": "drone-tech-drone-actions-status",
       "x": 20,
-      "y": 706,
+      "y": 648,
       "w": 372,
       "h": 58
     },
@@ -32,7 +32,7 @@
       "n": 4,
       "stepId": "drone-tech-drone-actions-battery",
       "x": 20,
-      "y": 764,
+      "y": 706,
       "w": 372,
       "h": 58
     },
@@ -41,6 +41,14 @@
       "stepId": "drone-tech-drone-actions-log",
       "x": 20,
       "y": 822,
+      "w": 372,
+      "h": 58
+    },
+    {
+      "n": 6,
+      "stepId": "drone-tech-drone-actions-flights",
+      "x": 20,
+      "y": 764,
       "w": 372,
       "h": 58
     }
