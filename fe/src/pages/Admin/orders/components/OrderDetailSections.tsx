@@ -1,6 +1,7 @@
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
-import { ClipboardList, CreditCard, KeyRound, Package, Undo2 } from "lucide-react";
+import { ClipboardList, CreditCard, ExternalLink, KeyRound, MessageSquareWarning, Package, ShieldCheck, Star, Undo2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
 import {
@@ -22,6 +23,7 @@ import type {
   CustomerOrderView,
 } from "~/types/admin/reporting";
 import { CANCEL_REASON_LABELS, PARCEL_CATEGORY_LABELS, routeDistance } from "../../drone-orders/format";
+import { formatOrderNextAction } from "../lib/order-next-action";
 import { DronePaymentCodes } from "./DroneOrderSections";
 
 // Các khối giúp trang chi tiết đơn admin hiện đúng những gì khách thấy trên app (màn "Chi tiết đơn"):
@@ -58,12 +60,23 @@ export function OrderInfoCard({
   const isDrone = order.type === "DRONE_DELIVERY";
   const isSend = !isRental && !isDrone;
   const overdue = Number(view?.pickupOvertimeFee ?? 0) > 0;
-  const delegated = Boolean(view?.delegatedAt);
+  const delegateAt = view?.delegatedAt ?? order.delegate?.delegatedAt ?? null;
+  const delegateName = view?.delegateName ?? order.delegate?.name ?? null;
+  const delegatePhone = view?.delegatePhone ?? order.delegate?.phone ?? null;
+  const delegateNote = view?.delegateNote ?? order.delegate?.note ?? null;
+  const delegated = Boolean(delegateAt);
   const droppedAt = view?.parcelDroppedAt ?? order.parcelDroppedAt ?? view?.dropOpenedAt ?? order.dropOpenedAt;
   const dropOpenedAt = view?.dropOpenedAt ?? order.dropOpenedAt;
   const parcelDroppedAt = view?.parcelDroppedAt ?? order.parcelDroppedAt;
   const pendingExtHours = view?.pendingExtensionHours ?? order.pendingExtensionHours ?? 0;
   const pendingExtFee = view?.pendingExtensionFee ?? order.pendingExtensionFee ?? 0;
+  const extendedHours = view?.extendedHours ?? order.extendedHours ?? 0;
+  const initialDurationHours =
+    view?.initialDurationHours ??
+    order.initialDurationHours ??
+    (extendedHours > 0 && order.rentalDurationHours != null && order.rentalDurationHours >= extendedHours
+      ? order.rentalDurationHours - extendedHours
+      : null);
   const intendedReceive = view?.intendedReceiveAt ?? order.intendedReceiveAt;
   const deliveryAddress = view?.deliveryAddress ?? order.deliveryAddress;
   const deadlineLabel = isRental
@@ -94,15 +107,36 @@ export function OrderInfoCard({
           {modeLabel && (
             <LabelValue label={t("admin.orders.detail.view.fulfillmentMode")}>{modeLabel}</LabelValue>
           )}
-          {(isRental || (isSend && order.rentalDurationHours != null)) && (
-            <LabelValue
-              label={isRental ? t("admin.orders.detail.view.rentalHours") : t("admin.orders.detail.view.holdHours")}
-            >
-              {order.rentalDurationHours !== null && order.rentalDurationHours !== undefined
-                ? t("admin.orders.detail.parcel.hours", { hours: formatNumber(order.rentalDurationHours) })
-                : null}
-            </LabelValue>
-          )}
+          {(isRental || (isSend && order.rentalDurationHours != null)) &&
+            (extendedHours > 0 && initialDurationHours != null ? (
+              <>
+                <LabelValue label={t("admin.orders.detail.view.initialHours")}>
+                  {t("admin.orders.detail.parcel.hours", { hours: formatNumber(initialDurationHours) })}
+                </LabelValue>
+                <LabelValue label={t("admin.orders.detail.view.extendedHours")}>
+                  {t("admin.orders.detail.view.extendedHoursValue", { hours: formatNumber(extendedHours) })}
+                </LabelValue>
+                <LabelValue
+                  label={
+                    isRental
+                      ? t("admin.orders.detail.view.totalRentalHours")
+                      : t("admin.orders.detail.view.totalHoldHours")
+                  }
+                >
+                  {order.rentalDurationHours !== null && order.rentalDurationHours !== undefined
+                    ? t("admin.orders.detail.parcel.hours", { hours: formatNumber(order.rentalDurationHours) })
+                    : null}
+                </LabelValue>
+              </>
+            ) : (
+              <LabelValue
+                label={isRental ? t("admin.orders.detail.view.rentalHours") : t("admin.orders.detail.view.holdHours")}
+              >
+                {order.rentalDurationHours !== null && order.rentalDurationHours !== undefined
+                  ? t("admin.orders.detail.parcel.hours", { hours: formatNumber(order.rentalDurationHours) })
+                  : null}
+              </LabelValue>
+            ))}
           <LabelValue label={deadlineLabel}>{at(order.pickupDeadline)}</LabelValue>
           {pendingExtHours > 0 && (
             <LabelValue label={t("admin.orders.detail.view.pendingExtension")}>
@@ -143,6 +177,12 @@ export function OrderInfoCard({
           {order.lastReminderAt && (
             <LabelValue label={t("admin.orders.detail.view.lastReminder")}>{at(order.lastReminderAt)}</LabelValue>
           )}
+          {(order.staff || order.staffId != null) && (
+            <LabelValue label={t("admin.orders.detail.view.staff")}>
+              {order.staff?.fullName ?? `#${order.staffId}`}
+              {order.staff?.phoneNumber ? ` · ${order.staff.phoneNumber}` : ""}
+            </LabelValue>
+          )}
           {deliveryAddress && (
             <LabelValue label={t("admin.orders.detail.view.deliveryAddress")}>{deliveryAddress}</LabelValue>
           )}
@@ -168,12 +208,12 @@ export function OrderInfoCard({
         {!isRental && delegated && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 rounded-lg bg-muted/40 p-3">
             <LabelValue label={t("admin.orders.detail.view.delegate")}>
-              {[view?.delegateName, view?.delegatePhone].filter(Boolean).join(" · ") || null}
+              {[delegateName, delegatePhone].filter(Boolean).join(" · ") || null}
             </LabelValue>
-            {view?.delegateNote && (
-              <LabelValue label={t("admin.orders.detail.view.delegateNote")}>{view.delegateNote}</LabelValue>
+            {delegateNote && (
+              <LabelValue label={t("admin.orders.detail.view.delegateNote")}>{delegateNote}</LabelValue>
             )}
-            <LabelValue label={t("admin.orders.detail.view.delegatedAt")}>{at(view?.delegatedAt)}</LabelValue>
+            <LabelValue label={t("admin.orders.detail.view.delegatedAt")}>{at(delegateAt)}</LabelValue>
           </div>
         )}
 
@@ -182,7 +222,7 @@ export function OrderInfoCard({
             <Separator />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <LabelValue label={t("admin.orders.detail.view.sourceLocker")}>
-                {drone?.sourceLocker?.name ?? order.drone?.sourceLocker?.name}
+                {drone?.sourceLocker?.name ?? order.drone?.sourceLocker?.name ?? order.sourceLocker?.name}
               </LabelValue>
               <LabelValue label={t("admin.orders.detail.view.routeDistance")}>
                 {routeDistance(view?.routeDistanceMeters ?? drone?.routeDistanceMeters)}
@@ -262,12 +302,15 @@ export function PickupCodeCard({
   const usable = pin ? pinUsable(order, view) : false;
   const receiverAccountId = order.receiver?.userId ?? order.receiverUserId ?? order.receiverId;
   const isSelfRecipient = order.userId != null && receiverAccountId != null && order.userId === receiverAccountId;
+  const delegateAt = view?.delegatedAt ?? order.delegate?.delegatedAt ?? null;
+  const delegateName = view?.delegateName ?? order.delegate?.name ?? null;
+  const delegatePhone = view?.delegatePhone ?? order.delegate?.phone ?? null;
   const isHandedOverSend =
     (order.type === "SEND" || order.type === "DRONE_DELIVERY") &&
     order.status === "STORING" &&
-    (!isSelfRecipient || Boolean(view?.delegatedAt));
-  const holder = view?.delegatedAt
-    ? t("admin.orders.detail.code.holderDelegate", { name: view.delegateName ?? view.delegatePhone ?? "" })
+    (!isSelfRecipient || Boolean(delegateAt));
+  const holder = delegateAt
+    ? t("admin.orders.detail.code.holderDelegate", { name: delegateName ?? delegatePhone ?? "" })
     : order.type === "RENTAL"
       ? t("admin.orders.detail.code.holderRenter")
       : t("admin.orders.detail.code.holderReceiver");
@@ -459,7 +502,7 @@ export function PaymentFullCard({
       <CardContent className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <MetaBadge meta={orderPaymentStatusMeta(order.paymentStatus)} />
-          {order.paymentRequired === false && !(Number(due ?? 0) > 0) && (
+          {(order.paymentRequired === false || order.paymentStatus === "PAID") && !(Number(due ?? 0) > 0) && (
             <span className="text-[11px] text-muted-foreground">{t("admin.orders.detail.payment.noMoreDue")}</span>
           )}
         </div>
@@ -614,7 +657,7 @@ export function ParcelRows({ parcel }: { parcel: CustomerOrderParcel | null }) {
  */
 export function ParcelNotesCard({ order, view }: { order: AdminOrder; view: CustomerOrderView | null }) {
   const { t } = useTranslation();
-  const rawParcel = view?.parcel ?? null;
+  const rawParcel = view?.parcel ?? order.parcel ?? null;
   const parcel =
     rawParcel &&
     (rawParcel.description ||
@@ -628,16 +671,7 @@ export function ParcelNotesCard({ order, view }: { order: AdminOrder; view: Cust
       ? rawParcel
       : null;
   const customerNote = view?.customerNote ?? order.customerNote;
-  const open = !["COMPLETED", "CANCELED"].includes(order.status);
-  const nextAction =
-    open && order.nextAction && order.nextAction !== "DONE"
-      ? t(
-          order.type === "RENTAL"
-            ? [`admin.orders.nextAction.rental.${order.nextAction}`, `admin.orders.nextAction.${order.nextAction}`]
-            : `admin.orders.nextAction.${order.nextAction}`,
-          { defaultValue: order.nextActionMessage ?? order.nextAction },
-        )
-      : null;
+  const nextAction = formatOrderNextAction(order, view, t);
   const cancelReason =
     order.cancelReason !== null && order.cancelReason !== undefined
       ? CANCEL_REASON_LABELS[order.cancelReason]
@@ -706,6 +740,131 @@ export function ParcelNotesCard({ order, view }: { order: AdminOrder; view: Cust
               ))}
             </div>
           </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Snapshot quy tắc xử lý sự cố đóng băng lúc tạo đơn drone — Admin đối chiếu khi giải quyết bồi thường. */
+export function IncidentPolicyCard({ order }: { order: AdminOrder }) {
+  const { t } = useTranslation();
+  const policy = order.incidentPolicy;
+  if (!policy) return null;
+  const yesNo = (v: boolean | null | undefined) =>
+    v == null ? null : v ? t("admin.orders.detail.policy.yes") : t("admin.orders.detail.policy.no");
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-sm">
+          <ShieldCheck className="h-4 w-4" />
+          {t("admin.orders.detail.policy.title")}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="grid grid-cols-2 gap-3 text-sm">
+        <LabelValue label={t("admin.orders.detail.policy.version")} mono>
+          {policy.version}
+        </LabelValue>
+        <LabelValue label={t("admin.orders.detail.policy.sla")}>
+          {policy.recoverySlaHours != null
+            ? t("admin.orders.detail.policy.slaHours", { hours: formatNumber(policy.recoverySlaHours) })
+            : null}
+        </LabelValue>
+        <LabelValue label={t("admin.orders.detail.policy.compensation")} className="col-span-2">
+          {policy.compensationEnabled
+            ? t("admin.orders.detail.policy.enabled", {
+                rate: formatNumber((policy.compensationRate ?? 0) * 100),
+                cap: formatCurrency(policy.compensationCap ?? 0),
+              })
+            : t("admin.orders.detail.policy.disabled")}
+        </LabelValue>
+        <LabelValue label={t("admin.orders.detail.policy.freeRedelivery")}>
+          {yesNo(policy.freeRedelivery)}
+        </LabelValue>
+        <LabelValue label={t("admin.orders.detail.policy.refundShipping")}>
+          {yesNo(policy.refundShippingFee)}
+        </LabelValue>
+        <LabelValue label={t("admin.orders.detail.policy.approvalRequired")}>
+          {yesNo(policy.approvalRequired)}
+        </LabelValue>
+        <LabelValue label={t("admin.orders.detail.policy.disputeAllowed")}>
+          {yesNo(policy.disputeAllowed)}
+        </LabelValue>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Đánh giá và khiếu nại của khách gắn với đơn này (Admin xem tổng hợp ngay trên chi tiết đơn). */
+export function FeedbackComplaintsCard({ order }: { order: AdminOrder }) {
+  const { t } = useTranslation();
+  const rating = order.rating;
+  const complaints = order.complaints ?? [];
+  if (!rating && complaints.length === 0) return null;
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-sm">
+          <Star className="h-4 w-4" />
+          {t("admin.orders.detail.feedback.title")}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        {rating && (
+          <div className="space-y-1.5 rounded-lg border p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-medium">
+                {t("admin.orders.detail.feedback.rating")}:{" "}
+                {t("admin.orders.detail.feedback.stars", { stars: rating.rating })}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {rating.resolved
+                  ? t("admin.orders.detail.feedback.resolved")
+                  : t("admin.orders.detail.feedback.pending")}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {rating.comment || t("admin.orders.detail.feedback.noComment")}
+            </p>
+            {rating.adminReply && (
+              <p className="rounded bg-muted/50 px-2.5 py-1.5 text-xs">
+                <span className="font-medium">{t("admin.orders.detail.feedback.adminReply")}:</span>{" "}
+                {rating.adminReply}
+              </p>
+            )}
+            <Link
+              to={`/admin/feedback/${rating.id}`}
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            >
+              {t("admin.orders.detail.feedback.viewDetail")}
+              <ExternalLink className="h-3 w-3" />
+            </Link>
+          </div>
+        )}
+
+        {complaints.length > 0 && (
+          <div className="space-y-2">
+            <SectionLabel>
+              {t("admin.orders.detail.feedback.complaints", { count: complaints.length })}
+            </SectionLabel>
+            {complaints.map((c) => (
+              <div key={c.id} className="space-y-1 rounded-lg border border-amber-300/60 bg-amber-50/40 p-2.5 text-xs dark:border-amber-500/30 dark:bg-amber-500/10">
+                <div className="flex items-center justify-between gap-2 font-medium">
+                  <span className="inline-flex items-center gap-1">
+                    <MessageSquareWarning className="h-3.5 w-3.5 text-amber-600" />
+                    {c.type}
+                  </span>
+                  <span>{c.status}</span>
+                </div>
+                <p className="text-foreground/90">{c.description}</p>
+                {c.createdAt && (
+                  <p className="font-mono text-[11px] text-muted-foreground">{at(c.createdAt)}</p>
+                )}
+              </div>
+            ))}
+          </div>
         )}
       </CardContent>
     </Card>

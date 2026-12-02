@@ -18,6 +18,7 @@ import { canAssignPickup } from "./homePickupRules";
 import {
   useApproveDroneWeightMismatchMutation,
   useAssignDronePickupMutation,
+  useConfirmDroneParcelReturnMutation,
   useFailDroneOrderMutation,
   useGetDroneOrdersByTicketQuery,
   useGetDronePickupCandidatesQuery,
@@ -569,4 +570,62 @@ export function FailurePanel({ order }: { order: DroneOrderTracking }) {
     </div>)}
     <Link className="text-sm underline" to={`/admin/payments?tab=refunds&orderId=${order.orderId}`}>{t("admin.droneOrders.incident.openRefunds")}</Link>
   </Panel>;
+}
+
+/** Kiện của đơn không giao được: đang ở đâu, và admin xác nhận đã trả cho người gửi. */
+export function ParcelReturnPanel({ order }: { order: DroneOrderTracking }) {
+  const { t } = useTranslation();
+  const [confirmReturn, { isLoading }] = useConfirmDroneParcelReturnMutation();
+  const [note, setNote] = useState("");
+
+  if (order.parcelReturnedAt) {
+    return (
+      <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-700">
+        {t("admin.droneOrders.parcelReturn.returnedAt", { time: formatDateTime(order.parcelReturnedAt) })}
+        {order.parcelReturnNote ? ` · ${order.parcelReturnNote}` : ""}
+      </div>
+    );
+  }
+
+  const submit = async () => {
+    if (!confirm(t("admin.droneOrders.parcelReturn.confirm", { code: order.orderCode }))) return;
+    try {
+      await confirmReturn({ orderId: order.orderId, note: note.trim() || undefined }).unwrap();
+      toast.success(t("admin.droneOrders.parcelReturn.success", { code: order.orderCode }));
+    } catch (error) {
+      toast.error(t("admin.droneOrders.parcelReturn.failed"), {
+        description: apiMessage(error) ?? t("admin.droneOrders.parcelReturn.failedHint"),
+      });
+    }
+  };
+
+  return (
+    <Panel title={t("admin.droneOrders.section.parcelReturn")} data-tour="drone-order-return">
+      <div className="space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
+        <p className="text-sm text-amber-800">
+          {order.parcelHeldAt === "SOURCE_BOX"
+            ? order.sourceBoxNumber
+              ? t("admin.droneOrders.parcelReturn.inSourceBoxNumber", { number: order.sourceBoxNumber })
+              : t("admin.droneOrders.parcelReturn.inSourceBox")
+            : t("admin.droneOrders.parcelReturn.heldByFlightTeam")}{" "}
+          {t("admin.droneOrders.parcelReturn.sender", { name: order.customerName ?? "—" })}
+          {order.customerPhone ? ` · ${order.customerPhone}` : ""}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            aria-label={t("admin.droneOrders.parcelReturn.noteLabel")}
+            className="h-9 min-w-48 flex-1 rounded-md border bg-background px-2 text-sm"
+            maxLength={500}
+            placeholder={t("admin.droneOrders.notePlaceholderOptional")}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
+          <Button size="sm" disabled={isLoading} onClick={submit}>
+            {isLoading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
+            {t("admin.droneOrders.parcelReturn.confirmButton")}
+          </Button>
+        </div>
+      </div>
+    </Panel>
+  );
 }

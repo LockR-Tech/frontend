@@ -496,6 +496,28 @@
         "password": "Password",
         "passwordSet": "Set",
         "passwordNotSet": "Not set",
+        "updatePassword": "Update password",
+        "resetPasswordShortBtn": "Set new",
+        "resetPasswordTitle": "Set new password",
+        "resetPasswordDesc": "Assign a new password for {{name}} (current state: {{state}}). Existing app/web sessions will be signed out.",
+        "newPasswordLabel": "New password",
+        "newPasswordPlaceholder": "At least 6 characters",
+        "confirmPasswordLabel": "Confirm new password",
+        "confirmPasswordPlaceholder": "Re-enter new password",
+        "generatePassword": "Generate random",
+        "copyPassword": "Copy",
+        "passwordCopied": "Password copied to clipboard",
+        "copyPasswordFailed": "Could not copy password",
+        "showPassword": "Show password",
+        "hidePassword": "Hide password",
+        "passwordRequired": "Please enter a new password",
+        "passwordMin": "New password must be at least 6 characters",
+        "passwordMax": "New password must be at most 100 characters",
+        "passwordMismatch": "Confirmation password does not match",
+        "savePassword": "Save new password",
+        "savingPassword": "Updating...",
+        "resetPasswordSuccess": "Updated user password successfully",
+        "resetPasswordFailed": "Could not update password",
         "lastLogin": "Last sign-in",
         "termsTitle": "Terms of service",
         "termsAccepted": "Accepted",
@@ -566,6 +588,9 @@
         "notificationMessage": "Message",
         "conversationCode": "Conversation",
         "conversationTitle": "Topic",
+        "customerQuestion": "Customer question",
+        "chatbotReply": "Chatbot reply",
+        "noAssistantReply": "No reply yet",
         "messageCount": "Messages",
         "emptyOrders": "This user has not placed any orders",
         "emptyReceived": "This user has not received any orders",
@@ -574,7 +599,33 @@
         "emptyFeedback": "This user has not left any feedback",
         "emptyReports": "This user has not reported any issues",
         "emptyNotifications": "No notifications yet",
-        "emptyAssistant": "This user has not chatted with the assistant"
+        "emptyAssistant": "This user has not chatted with the assistant",
+        "filters": {
+          "clearInput": "Clear search text",
+          "allTypes": "All types",
+          "allStatuses": "All statuses",
+          "allPayments": "All payment states",
+          "allMethods": "All methods",
+          "allRatings": "All ratings",
+          "ratingFive": "5 stars",
+          "ratingFourPlus": "4+ stars",
+          "ratingLow": "3 stars & below",
+          "allReplies": "All replies",
+          "repliedOnly": "Answered",
+          "refusedOnly": "Refused / uncertain",
+          "refOrder": "Order",
+          "refDelivery": "Drone delivery",
+          "refReport": "Incident",
+          "refSystem": "System",
+          "ordersPlaceholder": "Search order code, note, receiver...",
+          "paymentsPlaceholder": "Search txn ID, description, order...",
+          "refundsPlaceholder": "Search ticket, order code, reason...",
+          "loyaltyPlaceholder": "Search type, order ID, points...",
+          "feedbackPlaceholder": "Search comment, order code...",
+          "reportsPlaceholder": "Search ticket, title, locker/box...",
+          "notificationsPlaceholder": "Search title, message, order ID...",
+          "assistantPlaceholder": "Search customer question or bot reply..."
+        }
       }
     },
     "orders": {
@@ -686,9 +737,47 @@
           "pendingExtension": "Awaiting extension payment +{{hours}}h ({{fee}}) — the new deadline only takes effect once paid.",
           "boxIncidentBlocked": "Box incident active (code access blocked) since {{time}} — overtime fee is paused pending technician resolution.",
           "boxIncidentPending": "Customer reported a box incident at {{time}} — overtime fee is paused while awaiting inspection.",
+          "viewError": "Could not load customer-view data (/api/orders) — core admin fields are still shown from the admin dataset.",
           "canceled": "Order canceled — {{reason}}",
           "canceledNoReason": "Order canceled.",
           "nextStep": "Next step: {{action}}"
+        },
+        "resolveBoxIncident": "Mark box incident resolved",
+        "resolveBoxIncidentConfirm": "Confirm that the box incident for order {{code}} has been resolved? Overtime tracking and code access will resume under normal rules.",
+        "resolveBoxIncidentSuccess": "Box incident resolved for order {{code}}.",
+        "resolveBoxIncidentFailed": "Could not resolve box incident",
+        "crossLinks": {
+          "title": "Quick operational links",
+          "iotLogs": "Drone ↔ locker logs",
+          "maintenance": "Maintenance tickets",
+          "feedback": "Feedback & ratings",
+          "auditLogs": "Audit logs"
+        },
+        "policy": {
+          "title": "Frozen incident policy snapshot",
+          "version": "Policy version",
+          "compensation": "Incident compensation",
+          "enabled": "Enabled ({{rate}}%, cap {{cap}})",
+          "disabled": "Disabled",
+          "sla": "Recovery SLA",
+          "slaHours": "{{hours}} hour(s)",
+          "freeRedelivery": "Free redelivery",
+          "refundShipping": "Refund shipping fee",
+          "approvalRequired": "Approval required before payout",
+          "disputeAllowed": "Dispute allowed",
+          "yes": "Yes",
+          "no": "No"
+        },
+        "feedback": {
+          "title": "Customer rating & complaints",
+          "rating": "Rating",
+          "stars": "{{stars}}/5 stars",
+          "noComment": "No comment left by customer.",
+          "adminReply": "Admin reply",
+          "resolved": "Resolved",
+          "pending": "Pending",
+          "viewDetail": "Open feedback detail",
+          "complaints": "Complaints ({{count}})"
         },
         "customer": {
           "receiverName": "Name on order",
@@ -721,7 +810,11 @@
           "qrCode": "QR code",
           "receiveLocker": "Receiving locker",
           "receiveLockerAddress": "Receiving locker address",
-          "droneNoSendBox": "Drone orders only deliver into the receiving locker, so there is no drop-off box — the drone departs from a system-chosen locker (see the Drone card).",
+          "sourceLocker": "Sending locker",
+          "sourceLockerAddress": "Sending locker address",
+          "sourceBox": "Station drop-off box",
+          "sourceHomePickup": "Home pickup by technician (no drop-off box)",
+          "droneNoSendBox": "Drone orders deliver into the receiving locker; if the sender drops the parcel at a sending locker, that box appears here.",
           "locker": "Locker",
           "lockerAddress": "Locker address",
           "rentalBox": "Rented box",
@@ -765,7 +858,20 @@
           "sourceLocker": "Departure locker",
           "readyToLaunch": "Ready to launch",
           "launching": "Launch started",
-          "missionCreated": "Mission created"
+          "missionCreated": "Mission created",
+          "batteryAtLaunch": "Battery at launch",
+          "etaMinutes": "Estimated arrival",
+          "etaMinutesValue": "~{{minutes}} min",
+          "loadedBy": "Loaded by",
+          "loadedAt": "Loaded at",
+          "safetyChecks": "Payload checks",
+          "parcelMatched": "Parcel matched",
+          "payloadSecured": "Payload secured",
+          "compartmentLocked": "Compartment locked",
+          "landedAt": "Landed at",
+          "depositedAt": "Deposited into box at",
+          "depositedBy": "Deposited by",
+          "missionEndedAt": "Mission ended at"
         },
         "fees": {
           "title": "Fee Breakdown",
@@ -798,7 +904,10 @@
           "senderOnOrder": "Sender on the order",
           "coordinates": "Pickup coordinates",
           "openJourney": "View drone journey",
-          "loadFailed": "Could not load the drone-specific data (pickup, fees, payment codes) — the cards below show generic order data and may be incomplete."
+          "loadFailed": "Could not load the drone-specific data (pickup, fees, payment codes) — the cards below show generic order data and may be incomplete.",
+          "parcelReturnNote": "Return note",
+          "parcelReturnedBy": "Returned by",
+          "opsTitle": "Drone operations & inspection"
         },
         "parcel": {
           "title": "Parcel & Notes",
@@ -830,6 +939,7 @@
           "title": "Order information",
           "subtitle": "The same rows the customer sees on the app's order detail screen.",
           "createdAt": "Ordered at",
+          "staff": "Assigned staff",
           "rentalHours": "Rental duration",
           "intendedReceive": "Expected pickup by receiver",
           "deliveryAddress": "Delivery address",
@@ -860,6 +970,11 @@
           "sendDeadline": "Receiver pickup deadline",
           "droneDeadline": "Pickup deadline at the receiving locker",
           "holdHours": "Hold time",
+          "initialHours": "Initial duration",
+          "extendedHours": "Extended time",
+          "extendedHoursValue": "+{{hours}}h",
+          "totalHoldHours": "Total hold time",
+          "totalRentalHours": "Total rental duration",
           "rentalDroppedAt": "Items placed in the box at",
           "sendDroppedAt": "Sender dropped off at",
           "dropOpenedAt": "Box opened for drop-off at",
@@ -927,6 +1042,7 @@
       },
       "nextAction": {
         "PAY_AND_DROP": "Customer pays and places items in the box",
+        "DROP_ITEMS": "Customer places items in the box",
         "PICKUP": "Recipient picks up the items",
         "DONE": "Order completed, nothing left to do",
         "CANCELED": "Order canceled, nothing left to do",
@@ -941,7 +1057,8 @@
         "UNKNOWN": "Not determined",
         "rental": {
           "PICKUP": "The renter uses the box, takes the items and ends the rental",
-          "PAY_AND_DROP": "The renter pays and puts items in the box"
+          "PAY_AND_DROP": "The renter pays and puts items in the box",
+          "DROP_ITEMS": "The renter puts items in the box"
         }
       },
       "openOrderTitle": "Open order {{code}}",
@@ -4979,9 +5096,10 @@
       },
       "conversations": {
         "userIdInvalid": "User ID must be a positive integer.",
-        "filterPlaceholder": "Filter by user ID (userId)",
-        "filterAria": "Filter by user ID",
+        "filterPlaceholder": "Search userId, question, or reply...",
+        "filterAria": "Search by user ID or conversation content",
         "clearFilter": "Clear filter #{{id}}",
+        "refusedBadge": "Refused / uncertain",
         "loadFailed": "Couldn't load conversations",
         "loadFailedMessage": "Couldn't load the conversation list.",
         "columns": {
@@ -5032,6 +5150,10 @@
     "maintenance": {
       "schedules": {
         "noAddress": "No address yet",
+        "newBadge": "New",
+        "newCreatedBanner": "{{count}} newly created maintenance schedule(s) in the last 24h have not been inspected yet.",
+        "viewNewOngoing": "View ongoing ({{count}})",
+        "viewNewUpcoming": "View upcoming ({{count}})",
         "header": {
           "title": "Kiosk & Drone Preventive Maintenance Plans",
           "description": "Set preventive inspection intervals, assign technicians and monitor station operating quality",
@@ -5402,6 +5524,7 @@
         "drone": "Drone Incidents ({{count}})",
         "schedules": "Schedules & Logs",
         "overdueAlert": "Some incident tickets are past their SLA",
+        "newOrOverdueAlert": "New or SLA-overdue incident tickets",
         "awaitingReviewAlert": "Some inspections need your review"
       },
       "status": {
@@ -6257,6 +6380,40 @@
           "alt": "Proof image",
           "caption": "Bank transfer proof for reconciliation"
         },
+        "links": {
+          "viewUserDetail": "View user details",
+          "viewPaymentDetail": "View payment transaction details",
+          "viewIncidentDetail": "View drop incident",
+          "incidentCode": "Incident code:",
+          "copyCode": "Copy code"
+        },
+        "historyUsers": {
+          "viewByUsers": "By user",
+          "viewByTickets": "All refund tickets",
+          "openUserProfile": "Open user profile",
+          "guestUser": "Unlinked user",
+          "modalTitle": "Refund history — {{name}}",
+          "kpiTotal": "Total refund requests",
+          "kpiCompleted": "Refunded ({{count}} times)",
+          "kpiPendingRejected": "Pending & Rejected",
+          "completedShort": "Completed: {{count}}",
+          "pendingShort": "Pending: {{count}}",
+          "rejectedShort": "Rejected: {{count}}",
+          "timesCount": "{{count}}x",
+          "pendingAmountNote": "Pending: {{amount}}",
+          "viewHistory": "View history",
+          "searchPlaceholder": "Search name, phone, email, order code, txn ID...",
+          "summaryCount": "{{users}} user(s) ({{tickets}} refund ticket(s)).",
+          "empty": "No users with refund history yet",
+          "prevPage": "Previous",
+          "nextPage": "Next",
+          "columns": {
+            "count": "Refund count",
+            "refundedTotal": "Total refunded",
+            "latestRef": "Latest order & ticket",
+            "latestAt": "Latest request"
+          }
+        },
         "guide": {
           "title": "Verification rules & refund review guide",
           "description": "Admins: please check the scenarios below before approving and transferring the refund to the customer.",
@@ -6576,6 +6733,7 @@
         "until": "resumes {{time}}",
         "untilManual": "until resumed",
         "autoStop": "Paused automatically by the forecast · resumes when the weather clears",
+        "suspendedBy": "Paused by:",
         "blocks24h": "{{count}} blocked flights in the last 24 hours",
         "suspended": "Flights paused at {{name}}",
         "resumed": "Flights resumed at {{name}}",
@@ -6654,13 +6812,13 @@
     },
     "droneLogs": {
       "title": "IoT communication log",
-      "description": "Live view of MQTT messages, responses and processing status, linked to orders, drones and smart lockers",
+      "description": "Live MQTT messages between the system, drones and lockers, grouped by delivery order, lid test and servo test",
       "toast": {
         "refreshed": "IoT communication log updated"
       },
       "filter": {
-        "orderId": "Order ID",
-        "orderIdPlaceholder": "e.g. 1024",
+        "order": "Order code",
+        "orderPlaceholder": "e.g. ORD-20261129-Y5L6BH",
         "dronePlaceholder": "e.g. DRONE-S550-07",
         "allEvents": "All events",
         "processingStatus": "Processing status"
@@ -6690,7 +6848,8 @@
         "toastOff": "Lid test mode turned off",
         "toastError": "Could not change the lid test mode — try again",
         "confirmTitle": "Turn on sliding-lid test mode?",
-        "confirmAction": "Turn on test mode"
+        "confirmAction": "Turn on test mode",
+        "openTab": "Open lid tests tab"
       },
       "servoTest": {
         "title": "Test drone servo rotation",
@@ -6712,9 +6871,12 @@
         "errorCount_other": "{{count}} errors",
         "latest": "Latest:",
         "expandAll": "Expand all",
-        "collapseAll": "Collapse all"
+        "collapseAll": "Collapse all",
+        "lidRun": "Lid test run",
+        "lidRunBox": "Lid test · {{box}}",
+        "servoRun": "Servo test run",
+        "otherSession": "Same session"
       },
-      "listTitle": "Communication messages ({{total}})",
       "col": {
         "event": "Event",
         "message": "Message"
@@ -6785,6 +6947,24 @@
         "LID_CLOSE_FAILED": "Lid close failed",
         "DELIVERY_READY": "Ready for delivery",
         "SAFETY_ABORT": "Safety abort"
+      },
+      "tabs": {
+        "ORDER": "Order deliveries",
+        "LID_TEST": "Lid tests",
+        "SERVO_TEST": "Servo tests",
+        "OTHER": "Other"
+      },
+      "listTitles": {
+        "ORDER": "Drone delivery orders ({{total}})",
+        "LID_TEST": "Lid test runs ({{total}})",
+        "SERVO_TEST": "Servo test runs ({{total}})",
+        "OTHER": "Messages outside orders and tests ({{total}})"
+      },
+      "subjectColumn": {
+        "ORDER": "Order / Sender",
+        "LID_TEST": "Test run / Sender",
+        "SERVO_TEST": "Test run / Sender",
+        "OTHER": "Sender"
       }
     },
     "cabinetControl": {
@@ -7122,7 +7302,8 @@
         "USER_ACTIVATED": "Account unlocked",
         "USER_LOCKED": "Account locked",
         "USER_ROLES_CHANGED": "Roles changed",
-        "USER_DELETED": "Account deleted"
+        "USER_DELETED": "Account deleted",
+        "USER_PASSWORD_RESET": "Password reset by admin"
       },
       "values": {
         "ACTIVE": "Active",

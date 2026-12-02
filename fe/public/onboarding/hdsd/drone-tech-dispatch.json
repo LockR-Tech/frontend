@@ -1,14 +1,14 @@
 {
   "image": "hdsd/drone-tech-dispatch.png",
   "width": 412,
-  "height": 555,
-  "capturedAt": "2026-11-21",
+  "height": 524,
+  "capturedAt": "2026-12-02",
   "marks": [
     {
       "n": 1,
       "stepId": "drone-tech-dispatch-weather",
       "x": 12,
-      "y": 337,
+      "y": 306,
       "w": 388,
       "h": 76
     },
@@ -16,7 +16,7 @@
       "n": 2,
       "stepId": "drone-tech-dispatch-duty",
       "x": 12,
-      "y": 413,
+      "y": 382,
       "w": 388,
       "h": 74
     },
@@ -24,8 +24,16 @@
       "n": 3,
       "stepId": "drone-tech-dispatch-filters",
       "x": 12,
-      "y": 495,
+      "y": 464,
       "w": 388,
+      "h": 31
+    },
+    {
+      "n": 4,
+      "stepId": "drone-tech-dispatch-history",
+      "x": 280,
+      "y": 464,
+      "w": 120,
       "h": 31
     }
   ]

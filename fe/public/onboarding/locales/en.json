@@ -198,7 +198,7 @@
     },
     "admin-drone-logs": {
       "title": "IoT communication log",
-      "summary": "MQTT messages between drone, locker and server for each drop-off."
+      "summary": "Messages between the system, drones and lockers, split into tabs by purpose: order deliveries, lid tests, servo tests, other."
     },
     "admin-order-detail": {
       "title": "Order details – main information",
@@ -789,12 +789,12 @@
       "summary": "Pay for sending, renting, extensions or drone deliveries by VietQR bank transfer."
     },
     "customer-send-drop": {
-      "title": "Drop off the parcel",
-      "summary": "After paying: open the box, put the parcel in and confirm."
+      "title": "Drop off the parcel (once)",
+      "summary": "After paying: open the compartment once to put the parcel in and confirm handover."
     },
     "customer-send-done": {
-      "title": "Pass the code on",
-      "summary": "Parcel dropped: share the pickup code and watch the deadline."
+      "title": "Handed over to recipient",
+      "summary": "Parcel dropped: fresh OTP sent via email/app to the recipient; sender only views order details."
     },
     "customer-rent-form": {
       "title": "Rent a storage locker",
@@ -1139,6 +1139,22 @@
     "admin-maintenance-schedule-create": {
       "title": "Create an inspection plan",
       "summary": "The preventive inspection plan form for a locker or a drone."
+    },
+    "admin-drone-logs-servo": {
+      "title": "IoT log: servo tests",
+      "summary": "Spin a drone's release servo and review each run."
+    },
+    "admin-drone-logs-lid": {
+      "title": "IoT log: lid tests",
+      "summary": "Turn on lid test mode and review each run."
+    },
+    "drone-tech-order-history": {
+      "title": "Finished orders",
+      "summary": "Review the completed, cancelled or expired orders you handled."
+    },
+    "drone-tech-flight-history": {
+      "title": "Drone flight history",
+      "summary": "Every drone you look after has a list of the flights it has flown."
     }
   },
   "steps": {
@@ -1966,25 +1982,21 @@
       "title": "Communication log",
       "body": "The table refreshes every 5 seconds; \"Refresh\" reloads now."
     },
-    "admin-drone-logs-lid": {
-      "title": "ArUco lid test",
-      "body": "Turn on to test: when the camera sees a listed ArUco marker the cell lid really opens for a few seconds, no order needed. Real motor — always stay by the locker."
-    },
     "admin-drone-logs-filters": {
       "title": "Filter messages",
-      "body": "Filter by order ID, drone code, event type and processing status."
+      "body": "Filter by order code (Order deliveries tab), drone code, event type and processing status."
     },
     "admin-drone-logs-table": {
       "title": "Message list",
-      "body": "Time, sender (click to open locker / drone) and receiver, event, message, status. Paginated with page size."
+      "body": "One row per order, latest activity first. Columns: time, order / sender, event, message, status. Paged by order, so no order is split across pages."
     },
     "admin-drone-logs-expand": {
       "title": "Expand / collapse all",
-      "body": "Messages are grouped by order; open or close every group."
+      "body": "Open or close every order on the page."
     },
     "admin-drone-logs-group": {
       "title": "Grouped by order",
-      "body": "Group row: order (click to open), drone, locker, message and error counts, latest event. Click to expand."
+      "body": "Start → latest time, order code (click to open), drone and locker, latest event, message and error counts. Click the row for every message."
     },
     "admin-orders-search": {
       "title": "Search orders",
@@ -4228,7 +4240,7 @@
     },
     "customer-login-links": {
       "title": "OTP and forgotten password",
-      "body": "\"Log in with OTP\": enter your email above and tap it, then type the 6-digit code sent to your email and tap \"Confirm\". \"Forgot password?\" opens the reset page."
+      "body": "\"Log in with OTP\": enter your email above and tap it, then type the 6-digit code sent to your email and tap \"Confirm\". Can't find the code? Check the Updates tab or Spam. \"Forgot password?\" opens the reset page."
     },
     "customer-login-social": {
       "title": "Google or phone number",
@@ -4276,7 +4288,7 @@
     },
     "customer-forgot-password-submit": {
       "title": "Send code and reset",
-      "body": "Tap \"Send OTP code\"; then enter the code, a new password (6+ characters), confirm it and tap \"Reset password\". Tap \"Resend OTP code\" for a new code."
+      "body": "Tap \"Send OTP code\"; then enter the code, a new password (6+ characters), confirm it and tap \"Reset password\". Tap \"Resend OTP code\" for a new code. Can't find the code? Check the Updates tab or Spam."
     },
     "admin-mobile-notice-intro": {
       "title": "Use the web console",
@@ -4992,7 +5004,7 @@
     },
     "customer-send-form-intro": {
       "title": "Send via locker",
-      "body": "You drop the parcel in a box with a PIN; the system then issues a new PIN to the recipient. The step bar at the top shows “Drop off” or “Recipient picks up”."
+      "body": "2-step parcel send: (1) open the box once to drop your parcel & confirm → (2) Lock.R issues a fresh pickup OTP via email/app to the recipient; afterwards the OTP is hidden from the sender."
     },
     "customer-send-form-locker": {
       "title": "Choose locker",
@@ -5008,7 +5020,7 @@
     },
     "customer-send-form-email": {
       "title": "Recipient email",
-      "body": "Required: Lock.R emails the recipient once the order is paid and sends the pickup code when you drop the parcel."
+      "body": "Required: Lock.R emails the recipient after payment and automatically sends the pickup OTP once you confirm dropping off the parcel."
     },
     "customer-send-form-message": {
       "title": "Message",
@@ -5028,7 +5040,7 @@
     },
     "customer-send-form-bottom": {
       "title": "Subtotal & create",
-      "body": "The subtotal includes fee, code and points. Tap “Create order & get drop-off PIN” to hold the box, then pay."
+      "body": "The subtotal includes fee, code and points. Tap “Create send order” to hold the box, then pay."
     },
     "customer-payment-vietqr-intro": {
       "title": "Pay by bank transfer",
@@ -5059,24 +5071,20 @@
       "body": "Going back before paying asks “Cancel this order?”: choose “Stay and pay” or “Cancel order & exit”."
     },
     "customer-send-drop-card": {
-      "title": "Order and drop-off PIN",
-      "body": "Order code, status, payment, “Step 1 — Drop off the parcel” with the PIN/QR for the locker (tap the PIN to copy) and the recipient details to double-check."
+      "title": "Order and one-time drop-off PIN",
+      "body": "Order code, status, payment, “Step 1 — Drop off the parcel” with a one-time drop-off PIN and recipient details."
     },
     "customer-send-drop-open": {
       "title": "Open compartment to drop off",
-      "body": "Next to the locker, tap to open the box over Bluetooth; otherwise scan the QR sticker or use the PIN at the kiosk."
+      "body": "Next to the locker, tap to open the compartment once via Bluetooth/QR and put the parcel inside."
     },
     "customer-send-drop-confirm": {
       "title": "I’ve dropped off the parcel",
-      "body": "Put the parcel in, close the door, then confirm. The system switches to the pickup PIN and notifies the recipient; confirming on the kiosk works too."
+      "body": "Put the parcel in, close the door, and confirm: the drop-off code expires, Lock.R sends a fresh OTP via email/app to the recipient, and locks box opening for you."
     },
     "customer-send-done-card": {
-      "title": "Pickup code",
-      "body": "“Step 2 — Parcel dropped off” with the PIN/QR the recipient enters at the locker. Recipients with a Lock.R account see it in the app."
-    },
-    "customer-send-done-share": {
-      "title": "Share the code",
-      "body": "“Share code with recipient” opens the share sheet, “Send SMS” prefills a text, “Copy message” lets you paste into any chat."
+      "title": "Dropped off & handed over",
+      "body": "“Step 2 — Dropped off & handed over”: the fresh pickup OTP has been sent to the recipient’s email and app; the sender only views details with OTP hidden."
     },
     "customer-send-done-deadline": {
       "title": "Pickup deadline",
@@ -5353,10 +5361,6 @@
     "customer-receiver-detail-track": {
       "title": "Track drone",
       "body": "Drone orders: follow the flight, or review it afterwards."
-    },
-    "customer-receiver-detail-email": {
-      "title": "Resend by email",
-      "body": "Email the order details and code to your account (once a minute per order); without an email the app asks you to add one."
     },
     "customer-receiver-detail-sender": {
       "title": "Order info",
@@ -5872,7 +5876,7 @@
     },
     "kiosk-login-email-send": {
       "title": "\"Gửi mã OTP\" (Send code)",
-      "body": "Emails a 6-digit code and moves to the code screen. No email? Check your Spam folder."
+      "body": "Emails a 6-digit code and moves to the code screen. No email? Check the Updates tab or Spam."
     },
     "kiosk-otp-sent": {
       "title": "Code sent to",
@@ -5880,7 +5884,7 @@
     },
     "kiosk-otp-input": {
       "title": "\"Nhập mã OTP 6 số\" (6-digit code)",
-      "body": "Type the 6 digits from the SMS or email."
+      "body": "Type the 6 digits from the SMS or email. An emailed code may land in the Updates tab or Spam."
     },
     "kiosk-otp-confirm": {
       "title": "\"Xác nhận\" (Confirm)",
@@ -7009,6 +7013,78 @@
     "drone-tech-pickup-checklist-confirm": {
       "title": "4. Take the parcel",
       "body": "Enter the pickup code the sender reads out, then tap \"Picked up\". The button turns on only after weighing and once any surcharge is paid."
+    },
+    "admin-drone-logs-tabs": {
+      "title": "Four tabs by purpose",
+      "body": "Order deliveries, Lid tests, Servo tests and Other; the number is the count of orders / runs. Amber dot: lid test mode is on."
+    },
+    "admin-drone-logs-lid-group": {
+      "title": "One lid test run",
+      "body": "Everything from the drone seeing the marker to the lid closing is one row. Click to see each step."
+    },
+    "admin-drone-logs-servo-card": {
+      "title": "Spin the servo",
+      "body": "Pick a drone and click \"Rotate servo\": the latch opens, holds, then closes. Real motor — keep parcels and hands away from the latch."
+    },
+    "admin-drone-logs-servo-group": {
+      "title": "One servo test run",
+      "body": "The command and the drone's result share one row; a command with no reply yet shows on its own."
+    },
+    "admin-drone-logs-lid-card": {
+      "title": "ArUco lid test",
+      "body": "Turn on to test: when the camera sees a listed ArUco marker the cell lid really opens for a few seconds, no order needed. Other tabs show a notice while it is on. Real motor — always stay by the locker."
+    },
+    "locker-tech-report-actions-cabinet-tools": {
+      "title": "Locker controls & logs",
+      "body": "While you hold a ticket for a locker, tap here for safe commands and the locker’s control and IoT logs."
+    },
+    "locker-tech-report-actions-cabinet-commands": {
+      "title": "Safe commands",
+      "body": "\"Lid to home\" and \"Test-open box\" ask before sending; \"Stop lid\" is sent at once. A box holding a customer’s parcel cannot be test-opened — use Emergency open to take the parcel out. Lid tuning and hardware settings are done by an admin on the web."
+    },
+    "locker-tech-report-actions-cabinet-logs": {
+      "title": "Control and IoT logs",
+      "body": "Control log: every box-open and lid command sent to the locker and its result. IoT log: code and kiosk opens and hardware alerts. Use them to see when the locker started failing."
+    },
+    "locker-tech-install-detail-cancel-reason": {
+      "title": "Why the job was cancelled",
+      "body": "When an admin cancels the job, the reason shows here and on the job card in the list."
+    },
+    "drone-tech-dispatch-station-pause": {
+      "title": "Pause flights at a station",
+      "body": "Open the locker weather list: the station of a drone you look after, or of a flight you are running, has \"Pause flights at this station\" (you must be on shift). Pick a reason and describe the situation; admins are notified at once and only an admin can resume it."
+    },
+    "drone-tech-dispatch-history": {
+      "title": "Finished orders",
+      "body": "Review the completed, cancelled or expired orders you handled — handy when a customer complains."
+    },
+    "drone-tech-order-detail-comm-logs": {
+      "title": "Drone – locker log",
+      "body": "Tap to see the messages between the drone and the locker for this order, newest first. Red rows are errors — when the lid does not open, check here before calling an admin."
+    },
+    "drone-tech-drone-actions-flights": {
+      "title": "Flight history",
+      "body": "A drone you look after has a flight history: route, take-off and end times, battery at take-off and the technician who flew it."
+    },
+    "drone-tech-order-history-open": {
+      "title": "Open \"Finished orders\"",
+      "body": "At the end of the Dispatch filter row. Finished orders leave the queue, so look them up here — handy when a customer complains."
+    },
+    "drone-tech-order-history-first": {
+      "title": "A finished order",
+      "body": "Most recently updated first. Tap it to see the detail, journey and drone – locker log as during delivery; \"Load more\" sits at the end of the list."
+    },
+    "drone-tech-flight-history-drone": {
+      "title": "Pick your drone",
+      "body": "In the Fleet tab, tap a drone you look after."
+    },
+    "drone-tech-flight-history-open": {
+      "title": "Flight history",
+      "body": "Only drones you look after have this entry."
+    },
+    "drone-tech-flight-history-first": {
+      "title": "One flight",
+      "body": "Route, take-off and end times, battery at take-off and the technician who flew it. Flights you handled open the order detail; flights by other technicians show a summary only."
     }
   }
 }

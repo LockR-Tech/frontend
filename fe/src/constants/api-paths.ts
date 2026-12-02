@@ -60,6 +60,7 @@ export const ADMIN_ENDPOINTS = {
   USER_STATUS: (id: number) => `${ROOT_URI.ADMIN}/users/${id}/status`,
   USER_ROLES: (id: number) => `${ROOT_URI.ADMIN}/users/${id}/roles`,
   USER_AVATAR: (id: number) => `${ROOT_URI.ADMIN}/users/${id}/avatar`,
+  USER_PASSWORD: (id: number) => `${ROOT_URI.ADMIN}/users/${id}/password`,
 
   // Stores Management
   STORES: `${ROOT_URI.ADMIN}/stores`,
@@ -85,6 +86,7 @@ export const ADMIN_ENDPOINTS = {
   ORDER_BY_ID: (id: number) => `${ROOT_URI.ADMIN}/orders/${id}`,
   ORDER_STATUS: (id: number) => `${ROOT_URI.ADMIN}/orders/${id}/status`,
   ORDER_STORAGE_HANDOVER: (id: number) => `${ROOT_URI.ADMIN}/orders/${id}/storage-handover`,
+  ORDER_BOX_INCIDENT_RESOLVED: (id: number) => `${ROOT_URI.ADMIN}/orders/${id}/box-incident-resolved`,
   ORDER_STATISTICS: `${ROOT_URI.ADMIN}/orders/statistics`,
   ORDER_REVENUE: `${ROOT_URI.ADMIN}/orders/revenue`,
 

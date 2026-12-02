@@ -496,6 +496,28 @@
         "password": "Mật khẩu",
         "passwordSet": "Đã đặt",
         "passwordNotSet": "Chưa đặt",
+        "updatePassword": "Cập nhật mật khẩu",
+        "resetPasswordShortBtn": "Đặt mới",
+        "resetPasswordTitle": "Cập nhật mật khẩu mới",
+        "resetPasswordDesc": "Cấp mật khẩu mới cho tài khoản {{name}} (trạng thái hiện tại: {{state}}). Mọi phiên đăng nhập cũ trên app/web sẽ bị đăng xuất.",
+        "newPasswordLabel": "Mật khẩu mới",
+        "newPasswordPlaceholder": "Nhập ít nhất 6 ký tự",
+        "confirmPasswordLabel": "Nhập lại mật khẩu mới",
+        "confirmPasswordPlaceholder": "Nhập lại mật khẩu mới",
+        "generatePassword": "Tạo mật khẩu ngẫu nhiên",
+        "copyPassword": "Sao chép",
+        "passwordCopied": "Đã sao chép mật khẩu vào bộ nhớ tạm",
+        "copyPasswordFailed": "Không thể sao chép mật khẩu",
+        "showPassword": "Hiện mật khẩu",
+        "hidePassword": "Ẩn mật khẩu",
+        "passwordRequired": "Vui lòng nhập mật khẩu mới",
+        "passwordMin": "Mật khẩu mới phải có ít nhất 6 ký tự",
+        "passwordMax": "Mật khẩu mới tối đa 100 ký tự",
+        "passwordMismatch": "Mật khẩu nhập lại không khớp",
+        "savePassword": "Lưu mật khẩu mới",
+        "savingPassword": "Đang cập nhật...",
+        "resetPasswordSuccess": "Đã cập nhật mật khẩu mới cho người dùng",
+        "resetPasswordFailed": "Không cập nhật được mật khẩu mới",
         "lastLogin": "Đăng nhập gần nhất",
         "termsTitle": "Điều khoản dịch vụ",
         "termsAccepted": "Đã đồng ý",
@@ -566,6 +588,9 @@
         "notificationMessage": "Nội dung",
         "conversationCode": "Mã hội thoại",
         "conversationTitle": "Chủ đề",
+        "customerQuestion": "Câu hỏi khách hàng",
+        "chatbotReply": "Phản hồi chatbot",
+        "noAssistantReply": "Chưa có phản hồi",
         "messageCount": "Số tin nhắn",
         "emptyOrders": "Người dùng chưa đặt đơn nào",
         "emptyReceived": "Người dùng chưa nhận đơn nào",
@@ -574,7 +599,33 @@
         "emptyFeedback": "Người dùng chưa gửi đánh giá",
         "emptyReports": "Người dùng chưa báo sự cố",
         "emptyNotifications": "Chưa có thông báo",
-        "emptyAssistant": "Người dùng chưa trò chuyện với trợ lý"
+        "emptyAssistant": "Người dùng chưa trò chuyện với trợ lý",
+        "filters": {
+          "clearInput": "Xóa từ khóa tìm kiếm",
+          "allTypes": "Tất cả loại",
+          "allStatuses": "Tất cả trạng thái",
+          "allPayments": "Tất cả thanh toán",
+          "allMethods": "Tất cả phương thức",
+          "allRatings": "Tất cả số sao",
+          "ratingFive": "5 sao",
+          "ratingFourPlus": "Từ 4 sao",
+          "ratingLow": "Từ 3 sao trở xuống",
+          "allReplies": "Tất cả phản hồi",
+          "repliedOnly": "Đã trả lời",
+          "refusedOnly": "Từ chối / chưa rõ",
+          "refOrder": "Đơn hàng",
+          "refDelivery": "Giao nhận Drone",
+          "refReport": "Sự cố",
+          "refSystem": "Hệ thống",
+          "ordersPlaceholder": "Tìm mã đơn, ghi chú, người nhận...",
+          "paymentsPlaceholder": "Tìm mã GD, mô tả, mã đơn...",
+          "refundsPlaceholder": "Tìm mã phiếu, mã đơn, lý do...",
+          "loyaltyPlaceholder": "Tìm loại giao dịch, mã đơn, số điểm...",
+          "feedbackPlaceholder": "Tìm nội dung đánh giá, mã đơn...",
+          "reportsPlaceholder": "Tìm mã phiếu, tiêu đề, tủ/ô...",
+          "notificationsPlaceholder": "Tìm tiêu đề, nội dung, mã đơn...",
+          "assistantPlaceholder": "Tìm câu hỏi khách hoặc phản hồi chatbot..."
+        }
       }
     },
     "orders": {
@@ -686,9 +737,47 @@
           "pendingExtension": "Đang chờ thanh toán gia hạn +{{hours}} giờ ({{fee}}) — thời hạn mới chỉ áp dụng sau khi thanh toán thành công.",
           "boxIncidentBlocked": "Ô tủ đang gặp sự cố (đã khoá mở bằng mã) từ {{time}} — phí quá giờ tạm dừng chờ kỹ thuật viên xử lý.",
           "boxIncidentPending": "Khách đã báo sự cố ô lúc {{time}} — phí quá giờ tạm dừng trong lúc chờ kỹ thuật viên kiểm tra.",
+          "viewError": "Không tải được dữ liệu góc nhìn khách hàng (/api/orders) — các thông tin quản trị chính vẫn hiển thị từ dữ liệu admin.",
           "canceled": "Đơn đã huỷ — {{reason}}",
           "canceledNoReason": "Đơn đã huỷ.",
           "nextStep": "Bước tiếp theo: {{action}}"
+        },
+        "resolveBoxIncident": "Đánh dấu đã xử lý sự cố ô",
+        "resolveBoxIncidentConfirm": "Xác nhận sự cố ô của đơn {{code}} đã được xử lý xong? Phí quá giờ (nếu đang mở) và quyền mở ô sẽ khôi phục theo quy tắc bình thường.",
+        "resolveBoxIncidentSuccess": "Đã gỡ cờ sự cố ô cho đơn {{code}}.",
+        "resolveBoxIncidentFailed": "Không thể gỡ sự cố ô",
+        "crossLinks": {
+          "title": "Liên kết vận hành nhanh",
+          "iotLogs": "Nhật ký drone ↔ tủ",
+          "maintenance": "Phiếu bảo trì tủ",
+          "feedback": "Đánh giá & phản hồi",
+          "auditLogs": "Nhật ký thao tác"
+        },
+        "policy": {
+          "title": "Chính sách sự cố áp dụng cho đơn",
+          "version": "Phiên bản",
+          "compensation": "Bồi thường sự cố",
+          "enabled": "Có ({{rate}}%, tối đa {{cap}})",
+          "disabled": "Không áp dụng",
+          "sla": "Hạn thu hồi (SLA)",
+          "slaHours": "{{hours}} giờ",
+          "freeRedelivery": "Miễn phí giao lại",
+          "refundShipping": "Hoàn phí vận chuyển",
+          "approvalRequired": "Cần duyệt trước bồi thường",
+          "disputeAllowed": "Cho phép khiếu nại",
+          "yes": "Có",
+          "no": "Không"
+        },
+        "feedback": {
+          "title": "Đánh giá & khiếu nại của khách",
+          "rating": "Đánh giá",
+          "stars": "{{stars}}/5 sao",
+          "noComment": "Khách không để lại nhận xét.",
+          "adminReply": "Phản hồi của admin",
+          "resolved": "Đã xử lý",
+          "pending": "Chờ xử lý",
+          "viewDetail": "Mở chi tiết phản hồi",
+          "complaints": "Khiếu nại ({{count}})"
         },
         "customer": {
           "receiverName": "Tên ghi trên đơn",
@@ -721,7 +810,11 @@
           "qrCode": "Mã QR",
           "receiveLocker": "Tủ nhận",
           "receiveLockerAddress": "Địa chỉ tủ nhận",
-          "droneNoSendBox": "Đơn drone chỉ giao vào tủ nhận nên không có ô gửi — drone bay từ tủ xuất phát do hệ thống chọn (xem khối Drone).",
+          "sourceLocker": "Tủ gửi",
+          "sourceLockerAddress": "Địa chỉ tủ gửi",
+          "sourceBox": "Ô gửi tại trạm",
+          "sourceHomePickup": "KTV lấy hàng tận nhà (không dùng ô gửi)",
+          "droneNoSendBox": "Đơn drone giao vào tủ nhận; nếu khách tự gửi tại tủ sẽ hiện ô gửi ở đây.",
           "locker": "Tủ",
           "lockerAddress": "Địa chỉ tủ",
           "rentalBox": "Ô thuê",
@@ -765,7 +858,20 @@
           "sourceLocker": "Tủ xuất phát",
           "readyToLaunch": "Sẵn sàng cất cánh",
           "launching": "Bắt đầu cất cánh",
-          "missionCreated": "Tạo nhiệm vụ"
+          "missionCreated": "Tạo nhiệm vụ",
+          "batteryAtLaunch": "Pin lúc cất cánh",
+          "etaMinutes": "Dự kiến tới nơi",
+          "etaMinutesValue": "~{{minutes}} phút",
+          "loadedBy": "Người nạp kiện",
+          "loadedAt": "Nạp kiện lúc",
+          "safetyChecks": "Kiểm tra nạp khoang",
+          "parcelMatched": "Khớp kiện",
+          "payloadSecured": "Đã cố định",
+          "compartmentLocked": "Đã khóa khoang",
+          "landedAt": "Hạ cánh lúc",
+          "depositedAt": "Đặt vào ô nhận lúc",
+          "depositedBy": "Người bỏ vào ô nhận",
+          "missionEndedAt": "Kết thúc chuyến bay"
         },
         "fees": {
           "title": "Chi tiết phí",
@@ -798,7 +904,10 @@
           "senderOnOrder": "Người gửi ghi trên đơn",
           "coordinates": "Toạ độ lấy hàng",
           "openJourney": "Xem hành trình drone",
-          "loadFailed": "Không tải được dữ liệu riêng của đơn drone (lấy hàng, phí, mã thanh toán) — các khối dưới đây đang hiện số liệu chung, có thể thiếu."
+          "loadFailed": "Không tải được dữ liệu riêng của đơn drone (lấy hàng, phí, mã thanh toán) — các khối dưới đây đang hiện số liệu chung, có thể thiếu.",
+          "parcelReturnNote": "Ghi chú trả kiện",
+          "parcelReturnedBy": "Người xác nhận trả kiện",
+          "opsTitle": "Vận hành & kiểm hàng drone"
         },
         "parcel": {
           "title": "Kiện hàng & ghi chú",
@@ -830,6 +939,7 @@
           "title": "Thông tin đơn",
           "subtitle": "Đúng các dòng khách thấy ở màn \"Chi tiết đơn\" trên app.",
           "createdAt": "Ngày đặt",
+          "staff": "Nhân viên xử lý",
           "rentalHours": "Thời gian thuê",
           "intendedReceive": "Dự kiến người nhận lấy",
           "deliveryAddress": "Địa chỉ giao",
@@ -860,6 +970,11 @@
           "sendDeadline": "Hạn người nhận lấy",
           "droneDeadline": "Hạn lấy hàng tại tủ nhận",
           "holdHours": "Thời gian giữ hàng",
+          "initialHours": "Thời gian ban đầu",
+          "extendedHours": "Thời gian gia hạn thêm",
+          "extendedHoursValue": "+{{hours}} giờ",
+          "totalHoldHours": "Tổng thời gian giữ hàng",
+          "totalRentalHours": "Tổng thời gian thuê",
           "rentalDroppedAt": "Bỏ đồ vào ô lúc",
           "sendDroppedAt": "Người gửi bỏ hàng lúc",
           "dropOpenedAt": "Mở ô bỏ hàng lúc",
@@ -927,6 +1042,7 @@
       },
       "nextAction": {
         "PAY_AND_DROP": "Khách thanh toán và bỏ đồ vào ô",
+        "DROP_ITEMS": "Khách bỏ đồ vào ô",
         "PICKUP": "Người nhận tới lấy hàng",
         "DONE": "Đơn đã hoàn tất, không cần làm gì thêm",
         "CANCELED": "Đơn đã huỷ, không cần làm gì thêm",
@@ -941,7 +1057,8 @@
         "UNKNOWN": "Chưa xác định",
         "rental": {
           "PICKUP": "Người thuê dùng ô, lấy đồ và kết thúc thuê",
-          "PAY_AND_DROP": "Người thuê thanh toán và cất đồ vào ô"
+          "PAY_AND_DROP": "Người thuê thanh toán và cất đồ vào ô",
+          "DROP_ITEMS": "Người thuê cất đồ vào ô"
         }
       },
       "openOrderTitle": "Mở chi tiết đơn {{code}}",
@@ -4979,9 +5096,10 @@
       },
       "conversations": {
         "userIdInvalid": "Mã người dùng phải là số nguyên dương.",
-        "filterPlaceholder": "Lọc theo mã người dùng (userId)",
-        "filterAria": "Lọc theo mã người dùng",
+        "filterPlaceholder": "Tìm userId hoặc nội dung hỏi/đáp...",
+        "filterAria": "Tìm theo mã người dùng hoặc nội dung",
         "clearFilter": "Bỏ lọc #{{id}}",
+        "refusedBadge": "Chưa rõ / từ chối",
         "loadFailed": "Không tải được hội thoại",
         "loadFailedMessage": "Không tải được danh sách hội thoại.",
         "columns": {
@@ -5032,6 +5150,10 @@
     "maintenance": {
       "schedules": {
         "noAddress": "Chưa có địa chỉ",
+        "newBadge": "Mới",
+        "newCreatedBanner": "Có {{count}} kế hoạch bảo trì mới tạo trong 24 giờ qua chưa có lượt kiểm tra.",
+        "viewNewOngoing": "Xem đang hiệu lực ({{count}})",
+        "viewNewUpcoming": "Xem chưa bắt đầu ({{count}})",
         "header": {
           "title": "Kế hoạch bảo trì định kỳ Kiosk & Drone",
           "description": "Thiết lập chu kỳ kiểm tra phòng ngừa, phân công KTV và giám sát chất lượng vận hành trạm",
@@ -5402,6 +5524,7 @@
         "drone": "Sự cố Drone ({{count}})",
         "schedules": "Lịch bảo trì & Nhật ký",
         "overdueAlert": "Có phiếu sự cố quá hạn SLA",
+        "newOrOverdueAlert": "Có phiếu sự cố mới hoặc quá hạn SLA",
         "awaitingReviewAlert": "Có phiếu kiểm tra cần ghi nhận"
       },
       "status": {
@@ -6257,6 +6380,40 @@
           "alt": "Ảnh minh chứng",
           "caption": "Minh chứng chuyển tiền ngân hàng đối soát"
         },
+        "links": {
+          "viewUserDetail": "Xem chi tiết người dùng",
+          "viewPaymentDetail": "Xem chi tiết giao dịch thanh toán",
+          "viewIncidentDetail": "Xem sự cố rơi kiện",
+          "incidentCode": "Mã sự cố:",
+          "copyCode": "Sao chép mã"
+        },
+        "historyUsers": {
+          "viewByUsers": "Theo người dùng",
+          "viewByTickets": "Tất cả phiếu hoàn",
+          "openUserProfile": "Mở hồ sơ user",
+          "guestUser": "Khách chưa có ID",
+          "modalTitle": "Lịch sử hoàn tiền — {{name}}",
+          "kpiTotal": "Tổng số lần hoàn tiền",
+          "kpiCompleted": "Đã hoàn ({{count}} lần)",
+          "kpiPendingRejected": "Chờ duyệt & Từ chối",
+          "completedShort": "Đã hoàn: {{count}}",
+          "pendingShort": "Chờ: {{count}}",
+          "rejectedShort": "Từ chối: {{count}}",
+          "timesCount": "{{count}} lần",
+          "pendingAmountNote": "Đang chờ: {{amount}}",
+          "viewHistory": "Xem lịch sử",
+          "searchPlaceholder": "Tìm tên, SĐT, email, mã đơn, mã GD...",
+          "summaryCount": "{{users}} người dùng ({{tickets}} phiếu hoàn).",
+          "empty": "Chưa có người dùng nào phát sinh hoàn tiền",
+          "prevPage": "Trước",
+          "nextPage": "Sau",
+          "columns": {
+            "count": "Số lần hoàn",
+            "refundedTotal": "Tổng tiền đã hoàn",
+            "latestRef": "Đơn & phiếu gần nhất",
+            "latestAt": "Lần gần nhất"
+          }
+        },
         "guide": {
           "title": "Quy tắc đối chiếu & Hướng dẫn xét duyệt hoàn tiền",
           "description": "Admin vui lòng tra cứu các tình huống bên dưới trước khi duyệt và thực hiện chuyển khoản cho khách hàng.",
@@ -6576,6 +6733,7 @@
         "until": "tự mở lại {{time}}",
         "untilManual": "tới khi mở lại",
         "autoStop": "Hệ thống tự dừng theo dự báo · tự mở lại khi trời tốt",
+        "suspendedBy": "Người dừng:",
         "blocks24h": "{{count}} lần chặn bay trong 24 giờ qua",
         "suspended": "Đã tạm dừng bay ở {{name}}",
         "resumed": "Đã mở lại bay ở {{name}}",
@@ -6654,13 +6812,13 @@
     },
     "droneLogs": {
       "title": "Nhật ký giao tiếp IoT",
-      "description": "Theo dõi trực tiếp thông điệp MQTT, nội dung phản hồi, trạng thái xử lý và liên kết tới Đơn hàng, Drone, Tủ thông minh",
+      "description": "Theo dõi trực tiếp thông điệp MQTT giữa hệ thống, drone và tủ, gom theo đơn giao, lượt thử nắp và lượt thử servo",
       "toast": {
         "refreshed": "Đã cập nhật nhật ký giao tiếp IoT"
       },
       "filter": {
-        "orderId": "Mã đơn hàng (ID)",
-        "orderIdPlaceholder": "Ví dụ: 1024",
+        "order": "Mã đơn",
+        "orderPlaceholder": "Ví dụ: ORD-20261129-Y5L6BH",
         "dronePlaceholder": "Ví dụ: DRONE-S550-07",
         "allEvents": "Tất cả sự kiện",
         "processingStatus": "Trạng thái xử lý"
@@ -6689,7 +6847,8 @@
         "toastOff": "Đã tắt chế độ thử nắp",
         "toastError": "Không đổi được chế độ thử nắp — thử lại",
         "confirmTitle": "Bật chế độ thử nắp trượt?",
-        "confirmAction": "Bật chế độ thử"
+        "confirmAction": "Bật chế độ thử",
+        "openTab": "Mở tab thử nắp"
       },
       "servoTest": {
         "title": "Thử xoay servo trên drone",
@@ -6709,9 +6868,12 @@
         "errorCount": "{{count}} lỗi",
         "latest": "Mới nhất:",
         "expandAll": "Mở rộng tất cả",
-        "collapseAll": "Thu gọn tất cả"
+        "collapseAll": "Thu gọn tất cả",
+        "lidRun": "Lượt thử nắp",
+        "lidRunBox": "Thử nắp · {{box}}",
+        "servoRun": "Lượt thử servo",
+        "otherSession": "Cùng một phiên"
       },
-      "listTitle": "Danh sách thông điệp giao tiếp ({{total}})",
       "col": {
         "event": "Sự kiện",
         "message": "Nội dung thông điệp"
@@ -6782,6 +6944,24 @@
         "LID_CLOSE_FAILED": "Đóng nắp thất bại",
         "DELIVERY_READY": "Sẵn sàng nhận hàng",
         "SAFETY_ABORT": "Huỷ vì an toàn"
+      },
+      "tabs": {
+        "ORDER": "Giao hàng theo đơn",
+        "LID_TEST": "Thử nắp trượt",
+        "SERVO_TEST": "Thử servo",
+        "OTHER": "Khác"
+      },
+      "listTitles": {
+        "ORDER": "Đơn giao bằng drone ({{total}})",
+        "LID_TEST": "Lượt thử nắp trượt ({{total}})",
+        "SERVO_TEST": "Lượt thử servo ({{total}})",
+        "OTHER": "Thông điệp không thuộc đơn hay lượt thử ({{total}})"
+      },
+      "subjectColumn": {
+        "ORDER": "Đơn / Người gửi",
+        "LID_TEST": "Lượt thử / Người gửi",
+        "SERVO_TEST": "Lượt thử / Người gửi",
+        "OTHER": "Người gửi"
       }
     },
     "cabinetControl": {
@@ -7119,7 +7299,8 @@
         "USER_ACTIVATED": "Mở khoá tài khoản",
         "USER_LOCKED": "Khoá tài khoản",
         "USER_ROLES_CHANGED": "Đổi vai trò",
-        "USER_DELETED": "Xoá tài khoản"
+        "USER_DELETED": "Xoá tài khoản",
+        "USER_PASSWORD_RESET": "Cấp lại mật khẩu"
       },
       "values": {
         "ACTIVE": "Hoạt động",

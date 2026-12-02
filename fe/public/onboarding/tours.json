@@ -9055,7 +9055,7 @@
     },
     {
       "id": "admin-drone-logs",
-      "version": 2,
+      "version": 3,
       "order": 460,
       "roles": [
         "ADMIN"
@@ -9071,8 +9071,8 @@
           "webRoute": "/admin/drone-logs"
         },
         {
-          "id": "admin-drone-logs-lid",
-          "anchor": "drone-logs-lid-test",
+          "id": "admin-drone-logs-tabs",
+          "anchor": "drone-logs-tabs",
           "platforms": [
             "web"
           ],
@@ -9095,7 +9095,8 @@
             "web"
           ],
           "placement": "top",
-          "webRoute": "/admin/drone-logs"
+          "webRoute": "/admin/drone-logs",
+          "via": "drone-logs-tab-orders"
         },
         {
           "id": "admin-drone-logs-expand",
@@ -9105,7 +9106,8 @@
           ],
           "placement": "left",
           "webRoute": "/admin/drone-logs",
-          "optional": true
+          "optional": true,
+          "via": "drone-logs-tab-orders"
         },
         {
           "id": "admin-drone-logs-group",
@@ -9115,13 +9117,76 @@
           ],
           "placement": "bottom",
           "webRoute": "/admin/drone-logs",
+          "optional": true,
+          "via": "drone-logs-tab-orders"
+        }
+      ]
+    },
+    {
+      "id": "admin-drone-logs-lid",
+      "version": 1,
+      "order": 461,
+      "roles": [
+        "ADMIN"
+      ],
+      "steps": [
+        {
+          "id": "admin-drone-logs-lid-card",
+          "anchor": "drone-logs-lid-test",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "webRoute": "/admin/drone-logs",
+          "via": "drone-logs-tab-lid"
+        },
+        {
+          "id": "admin-drone-logs-lid-group",
+          "anchor": "drone-logs-first-group",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "webRoute": "/admin/drone-logs",
+          "via": "drone-logs-tab-lid",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "admin-drone-logs-servo",
+      "version": 1,
+      "order": 462,
+      "roles": [
+        "ADMIN"
+      ],
+      "steps": [
+        {
+          "id": "admin-drone-logs-servo-card",
+          "anchor": "drone-logs-servo-test",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "webRoute": "/admin/drone-logs",
+          "via": "drone-logs-tab-servo"
+        },
+        {
+          "id": "admin-drone-logs-servo-group",
+          "anchor": "drone-logs-first-group",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "webRoute": "/admin/drone-logs",
+          "via": "drone-logs-tab-servo",
           "optional": true
         }
       ]
     },
     {
       "id": "customer-login",
-      "version": 1,
+      "version": 2,
       "order": 1001,
       "roles": [
         "CUSTOMER"
@@ -9303,7 +9368,7 @@
     },
     {
       "id": "customer-forgot-password",
-      "version": 1,
+      "version": 2,
       "order": 1004,
       "roles": [
         "CUSTOMER"
@@ -9903,7 +9968,7 @@
     },
     {
       "id": "kiosk-login-email",
-      "version": 1,
+      "version": 2,
       "order": 1047,
       "roles": [
         "CUSTOMER"
@@ -9932,7 +9997,7 @@
     },
     {
       "id": "kiosk-otp",
-      "version": 1,
+      "version": 2,
       "order": 1048,
       "roles": [
         "CUSTOMER"
@@ -11753,16 +11818,6 @@
           "mobileRoute": "/locker/send-parcel"
         },
         {
-          "id": "customer-send-done-share",
-          "anchor": "send-share",
-          "platforms": [
-            "mobile"
-          ],
-          "placement": "top",
-          "mobileRoute": "/locker/send-parcel",
-          "optional": true
-        },
-        {
           "id": "customer-send-done-deadline",
           "anchor": "send-deadline",
           "platforms": [
@@ -12952,17 +13007,6 @@
         {
           "id": "customer-receiver-detail-track",
           "anchor": "recv-detail-track",
-          "platforms": [
-            "mobile"
-          ],
-          "placement": "top",
-          "mobileRoute": "/orders",
-          "via": "recv-card-head",
-          "optional": true
-        },
-        {
-          "id": "customer-receiver-detail-email",
-          "anchor": "recv-detail-email",
           "platforms": [
             "mobile"
           ],
@@ -15143,7 +15187,7 @@
     },
     {
       "id": "locker-tech-report-actions",
-      "version": 1,
+      "version": 2,
       "order": 2320,
       "roles": [
         "LOCKER_TECHNICIAN"
@@ -15246,6 +15290,39 @@
           "placement": "top",
           "mobileRoute": "/technician-home",
           "via": "tech-mine-first-report",
+          "optional": true
+        },
+        {
+          "id": "locker-tech-report-actions-cabinet-tools",
+          "anchor": "tech-report-cabinet-tools",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "auto",
+          "mobileRoute": "/technician-home",
+          "via": "tech-mine-first-report",
+          "optional": true
+        },
+        {
+          "id": "locker-tech-report-actions-cabinet-commands",
+          "anchor": "tech-cabinet-commands",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "auto",
+          "mobileRoute": "/technician-home",
+          "via": "tech-report-cabinet-tools",
+          "optional": true
+        },
+        {
+          "id": "locker-tech-report-actions-cabinet-logs",
+          "anchor": "tech-cabinet-logs",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/technician-home",
+          "via": "tech-report-cabinet-tools",
           "optional": true
         }
       ]
@@ -16259,7 +16336,7 @@
     },
     {
       "id": "locker-tech-install-detail",
-      "version": 1,
+      "version": 2,
       "order": 2710,
       "roles": [
         "LOCKER_TECHNICIAN"
@@ -16268,6 +16345,17 @@
         {
           "id": "locker-tech-install-detail-header",
           "anchor": "tech-install-header",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-installations",
+          "via": "tech-install-first-item",
+          "optional": true
+        },
+        {
+          "id": "locker-tech-install-detail-cancel-reason",
+          "anchor": "tech-install-cancel-reason",
           "platforms": [
             "mobile"
           ],
@@ -16548,7 +16636,7 @@
     },
     {
       "id": "drone-tech-dispatch",
-      "version": 3,
+      "version": 5,
       "order": 3020,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -16558,6 +16646,17 @@
         {
           "id": "drone-tech-dispatch-weather",
           "anchor": "drone-dispatch-weather",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-tab-dispatch",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-dispatch-station-pause",
+          "anchor": "drone-dispatch-station-pause",
           "platforms": [
             "mobile"
           ],
@@ -16596,6 +16695,49 @@
           "placement": "top",
           "mobileRoute": "/maintenance-home",
           "via": "drone-tab-dispatch",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-dispatch-history",
+          "anchor": "drone-dispatch-history",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-tab-dispatch",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "drone-tech-order-history",
+      "version": 1,
+      "order": 3025,
+      "roles": [
+        "DRONE_TECHNICIAN"
+      ],
+      "steps": [
+        {
+          "id": "drone-tech-order-history-open",
+          "anchor": "drone-dispatch-history",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-tab-dispatch",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-order-history-first",
+          "anchor": "drone-history-first",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "auto",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-dispatch-history",
           "optional": true
         }
       ]
@@ -16787,7 +16929,7 @@
     },
     {
       "id": "drone-tech-order-detail",
-      "version": 1,
+      "version": 2,
       "order": 3120,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -16817,6 +16959,16 @@
         {
           "id": "drone-tech-order-detail-weather",
           "anchor": "drone-order-detail-weather",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "auto",
+          "mobileRoute": "/maintenance-home",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-order-detail-comm-logs",
+          "anchor": "drone-order-detail-comm-logs",
           "platforms": [
             "mobile"
           ],
@@ -16945,7 +17097,7 @@
     },
     {
       "id": "drone-tech-drone-actions",
-      "version": 1,
+      "version": 3,
       "order": 3150,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -17000,6 +17152,59 @@
           ],
           "placement": "top",
           "mobileRoute": "/maintenance-home",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-drone-actions-flights",
+          "anchor": "drone-actions-flights",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/maintenance-home",
+          "optional": true
+        }
+      ]
+    },
+    {
+      "id": "drone-tech-flight-history",
+      "version": 1,
+      "order": 3155,
+      "roles": [
+        "DRONE_TECHNICIAN"
+      ],
+      "steps": [
+        {
+          "id": "drone-tech-flight-history-drone",
+          "anchor": "drone-fleet-first",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-tab-fleet",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-flight-history-open",
+          "anchor": "drone-actions-flights",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-fleet-first",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-flight-history-first",
+          "anchor": "drone-flights-first",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "auto",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-actions-flights",
           "optional": true
         }
       ]

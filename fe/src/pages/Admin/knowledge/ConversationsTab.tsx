@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ChevronLeft,
@@ -23,11 +23,13 @@ import {
 } from "~/components/ui/table";
 import { ErrorState } from "~/components/ui/error-state";
 import { formatDateTime } from "~/lib/datetime";
+import { filterAssistantConversations } from "~/lib/user-activity-filters";
 import { cn } from "~/lib/utils";
 import {
   useGetAssistantConversationsQuery,
   type AssistantConversationView,
 } from "~/stores/apis/admin/knowledge";
+import { AssistantReplyPreview } from "./AssistantReplyPreview";
 import { ConversationDetailSheet } from "./ConversationDetailSheet";
 import { getKnowledgeErrorMessage } from "./knowledge-utils";
 import { useTranslation } from "react-i18next";
@@ -37,16 +39,39 @@ const PAGE_SIZE = 20;
 /** Hội thoại gần đây của mọi người dùng (mới cập nhật trước) để admin kiểm tra chất lượng trả lời. */
 export function ConversationsTab() {
   const { t } = useTranslation();
-  const [userIdInput, setUserIdInput] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [userId, setUserId] = useState<number | undefined>(undefined);
+  const [textQuery, setTextQuery] = useState("");
   const [page, setPage] = useState(0);
-  const [inputError, setInputError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+
   const openDetail = (id: number) => {
     setSelectedId(id);
     setDetailOpen(true);
   };
+
+  // Gõ từ 1 ký tự lọc ngay lập tức không cần nhấn Enter:
+  // nếu toàn chữ số dương -> lọc userId từ server; nếu là từ khoá -> lọc tức thì trên danh sách.
+  useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (!trimmed) {
+      setUserId(undefined);
+      setTextQuery("");
+      setPage(0);
+      return;
+    }
+    if (/^\d+$/.test(trimmed) && Number(trimmed) > 0) {
+      setTextQuery("");
+      const timer = setTimeout(() => {
+        setUserId(Number(trimmed));
+        setPage(0);
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+    setUserId(undefined);
+    setTextQuery(trimmed);
+  }, [searchInput]);
 
   // `currentData`: đổi trang/bộ lọc thì hiện khung chờ thay vì danh sách của tham số cũ.
   const { currentData, error, isFetching, refetch } = useGetAssistantConversationsQuery({
@@ -54,67 +79,57 @@ export function ConversationsTab() {
     page,
     size: PAGE_SIZE,
   });
-  const conversations: AssistantConversationView[] = Array.isArray(currentData?.data)
+  const rawConversations: AssistantConversationView[] = Array.isArray(currentData?.data)
     ? currentData.data
     : [];
+  const conversations = useMemo(
+    () =>
+      textQuery
+        ? filterAssistantConversations(rawConversations, { q: textQuery, replyState: "ALL" })
+        : rawConversations,
+    [rawConversations, textQuery],
+  );
   const isLoading = isFetching && !currentData;
-  // API trả mảng phẳng, không có tổng: trang đủ PAGE_SIZE thì có thể còn trang sau.
-  const hasNext = conversations.length === PAGE_SIZE;
-
-  const applyFilter = (event?: FormEvent) => {
-    event?.preventDefault();
-    const raw = userIdInput.trim();
-    if (!raw) {
-      setInputError(null);
-      setUserId(undefined);
-      setPage(0);
-      return;
-    }
-    const parsed = Number(raw);
-    if (!Number.isInteger(parsed) || parsed <= 0) {
-      setInputError(t("admin.knowledge.conversations.userIdInvalid"));
-      return;
-    }
-    setInputError(null);
-    setUserId(parsed);
-    setPage(0);
-  };
+  const hasNext = rawConversations.length === PAGE_SIZE;
 
   const clearFilter = () => {
-    setUserIdInput("");
-    setInputError(null);
+    setSearchInput("");
     setUserId(undefined);
+    setTextQuery("");
     setPage(0);
   };
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <form data-tour="knowledge-conv-filter" onSubmit={applyFilter} className="flex flex-wrap items-start gap-2">
-          <div>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={userIdInput}
-                onChange={(e) => setUserIdInput(e.target.value)}
-                inputMode="numeric"
-                placeholder={t("admin.knowledge.conversations.filterPlaceholder")}
-                aria-label={t("admin.knowledge.conversations.filterAria")}
-                className="h-9 w-64 pl-9"
-              />
-            </div>
-            {inputError && <p className="mt-1 text-xs text-red-600">{inputError}</p>}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div data-tour="knowledge-conv-filter" className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder={t("admin.knowledge.conversations.filterPlaceholder")}
+              aria-label={t("admin.knowledge.conversations.filterAria")}
+              className="h-9 w-72 pl-9 pr-8"
+            />
+            {searchInput && (
+              <button
+                type="button"
+                onClick={clearFilter}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                aria-label={t("admin.users.activity.filters.clearInput")}
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
-          <Button type="submit" variant="outline" size="sm">
-            {t("button.filter")}
-          </Button>
           {userId != null && (
             <Button type="button" variant="ghost" size="sm" onClick={clearFilter}>
               <X className="h-4 w-4" />
               {t("admin.knowledge.conversations.clearFilter", { id: userId })}
             </Button>
           )}
-        </form>
+        </div>
         <Button data-tour="knowledge-conv-refresh" variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
           <RefreshCw className={cn("h-4 w-4", isFetching && "animate-spin")} />
           {t("button.refresh")}
@@ -137,8 +152,11 @@ export function ConversationsTab() {
                 <TableHead className="font-semibold text-foreground">
                   {t("admin.knowledge.conversations.columns.user")}
                 </TableHead>
-                <TableHead className="min-w-[240px] font-semibold text-foreground">
+                <TableHead className="min-w-[220px] font-semibold text-foreground">
                   {t("admin.knowledge.conversations.columns.title")}
+                </TableHead>
+                <TableHead className="min-w-[260px] font-semibold text-foreground">
+                  {t("admin.users.activity.chatbotReply")}
                 </TableHead>
                 <TableHead className="text-right font-semibold text-foreground">
                   {t("admin.knowledge.conversations.columns.messages")}
@@ -156,14 +174,14 @@ export function ConversationsTab() {
               {isLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <TableRow key={i}>
-                    <TableCell colSpan={7}>
+                    <TableCell colSpan={8}>
                       <Skeleton className="h-7 w-full" />
                     </TableCell>
                   </TableRow>
                 ))
               ) : conversations.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-12 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={8} className="py-12 text-center text-sm text-muted-foreground">
                     <MessagesSquare className="mx-auto mb-2 h-8 w-8 opacity-40" />
                     {page > 0
                       ? t("admin.knowledge.conversations.noMorePage")
@@ -202,6 +220,12 @@ export function ConversationsTab() {
                           </span>
                         )}
                       </p>
+                    </TableCell>
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      <AssistantReplyPreview
+                        conversation={c}
+                        onOpen={() => openDetail(c.id)}
+                      />
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{c.messageCount}</TableCell>
                     <TableCell className="whitespace-nowrap text-xs text-muted-foreground">

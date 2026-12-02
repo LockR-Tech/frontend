@@ -198,7 +198,7 @@
     },
     "admin-drone-logs": {
       "title": "Nhật ký giao tiếp IoT",
-      "summary": "Thông điệp MQTT giữa drone, tủ và máy chủ trong mỗi lần thả hàng."
+      "summary": "Thông điệp giữa hệ thống, drone và tủ, chia tab theo mục đích: giao hàng theo đơn, thử nắp, thử servo, còn lại."
     },
     "admin-order-detail": {
       "title": "Chi tiết đơn – thông tin chính",
@@ -789,12 +789,12 @@
       "summary": "Trả tiền đơn gửi hàng, thuê tủ, gia hạn hay giao drone bằng chuyển khoản VietQR."
     },
     "customer-send-drop": {
-      "title": "Bỏ hàng vào ô",
-      "summary": "Sau khi thanh toán: mở ô, đặt hàng vào và xác nhận đã bỏ hàng."
+      "title": "Bỏ hàng vào ô (1 lần)",
+      "summary": "Sau khi thanh toán: mở ô 1 lần để bỏ hàng vào rồi bấm xác nhận bàn giao cho người nhận."
     },
     "customer-send-done": {
-      "title": "Chuyển mã cho người nhận",
-      "summary": "Đã bỏ hàng: chia sẻ mã lấy hàng và theo dõi hạn lấy."
+      "title": "Đã bàn giao cho người nhận",
+      "summary": "Đã bỏ hàng: OTP mới gửi qua email/app cho người nhận, người gửi chỉ xem chi tiết đơn."
     },
     "customer-rent-form": {
       "title": "Thuê tủ giữ đồ",
@@ -1139,6 +1139,22 @@
     "admin-maintenance-schedule-create": {
       "title": "Tạo kế hoạch kiểm tra",
       "summary": "Biểu mẫu kế hoạch kiểm tra định kỳ cho tủ hoặc drone."
+    },
+    "admin-drone-logs-servo": {
+      "title": "Nhật ký IoT: thử servo",
+      "summary": "Xoay thử servo nhả hàng của drone và xem kết quả từng lượt."
+    },
+    "admin-drone-logs-lid": {
+      "title": "Nhật ký IoT: thử nắp trượt",
+      "summary": "Bật chế độ thử nắp và xem lại từng lượt thử."
+    },
+    "drone-tech-order-history": {
+      "title": "Đơn đã xong",
+      "summary": "Xem lại các đơn hoàn tất, huỷ hoặc quá hạn mà bạn đã phụ trách."
+    },
+    "drone-tech-flight-history": {
+      "title": "Lịch sử chuyến bay của drone",
+      "summary": "Mỗi drone bạn phụ trách có danh sách các chuyến đã bay."
     }
   },
   "steps": {
@@ -1966,25 +1982,21 @@
       "title": "Nhật ký giao tiếp",
       "body": "Bảng tự làm mới mỗi 5 giây; nút \"Làm mới\" tải lại ngay."
     },
-    "admin-drone-logs-lid": {
-      "title": "Thử nắp trượt ArUco",
-      "body": "Bật để thử: camera thấy mã ArUco trong danh sách thì nắp ô mở thật vài giây rồi đóng, không cần đơn. Motor quay thật — luôn có người cạnh tủ."
-    },
     "admin-drone-logs-filters": {
       "title": "Lọc thông điệp",
-      "body": "Lọc theo mã đơn, mã drone, loại sự kiện và trạng thái xử lý."
+      "body": "Lọc theo mã đơn (tab Giao hàng theo đơn), mã drone, loại sự kiện và trạng thái xử lý."
     },
     "admin-drone-logs-table": {
       "title": "Danh sách thông điệp",
-      "body": "Thời gian, bên gửi (bấm để mở tủ / drone) và bên nhận, sự kiện, nội dung, trạng thái. Có phân trang và chọn số dòng."
+      "body": "Mỗi đơn một dòng, đơn có thông điệp mới nhất đứng trên. Các cột: thời gian, đơn / người gửi, sự kiện, nội dung, trạng thái. Phân trang theo đơn nên không đơn nào bị cắt đôi."
     },
     "admin-drone-logs-expand": {
       "title": "Mở / thu gọn tất cả",
-      "body": "Thông điệp gom theo đơn; mở hết hoặc thu gọn hết các nhóm."
+      "body": "Mở hết hoặc thu gọn hết các đơn của trang."
     },
     "admin-drone-logs-group": {
       "title": "Nhóm theo đơn",
-      "body": "Dòng nhóm: đơn (bấm để mở), drone, tủ, số thông điệp, số lỗi và sự kiện mới nhất. Bấm dòng để xem từng thông điệp."
+      "body": "Thời gian bắt đầu → mới nhất, mã đơn (bấm để mở), drone và tủ, sự kiện mới nhất, số thông điệp và số lỗi. Bấm dòng để xem từng thông điệp."
     },
     "admin-orders-search": {
       "title": "Tìm đơn",
@@ -4228,7 +4240,7 @@
     },
     "customer-login-links": {
       "title": "OTP và quên mật khẩu",
-      "body": "\"Đăng nhập bằng OTP\": nhập email ở ô trên rồi bấm, nhập mã 6 số gửi tới email và bấm \"Xác nhận\". \"Quên mật khẩu?\" mở trang đặt lại mật khẩu."
+      "body": "\"Đăng nhập bằng OTP\": nhập email ở ô trên rồi bấm, nhập mã 6 số gửi tới email và bấm \"Xác nhận\". Chưa thấy mã? Xem mục Nội dung cập nhật hoặc Spam. \"Quên mật khẩu?\" mở trang đặt lại mật khẩu."
     },
     "customer-login-social": {
       "title": "Google hoặc số điện thoại",
@@ -4276,7 +4288,7 @@
     },
     "customer-forgot-password-submit": {
       "title": "Gửi mã và đặt lại",
-      "body": "Bấm \"Gửi mã OTP\"; sau đó nhập mã, mật khẩu mới (ít nhất 6 ký tự), xác nhận rồi bấm \"Đặt lại mật khẩu\". Cần mã mới thì bấm \"Gửi lại mã OTP\"."
+      "body": "Bấm \"Gửi mã OTP\"; sau đó nhập mã, mật khẩu mới (ít nhất 6 ký tự), xác nhận rồi bấm \"Đặt lại mật khẩu\". Cần mã mới thì bấm \"Gửi lại mã OTP\". Chưa thấy mã? Xem mục Nội dung cập nhật hoặc Spam."
     },
     "admin-mobile-notice-intro": {
       "title": "Dùng bản web để quản trị",
@@ -4992,7 +5004,7 @@
     },
     "customer-send-form-intro": {
       "title": "Gửi hàng qua tủ",
-      "body": "Bạn bỏ hàng vào ô bằng PIN, hệ thống sinh PIN mới gửi người nhận để họ tới lấy. Thanh bước trên cùng cho biết đang ở “Bỏ hàng” hay “Người nhận lấy”."
+      "body": "Gửi hàng 2 bước: (1) bạn mở ô 1 lần để bỏ hàng vào rồi xác nhận → (2) hệ thống sinh OTP mới gửi người nhận qua email/app; sau đó OTP ẩn khỏi phía người gửi."
     },
     "customer-send-form-locker": {
       "title": "Chọn tủ",
@@ -5008,7 +5020,7 @@
     },
     "customer-send-form-email": {
       "title": "Email người nhận",
-      "body": "Bắt buộc: Lock.R báo người nhận qua email khi đơn được thanh toán và gửi mã lấy hàng khi bạn bỏ hàng vào ô."
+      "body": "Bắt buộc: Lock.R báo người nhận qua email khi thanh toán xong và tự động gửi kèm OTP mở ô ngay khi bạn xác nhận đã bỏ hàng vào tủ."
     },
     "customer-send-form-message": {
       "title": "Lời nhắn",
@@ -5028,7 +5040,7 @@
     },
     "customer-send-form-bottom": {
       "title": "Tạm tính & tạo đơn",
-      "body": "Tạm tính gồm phí, mã giảm giá và điểm thưởng. Bấm “Tạo đơn & lấy PIN bỏ hàng” để giữ ô rồi thanh toán."
+      "body": "Tạm tính gồm phí, mã giảm giá và điểm thưởng. Bấm “Tạo đơn gửi hàng” để giữ ô rồi thanh toán."
     },
     "customer-payment-vietqr-intro": {
       "title": "Thanh toán bằng chuyển khoản",
@@ -5059,24 +5071,20 @@
       "body": "Bấm quay lại lúc chưa thanh toán, app hỏi “Hủy tạo đơn hàng?”: chọn “Ở lại thanh toán” hoặc “Hủy đơn & Thoát”."
     },
     "customer-send-drop-card": {
-      "title": "Đơn và PIN bỏ hàng",
-      "body": "Mã đơn, trạng thái, thanh toán, “Bước 1 — Bỏ hàng vào ô” với PIN/QR mở ô tại tủ (chạm PIN để sao chép) và thông tin người nhận để bạn kiểm tra lại."
+      "title": "Đơn và PIN bỏ hàng 1 lần",
+      "body": "Mã đơn, trạng thái, thanh toán, “Bước 1 — Bỏ hàng vào ô” với PIN bỏ hàng 1 lần và thông tin người nhận."
     },
     "customer-send-drop-open": {
       "title": "Mở ô để bỏ hàng",
-      "body": "Đứng cạnh tủ, bấm để mở ô qua Bluetooth; không được thì quét tem QR trên tủ hoặc dùng PIN ở kiosk."
+      "body": "Đứng cạnh tủ, bấm để mở ô đúng 1 lần qua Bluetooth/QR để đặt hàng vào ô."
     },
     "customer-send-drop-confirm": {
       "title": "Tôi đã bỏ hàng vào ô",
-      "body": "Đặt hàng, đóng cửa rồi bấm để xác nhận. Hệ thống đổi sang PIN nhận hàng và báo người nhận; xác nhận trên màn hình tủ cũng được."
+      "body": "Đặt hàng, đóng cửa rồi bấm xác nhận: mã bỏ hàng hết hiệu lực, hệ thống sinh OTP mới gửi email/app cho người nhận và khoá mở ô ở phía bạn."
     },
     "customer-send-done-card": {
-      "title": "Mã lấy hàng",
-      "body": "“Bước 2 — Đã bỏ hàng xong” kèm PIN/QR người nhận nhập tại tủ. Người nhận có tài khoản Lock.R thấy mã ngay trong app."
-    },
-    "customer-send-done-share": {
-      "title": "Gửi mã cho người nhận",
-      "body": "“Chia sẻ mã cho người nhận” mở bảng chia sẻ, “Nhắn SMS” soạn sẵn tin, “Sao chép tin nhắn” để dán vào Zalo, Messenger."
+      "title": "Đã bỏ hàng & bàn giao",
+      "body": "“Bước 2 — Đã bỏ hàng & bàn giao”: OTP mới đã gửi qua email và mục Hàng chờ nhận cho người nhận; phía người gửi chỉ xem chi tiết đơn và ẩn OTP."
     },
     "customer-send-done-deadline": {
       "title": "Hạn lấy hàng",
@@ -5353,10 +5361,6 @@
     "customer-receiver-detail-track": {
       "title": "Theo dõi drone",
       "body": "Đơn giao bằng drone: xem hành trình bay, hoặc xem lại khi đã xong."
-    },
-    "customer-receiver-detail-email": {
-      "title": "Gửi lại qua email",
-      "body": "Gửi lại thông tin đơn và mã lấy hàng về email tài khoản (mỗi đơn tối đa 1 lần/phút); chưa có email thì app nhắc thêm."
     },
     "customer-receiver-detail-sender": {
       "title": "Thông tin đơn",
@@ -5872,7 +5876,7 @@
     },
     "kiosk-login-email-send": {
       "title": "\"Gửi mã OTP\"",
-      "body": "Gửi mã 6 số vào email rồi chuyển sang màn nhập mã. Chưa thấy thư thì xem cả mục Spam."
+      "body": "Gửi mã 6 số vào email rồi chuyển sang màn nhập mã. Chưa thấy thư thì xem mục Nội dung cập nhật hoặc Spam."
     },
     "kiosk-otp-sent": {
       "title": "Mã đã gửi tới",
@@ -5880,7 +5884,7 @@
     },
     "kiosk-otp-input": {
       "title": "\"Nhập mã OTP 6 số\"",
-      "body": "Gõ 6 số trong SMS hoặc email vừa nhận."
+      "body": "Gõ 6 số trong SMS hoặc email vừa nhận. Mã gửi qua email có thể nằm ở mục Nội dung cập nhật hoặc Spam."
     },
     "kiosk-otp-confirm": {
       "title": "\"Xác nhận\"",
@@ -7009,6 +7013,78 @@
     "drone-tech-pickup-checklist-confirm": {
       "title": "4. Nhận kiện",
       "body": "Nhập mã lấy hàng người gửi đọc rồi bấm \"Đã lấy hàng\". Nút chỉ bật khi đã cân và phụ phí (nếu có) đã trả."
+    },
+    "admin-drone-logs-tabs": {
+      "title": "Bốn tab theo mục đích",
+      "body": "Giao hàng theo đơn, Thử nắp trượt, Thử servo và Khác; số cạnh tên là số đơn / lượt thử. Chấm vàng: chế độ thử nắp đang bật."
+    },
+    "admin-drone-logs-lid-group": {
+      "title": "Một lượt thử nắp",
+      "body": "Từ lúc drone thấy mã tới lúc nắp đóng gom vào một dòng. Bấm để xem từng bước."
+    },
+    "admin-drone-logs-servo-card": {
+      "title": "Xoay thử servo",
+      "body": "Chọn drone rồi bấm \"Xoay servo\": chốt mở, giữ rồi đóng lại. Motor quay thật — không để kiện hàng hoặc tay gần chốt."
+    },
+    "admin-drone-logs-servo-group": {
+      "title": "Một lượt thử servo",
+      "body": "Lệnh đã gửi và kết quả drone báo về nằm chung một dòng; lệnh chưa có phản hồi hiện riêng."
+    },
+    "admin-drone-logs-lid-card": {
+      "title": "Thử nắp trượt ArUco",
+      "body": "Bật để thử: camera thấy mã ArUco trong danh sách thì nắp ô mở thật vài giây rồi đóng, không cần đơn. Khi đang bật, các tab khác hiện dải nhắc. Motor quay thật — luôn có người cạnh tủ."
+    },
+    "locker-tech-report-actions-cabinet-tools": {
+      "title": "Điều khiển & nhật ký tủ",
+      "body": "Khi đang giữ phiếu của một tủ, bấm đây để dùng lệnh an toàn và xem nhật ký điều khiển, nhật ký IoT của tủ."
+    },
+    "locker-tech-report-actions-cabinet-commands": {
+      "title": "Lệnh an toàn",
+      "body": "\"Nắp về gốc\" và \"Mở thử ô\" hỏi lại trước khi gửi; \"Dừng nắp\" gửi ngay. Ô đang giữ hàng của khách không mở thử được — cần lấy hàng thì dùng Mở khẩn cấp. Chỉnh thông số nắp và cấu hình phần cứng do quản trị viên làm trên web."
+    },
+    "locker-tech-report-actions-cabinet-logs": {
+      "title": "Nhật ký điều khiển và IoT",
+      "body": "Nhật ký điều khiển: mọi lệnh mở ô, chạy nắp gửi tới tủ và kết quả. Nhật ký IoT: các lần mở ô bằng mã, kiosk, cảnh báo phần cứng. Dùng để biết tủ hỏng từ lúc nào."
+    },
+    "locker-tech-install-detail-cancel-reason": {
+      "title": "Lý do huỷ hồ sơ",
+      "body": "Hồ sơ bị quản trị viên huỷ thì lý do hiện ở đây và ở thẻ hồ sơ trong danh sách."
+    },
+    "drone-tech-dispatch-station-pause": {
+      "title": "Tạm dừng bay ở trạm",
+      "body": "Mở danh sách thời tiết các tủ: trạm của drone bạn phụ trách hoặc của chuyến bạn đang chạy có nút \"Tạm dừng bay ở trạm này\" (phải đang trong ca). Chọn lý do, ghi rõ tình hình; quản trị viên được báo ngay và chỉ quản trị viên mở lại được."
+    },
+    "drone-tech-dispatch-history": {
+      "title": "Đơn đã xong",
+      "body": "Xem lại các đơn hoàn tất, huỷ hoặc quá hạn mà bạn đã phụ trách — tiện tra cứu khi khách khiếu nại."
+    },
+    "drone-tech-order-detail-comm-logs": {
+      "title": "Nhật ký drone – tủ",
+      "body": "Bấm để xem các thông điệp giữa drone và tủ của đơn, mới nhất trước. Dòng đỏ là lỗi — khi nắp không mở, xem ở đây trước khi gọi quản trị viên."
+    },
+    "drone-tech-drone-actions-flights": {
+      "title": "Lịch sử chuyến bay",
+      "body": "Drone bạn phụ trách có lịch sử chuyến bay: tuyến, giờ cất cánh, giờ kết thúc, pin lúc cất cánh và KTV đã bay."
+    },
+    "drone-tech-order-history-open": {
+      "title": "Mở \"Đơn đã xong\"",
+      "body": "Ở cuối hàng lọc của tab Điều phối. Đơn đã kết thúc không nằm trong hàng đợi nên xem ở đây — tiện tra cứu khi khách khiếu nại."
+    },
+    "drone-tech-order-history-first": {
+      "title": "Một đơn đã xong",
+      "body": "Mới cập nhật lên đầu. Bấm vào để xem chi tiết, hành trình và nhật ký drone – tủ như lúc đang giao; cuối danh sách có \"Xem thêm\"."
+    },
+    "drone-tech-flight-history-drone": {
+      "title": "Chọn drone của bạn",
+      "body": "Trong tab Đội bay, bấm một drone bạn đang phụ trách."
+    },
+    "drone-tech-flight-history-open": {
+      "title": "Lịch sử chuyến bay",
+      "body": "Chỉ drone bạn phụ trách mới có mục này."
+    },
+    "drone-tech-flight-history-first": {
+      "title": "Một chuyến bay",
+      "body": "Tuyến, giờ cất cánh, giờ kết thúc, pin lúc cất cánh và KTV đã bay. Chuyến do bạn phụ trách bấm vào mở được chi tiết đơn; chuyến của KTV khác chỉ xem tóm tắt."
     }
   }
 }

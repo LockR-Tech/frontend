@@ -7,9 +7,11 @@ import {
   AlertCircle,
   ArrowLeft,
   Box,
+  CheckCircle2,
   Clock,
   Edit3,
   ExternalLink,
+  Link2,
   MapPin,
   Drone as DroneIcon,
   Receipt,
@@ -17,6 +19,7 @@ import {
   User,
   Users,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
@@ -26,6 +29,7 @@ import {
   type DroneParcelIncident,
 } from "~/stores/apis/admin/droneIncidents";
 import { useGetDroneOrderQuery, type DroneOrderTracking } from "~/stores/apis/admin/droneOrders";
+import { useResolveBoxIncidentMutation } from "~/stores/apis/admin/orders";
 import {
   LabelValue,
   MetaBadge,
@@ -44,10 +48,13 @@ import {
   DroneCurrentPosition,
   DroneFeesCard,
   DroneJourneyLink,
+  DroneOpsDetailsCard,
   DroneParcelCard,
   DronePickupCard,
 } from "./components/DroneOrderSections";
 import {
+  FeedbackComplaintsCard,
+  IncidentPolicyCard,
   OrderInfoCard,
   ParcelNotesCard,
   PaymentFullCard,
@@ -58,6 +65,7 @@ import { StorageHandoverRecord } from "../storage/components/StorageHandoverReco
 import { adminOrderNextStatuses } from "~/types/admin/reporting";
 import type { AdminOrder, AdminOrderFees, CustomerOrderView } from "~/types/admin/reporting";
 import { CANCEL_REASON_LABELS } from "../drone-orders/format";
+import { formatOrderNextAction } from "./lib/order-next-action";
 
 function getIncidentShortStatus(incident: DroneParcelIncident, t: TFunction): string {
   // Trạng thái sự cố trước, trạng thái thu hồi sau — khớp trang Đơn drone (drone-orders/index.tsx).
@@ -167,7 +175,11 @@ function CustomerCard({ order, view }: { order: AdminOrder; view: CustomerOrderV
   const isRental = order.type === "RENTAL";
   const receiverAccountId = receiver?.userId ?? order.receiverUserId ?? order.receiverId;
   const isSelfRecipient = order.userId != null && receiverAccountId != null && order.userId === receiverAccountId;
-  const isDelegated = Boolean(view?.delegatedAt);
+  const delegateAt = view?.delegatedAt ?? order.delegate?.delegatedAt ?? null;
+  const delegateName = view?.delegateName ?? order.delegate?.name ?? null;
+  const delegatePhone = view?.delegatePhone ?? order.delegate?.phone ?? null;
+  const delegateNote = view?.delegateNote ?? order.delegate?.note ?? null;
+  const isDelegated = Boolean(delegateAt);
   const receiverName = receiver?.name ?? view?.receiverName ?? order.receiverName;
   const receiverPhone = receiver?.phone ?? view?.receiverPhone ?? order.receiverPhone;
   const receiverEmail = receiver?.email ?? view?.receiverEmail;
@@ -274,15 +286,15 @@ function CustomerCard({ order, view }: { order: AdminOrder; view: CustomerOrderV
                 {t("admin.orders.detail.customer.delegateSection")}
               </p>
               <LabelValue label={t("admin.orders.detail.customer.delegateNamePhone")}>
-                {[view?.delegateName, view?.delegatePhone].filter(Boolean).join(" · ") || null}
+                {[delegateName, delegatePhone].filter(Boolean).join(" · ") || null}
               </LabelValue>
-              {view?.delegatedAt && (
+              {delegateAt && (
                 <LabelValue label={t("admin.orders.detail.view.delegatedAt")} mono>
-                  {formatDateTime(view.delegatedAt)}
+                  {formatDateTime(delegateAt)}
                 </LabelValue>
               )}
-              {view?.delegateNote && (
-                <LabelValue label={t("admin.orders.detail.view.delegateNote")}>{view.delegateNote}</LabelValue>
+              {delegateNote && (
+                <LabelValue label={t("admin.orders.detail.view.delegateNote")}>{delegateNote}</LabelValue>
               )}
             </div>
           )}
@@ -308,8 +320,18 @@ function orderBoxNumber(order: AdminOrder) {
   return order.sendBoxNumber ?? order.receiveBoxNumber ?? order.reservedBoxNumber;
 }
 
-function DroneLockerCard({ order }: { order: AdminOrder }) {
+function DroneLockerCard({
+  order,
+  droneOrder,
+}: {
+  order: AdminOrder;
+  droneOrder?: DroneOrderTracking | null;
+}) {
   const { t } = useTranslation();
+  const sourceLocker =
+    order.sourceLocker ?? order.drone?.sourceLocker ?? null;
+  const sourceLockerFallback = droneOrder?.sourceLocker ?? null;
+  const sourceBoxNumber = order.sourceBoxNumber ?? droneOrder?.sourceBoxNumber ?? null;
   const receiveLocker = order.destinationLocker ?? order.locker;
   const boxNumber = droneReceiveBoxNumber(order);
   return (
@@ -321,9 +343,56 @@ function DroneLockerCard({ order }: { order: AdminOrder }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <LabelValue label={t("admin.orders.detail.locker.receiveLocker")}>
-          {lockerLabel(receiveLocker, t)}
-        </LabelValue>
+        {(sourceLocker || sourceLockerFallback) && (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <LabelValue label={t("admin.orders.detail.locker.sourceLocker")}>
+                {lockerLabel(sourceLocker, t) ??
+                  (sourceLockerFallback?.name && sourceLockerFallback?.code
+                    ? `${sourceLockerFallback.name} (${sourceLockerFallback.code})`
+                    : sourceLockerFallback?.name ?? sourceLockerFallback?.code)}
+              </LabelValue>
+              {(sourceLocker?.id ?? sourceLockerFallback?.lockerId) && (
+                <Link
+                  to={`/admin/lockers/${sourceLocker?.id ?? sourceLockerFallback?.lockerId}`}
+                  className="text-[11px] font-medium text-primary hover:underline inline-flex items-center gap-1 shrink-0"
+                >
+                  {t("admin.orders.detail.locker.viewLocker")}
+                  <ExternalLink className="h-3 w-3" />
+                </Link>
+              )}
+            </div>
+            {(sourceLocker?.address ?? sourceLockerFallback?.address) && (
+              <LabelValue label={t("admin.orders.detail.locker.sourceLockerAddress")}>
+                {sourceLocker?.address ?? sourceLockerFallback?.address}
+              </LabelValue>
+            )}
+            {sourceBoxNumber != null ? (
+              <LabelValue label={t("admin.orders.detail.locker.sourceBox")}>
+                {t("admin.orders.boxNumber", { number: sourceBoxNumber })}
+              </LabelValue>
+            ) : droneOrder?.pickup ? (
+              <p className="text-[11px] text-muted-foreground">
+                {t("admin.orders.detail.locker.sourceHomePickup")}
+              </p>
+            ) : null}
+            <Separator />
+          </>
+        )}
+        <div className="flex items-center justify-between gap-2">
+          <LabelValue label={t("admin.orders.detail.locker.receiveLocker")}>
+            {lockerLabel(receiveLocker, t)}
+          </LabelValue>
+          {receiveLocker?.id && (
+            <Link
+              to={`/admin/lockers/${receiveLocker.id}`}
+              className="text-[11px] font-medium text-primary hover:underline inline-flex items-center gap-1 shrink-0"
+            >
+              {t("admin.orders.detail.locker.viewLocker")}
+              <ExternalLink className="h-3 w-3" />
+            </Link>
+          )}
+        </div>
         <LabelValue label={t("admin.orders.detail.locker.receiveLockerAddress")}>
           {receiveLocker?.address}
         </LabelValue>
@@ -336,10 +405,16 @@ function DroneLockerCard({ order }: { order: AdminOrder }) {
   );
 }
 
-function LockerCard({ order }: { order: AdminOrder }) {
+function LockerCard({
+  order,
+  droneOrder,
+}: {
+  order: AdminOrder;
+  droneOrder?: DroneOrderTracking | null;
+}) {
   const { t } = useTranslation();
   const { locker, destinationLocker, store } = order;
-  if (isDroneOrder(order)) return <DroneLockerCard order={order} />;
+  if (isDroneOrder(order)) return <DroneLockerCard order={order} droneOrder={droneOrder} />;
   const sendBox = order.sendBoxNumber;
   const receiveBox = order.receiveBoxNumber;
   const reservedBox = order.reservedBoxNumber;
@@ -569,6 +644,62 @@ function DroneCard({
             <LabelValue label={t("admin.orders.detail.updatedAt")}>
               {drone.updatedAt ? formatDateTime(drone.updatedAt) : null}
             </LabelValue>
+            {droneOrder?.batteryPercentAtLaunch != null && (
+              <LabelValue label={t("admin.orders.detail.drone.batteryAtLaunch")}>
+                {`${formatNumber(droneOrder.batteryPercentAtLaunch)}%`}
+              </LabelValue>
+            )}
+            {droneOrder?.etaMinutes != null && (
+              <LabelValue label={t("admin.orders.detail.drone.etaMinutes")}>
+                {t("admin.orders.detail.drone.etaMinutesValue", {
+                  minutes: formatNumber(droneOrder.etaMinutes),
+                })}
+              </LabelValue>
+            )}
+            {droneOrder?.loadedByName && (
+              <LabelValue label={t("admin.orders.detail.drone.loadedBy")}>
+                {droneOrder.loadedByName}
+              </LabelValue>
+            )}
+            {droneOrder?.loadedAt && (
+              <LabelValue label={t("admin.orders.detail.drone.loadedAt")} mono>
+                {formatDateTime(droneOrder.loadedAt)}
+              </LabelValue>
+            )}
+            {droneOrder &&
+              (droneOrder.parcelMatched != null ||
+                droneOrder.payloadSecured != null ||
+                droneOrder.compartmentLocked != null) && (
+                <LabelValue label={t("admin.orders.detail.drone.safetyChecks")} className="col-span-2">
+                  {[
+                    droneOrder.parcelMatched ? t("admin.orders.detail.drone.parcelMatched") : null,
+                    droneOrder.payloadSecured ? t("admin.orders.detail.drone.payloadSecured") : null,
+                    droneOrder.compartmentLocked ? t("admin.orders.detail.drone.compartmentLocked") : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || null}
+                </LabelValue>
+              )}
+            {droneOrder?.landedAt && (
+              <LabelValue label={t("admin.orders.detail.drone.landedAt")} mono>
+                {formatDateTime(droneOrder.landedAt)}
+              </LabelValue>
+            )}
+            {droneOrder?.depositedAt && (
+              <LabelValue label={t("admin.orders.detail.drone.depositedAt")} mono>
+                {formatDateTime(droneOrder.depositedAt)}
+              </LabelValue>
+            )}
+            {droneOrder?.depositedByName && (
+              <LabelValue label={t("admin.orders.detail.drone.depositedBy")}>
+                {droneOrder.depositedByName}
+              </LabelValue>
+            )}
+            {droneOrder?.missionEndedAt && (
+              <LabelValue label={t("admin.orders.detail.drone.missionEndedAt")} mono>
+                {formatDateTime(droneOrder.missionEndedAt)}
+              </LabelValue>
+            )}
             {droneOrder && <DroneCurrentPosition drone={droneOrder} />}
           </div>
         )}
@@ -583,6 +714,7 @@ export default function OrderDetailPage() {
   const { t } = useTranslation();
   const { order, isLoading, error, refetch, isValidId } = useOrderDetail(orderId);
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
+  const [resolveBoxIncident, { isLoading: resolvingBoxIncident }] = useResolveBoxIncidentMutation();
 
   const { data: droneIncidentsData } = useGetDroneIncidentsQuery(undefined, {
     pollingInterval: 15000,
@@ -646,16 +778,7 @@ export default function OrderDetailPage() {
   const pendingExtFee = view?.pendingExtensionFee ?? order.pendingExtensionFee ?? 0;
   const boxIncidentAt = view?.boxIncidentOpenedAt ?? order.boxIncidentOpenedAt;
   const boxIncidentBlocked = Boolean(order.boxIncidentBlocksAccess);
-  const isOpen = !["COMPLETED", "CANCELED", "EXPIRED"].includes(order.status);
-  const nextStepText =
-    isOpen && order.nextAction && order.nextAction !== "DONE"
-      ? t(
-          order.type === "RENTAL"
-            ? [`admin.orders.nextAction.rental.${order.nextAction}`, `admin.orders.nextAction.${order.nextAction}`]
-            : `admin.orders.nextAction.${order.nextAction}`,
-          { defaultValue: order.nextActionMessage ?? order.nextAction },
-        )
-      : null;
+  const nextStepText = formatOrderNextAction(order, view, t);
   const cancelReasonText =
     order.cancelReason !== null && order.cancelReason !== undefined
       ? CANCEL_REASON_LABELS[order.cancelReason]
@@ -672,6 +795,21 @@ export default function OrderDetailPage() {
         ? t("admin.droneOrders.fields.modeStandard")
         : order.fulfillmentMode
     : null;
+
+  const handleResolveBoxIncident = async () => {
+    const code = order.orderCode ?? `#${order.id}`;
+    if (!confirm(t("admin.orders.detail.resolveBoxIncidentConfirm", { code }))) return;
+    try {
+      await resolveBoxIncident(order.id).unwrap();
+      toast.success(t("admin.orders.detail.resolveBoxIncidentSuccess", { code }));
+      refetch();
+    } catch (err) {
+      const message = (err as { data?: { message?: string } })?.data?.message;
+      toast.error(t("admin.orders.detail.resolveBoxIncidentFailed"), {
+        description: message,
+      });
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -758,8 +896,14 @@ export default function OrderDetailPage() {
       </div>
 
       {/* Dải cảnh báo & bước tiếp theo nổi bật để admin nắm ngay tình trạng đơn */}
-      {(pendingExtHours > 0 || boxIncidentAt || order.status === "CANCELED" || nextStepText) && (
+      {(pendingExtHours > 0 || boxIncidentAt || extras.viewError || order.status === "CANCELED" || nextStepText) && (
         <div className="space-y-2" data-tour="order-detail-alerts">
+          {extras.viewError && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50/70 px-3.5 py-2 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{t("admin.orders.detail.alerts.viewError")}</span>
+            </div>
+          )}
           {pendingExtHours > 0 && (
             <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300">
               <Clock className="h-4 w-4 shrink-0 mt-0.5" />
@@ -772,16 +916,36 @@ export default function OrderDetailPage() {
             </div>
           )}
           {boxIncidentAt && (
-            <div className="flex items-start gap-2 rounded-lg border border-red-300 bg-red-50/80 px-3.5 py-2.5 text-xs text-red-900 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>
-                {t(
-                  boxIncidentBlocked
-                    ? "admin.orders.detail.alerts.boxIncidentBlocked"
-                    : "admin.orders.detail.alerts.boxIncidentPending",
-                  { time: formatDateTime(boxIncidentAt) },
-                )}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-300 bg-red-50/80 px-3.5 py-2.5 text-xs text-red-900 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300">
+              <span className="flex items-start gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>
+                  {t(
+                    boxIncidentBlocked
+                      ? "admin.orders.detail.alerts.boxIncidentBlocked"
+                      : "admin.orders.detail.alerts.boxIncidentPending",
+                    { time: formatDateTime(boxIncidentAt) },
+                  )}
+                </span>
               </span>
+              <div className="flex items-center gap-2">
+                <Link
+                  to="/admin/kiosk-maintenance"
+                  className="font-medium underline underline-offset-2 hover:opacity-80"
+                >
+                  {t("admin.orders.detail.crossLinks.maintenance")}
+                </Link>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs bg-background"
+                  disabled={resolvingBoxIncident}
+                  onClick={handleResolveBoxIncident}
+                >
+                  <CheckCircle2 className="mr-1 h-3.5 w-3.5" />
+                  {t("admin.orders.detail.resolveBoxIncident")}
+                </Button>
+              </div>
             </div>
           )}
           {order.status === "CANCELED" && (
@@ -912,10 +1076,13 @@ export default function OrderDetailPage() {
             <>
               <DroneParcelCard order={order} drone={droneOrder} view={extras.view} />
               <DronePickupCard drone={droneOrder} />
+              <DroneOpsDetailsCard drone={droneOrder} />
             </>
           ) : (
             <ParcelNotesCard order={order} view={extras.view} />
           )}
+
+          <FeedbackComplaintsCard order={order} />
 
           {/* Lịch sử trạng thái */}
           <Card data-tour="order-detail-history">
@@ -933,7 +1100,7 @@ export default function OrderDetailPage() {
 
         <div className="flex flex-col gap-4">
           <CustomerCard order={order} view={extras.view} />
-          <LockerCard order={order} />
+          <LockerCard order={order} droneOrder={droneOrder} />
           <PickupCodeCard order={order} view={extras.view} drone={droneOrder} />
           <PaymentFullCard
             order={order}
@@ -944,6 +1111,48 @@ export default function OrderDetailPage() {
             refunds={extras.refunds}
           />
           <DroneCard order={order} parcelDropIncident={parcelDropIncident} droneOrder={droneOrder} />
+          <IncidentPolicyCard order={order} />
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <Link2 className="h-4 w-4" />
+                {t("admin.orders.detail.crossLinks.title")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-wrap gap-2 text-xs">
+              {isDroneOrder(order) && (
+                <Link
+                  to="/admin/drone-logs"
+                  className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 font-medium hover:bg-muted"
+                >
+                  {t("admin.orders.detail.crossLinks.iotLogs")}
+                  <ExternalLink className="h-3 w-3" />
+                </Link>
+              )}
+              <Link
+                to={isDroneOrder(order) ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}
+                className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 font-medium hover:bg-muted"
+              >
+                {t("admin.orders.detail.crossLinks.maintenance")}
+                <ExternalLink className="h-3 w-3" />
+              </Link>
+              <Link
+                to={order.rating ? `/admin/feedback/${order.rating.id}` : "/admin/feedback"}
+                className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 font-medium hover:bg-muted"
+              >
+                {t("admin.orders.detail.crossLinks.feedback")}
+                <ExternalLink className="h-3 w-3" />
+              </Link>
+              <Link
+                to="/admin/audit-logs"
+                className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 font-medium hover:bg-muted"
+              >
+                {t("admin.orders.detail.crossLinks.auditLogs")}
+                <ExternalLink className="h-3 w-3" />
+              </Link>
+            </CardContent>
+          </Card>
 
           <Card className="border-dashed">
             <CardContent className="p-4 flex items-start gap-2.5">

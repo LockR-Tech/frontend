@@ -32,6 +32,7 @@ import {
   X,
   FileWarning,
   ClipboardCheck,
+  Sparkles,
 } from "lucide-react";
 import { formatDateTime, parseBackendDateTime } from "~/lib/datetime";
 import {
@@ -110,6 +111,17 @@ import { isHandledUploadError, useImageUpload } from "~/hooks/useImageUpload";
 import { getMediaErrorMessage } from "~/lib/media";
 
 const DAY_MS = 1000 * 60 * 60 * 24;
+
+const isRecentSchedule = (s: {
+  createdAt?: string | null;
+  lastDoneAt?: string | null;
+}): boolean => {
+  if (s.lastDoneAt) return false;
+  const created = parseBackendDateTime(s.createdAt);
+  if (!created) return false;
+  const age = Date.now() - created.getTime();
+  return age >= 0 && age <= DAY_MS;
+};
 
 const TRUNCATED_SELECT_ITEM_CLASS =
   "text-xs [&>span:last-child]:min-w-0 [&>span:last-child]:flex-1 [&>span:last-child]:truncate";
@@ -2305,6 +2317,46 @@ export function MaintenanceSchedules({
           </div>
         </div>
 
+        {filterStatus === "AWAITING_REVIEW" &&
+          (ongoingCount > 0 || upcomingCount > 0) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900">
+              <span className="flex items-center gap-1.5 font-medium">
+                <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                {t("admin.maintenance.schedules.newCreatedBanner")}
+              </span>
+              <div className="flex items-center gap-1.5">
+                {ongoingCount > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-[11px] bg-white border-amber-300 text-amber-900 hover:bg-amber-100 cursor-pointer"
+                    onClick={() => {
+                      setFilterStatus("ONGOING");
+                      setPage(0);
+                    }}
+                  >
+                    {t("admin.maintenance.schedules.viewNewOngoing")} ({ongoingCount})
+                  </Button>
+                )}
+                {upcomingCount > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 text-[11px] bg-white border-amber-300 text-amber-900 hover:bg-amber-100 cursor-pointer"
+                    onClick={() => {
+                      setFilterStatus("UPCOMING");
+                      setPage(0);
+                    }}
+                  >
+                    {t("admin.maintenance.schedules.viewNewUpcoming")} ({upcomingCount})
+                  </Button>
+                )}
+              </div>
+            </div>
+          )}
+
         {/* DANH SÁCH CÁC KẾ HOẠCH BẢO TRÌ (CARD RÕ RÀNG, PHÂN CHIA SẮC NÉT) */}
         {isLoading ? (
           <AppLoading
@@ -2405,6 +2457,12 @@ export function MaintenanceSchedules({
                           {s.title}
                         </button>
                         {getLifecycleBadge(s.lifecycleStatus)}
+                        {isRecentSchedule(s) && (
+                          <Badge className="bg-amber-500 text-white border-amber-500 text-[10px] font-bold px-1.5 py-0 gap-1">
+                            <Sparkles className="w-2.5 h-2.5" />
+                            {t("admin.maintenance.schedules.newBadge")}
+                          </Badge>
+                        )}
                         {s.priority &&
                           s.priority !== "NORMAL" &&
                           getPriorityBadge(s.priority)}

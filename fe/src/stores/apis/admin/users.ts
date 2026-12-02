@@ -176,6 +176,19 @@ export const userManagementApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: (result, error, id) => [{ type: TAGS.USERS, id }, TAGS.USERS],
     }),
+
+    // Admin đặt/cấp lại mật khẩu mới cho người dùng (thu hồi refresh token cũ).
+    resetUserPassword: builder.mutation<
+      ApiResponse<{ userId: number; hasPassword: boolean; revokedTokens: number }>,
+      { id: number; newPassword: string }
+    >({
+      query: ({ id, newPassword }) => ({
+        url: ADMIN_ENDPOINTS.USER_PASSWORD(id),
+        method: 'PUT',
+        body: { newPassword },
+      }),
+      invalidatesTags: (_result, _error, { id }) => [{ type: TAGS.USERS, id }, TAGS.USERS],
+    }),
   }),
 });
 
@@ -190,4 +203,5 @@ export const {
   useDeleteUserMutation,
   useUpdateUserAvatarMutation,
   useDeleteUserAvatarMutation,
+  useResetUserPasswordMutation,
 } = userManagementApi;

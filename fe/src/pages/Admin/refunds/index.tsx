@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   CreditCard,
@@ -7,10 +7,10 @@ import {
   ArrowRight,
   ShieldCheck,
   History,
-  AlertCircle,
   HelpCircle,
-  CheckCircle2,
   BookOpen,
+  Users,
+  List,
 } from "lucide-react";
 import { PageHeader } from "~/components/shared/page-header";
 import { Button } from "~/components/ui/button";
@@ -24,15 +24,36 @@ import {
 } from "~/components/ui/dialog";
 import { useGetAdminRefundsQuery } from "~/stores/apis/admin/payments";
 import { formatNumber } from "~/lib/report-format";
+import type { RefundUserSummary } from "~/lib/refund-history";
+import type { AdminRefund } from "~/types/admin/reporting";
+import { PaymentDetailModal } from "~/pages/Admin/payments/components/PaymentDetailModal";
 import { RefundStats } from "./components/RefundStats";
 import { RefundTable } from "./components/RefundTable";
 import { RefundRulesGuide } from "./components/RefundRulesGuide";
+import { RefundUserHistoryPanel } from "./components/RefundUserHistoryPanel";
+import { UserRefundHistoryModal } from "./components/UserRefundHistoryModal";
+import { RefundDetailDialog } from "./components/RefundDetailDialog";
 
 export default function RefundsPage() {
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<"pending" | "history" | "rules">("pending");
-  const [statusFilter, setStatusFilter] = useState<string>("PENDING");
+  const [searchParams] = useSearchParams();
+  const requestedOrderId = Number(searchParams.get("orderId"));
+  const hasOrderFilter = Number.isSafeInteger(requestedOrderId) && requestedOrderId > 0;
+
+  const [activeTab, setActiveTab] = useState<"pending" | "history" | "rules">(
+    hasOrderFilter ? "history" : "pending",
+  );
+  const [statusFilter, setStatusFilter] = useState<string>(
+    hasOrderFilter ? "ALL" : "PENDING",
+  );
+  const [historyView, setHistoryView] = useState<"users" | "tickets">(
+    hasOrderFilter ? "tickets" : "users",
+  );
   const [isRulesModalOpen, setIsRulesModalOpen] = useState(false);
+  const [selectedUserSummary, setSelectedUserSummary] =
+    useState<RefundUserSummary | null>(null);
+  const [detailRefund, setDetailRefund] = useState<AdminRefund | null>(null);
+  const [detailPaymentId, setDetailPaymentId] = useState<number | null>(null);
 
   // Truy vấn số lượng theo trạng thái để hiển thị trên KPI cards
   const { data: pendingData, isLoading: isPendingLoading } = useGetAdminRefundsQuery({
@@ -220,21 +241,60 @@ export default function RefundsPage() {
         <TabsContent value="history" className="space-y-4">
           <Card className="border-0 shadow-sm" data-tour="refunds-history">
             <CardContent className="p-6">
-              <div className="mb-4 pb-3 border-b">
-                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <History className="w-4 h-4 text-primary" />
-                  {t("admin.refunds.page.historyTab.title")}
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {t("admin.refunds.page.historyTab.description")}
-                </p>
+              <div className="mb-4 pb-3 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                    <History className="w-4 h-4 text-primary" />
+                    {t("admin.refunds.page.historyTab.title")}
+                  </h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {t("admin.refunds.page.historyTab.description")}
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1 bg-muted/70 p-1 rounded-lg self-start sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={() => setHistoryView("users")}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                      historyView === "users"
+                        ? "bg-background text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <Users className="w-3.5 h-3.5 text-primary" />
+                    <span>{t("admin.refunds.page.historyUsers.viewByUsers")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHistoryView("tickets")}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                      historyView === "tickets"
+                        ? "bg-background text-foreground shadow-xs"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <List className="w-3.5 h-3.5 text-muted-foreground" />
+                    <span>{t("admin.refunds.page.historyUsers.viewByTickets")}</span>
+                  </button>
+                </div>
               </div>
 
-              <RefundTable
-                statusFilter={statusFilter}
-                onStatusFilterChange={handleStatusChange}
-                pendingCount={pendingCount}
-              />
+              {historyView === "users" ? (
+                <RefundUserHistoryPanel
+                  statusFilter={statusFilter}
+                  onStatusFilterChange={handleStatusChange}
+                  onSelectUser={setSelectedUserSummary}
+                  onOpenRefundDetail={setDetailRefund}
+                  onOpenPayment={setDetailPaymentId}
+                />
+              ) : (
+                <RefundTable
+                  statusFilter={statusFilter}
+                  onStatusFilterChange={handleStatusChange}
+                  pendingCount={pendingCount}
+                />
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -244,6 +304,25 @@ export default function RefundsPage() {
           <RefundRulesGuide />
         </TabsContent>
       </Tabs>
+
+      <UserRefundHistoryModal
+        summary={selectedUserSummary}
+        open={!!selectedUserSummary}
+        onClose={() => setSelectedUserSummary(null)}
+        onOpenRefundDetail={setDetailRefund}
+        onOpenPayment={setDetailPaymentId}
+      />
+
+      <RefundDetailDialog
+        refund={detailRefund}
+        onClose={() => setDetailRefund(null)}
+        onOpenPayment={setDetailPaymentId}
+      />
+
+      <PaymentDetailModal
+        paymentId={detailPaymentId}
+        onClose={() => setDetailPaymentId(null)}
+      />
 
       {/* Modal xem nhanh Quy tắc hoàn tiền */}
       <Dialog open={isRulesModalOpen} onOpenChange={setIsRulesModalOpen}>

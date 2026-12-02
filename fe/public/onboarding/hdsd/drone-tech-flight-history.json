@@ -1,0 +1,16 @@
+{
+  "image": "hdsd/drone-tech-flight-history.png",
+  "width": 412,
+  "height": 435,
+  "capturedAt": "2026-12-02",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "drone-tech-flight-history-first",
+      "x": 16,
+      "y": 214,
+      "w": 380,
+      "h": 192
+    }
+  ]
+}

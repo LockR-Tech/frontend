@@ -1,0 +1,24 @@
+{
+  "image": "hdsd/admin-drone-logs-servo.png",
+  "width": 1440,
+  "height": 900,
+  "capturedAt": "2026-12-01",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "admin-drone-logs-servo-card",
+      "x": 292,
+      "y": 248,
+      "w": 1116,
+      "h": 97
+    },
+    {
+      "n": 2,
+      "stepId": "admin-drone-logs-servo-group",
+      "x": 293,
+      "y": 608,
+      "w": 1114,
+      "h": 55
+    }
+  ]
+}

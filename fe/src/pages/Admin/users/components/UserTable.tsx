@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { DataTable, DeleteReasonDialog } from "~/components/shared/data-table";
-import { Avatar, AvatarFallback } from "~/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Switch } from "~/components/ui/switch";
@@ -39,6 +39,7 @@ import { formatDate, formatTime } from "~/lib/datetime";
 import { useAuth } from "~/context/auth-context";
 import type { AdminUserRow } from "../hooks/useUsers";
 import { toast } from "sonner";
+import { pickImageUrl } from "~/lib/media";
 import { getInitials } from "~/lib/utils";
 
 interface UserTableProps {
@@ -178,10 +179,17 @@ export function UserTable({
       cell: ({ row }) => {
         const user = row.original;
         const initials = getInitials(user.name, user.email);
+        const avatarUrl = pickImageUrl(user);
 
         return (
           <div className="flex items-center gap-3" data-tour={row.index === 0 ? "users-first-row" : undefined}>
             <Avatar className="h-10 w-10 border-2 border-white shadow-sm flex-shrink-0">
+              {avatarUrl && (
+                <AvatarImage
+                  src={avatarUrl}
+                  alt={user.name || user.email || String(user.id)}
+                />
+              )}
               <AvatarFallback className="bg-gradient-to-br from-blue-500 to-blue-600 text-white text-sm font-semibold">
                 {initials}
               </AvatarFallback>

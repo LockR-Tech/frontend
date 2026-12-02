@@ -5,6 +5,14 @@ Bản ghi mới nhất nằm trên cùng.
 
 | Thời điểm (UTC) | Web admin | Landing | Commit | Người đẩy |
 |---|---|---|---|---|
+| 2026-12-02 05:23 | success | success | [`68a932a`](https://github.com/LockR-Tech/frontend/commit/68a932aecfb94ca546c35d28618c8ecd68ac8549) | @BaoHuy-Dev |
+| 2026-12-02 04:54 | success | success | [`5e674d2`](https://github.com/LockR-Tech/frontend/commit/5e674d26d96777476729dd9d4b7aefed4e173be4) | @BaoHuy-Dev |
+| 2026-12-02 04:35 | success | success | [`9c05fcc`](https://github.com/LockR-Tech/frontend/commit/9c05fccc3f4f61a168ee53778ee1c53b8177ce62) | @TruongNguyenThaiBinh77 |
+| 2026-12-02 03:31 | success | success | [`44c1c25`](https://github.com/LockR-Tech/frontend/commit/44c1c2592f7d1ba4bc6801fd5cf3fc50c8316c90) | @TruongNguyenThaiBinh77 |
+| 2026-12-02 02:18 | success | success | [`7b6b38d`](https://github.com/LockR-Tech/frontend/commit/7b6b38df858c76ff676e7fd64310cb78a2b22562) | @TruongNguyenThaiBinh77 |
+| 2026-12-01 09:45 | success | success | [`9190a2d`](https://github.com/LockR-Tech/frontend/commit/9190a2de07eac98ea5742512310277ff3d1829b7) | @BaoHuy-Dev |
+| 2026-12-01 07:54 | success | success | [`5ce7712`](https://github.com/LockR-Tech/frontend/commit/5ce77120fdbbd12df5a22b4c625e8a8065928c90) | @BaoHuy-Dev |
+| 2026-12-01 06:45 | success | success | [`1dc08b6`](https://github.com/LockR-Tech/frontend/commit/1dc08b6bd0d4fa96064e9fb931e41be7cc46a57c) | @Kimnha01 |
 | 2026-12-01 06:33 | success | success | [`0db9a56`](https://github.com/LockR-Tech/frontend/commit/0db9a56d304450ec2f34468ca599dc7314426455) | @Kimnha01 |
 | 2026-12-01 06:22 | failure | success | [`2a08a93`](https://github.com/LockR-Tech/frontend/commit/2a08a9374d13a27ba91a74aedb99603fdb6cd736) | @Kimnha01 |
 | 2026-12-01 05:27 | success | success | [`79975f5`](https://github.com/LockR-Tech/frontend/commit/79975f5977b3c49d0aa4eb391e8c5aa1c41b3bda) | @Kimnha01 |

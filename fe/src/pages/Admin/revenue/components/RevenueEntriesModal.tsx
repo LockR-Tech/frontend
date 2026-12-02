@@ -7,9 +7,11 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
+import { Button } from "~/components/ui/button";
 import { DataTable } from "~/components/shared/data-table";
 import {
   MetaBadge,
@@ -18,7 +20,7 @@ import {
   paymentMethodMeta,
 } from "~/components/shared/reporting";
 import { useGetRevenueEntriesQuery } from "~/stores/apis/admin/revenue";
-import { formatDateTime } from "~/lib/datetime";
+import { formatDate, formatTime } from "~/lib/datetime";
 import { EMPTY_VALUE, formatCurrency, formatNumber } from "~/lib/report-format";
 import type { RevenueEntry, RevenueEntryKind } from "~/types/admin/reporting";
 
@@ -55,7 +57,7 @@ export function RevenueEntriesModal({
 }) {
   const { t } = useTranslation();
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
 
   useEffect(() => {
     setPage(0);
@@ -93,9 +95,9 @@ export function RevenueEntriesModal({
     entryColumn.accessor("customerName", {
       header: t("common.customer"),
       cell: ({ row }) => (
-        <div className="min-w-0">
+        <div className="min-w-0 max-w-[155px]">
           <p className="truncate text-xs font-medium">{row.original.customerName ?? EMPTY_VALUE}</p>
-          <p className="font-mono text-[10px] text-muted-foreground">{row.original.customerPhone ?? EMPTY_VALUE}</p>
+          <p className="font-mono text-[10px] text-muted-foreground truncate">{row.original.customerPhone ?? EMPTY_VALUE}</p>
         </div>
       ),
     }),
@@ -120,17 +122,18 @@ export function RevenueEntriesModal({
     entryColumn.accessor("at", {
       header: t("common.time"),
       cell: ({ row }) => (
-        <span className="whitespace-nowrap font-mono text-[11px] text-muted-foreground">
-          {formatDateTime(row.original.at)}
-        </span>
+        <div className="font-mono text-[11px] leading-tight text-muted-foreground tabular-nums">
+          <p className="text-foreground">{formatDate(row.original.at)}</p>
+          <p className="text-[10px]">{formatTime(row.original.at)}</p>
+        </div>
       ),
     }),
   ];
 
   return (
     <Dialog open={target !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex max-h-[88vh] max-w-5xl flex-col p-6">
-        <DialogHeader className="shrink-0 space-y-1.5 border-b pb-4" data-tour="revenue-entries-header">
+      <DialogContent className="flex flex-col gap-0 p-0 sm:max-w-6xl w-[95vw] max-h-[90vh] overflow-hidden">
+        <DialogHeader className="shrink-0 space-y-1 border-b px-5 py-3.5 pr-12 bg-card" data-tour="revenue-entries-header">
           <DialogTitle className="text-base font-bold sm:text-lg">{target?.label}</DialogTitle>
           <DialogDescription className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span>
@@ -148,7 +151,7 @@ export function RevenueEntriesModal({
             )}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex-1 space-y-3 overflow-y-auto py-3" data-tour="revenue-entries-table">
+        <div className="flex-1 min-h-0 space-y-2.5 overflow-y-auto px-5 py-3" data-tour="revenue-entries-table">
           {error && <ReportErrorState error={error} onRetry={refetch} />}
           {serviceType && target?.kind !== "REFUNDS" && (
             <p className="text-[11px] text-muted-foreground">{t("admin.revenue.entries.overtimeIncluded")}</p>
@@ -171,6 +174,11 @@ export function RevenueEntriesModal({
             }}
           />
         </div>
+        <DialogFooter className="shrink-0 border-t px-5 py-3 bg-card flex items-center justify-end">
+          <Button type="button" size="sm" onClick={onClose} className="text-xs">
+            {t("button.close")}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
