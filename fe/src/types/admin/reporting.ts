@@ -265,6 +265,8 @@ export interface CustomerOrderView {
   dronePickupCode: string | null;
   pendingExtensionHours?: number | null;
   pendingExtensionFee?: number | null;
+  extendedHours?: number | null;
+  initialDurationHours?: number | null;
 }
 
 /** Một dòng kiện hàng (`OrderDetailResponse`). `price` đã là thành tiền của cả dòng. */
@@ -362,6 +364,8 @@ export interface AdminOrder {
   handover?: AdminOrderHandover | null;
   pendingExtensionHours?: number | null;
   pendingExtensionFee?: number | null;
+  extendedHours?: number | null;
+  initialDurationHours?: number | null;
   dropOpenedAt?: string | null;
   parcelDroppedAt?: string | null;
   boxIncidentOpenedAt?: string | null;

@@ -789,12 +789,12 @@
       "summary": "Trả tiền đơn gửi hàng, thuê tủ, gia hạn hay giao drone bằng chuyển khoản VietQR."
     },
     "customer-send-drop": {
-      "title": "Bỏ hàng vào ô",
-      "summary": "Sau khi thanh toán: mở ô, đặt hàng vào và xác nhận đã bỏ hàng."
+      "title": "Bỏ hàng vào ô (1 lần)",
+      "summary": "Sau khi thanh toán: mở ô 1 lần để bỏ hàng vào rồi bấm xác nhận bàn giao cho người nhận."
     },
     "customer-send-done": {
-      "title": "Chuyển mã cho người nhận",
-      "summary": "Đã bỏ hàng: chia sẻ mã lấy hàng và theo dõi hạn lấy."
+      "title": "Đã bàn giao cho người nhận",
+      "summary": "Đã bỏ hàng: OTP mới gửi qua email/app cho người nhận, người gửi chỉ xem chi tiết đơn."
     },
     "customer-rent-form": {
       "title": "Thuê tủ giữ đồ",
@@ -4996,7 +4996,7 @@
     },
     "customer-send-form-intro": {
       "title": "Gửi hàng qua tủ",
-      "body": "Bạn bỏ hàng vào ô bằng PIN, hệ thống sinh PIN mới gửi người nhận để họ tới lấy. Thanh bước trên cùng cho biết đang ở “Bỏ hàng” hay “Người nhận lấy”."
+      "body": "Gửi hàng 2 bước: (1) bạn mở ô 1 lần để bỏ hàng vào rồi xác nhận → (2) hệ thống sinh OTP mới gửi người nhận qua email/app; sau đó OTP ẩn khỏi phía người gửi."
     },
     "customer-send-form-locker": {
       "title": "Chọn tủ",
@@ -5012,7 +5012,7 @@
     },
     "customer-send-form-email": {
       "title": "Email người nhận",
-      "body": "Bắt buộc: Lock.R báo người nhận qua email khi đơn được thanh toán và gửi mã lấy hàng khi bạn bỏ hàng vào ô."
+      "body": "Bắt buộc: Lock.R báo người nhận qua email khi thanh toán xong và tự động gửi kèm OTP mở ô ngay khi bạn xác nhận đã bỏ hàng vào tủ."
     },
     "customer-send-form-message": {
       "title": "Lời nhắn",
@@ -5032,7 +5032,7 @@
     },
     "customer-send-form-bottom": {
       "title": "Tạm tính & tạo đơn",
-      "body": "Tạm tính gồm phí, mã giảm giá và điểm thưởng. Bấm “Tạo đơn & lấy PIN bỏ hàng” để giữ ô rồi thanh toán."
+      "body": "Tạm tính gồm phí, mã giảm giá và điểm thưởng. Bấm “Tạo đơn gửi hàng” để giữ ô rồi thanh toán."
     },
     "customer-payment-vietqr-intro": {
       "title": "Thanh toán bằng chuyển khoản",
@@ -5063,24 +5063,20 @@
       "body": "Bấm quay lại lúc chưa thanh toán, app hỏi “Hủy tạo đơn hàng?”: chọn “Ở lại thanh toán” hoặc “Hủy đơn & Thoát”."
     },
     "customer-send-drop-card": {
-      "title": "Đơn và PIN bỏ hàng",
-      "body": "Mã đơn, trạng thái, thanh toán, “Bước 1 — Bỏ hàng vào ô” với PIN/QR mở ô tại tủ (chạm PIN để sao chép) và thông tin người nhận để bạn kiểm tra lại."
+      "title": "Đơn và PIN bỏ hàng 1 lần",
+      "body": "Mã đơn, trạng thái, thanh toán, “Bước 1 — Bỏ hàng vào ô” với PIN bỏ hàng 1 lần và thông tin người nhận."
     },
     "customer-send-drop-open": {
       "title": "Mở ô để bỏ hàng",
-      "body": "Đứng cạnh tủ, bấm để mở ô qua Bluetooth; không được thì quét tem QR trên tủ hoặc dùng PIN ở kiosk."
+      "body": "Đứng cạnh tủ, bấm để mở ô đúng 1 lần qua Bluetooth/QR để đặt hàng vào ô."
     },
     "customer-send-drop-confirm": {
       "title": "Tôi đã bỏ hàng vào ô",
-      "body": "Đặt hàng, đóng cửa rồi bấm để xác nhận. Hệ thống đổi sang PIN nhận hàng và báo người nhận; xác nhận trên màn hình tủ cũng được."
+      "body": "Đặt hàng, đóng cửa rồi bấm xác nhận: mã bỏ hàng hết hiệu lực, hệ thống sinh OTP mới gửi email/app cho người nhận và khoá mở ô ở phía bạn."
     },
     "customer-send-done-card": {
-      "title": "Mã lấy hàng",
-      "body": "“Bước 2 — Đã bỏ hàng xong” kèm PIN/QR người nhận nhập tại tủ. Người nhận có tài khoản Lock.R thấy mã ngay trong app."
-    },
-    "customer-send-done-share": {
-      "title": "Gửi mã cho người nhận",
-      "body": "“Chia sẻ mã cho người nhận” mở bảng chia sẻ, “Nhắn SMS” soạn sẵn tin, “Sao chép tin nhắn” để dán vào Zalo, Messenger."
+      "title": "Đã bỏ hàng & bàn giao",
+      "body": "“Bước 2 — Đã bỏ hàng & bàn giao”: OTP mới đã gửi qua email và mục Hàng chờ nhận cho người nhận; phía người gửi chỉ xem chi tiết đơn và ẩn OTP."
     },
     "customer-send-done-deadline": {
       "title": "Hạn lấy hàng",
@@ -5357,10 +5353,6 @@
     "customer-receiver-detail-track": {
       "title": "Theo dõi drone",
       "body": "Đơn giao bằng drone: xem hành trình bay, hoặc xem lại khi đã xong."
-    },
-    "customer-receiver-detail-email": {
-      "title": "Gửi lại qua email",
-      "body": "Gửi lại thông tin đơn và mã lấy hàng về email tài khoản (mỗi đơn tối đa 1 lần/phút); chưa có email thì app nhắc thêm."
     },
     "customer-receiver-detail-sender": {
       "title": "Thông tin đơn",

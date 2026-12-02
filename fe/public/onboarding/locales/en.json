@@ -789,12 +789,12 @@
       "summary": "Pay for sending, renting, extensions or drone deliveries by VietQR bank transfer."
     },
     "customer-send-drop": {
-      "title": "Drop off the parcel",
-      "summary": "After paying: open the box, put the parcel in and confirm."
+      "title": "Drop off the parcel (once)",
+      "summary": "After paying: open the compartment once to put the parcel in and confirm handover."
     },
     "customer-send-done": {
-      "title": "Pass the code on",
-      "summary": "Parcel dropped: share the pickup code and watch the deadline."
+      "title": "Handed over to recipient",
+      "summary": "Parcel dropped: fresh OTP sent via email/app to the recipient; sender only views order details."
     },
     "customer-rent-form": {
       "title": "Rent a storage locker",
@@ -4996,7 +4996,7 @@
     },
     "customer-send-form-intro": {
       "title": "Send via locker",
-      "body": "You drop the parcel in a box with a PIN; the system then issues a new PIN to the recipient. The step bar at the top shows “Drop off” or “Recipient picks up”."
+      "body": "2-step parcel send: (1) open the box once to drop your parcel & confirm → (2) Lock.R issues a fresh pickup OTP via email/app to the recipient; afterwards the OTP is hidden from the sender."
     },
     "customer-send-form-locker": {
       "title": "Choose locker",
@@ -5012,7 +5012,7 @@
     },
     "customer-send-form-email": {
       "title": "Recipient email",
-      "body": "Required: Lock.R emails the recipient once the order is paid and sends the pickup code when you drop the parcel."
+      "body": "Required: Lock.R emails the recipient after payment and automatically sends the pickup OTP once you confirm dropping off the parcel."
     },
     "customer-send-form-message": {
       "title": "Message",
@@ -5032,7 +5032,7 @@
     },
     "customer-send-form-bottom": {
       "title": "Subtotal & create",
-      "body": "The subtotal includes fee, code and points. Tap “Create order & get drop-off PIN” to hold the box, then pay."
+      "body": "The subtotal includes fee, code and points. Tap “Create send order” to hold the box, then pay."
     },
     "customer-payment-vietqr-intro": {
       "title": "Pay by bank transfer",
@@ -5063,24 +5063,20 @@
       "body": "Going back before paying asks “Cancel this order?”: choose “Stay and pay” or “Cancel order & exit”."
     },
     "customer-send-drop-card": {
-      "title": "Order and drop-off PIN",
-      "body": "Order code, status, payment, “Step 1 — Drop off the parcel” with the PIN/QR for the locker (tap the PIN to copy) and the recipient details to double-check."
+      "title": "Order and one-time drop-off PIN",
+      "body": "Order code, status, payment, “Step 1 — Drop off the parcel” with a one-time drop-off PIN and recipient details."
     },
     "customer-send-drop-open": {
       "title": "Open compartment to drop off",
-      "body": "Next to the locker, tap to open the box over Bluetooth; otherwise scan the QR sticker or use the PIN at the kiosk."
+      "body": "Next to the locker, tap to open the compartment once via Bluetooth/QR and put the parcel inside."
     },
     "customer-send-drop-confirm": {
       "title": "I’ve dropped off the parcel",
-      "body": "Put the parcel in, close the door, then confirm. The system switches to the pickup PIN and notifies the recipient; confirming on the kiosk works too."
+      "body": "Put the parcel in, close the door, and confirm: the drop-off code expires, Lock.R sends a fresh OTP via email/app to the recipient, and locks box opening for you."
     },
     "customer-send-done-card": {
-      "title": "Pickup code",
-      "body": "“Step 2 — Parcel dropped off” with the PIN/QR the recipient enters at the locker. Recipients with a Lock.R account see it in the app."
-    },
-    "customer-send-done-share": {
-      "title": "Share the code",
-      "body": "“Share code with recipient” opens the share sheet, “Send SMS” prefills a text, “Copy message” lets you paste into any chat."
+      "title": "Dropped off & handed over",
+      "body": "“Step 2 — Dropped off & handed over”: the fresh pickup OTP has been sent to the recipient’s email and app; the sender only views details with OTP hidden."
     },
     "customer-send-done-deadline": {
       "title": "Pickup deadline",
@@ -5357,10 +5353,6 @@
     "customer-receiver-detail-track": {
       "title": "Track drone",
       "body": "Drone orders: follow the flight, or review it afterwards."
-    },
-    "customer-receiver-detail-email": {
-      "title": "Resend by email",
-      "body": "Email the order details and code to your account (once a minute per order); without an email the app asks you to add one."
     },
     "customer-receiver-detail-sender": {
       "title": "Order info",
