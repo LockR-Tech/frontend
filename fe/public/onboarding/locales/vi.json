@@ -7052,7 +7052,7 @@
     },
     "drone-tech-dispatch-station-pause": {
       "title": "Tạm dừng bay ở trạm",
-      "body": "Mở danh sách thời tiết các tủ: trạm của drone bạn phụ trách hoặc của chuyến bạn đang chạy có nút \"Tạm dừng bay ở trạm này\" (phải đang trong ca). Chọn lý do, ghi rõ tình hình; quản trị viên được báo ngay và chỉ quản trị viên mở lại được."
+      "body": "Chạm \"Thời tiết tại các tủ drone\" để mở danh sách: trạm của drone bạn phụ trách hoặc của chuyến bạn đang chạy có nút \"Tạm dừng bay ở trạm này\" ngay trong khung của trạm đó, dưới đường kẻ (phải đang trong ca). Chọn lý do, ghi rõ tình hình; quản trị viên được báo ngay và chỉ quản trị viên mở lại được. Trạm đang dừng hiện lý do ở cùng chỗ trong khung."
     },
     "drone-tech-dispatch-history": {
       "title": "Đơn đã xong",
