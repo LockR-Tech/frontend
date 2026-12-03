@@ -7052,7 +7052,7 @@
     },
     "drone-tech-dispatch-station-pause": {
       "title": "Pause flights at a station",
-      "body": "Open the locker weather list: the station of a drone you look after, or of a flight you are running, has \"Pause flights at this station\" (you must be on shift). Pick a reason and describe the situation; admins are notified at once and only an admin can resume it."
+      "body": "Tap \"Weather at drone lockers\" to open the list: the station of a drone you look after, or of a flight you are running, has \"Pause flights at this station\" inside that station's own box, below the line (you must be on shift). Pick a reason and describe the situation; admins are notified at once and only an admin can resume it. A paused station shows its reason in the same place in its box."
     },
     "drone-tech-dispatch-history": {
       "title": "Finished orders",
