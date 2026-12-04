@@ -757,14 +757,11 @@ export function MaintenanceSchedules({
     setPage(0);
   };
 
-  const targetParam = subTab === "kiosk" ? "LOCKER" : "DRONE";
-  const {
-    data: pagedData,
-    isLoading,
-    isFetching,
-  } = useGetPagedMaintenanceSchedulesQuery({
+  const targetParam: "LOCKER" | "DRONE" =
+    subTab === "kiosk" ? "LOCKER" : "DRONE";
+  // Bộ lọc chung (trừ trạng thái + trang) cho danh sách và cho phần đếm kế hoạch mới
+  const scheduleFilterArgs = {
     target: targetParam,
-    status: filterStatus,
     technicianId: filterTechnician === "ALL" ? undefined : filterTechnician,
     lockerId:
       subTab === "kiosk"
@@ -777,9 +774,24 @@ export function MaintenanceSchedules({
     droneUnitId:
       subTab === "drone" && filterDevice !== "ALL" ? filterDevice : undefined,
     search: debouncedSearch || undefined,
+  };
+  const {
+    data: pagedData,
+    isLoading,
+    isFetching,
+  } = useGetPagedMaintenanceSchedulesQuery({
+    ...scheduleFilterArgs,
+    status: filterStatus,
     page,
     size: pageSize,
   });
+
+  // Dòng nhắc ở "Cần ghi nhận": đếm kế hoạch mới tạo ≤ 24 giờ chưa có lượt kiểm tra (cùng điều kiện nhãn "Mới").
+  // Server sắp theo hạn gần nhất và giới hạn 100 dòng/trang nên lấy 1 trang lớn rồi đếm ở client.
+  const { data: newCheckData } = useGetPagedMaintenanceSchedulesQuery(
+    { ...scheduleFilterArgs, status: "ALL", page: 0, size: 100 },
+    { skip: filterStatus !== "AWAITING_REVIEW" },
+  );
 
   // Đếm nhanh cho 2 tab header (bỏ qua query không cần thiết khi đã tách riêng trang Kiosk / Drone)
   const { data: kioskCountData } = useGetPagedMaintenanceSchedulesQuery(
@@ -1964,6 +1976,14 @@ export function MaintenanceSchedules({
   const awaitingReviewCount = paged?.awaitingReviewCount ?? 0;
   const ongoingCount = paged?.ongoingCount ?? 0;
   const upcomingCount = paged?.upcomingCount ?? 0;
+  let newOngoingCount = 0;
+  let newUpcomingCount = 0;
+  for (const s of newCheckData?.data?.content ?? []) {
+    if (!isRecentSchedule(s)) continue;
+    if (s.lifecycleStatus === "ONGOING") newOngoingCount += 1;
+    else if (s.lifecycleStatus === "UPCOMING") newUpcomingCount += 1;
+  }
+  const newCreatedCount = newOngoingCount + newUpcomingCount;
   const endedCount = paged?.endedCount ?? 0;
   const totalFilteredAll = ongoingCount + upcomingCount + endedCount;
   const deviceCounts = paged?.deviceCounts ?? {};
@@ -2409,45 +2429,50 @@ export function MaintenanceSchedules({
           </div>
         </div>
 
-        {filterStatus === "AWAITING_REVIEW" &&
-          (ongoingCount > 0 || upcomingCount > 0) && (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900">
-              <span className="flex items-center gap-1.5 font-medium">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                {t("admin.maintenance.schedules.newCreatedBanner")}
-              </span>
-              <div className="flex items-center gap-1.5">
-                {ongoingCount > 0 && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-7 text-[11px] bg-white border-amber-300 text-amber-900 hover:bg-amber-100 cursor-pointer"
-                    onClick={() => {
-                      setFilterStatus("ONGOING");
-                      setPage(0);
-                    }}
-                  >
-                    {t("admin.maintenance.schedules.viewNewOngoing")} ({ongoingCount})
-                  </Button>
-                )}
-                {upcomingCount > 0 && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-7 text-[11px] bg-white border-amber-300 text-amber-900 hover:bg-amber-100 cursor-pointer"
-                    onClick={() => {
-                      setFilterStatus("UPCOMING");
-                      setPage(0);
-                    }}
-                  >
-                    {t("admin.maintenance.schedules.viewNewUpcoming")} ({upcomingCount})
-                  </Button>
-                )}
-              </div>
+        {filterStatus === "AWAITING_REVIEW" && newCreatedCount > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900">
+            <span className="flex items-center gap-1.5 font-medium">
+              <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              {t("admin.maintenance.schedules.newCreatedBanner", {
+                count: newCreatedCount,
+              })}
+            </span>
+            <div className="flex items-center gap-1.5">
+              {newOngoingCount > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 text-[11px] bg-white border-amber-300 text-amber-900 hover:bg-amber-100 cursor-pointer"
+                  onClick={() => {
+                    setFilterStatus("ONGOING");
+                    setPage(0);
+                  }}
+                >
+                  {t("admin.maintenance.schedules.viewNewOngoing", {
+                    count: newOngoingCount,
+                  })}
+                </Button>
+              )}
+              {newUpcomingCount > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 text-[11px] bg-white border-amber-300 text-amber-900 hover:bg-amber-100 cursor-pointer"
+                  onClick={() => {
+                    setFilterStatus("UPCOMING");
+                    setPage(0);
+                  }}
+                >
+                  {t("admin.maintenance.schedules.viewNewUpcoming", {
+                    count: newUpcomingCount,
+                  })}
+                </Button>
+              )}
             </div>
-          )}
+          </div>
+        )}
 
         {/* DANH SÁCH CÁC KẾ HOẠCH BẢO TRÌ (CARD RÕ RÀNG, PHÂN CHIA SẮC NÉT) */}
         {isLoading ? (
