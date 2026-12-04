@@ -59,8 +59,13 @@ const STAGE_STYLE: Record<
 
 interface ReportPhotoGroupsProps {
   report: LockerReportResponse;
-  /** `compact`: 1 dòng/stage, chỉ hiện stage có ảnh (danh sách phiếu). `stacked`: đủ 4 stage kèm trạng thái trống. */
-  variant?: "compact" | "stacked";
+  /**
+   * `panel`: khung 2 cột, mỗi ô 1 stage — chip + ảnh xuống dòng hoặc "Chưa có ảnh" (thẻ phiếu Kiosk / Drone).
+   * `stacked`: đủ 4 stage kèm chi tiết từng ảnh (trang chi tiết KTV).
+   */
+  variant?: "panel" | "stacked";
+  /** Chỉ cho `panel`: thẻ có nền màu (vàng = mới mở, đỏ = rơi kiện) ⇒ khung nền trắng viền cùng màu. */
+  highlight?: "amber" | "red";
   /** Map userId → tên hiển thị cho dòng "Người tải". */
   userNames?: Record<number, string | undefined>;
   /** Admin chỉ xem (Read-only) theo nghiệp vụ hệ thống. */
@@ -70,7 +75,8 @@ interface ReportPhotoGroupsProps {
 /// 4 nhóm ảnh phiếu sự cố (người báo · KTV xác nhận · trong khi sửa · nghiệm thu) + lightbox + hiển thị thời gian chi tiết.
 export function ReportPhotoGroups({
   report,
-  variant = "compact",
+  variant = "panel",
+  highlight,
   userNames,
 }: ReportPhotoGroupsProps) {
   const { t } = useTranslation();
@@ -108,27 +114,39 @@ export function ReportPhotoGroups({
         ]
           .filter(Boolean)
           .join(" · "),
-        badge: variant === "compact" ? t(STAGE_STYLE[stage].badgeKey) : undefined,
+        badge: variant === "stacked" ? undefined : t(STAGE_STYLE[stage].badgeKey),
         deletable: false,
       };
     });
 
-  if (variant === "compact") {
+  if (variant === "panel") {
     return (
-      <div className="mt-2 space-y-1.5">
+      <div
+        className={`grid grid-cols-1 sm:grid-cols-2 items-start gap-x-6 gap-y-3 rounded-xl border px-3.5 py-3 ${
+          highlight === "amber"
+            ? "bg-card border-amber-200 dark:border-amber-900/60"
+            : highlight === "red"
+              ? "bg-card border-red-200 dark:border-red-900/60"
+              : "bg-slate-50 dark:bg-muted/30 border-slate-200 dark:border-border"
+        }`}
+      >
         {ATTACHMENT_STAGES.map((stage) => {
           const style = STAGE_STYLE[stage];
           const Icon = style.icon;
           const stagePhotos = groups[stage];
+          const hasPhotos = stagePhotos.length > 0;
           return (
-            <div key={stage} className="flex items-center gap-2 flex-wrap">
+            <div
+              key={stage}
+              className={`min-w-0 flex gap-2 ${hasPhotos ? "flex-col items-start" : "items-center flex-wrap"}`}
+            >
               <span
                 className={`text-[11px] font-semibold flex items-center gap-1 shrink-0 px-2 py-0.5 rounded border shadow-2xs ${style.chip}`}
               >
                 <Icon className="w-3.5 h-3.5" aria-hidden />
                 {t("admin.maintenance.photos.gallery.stageCount", { stage: STAGE_LABELS[stage], count: stagePhotos.length })}
               </span>
-              {stagePhotos.length > 0 ? (
+              {hasPhotos ? (
                 <PhotoGallery
                   photos={toGalleryPhotos(stage, stagePhotos)}
                   title={t("admin.maintenance.photos.gallery.compactTitle", { stage: STAGE_LABELS[stage], id: report.id, title: report.title })}

@@ -1510,98 +1510,171 @@ export default function MaintenanceAdminPage({
                   )}
                 </div>
               ) : (
-                <div className="divide-y divide-border/60">
+                <div className="space-y-3">
                   {pagedReports.map((r, index) => {
                     const isNew = r.status === "OPEN";
                     const isRecent = r.createdAt && (Date.now() - timestampOf(r.createdAt)) < 3600000;
                     const assignedTech = r.assignedToUserId ? techniciansMap[r.assignedToUserId] : undefined;
                     const isSelected = selectedKioskIds.includes(r.id);
                     const isFocused = r.id === focusedReportId;
+                    const description = cleanDescription(r.description) || r.description;
 
                     return (
                       <div
                         key={r.id}
                         id={`report-${r.id}`}
-                        className={`py-3.5 flex items-center justify-between gap-4 flex-wrap px-3 rounded-xl transition-all scroll-mt-24 ${
+                        data-tour={index === 0 ? "maintenance-kiosk-first-info" : undefined}
+                        className={`flex flex-col gap-3 rounded-2xl border px-4 py-4 sm:px-5 shadow-xs transition-all scroll-mt-24 ${
                           isFocused ? "ring-2 ring-primary ring-offset-2 ring-offset-background " : ""
                         }${
                           isSelected
-                            ? "border-l-4 border-l-rose-500 bg-rose-50/50 dark:bg-rose-950/20 shadow-xs ring-1 ring-rose-300 dark:ring-rose-900/60 my-1"
+                            ? "bg-rose-50/60 dark:bg-rose-950/20 border-rose-300 dark:border-rose-900/60 ring-1 ring-rose-300 dark:ring-rose-900/60"
                             : isNew
-                              ? "border-l-4 border-l-amber-500 bg-amber-50/50 dark:bg-amber-950/20 shadow-xs ring-1 ring-amber-200/70 dark:ring-amber-900/40 my-1"
-                              : "hover:bg-muted/20 my-0.5 border border-transparent"
+                              ? "bg-amber-50 dark:bg-amber-950/20 border-amber-300 dark:border-amber-900/50"
+                              : "bg-card border-slate-200 dark:border-border hover:border-slate-300 dark:hover:border-slate-600"
                         }`}
                       >
-                        <div className="flex items-start gap-3 max-w-xl" data-tour={index === 0 ? "maintenance-kiosk-first-info" : undefined}>
+                        {/* Hàng 1: chọn phiếu · mã + tiêu đề · các nút */}
+                        <div className="flex items-start gap-x-3 gap-y-2 flex-wrap">
                           <Checkbox
                             checked={isSelected}
                             onCheckedChange={() => handleToggleKioskReport(r.id)}
                             className="mt-1 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600 shrink-0"
                             aria-label={t("admin.maintenance.ui.select.selectReport", { code: r.reportCode || `RPT-${r.id}` })}
                           />
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <p className="font-semibold text-sm text-foreground">
-                                {r.reportCode || `RPT-${r.id}`} · {r.title}
-                              </p>
-                              {/* Status Badge */}
-                              {isNew ? (
-                                <Badge
-                                  variant="outline"
-                                  className="bg-amber-500 text-white border-amber-600 font-bold text-xs shadow-xs flex items-center gap-1.5 px-2.5 py-0.5 animate-pulse"
-                                >
-                                  <span className="relative flex h-2 w-2">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-                                  </span>
-                                  {t("admin.maintenance.status.openAwaitingTechUpper")}
-                                </Badge>
-                              ) : (
-                                <Badge variant="outline" className={`text-xs ${REPORT_BADGE[r.status] ?? ""}`}>
-                                  {r.status === "IN_PROGRESS" ? t("admin.maintenance.status.inProgress") : r.status === "RESOLVED" ? t("admin.maintenance.status.resolved") : r.status === "REJECTED" ? t("admin.maintenance.status.rejected") : r.status}
-                                </Badge>
-                              )}
-                              {isRecent && !isNew && (
-                                <Badge variant="outline" className="bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold text-[11px] shadow-xs flex items-center gap-1 px-2 py-0.5">
-                                  <Sparkles className="w-3 h-3 text-emerald-600" />
-                                  {t("admin.maintenance.status.justCreated")}
-                                </Badge>
-                              )}
-                              {r.blocksLocker && r.status !== "RESOLVED" && (
-                                <Badge
-                                  variant="outline"
-                                  className="bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs"
-                                  title={t("admin.maintenance.reports.blocksLockerHint")}
-                                >
-                                  {t("admin.maintenance.reports.blocksLocker")}
-                                </Badge>
-                              )}
-                              {r.scheduleId != null && (
-                                <Badge
-                                  variant="outline"
-                                  className="bg-sky-50 text-sky-800 border-sky-300 font-medium text-xs"
-                                  title={t("admin.maintenance.reports.fromScheduleHint", { id: r.scheduleId })}
-                                >
-                                  {t("admin.maintenance.reports.fromSchedule")}
-                                </Badge>
-                              )}
-                              {r.overdue && (
-                                <Badge variant="outline" className="bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs">
-                                  {t("admin.maintenance.status.overdueSla")}
-                                </Badge>
-                              )}
-                              <SlaCountdownBadge
-                                slaDueAt={r.slaDueAt}
-                                createdAt={r.createdAt}
-                                slaHours={r.slaHours ?? 4}
-                                status={r.status}
-                              />
+                          <h3 className="flex-1 min-w-[14rem] font-semibold text-[15px] leading-6 text-foreground">
+                            {r.reportCode || `RPT-${r.id}`} · {r.title}
+                          </h3>
+                          <div className="flex flex-wrap gap-2 items-center">
+                            <RepairLogDialog
+                              data-tour={index === 0 ? "maintenance-kiosk-first-log" : undefined}
+                              reportId={r.id}
+                              title={`${r.reportCode || `RPT-${r.id}`} · ${r.title}`}
+                              technicianName={
+                                r.assignedToUserId
+                                  ? assignedTech?.fullName ?? userNames[r.assignedToUserId]
+                                  : undefined
+                              }
+                              report={r}
+                            />
+
+                            {r.status === "OPEN" && (
+                              <Button
+                                size="sm"
+                                className="h-8 text-xs gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm font-semibold hover:shadow-indigo-200"
+                                onClick={() => setAssigningReport(r)}
+                                data-tour={index === 0 ? "maintenance-kiosk-first-assign" : undefined}
+                              >
+                                <Boxes className="w-3.5 h-3.5" /> {t("admin.maintenance.reports.assignTech")}
+                              </Button>
+                            )}
+
+                            {r.status === "IN_PROGRESS" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-8 text-xs gap-1 border-slate-300 text-slate-700 hover:bg-slate-50"
+                                onClick={() => setAssigningReport(r)}
+                                data-tour={index === 0 ? "maintenance-kiosk-first-assign" : undefined}
+                              >
+                                <UserCheck className="w-3.5 h-3.5" /> {t("admin.maintenance.reports.changeTech")}
+                              </Button>
+                            )}
+
+                            {(r.status === "OPEN" || r.status === "IN_PROGRESS") && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-8 text-xs gap-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                                onClick={() => setResolvingReport(r)}
+                                disabled={pending === r.id}
+                                data-tour={index === 0 ? "maintenance-kiosk-first-complete" : undefined}
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" /> {t("admin.maintenance.reports.complete")}
+                              </Button>
+                            )}
+
+                            {r.status === "RESOLVED" && (
+                              <span className="inline-flex items-center gap-1 h-8 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 rounded-md border border-emerald-200 dark:border-emerald-800">
+                                <CheckCircle2 className="w-3.5 h-3.5" /> {t("admin.maintenance.reports.techDone")}
+                              </span>
+                            )}
+
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-8 w-8 p-0 text-xs border-rose-200 dark:border-rose-900/60 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+                              title={t("admin.maintenance.ui.deleteThisReport")}
+                              onClick={() => setReportToDelete(r)}
+                              data-tour={index === 0 ? "maintenance-kiosk-first-delete" : undefined}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        {/* Thân thẻ, thụt vào thẳng hàng với tiêu đề */}
+                        <div className="ml-7 flex flex-col gap-2.5 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {/* Status Badge */}
+                            {isNew ? (
+                              <Badge
+                                variant="outline"
+                                className="h-6 bg-amber-500 text-white border-amber-600 font-bold text-xs shadow-xs flex items-center gap-1.5 px-2.5 py-0.5 animate-pulse"
+                              >
+                                <span className="relative flex h-2 w-2">
+                                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                                  <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                                </span>
+                                {t("admin.maintenance.status.openAwaitingTechUpper")}
+                              </Badge>
+                            ) : (
+                              <Badge variant="outline" className={`h-6 text-xs ${REPORT_BADGE[r.status] ?? ""}`}>
+                                {r.status === "IN_PROGRESS" ? t("admin.maintenance.status.inProgress") : r.status === "RESOLVED" ? t("admin.maintenance.status.resolved") : r.status === "REJECTED" ? t("admin.maintenance.status.rejected") : r.status}
+                              </Badge>
+                            )}
+                            {isRecent && !isNew && (
+                              <Badge variant="outline" className="h-6 bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold text-[11px] shadow-xs flex items-center gap-1 px-2 py-0.5">
+                                <Sparkles className="w-3 h-3 text-emerald-600" />
+                                {t("admin.maintenance.status.justCreated")}
+                              </Badge>
+                            )}
+                            {r.blocksLocker && r.status !== "RESOLVED" && (
+                              <Badge
+                                variant="outline"
+                                className="h-6 bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs"
+                                title={t("admin.maintenance.reports.blocksLockerHint")}
+                              >
+                                {t("admin.maintenance.reports.blocksLocker")}
+                              </Badge>
+                            )}
+                            {r.scheduleId != null && (
+                              <Badge
+                                variant="outline"
+                                className="h-6 bg-sky-50 text-sky-800 border-sky-300 font-medium text-xs"
+                                title={t("admin.maintenance.reports.fromScheduleHint", { id: r.scheduleId })}
+                              >
+                                {t("admin.maintenance.reports.fromSchedule")}
+                              </Badge>
+                            )}
+                            {r.overdue && (
+                              <Badge variant="outline" className="h-6 bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs">
+                                {t("admin.maintenance.status.overdueSla")}
+                              </Badge>
+                            )}
+                            <SlaCountdownBadge
+                              className="h-6"
+                              slaDueAt={r.slaDueAt}
+                              createdAt={r.createdAt}
+                              slaHours={r.slaHours ?? 4}
+                              status={r.status}
+                            />
                             {/* Technician badge — chỉ theo người được giao (assignedToUserId) */}
                             {r.assignedToUserId ? (
                               <button
                                 type="button"
                                 onClick={() => navigate(`/admin/technicians/${r.assignedToUserId}`)}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-300 hover:bg-indigo-200 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-300 hover:bg-indigo-200 transition-colors cursor-pointer"
                                 title={t("admin.maintenance.reports.viewTechProfile")}
                               >
                                 <UserCheck className="w-3 h-3 text-indigo-700" />
@@ -1615,112 +1688,54 @@ export default function MaintenanceAdminPage({
                                 )}
                               </button>
                             ) : r.status === "OPEN" ? (
-                              <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-300 text-xs font-semibold">
+                              <Badge variant="outline" className="h-6 bg-amber-100 text-amber-800 border-amber-300 text-xs font-semibold">
                                 {routingLabel(r)}
                               </Badge>
                             ) : null}
                           </div>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            <span className="text-foreground">{cleanDescription(r.description) || r.description}</span> · <span className="font-medium text-foreground">{r.lockerName ?? `Kiosk #${r.lockerId}`}</span>
-                            {r.boxNumber
-                              ? ` · ${t("admin.maintenance.boxNumber", { number: r.boxNumber })}`
-                              : r.boxId
-                                ? ` · ${t("admin.maintenance.boxNumber", { number: r.boxId })}`
-                                : ""}{" "}
-                            {r.cellType ? `· ${t("admin.maintenance.reports.cellType", { type: getCellTypeCodeLabel(r.cellType) })} ` : ""}
-                            · {t("common.createdAtTime")}: <span className="text-foreground font-mono">{formatDateTime(r.createdAt)}</span>{" "}
-                            {r.createdAt && (
-                              <span className="text-[11px] text-muted-foreground font-medium">
-                                ({getRelativeAge(t, r.createdAt)})
-                              </span>
-                            )}
-                          </p>
-                          {(r.reporterName || r.reporterPhone) && (
-                            <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                              <Phone className="h-3 w-3 shrink-0" />
-                              {[r.reporterName, r.reporterPhone].filter(Boolean).join(" · ")}
+
+                          <div className="space-y-1">
+                            {description && <p className="text-[13px] leading-5 text-foreground">{description}</p>}
+                            <p className="text-xs leading-5 text-muted-foreground">
+                              <span className="font-semibold text-foreground">{r.lockerName ?? `Kiosk #${r.lockerId}`}</span>
+                              {r.boxNumber
+                                ? ` · ${t("admin.maintenance.boxNumber", { number: r.boxNumber })}`
+                                : r.boxId
+                                  ? ` · ${t("admin.maintenance.boxNumber", { number: r.boxId })}`
+                                  : ""}
+                              {r.cellType ? ` · ${t("admin.maintenance.reports.cellType", { type: getCellTypeCodeLabel(r.cellType) })}` : ""}
+                              {" · "}{t("common.createdAtTime")}: <span className="text-foreground font-mono">{formatDateTime(r.createdAt)}</span>{" "}
+                              {r.createdAt && (
+                                <span className="text-[11px] font-medium">
+                                  ({getRelativeAge(t, r.createdAt)})
+                                </span>
+                              )}
                             </p>
-                          )}
-                          {r.lockerAddress && (
-                            <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                              <MapPin className="h-3 w-3 shrink-0" />
-                              {r.lockerAddress}
-                            </p>
+                          </div>
+
+                          {(r.reporterName || r.reporterPhone || r.lockerAddress) && (
+                            <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
+                              {(r.reporterName || r.reporterPhone) && (
+                                <span className="flex items-center gap-1.5 min-w-0">
+                                  <Phone className="h-3.5 w-3.5 shrink-0" />
+                                  {[r.reporterName, r.reporterPhone].filter(Boolean).join(" · ")}
+                                </span>
+                              )}
+                              {r.lockerAddress && (
+                                <span className="flex items-center gap-1.5 min-w-0">
+                                  <MapPin className="h-3.5 w-3.5 shrink-0" />
+                                  {r.lockerAddress}
+                                </span>
+                              )}
+                            </div>
                           )}
 
-                          <ReportPhotoGroups report={r} variant="compact" userNames={userNames} />
+                          <ReportPhotoGroups report={r} variant="panel" highlight={isNew && !isSelected ? "amber" : undefined} userNames={userNames} />
                         </div>
                       </div>
-                      <div className="flex flex-wrap gap-2 items-center">
-                        <RepairLogDialog
-                          data-tour={index === 0 ? "maintenance-kiosk-first-log" : undefined}
-                          reportId={r.id}
-                          title={`${r.reportCode || `RPT-${r.id}`} · ${r.title}`}
-                          technicianName={
-                            r.assignedToUserId
-                              ? assignedTech?.fullName ?? userNames[r.assignedToUserId]
-                              : undefined
-                          }
-                          report={r}
-                        />
-
-                        {r.status === "OPEN" && (
-                          <Button
-                            size="sm"
-                            className="h-8 text-xs gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm font-semibold hover:shadow-indigo-200"
-                            onClick={() => setAssigningReport(r)}
-                            data-tour={index === 0 ? "maintenance-kiosk-first-assign" : undefined}
-                          >
-                            <Boxes className="w-3.5 h-3.5" /> {t("admin.maintenance.reports.assignTech")}
-                          </Button>
-                        )}
-
-                        {r.status === "IN_PROGRESS" && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-8 text-xs gap-1 border-slate-300 text-slate-700 hover:bg-slate-50"
-                            onClick={() => setAssigningReport(r)}
-                            data-tour={index === 0 ? "maintenance-kiosk-first-assign" : undefined}
-                          >
-                            <UserCheck className="w-3.5 h-3.5" /> {t("admin.maintenance.reports.changeTech")}
-                          </Button>
-                        )}
-
-                        {(r.status === "OPEN" || r.status === "IN_PROGRESS") && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-8 text-xs gap-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
-                            onClick={() => setResolvingReport(r)}
-                            disabled={pending === r.id}
-                            data-tour={index === 0 ? "maintenance-kiosk-first-complete" : undefined}
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" /> {t("admin.maintenance.reports.complete")}
-                          </Button>
-                        )}
-
-                        {r.status === "RESOLVED" && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-md border border-emerald-200 dark:border-emerald-800">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> {t("admin.maintenance.reports.techDone")}
-                          </span>
-                        )}
-
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-8 px-2 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/50"
-                          title={t("admin.maintenance.ui.deleteThisReport")}
-                          onClick={() => setReportToDelete(r)}
-                          data-tour={index === 0 ? "maintenance-kiosk-first-delete" : undefined}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
             )}
               {filteredReports.length > 0 && (
                 <StandalonePagination
@@ -2176,7 +2191,7 @@ export default function MaintenanceAdminPage({
                   )}
                 </div>
               ) : (
-                <div className="divide-y divide-border/60">
+                <div className="space-y-3">
                   {pagedDroneReports.map((report, index) => {
                     const assignedTech = report.assignedToUserId ? techniciansMap[report.assignedToUserId] : undefined;
                     const droneCode = (report as LockerReportResponse & { droneCode?: string }).droneCode;
@@ -2189,31 +2204,33 @@ export default function MaintenanceAdminPage({
                     const displayCode = report.reportCode || `RPT-${report.id}`;
                     const isSelected = selectedDroneIds.includes(report.id);
                     const isFocused = report.id === focusedReportId;
+                    const description = cleanDescription(report.description) || report.description;
                     return (
                       <div
                         key={report.id}
                         id={`report-${report.id}`}
-                        className={`py-3.5 flex items-center justify-between gap-4 flex-wrap px-3 rounded-xl transition-all scroll-mt-24 ${
+                        data-tour={index === 0 ? "maintenance-drone-first-info" : undefined}
+                        className={`flex flex-col gap-3 rounded-2xl border px-4 py-4 sm:px-5 shadow-xs transition-all scroll-mt-24 ${
                           isFocused ? "ring-2 ring-primary ring-offset-2 ring-offset-background " : ""
                         }${
                           isSelected
-                            ? "border-l-4 border-l-rose-500 bg-rose-50/50 dark:bg-rose-950/20 shadow-xs ring-1 ring-rose-300 dark:ring-rose-900/60 my-1"
+                            ? "bg-rose-50/60 dark:bg-rose-950/20 border-rose-300 dark:border-rose-900/60 ring-1 ring-rose-300 dark:ring-rose-900/60"
                             : isDropIncident
-                              ? "border-l-4 border-l-red-600 bg-red-50/70 dark:bg-red-950/30 ring-1 ring-red-300 dark:ring-red-900/60 my-1.5 shadow-sm"
+                              ? "bg-red-50/70 dark:bg-red-950/30 border-red-300 dark:border-red-900/60 shadow-sm"
                               : isNew
-                                ? "border-l-4 border-l-amber-500 bg-amber-50/50 ring-1 ring-amber-200/70 my-1"
-                                : "hover:bg-muted/20 my-0.5 border border-transparent"
+                                ? "bg-amber-50 dark:bg-amber-950/20 border-amber-300 dark:border-amber-900/50"
+                                : "bg-card border-slate-200 dark:border-border hover:border-slate-300 dark:hover:border-slate-600"
                         }`}
                       >
-                        <div className="flex items-start gap-3 max-w-2xl" data-tour={index === 0 ? "maintenance-drone-first-info" : undefined}>
+                        {/* Hàng 1: chọn phiếu · mã + tiêu đề · các nút */}
+                        <div className="flex items-start gap-x-3 gap-y-2 flex-wrap">
                           <Checkbox
                             checked={isSelected}
                             onCheckedChange={() => handleToggleDroneReport(report.id)}
                             className="mt-1 data-[state=checked]:bg-rose-600 data-[state=checked]:border-rose-600 shrink-0"
                             aria-label={t("admin.maintenance.ui.select.selectReport", { code: displayCode })}
                           />
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="flex-1 min-w-[14rem] font-semibold text-[15px] leading-6 text-foreground">
                             {isDropIncident ? (
                               <button
                                 type="button"
@@ -2222,7 +2239,7 @@ export default function MaintenanceAdminPage({
                                     `/admin/drone-incidents?order=${encodeURIComponent(String(report.orderCode ?? report.orderId ?? ""))}`,
                                   )
                                 }
-                                className="font-mono font-bold text-xs px-2.5 py-0.5 rounded-md bg-red-100 text-red-700 border border-red-300 shadow-xs tracking-wide hover:bg-red-200 cursor-pointer inline-flex items-center gap-1"
+                                className="font-mono font-bold text-xs px-2.5 py-0.5 rounded-md bg-red-100 text-red-700 border border-red-300 shadow-xs tracking-wide hover:bg-red-200 cursor-pointer inline-flex items-center gap-1 align-middle"
                                 title={t("admin.maintenance.ui.drop.linkTitle")}
                               >
                                 {report.incidentCode
@@ -2231,11 +2248,60 @@ export default function MaintenanceAdminPage({
                                 <ExternalLink className="w-3 h-3 opacity-70" />
                               </button>
                             ) : (
-                              <p className="font-semibold text-sm text-foreground">{displayCode}</p>
+                              displayCode
                             )}
-                            <p className="font-semibold text-sm text-foreground">· {report.title}</p>
+                            {" · "}{report.title}
+                          </h3>
+                          <div className="flex flex-wrap gap-2 items-center">
                             {isDropIncident && (
-                              <Badge className="bg-red-600 text-white border-red-700 font-bold text-xs shadow-xs animate-pulse flex items-center gap-1.5">
+                              <Button
+                                size="sm"
+                                className="h-8 text-xs gap-1.5 bg-red-600 hover:bg-red-700 text-white font-semibold shadow-xs"
+                                data-tour={index === 0 ? "maintenance-drone-first-dispatch" : undefined}
+                                onClick={() => navigate(`/admin/drone-incidents?order=${encodeURIComponent(String(report.orderCode ?? report.orderId ?? ""))}`)}
+                              >
+                                <Radio className="w-3.5 h-3.5 animate-pulse" />
+                                {t("admin.maintenance.ui.drop.dispatchRadius")}
+                              </Button>
+                            )}
+                            <RepairLogDialog data-tour={index === 0 ? "maintenance-drone-first-log" : undefined} reportId={report.id} title={`${displayCode} · ${report.title}`} technicianName={assignedTech?.fullName} report={report} />
+                            {(report.status === "OPEN" || report.status === "IN_PROGRESS") && (
+                              <Button size="sm" variant={report.status === "OPEN" ? "default" : "outline"} className="h-8 text-xs gap-1.5" onClick={() => setAssigningReport(report)} data-tour={index === 0 ? "maintenance-drone-first-assign" : undefined}>
+                                <UserCheck className="w-3.5 h-3.5" /> {report.status === "OPEN" ? t("admin.maintenance.reports.assignDroneTech") : t("admin.maintenance.reports.changeTech")}
+                              </Button>
+                            )}
+                            {(report.status === "OPEN" || report.status === "IN_PROGRESS") && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-8 text-xs gap-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                                onClick={() => setResolvingReport(report)}
+                                data-tour={index === 0 ? "maintenance-drone-first-complete" : undefined}
+                                disabled={pending === report.id}
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" /> {t("admin.maintenance.reports.complete")}
+                              </Button>
+                            )}
+                            {report.status === "RESOLVED" && <span className="inline-flex items-center gap-1 h-8 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 rounded-md border border-emerald-200"><CheckCircle2 className="w-3.5 h-3.5" /> {t("admin.maintenance.reports.techDone")}</span>}
+
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-8 w-8 p-0 text-xs border-rose-200 dark:border-rose-900/60 text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+                              title={t("admin.maintenance.ui.deleteThisReport")}
+                              onClick={() => setReportToDelete(report)}
+                              data-tour={index === 0 ? "maintenance-drone-first-delete" : undefined}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        {/* Thân thẻ, thụt vào thẳng hàng với tiêu đề */}
+                        <div className="ml-7 flex flex-col gap-2.5 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {isDropIncident && (
+                              <Badge className="h-6 bg-red-600 text-white border-red-700 font-bold text-xs shadow-xs animate-pulse flex items-center gap-1.5">
                                 <Radio className="w-3 h-3 animate-ping" />
                                 {t("admin.maintenance.ui.drop.emergencyBadge")}
                               </Badge>
@@ -2243,7 +2309,7 @@ export default function MaintenanceAdminPage({
                             {isNew && !isDropIncident ? (
                               <Badge
                                 variant="outline"
-                                className="bg-amber-500 text-white border-amber-600 font-bold text-xs shadow-xs flex items-center gap-1.5 px-2.5 py-0.5 animate-pulse"
+                                className="h-6 bg-amber-500 text-white border-amber-600 font-bold text-xs shadow-xs flex items-center gap-1.5 px-2.5 py-0.5 animate-pulse"
                               >
                                 <span className="relative flex h-2 w-2">
                                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
@@ -2254,7 +2320,7 @@ export default function MaintenanceAdminPage({
                             ) : (
                               <Badge
                                 variant="outline"
-                                className={`text-xs ${
+                                className={`h-6 text-xs ${
                                   isDropIncident
                                     ? "bg-red-100 text-red-800 border-red-300 font-semibold"
                                     : REPORT_BADGE[report.status] ?? ""
@@ -2272,105 +2338,79 @@ export default function MaintenanceAdminPage({
                               </Badge>
                             )}
                             {isRecent && !isNew && (
-                              <Badge variant="outline" className="bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold text-[11px] shadow-xs flex items-center gap-1 px-2 py-0.5">
+                              <Badge variant="outline" className="h-6 bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold text-[11px] shadow-xs flex items-center gap-1 px-2 py-0.5">
                                 <Sparkles className="w-3 h-3 text-emerald-600" />
                                 {t("admin.maintenance.status.justCreated")}
                               </Badge>
                             )}
-                            {report.overdue && <Badge variant="outline" className="bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs">{t("admin.maintenance.status.overdueSla")}</Badge>}
-                            <SlaCountdownBadge slaDueAt={report.slaDueAt} createdAt={report.createdAt} slaHours={report.slaHours ?? 4} status={report.status} />
+                            {report.overdue && <Badge variant="outline" className="h-6 bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs">{t("admin.maintenance.status.overdueSla")}</Badge>}
+                            <SlaCountdownBadge className="h-6" slaDueAt={report.slaDueAt} createdAt={report.createdAt} slaHours={report.slaHours ?? 4} status={report.status} />
                             {report.assignedToUserId ? (
-                              <button type="button" onClick={() => navigate(`/admin/technicians/${report.assignedToUserId}`)} className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-300 hover:bg-indigo-200">
+                              <button type="button" onClick={() => navigate(`/admin/technicians/${report.assignedToUserId}`)} className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-300 hover:bg-indigo-200">
                                 <UserCheck className="w-3 h-3" /> {t("admin.maintenance.technicianLabel", { name: assignedTech?.fullName ?? userNames[report.assignedToUserId] ?? t("admin.maintenance.deletedAccount", { id: report.assignedToUserId }) })}
                               </button>
                             ) : report.status === "OPEN" ? (
-                              <Badge variant="outline" className="bg-amber-100 text-amber-800 border-amber-300 text-xs font-semibold">
+                              <Badge variant="outline" className="h-6 bg-amber-100 text-amber-800 border-amber-300 text-xs font-semibold">
                                 {routingLabel(report)}
                               </Badge>
                             ) : null}
                           </div>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            <span className="text-foreground">{cleanDescription(report.description) || report.description}</span>
-                            {" · "}<span className="font-medium text-foreground">{droneCode ? `Drone ${droneCode}` : report.lockerName ?? t("admin.maintenance.reports.flyingDevice")}</span>
-                            {report.dropLatitude != null && (
-                              <>
-                                {" · "}{t("admin.maintenance.ui.drop.coordinates")} <span className="font-mono text-red-700 font-semibold">{report.dropLatitude.toFixed(6)}, {report.dropLongitude?.toFixed(6)}</span>
-                              </>
-                            )}
-                            {report.orderCode && (
-                              <>
-                                {" · "}{t("admin.maintenance.ui.drop.orderCode")}{" "}
-                                <Link
-                                  to={`/admin/orders/${report.orderId ?? report.orderCode}`}
-                                  className="font-mono text-primary font-semibold hover:underline inline-flex items-center gap-0.5"
-                                  title={t("admin.maintenance.ui.drop.viewOrder")}
-                                >
-                                  {report.orderCode}
-                                  <ExternalLink className="w-2.5 h-2.5" />
-                                </Link>
-                              </>
-                            )}
-                            {report.incidentCode && (
-                              <>
-                                {" · "}{t("admin.maintenance.ui.drop.incidentCode")}{" "}
-                                <Link
-                                  to={`/admin/drone-incidents?order=${report.orderCode ?? report.orderId ?? ""}`}
-                                  className="font-mono text-red-600 font-semibold hover:underline inline-flex items-center gap-0.5"
-                                  title={t("admin.maintenance.ui.drop.viewIncident")}
-                                >
-                                  {report.incidentCode}
-                                  <ExternalLink className="w-2.5 h-2.5" />
-                                </Link>
-                              </>
-                            )}
-                            {" · "}{t("common.createdAtTime")}: <span className="text-foreground font-mono">{formatDateTime(report.createdAt)}</span> ({getRelativeAge(t, report.createdAt)})
-                          </p>
-                          {(report.reporterName || report.reporterPhone) && <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground"><Phone className="h-3 w-3" />{[report.reporterName, report.reporterPhone].filter(Boolean).join(" · ")}</p>}
-                          <ReportPhotoGroups report={report} variant="compact" userNames={userNames} />
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap gap-2 items-center">
-                          {isDropIncident && (
-                            <Button
-                              size="sm"
-                              className="h-8 text-xs gap-1.5 bg-red-600 hover:bg-red-700 text-white font-semibold shadow-xs"
-                              data-tour={index === 0 ? "maintenance-drone-first-dispatch" : undefined}
-                              onClick={() => navigate(`/admin/drone-incidents?order=${encodeURIComponent(String(report.orderCode ?? report.orderId ?? ""))}`)}
-                            >
-                              <Radio className="w-3.5 h-3.5 animate-pulse" />
-                              {t("admin.maintenance.ui.drop.dispatchRadius")}
-                            </Button>
-                          )}
-                          <RepairLogDialog data-tour={index === 0 ? "maintenance-drone-first-log" : undefined} reportId={report.id} title={`${displayCode} · ${report.title}`} technicianName={assignedTech?.fullName} report={report} />
-                          {(report.status === "OPEN" || report.status === "IN_PROGRESS") && (
-                            <Button size="sm" variant={report.status === "OPEN" ? "default" : "outline"} className="h-8 text-xs gap-1.5" onClick={() => setAssigningReport(report)} data-tour={index === 0 ? "maintenance-drone-first-assign" : undefined}>
-                              <UserCheck className="w-3.5 h-3.5" /> {report.status === "OPEN" ? t("admin.maintenance.reports.assignDroneTech") : t("admin.maintenance.reports.changeTech")}
-                            </Button>
-                          )}
-                          {(report.status === "OPEN" || report.status === "IN_PROGRESS") && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-8 text-xs gap-1 border-emerald-300 text-emerald-700 hover:bg-emerald-50"
-                              onClick={() => setResolvingReport(report)}
-                              data-tour={index === 0 ? "maintenance-drone-first-complete" : undefined}
-                              disabled={pending === report.id}
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" /> {t("admin.maintenance.reports.complete")}
-                            </Button>
-                          )}
-                          {report.status === "RESOLVED" && <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200"><CheckCircle2 className="w-3.5 h-3.5" /> {t("admin.maintenance.reports.techDone")}</span>}
 
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="h-8 px-2 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/50"
-                            title={t("admin.maintenance.ui.deleteThisReport")}
-                            onClick={() => setReportToDelete(report)}
-                            data-tour={index === 0 ? "maintenance-drone-first-delete" : undefined}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
+                          <div className="space-y-1">
+                            {description && <p className="text-[13px] leading-5 text-foreground">{description}</p>}
+                            <p className="text-xs leading-5 text-muted-foreground">
+                              <span className="font-semibold text-foreground">{droneCode ? `Drone ${droneCode}` : report.lockerName ?? t("admin.maintenance.reports.flyingDevice")}</span>
+                              {report.dropLatitude != null && (
+                                <>
+                                  {" · "}{t("admin.maintenance.ui.drop.coordinates")} <span className="font-mono text-red-700 font-semibold">{report.dropLatitude.toFixed(6)}, {report.dropLongitude?.toFixed(6)}</span>
+                                </>
+                              )}
+                              {report.orderCode && (
+                                <>
+                                  {" · "}{t("admin.maintenance.ui.drop.orderCode")}{" "}
+                                  <Link
+                                    to={`/admin/orders/${report.orderId ?? report.orderCode}`}
+                                    className="font-mono text-primary font-semibold hover:underline inline-flex items-center gap-0.5"
+                                    title={t("admin.maintenance.ui.drop.viewOrder")}
+                                  >
+                                    {report.orderCode}
+                                    <ExternalLink className="w-2.5 h-2.5" />
+                                  </Link>
+                                </>
+                              )}
+                              {report.incidentCode && (
+                                <>
+                                  {" · "}{t("admin.maintenance.ui.drop.incidentCode")}{" "}
+                                  <Link
+                                    to={`/admin/drone-incidents?order=${report.orderCode ?? report.orderId ?? ""}`}
+                                    className="font-mono text-red-600 font-semibold hover:underline inline-flex items-center gap-0.5"
+                                    title={t("admin.maintenance.ui.drop.viewIncident")}
+                                  >
+                                    {report.incidentCode}
+                                    <ExternalLink className="w-2.5 h-2.5" />
+                                  </Link>
+                                </>
+                              )}
+                              {" · "}{t("common.createdAtTime")}: <span className="text-foreground font-mono">{formatDateTime(report.createdAt)}</span>{" "}
+                              <span className="text-[11px] font-medium">({getRelativeAge(t, report.createdAt)})</span>
+                            </p>
+                          </div>
+
+                          {(report.reporterName || report.reporterPhone) && (
+                            <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
+                              <span className="flex items-center gap-1.5 min-w-0">
+                                <Phone className="h-3.5 w-3.5 shrink-0" />
+                                {[report.reporterName, report.reporterPhone].filter(Boolean).join(" · ")}
+                              </span>
+                            </div>
+                          )}
+
+                          <ReportPhotoGroups
+                            report={report}
+                            variant="panel"
+                            highlight={isSelected ? undefined : isDropIncident ? "red" : isNew ? "amber" : undefined}
+                            userNames={userNames}
+                          />
                         </div>
                       </div>
                     );
