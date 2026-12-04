@@ -894,7 +894,7 @@
     },
     "drone-tech-routine": {
       "title": "Bảo trì định kỳ",
-      "summary": "Lịch bảo trì drone do quản trị tạo: tìm, lọc theo hạn và ưu tiên, kiểm tra theo checklist."
+      "summary": "Lịch bảo trì drone theo từng drone, phần kỳ được giao kiểm tra thay: tìm, lọc theo hạn và ưu tiên, kiểm tra theo checklist."
     },
     "drone-tech-flight-tools": {
       "title": "Công cụ bay",
@@ -1070,7 +1070,7 @@
     },
     "locker-tech-routine": {
       "title": "Tab Định kỳ",
-      "summary": "Lịch kiểm tra định kỳ Kiosk: lọc theo người phụ trách và hạn, mở chi tiết, bắt đầu kiểm tra."
+      "summary": "Lịch kiểm tra định kỳ Kiosk theo từng tủ, phần kỳ được giao kiểm tra thay: lọc theo hạn, mở chi tiết, bắt đầu kiểm tra."
     },
     "locker-tech-schedule-detail": {
       "title": "Hồ sơ lịch định kỳ",
@@ -5722,6 +5722,14 @@
       "title": "Ưu tiên và sắp xếp",
       "body": "Lọc mức ưu tiên (Khẩn cấp, Cao, Bình thường, Thấp); sắp xếp theo \"Hạn gần nhất\", \"Ưu tiên\" hoặc \"Mới tạo\". \"Đặt lại\" hiện khi đang lọc."
     },
+    "drone-tech-routine-substitute": {
+      "title": "Kỳ được giao kiểm tra thay",
+      "body": "Khi một kỳ của KTV khác quá hạn, Admin có thể giao riêng kỳ đó cho bạn. Bạn chỉ làm 1 lần này và chỉ xem được lượt kiểm tra gần nhất trước đó cùng kết quả của mình; các kỳ sau vẫn do KTV phụ trách drone làm."
+    },
+    "drone-tech-routine-device-group": {
+      "title": "Lịch theo từng drone",
+      "body": "Lịch của bạn được gom theo drone bạn phụ trách. Nếu một kỳ của bạn quá hạn và Admin đã giao cho KTV khác, thẻ ghi tên người đó; các kỳ sau vẫn là của bạn và bạn vẫn xem được lượt họ kiểm tra."
+    },
     "drone-tech-routine-list": {
       "title": "Thẻ lịch bảo trì",
       "body": "Tên, nhãn \"Đến hạn\", ưu tiên, drone, chu kỳ, hạn tới, lần làm gần nhất và KTV; chưa có lịch thì hiện thông báo trống. \"Chi tiết\" xem lịch và chỉ đường; \"Kiểm tra\" mở checklist (khoá khi lịch của KTV khác hoặc còn phiếu chưa hoàn tất)."
@@ -6569,6 +6577,14 @@
     "locker-tech-routine-due-filter": {
       "title": "Lọc theo hạn",
       "body": "\"Mọi hạn\", \"Đến hạn\" hoặc \"Sắp tới\"."
+    },
+    "locker-tech-routine-substitute": {
+      "title": "Kỳ được giao kiểm tra thay",
+      "body": "Khi một kỳ của KTV khác quá hạn, Admin có thể giao riêng kỳ đó cho bạn. Bạn chỉ làm 1 lần này và chỉ xem được lượt kiểm tra gần nhất trước đó cùng kết quả của mình; các kỳ sau vẫn do KTV phụ trách tủ làm."
+    },
+    "locker-tech-routine-device-group": {
+      "title": "Lịch theo từng tủ",
+      "body": "Lịch của bạn được gom theo tủ Kiosk bạn phụ trách. Nếu một kỳ của bạn quá hạn và Admin đã giao cho KTV khác, thẻ ghi tên người đó; các kỳ sau vẫn là của bạn và bạn vẫn xem được lượt họ kiểm tra."
     },
     "locker-tech-routine-first-card": {
       "title": "Thẻ lịch",

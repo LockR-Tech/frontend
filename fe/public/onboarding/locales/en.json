@@ -894,7 +894,7 @@
     },
     "drone-tech-routine": {
       "title": "Routine maintenance",
-      "summary": "Drone maintenance schedules created by admins: search, filter by due date and priority, inspect with the checklist."
+      "summary": "Drone maintenance schedules grouped by drone, plus cycles assigned to you as a substitute: search, filter by due date and priority, inspect with the checklist."
     },
     "drone-tech-flight-tools": {
       "title": "Flight tools",
@@ -1070,7 +1070,7 @@
     },
     "locker-tech-routine": {
       "title": "Routine tab",
-      "summary": "Kiosk routine inspections: filter by assignee and due date, open details, start an inspection."
+      "summary": "Kiosk routine inspections grouped by locker, plus cycles assigned to you as a substitute: filter by due date, open details, start an inspection."
     },
     "locker-tech-schedule-detail": {
       "title": "Routine schedule details",
@@ -5722,6 +5722,14 @@
       "title": "Priority and sort",
       "body": "Filter by priority (Urgent, High, Normal, Low); sort by \"Due soonest\", \"Priority\" or \"Newly created\". \"Reset\" appears while filtering."
     },
+    "drone-tech-routine-substitute": {
+      "title": "Cycles assigned to you as a substitute",
+      "body": "When another technician's cycle is overdue, the admin can hand that single cycle to you. You do it once and only see the latest earlier inspection plus your own result; later cycles stay with the drone's technician."
+    },
+    "drone-tech-routine-device-group": {
+      "title": "Schedules by drone",
+      "body": "Your schedules are grouped by the drones you look after. If one of your cycles went overdue and the admin gave it to someone else, the card shows their name; later cycles are still yours and you can still see their inspection."
+    },
     "drone-tech-routine-list": {
       "title": "Schedule card",
       "body": "Name, \"Due\" tag, priority, drone, interval, next due, last done and technician; with no schedules an empty notice shows. \"Details\" shows the schedule and directions; \"Inspect\" opens the checklist (locked if it belongs to another technician or a ticket is still open)."
@@ -6569,6 +6577,14 @@
     "locker-tech-routine-due-filter": {
       "title": "Due filter",
       "body": "\"Any due date\", \"Due\" or \"Upcoming\"."
+    },
+    "locker-tech-routine-substitute": {
+      "title": "Cycles assigned to you as a substitute",
+      "body": "When another technician's cycle is overdue, the admin can hand that single cycle to you. You do it once and only see the latest earlier inspection plus your own result; later cycles stay with the locker's technician."
+    },
+    "locker-tech-routine-device-group": {
+      "title": "Schedules by locker",
+      "body": "Your schedules are grouped by the kiosk lockers you look after. If one of your cycles went overdue and the admin gave it to someone else, the card shows their name; later cycles are still yours and you can still see their inspection."
     },
     "locker-tech-routine-first-card": {
       "title": "Schedule card",

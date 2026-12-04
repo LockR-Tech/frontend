@@ -15694,7 +15694,7 @@
     },
     {
       "id": "locker-tech-routine",
-      "version": 1,
+      "version": 2,
       "order": 2400,
       "roles": [
         "LOCKER_TECHNICIAN"
@@ -15738,6 +15738,28 @@
           "placement": "bottom",
           "mobileRoute": "/technician-home",
           "via": "tech-tab-routine"
+        },
+        {
+          "id": "locker-tech-routine-substitute",
+          "anchor": "tech-routine-substitute",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-home",
+          "via": "tech-tab-routine",
+          "optional": true
+        },
+        {
+          "id": "locker-tech-routine-device-group",
+          "anchor": "tech-routine-device-group",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-home",
+          "via": "tech-tab-routine",
+          "optional": true
         },
         {
           "id": "locker-tech-routine-first-card",
@@ -17489,7 +17511,7 @@
     },
     {
       "id": "drone-tech-routine",
-      "version": 1,
+      "version": 2,
       "order": 3190,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -17534,6 +17556,28 @@
           "placement": "bottom",
           "mobileRoute": "/maintenance-home",
           "via": "drone-hud-routine"
+        },
+        {
+          "id": "drone-tech-routine-substitute",
+          "anchor": "drone-routine-substitute",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-hud-routine",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-routine-device-group",
+          "anchor": "drone-routine-device-group",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-hud-routine",
+          "optional": true
         },
         {
           "id": "drone-tech-routine-list",
