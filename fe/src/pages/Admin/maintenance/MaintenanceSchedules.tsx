@@ -3602,9 +3602,12 @@ export function MaintenanceSchedules({
                         <div className="space-y-1">
                           <label className="font-semibold text-foreground flex items-center gap-1">
                             <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-                            {planModal.kind === "kiosk"
-                              ? "Vị trí đặt tủ cụ thể (tuỳ chọn)"
-                              : "Vị trí bãi đáp / Khu vực (tuỳ chọn)"}
+                            <span>
+                              {planModal.kind === "kiosk"
+                                ? "Vị trí đặt tủ cụ thể "
+                                : "Vị trí bãi đáp / Khu vực "}
+                              <span className="text-amber-600 font-semibold">(tuỳ chọn)</span>
+                            </span>
                           </label>
                           <Input
                             value={planModal.locationNote}
@@ -4508,7 +4511,8 @@ export function MaintenanceSchedules({
                   {/* Ghi chú tổng quát của Admin */}
                   <div className="space-y-1" data-tour="sched-inspect-note">
                     <label className="font-semibold text-foreground block">
-                      Ghi chú nghiệm thu của quản trị viên
+                      Ghi chú nghiệm thu của quản trị viên{" "}
+                      <span className="text-amber-600 font-semibold">(tuỳ chọn)</span>
                     </label>
                     <textarea
                       rows={3}
@@ -4522,7 +4526,8 @@ export function MaintenanceSchedules({
                   {/* Upload ảnh minh chứng (dùng PhotoPicker chuẩn của hệ thống) */}
                   <div className="space-y-1.5" data-tour="sched-inspect-photos">
                     <label className="font-semibold text-foreground block">
-                      Ảnh minh chứng nghiệm thu (tuỳ chọn)
+                      Ảnh minh chứng nghiệm thu{" "}
+                      <span className="text-amber-600 font-semibold">(tuỳ chọn)</span>
                     </label>
                     <PhotoPicker
                       value={inspectPhotoFiles}
@@ -4549,8 +4554,9 @@ export function MaintenanceSchedules({
                       {inspectLockerId != null && (
                         <div className="space-y-1.5">
                           <label className="text-[11px] font-semibold text-rose-900 block">
-                            Chọn ô bị lỗi (tuỳ chọn — bỏ trống nếu sự cố toàn
-                            tủ):
+                            Chọn ô bị lỗi (
+                            <span className="text-amber-600 font-semibold">tuỳ chọn</span>
+                            {" "}— bỏ trống nếu sự cố toàn tủ):
                           </label>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 rounded-lg bg-background border border-border/80 max-h-40 overflow-y-auto">
                             <button
