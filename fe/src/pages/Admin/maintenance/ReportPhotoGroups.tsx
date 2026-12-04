@@ -150,8 +150,9 @@ export function ReportPhotoGroups({
                   thumbClassName={`w-14 h-14 ${style.thumb}`}
                 />
               ) : (
-                // Ô giữ chỗ cao bằng ảnh thu nhỏ (h-14) ⇒ 4 nhóm thẳng hàng dù nhóm nào thiếu ảnh
-                <span className="inline-flex items-center gap-1.5 h-14 px-4 rounded-md border border-dashed border-slate-300 dark:border-border bg-card text-xs text-muted-foreground">
+                // Ô giữ chỗ cao bằng ảnh thu nhỏ (h-14) ⇒ 4 nhóm thẳng hàng dù nhóm nào thiếu ảnh.
+                // Màu viền cần `!`: quy tắc `* { border-color }` trong index.css nằm ngoài @layer nên đè mọi lớp border-* thường.
+                <span className="inline-flex items-center gap-1.5 h-14 px-4 rounded-md border border-dashed border-slate-300! dark:border-slate-600! bg-card text-xs text-muted-foreground">
                   <ImageOff className="w-4 h-4 shrink-0" aria-hidden />
                   {t("admin.maintenance.photos.gallery.noPhotos")}
                 </span>
