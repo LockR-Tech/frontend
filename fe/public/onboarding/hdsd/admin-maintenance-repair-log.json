@@ -1,14 +1,14 @@
 {
   "image": "hdsd/admin-maintenance-repair-log.png",
   "width": 1440,
-  "height": 900,
-  "capturedAt": "2026-12-01",
+  "height": 938,
+  "capturedAt": "2026-12-04",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-maintenance-repair-log-open",
-      "x": 1004,
-      "y": 434,
+      "x": 995,
+      "y": 850,
       "w": 89,
       "h": 32
     },
@@ -16,7 +16,7 @@
       "n": 2,
       "stepId": "admin-maintenance-repair-log-sections",
       "x": 405,
-      "y": 276,
+      "y": 295,
       "w": 630,
       "h": 24
     },
@@ -24,7 +24,7 @@
       "n": 3,
       "stepId": "admin-maintenance-repair-log-body",
       "x": 385,
-      "y": 309,
+      "y": 328,
       "w": 670,
       "h": 370
     }

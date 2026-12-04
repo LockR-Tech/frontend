@@ -1,14 +1,14 @@
 {
   "image": "hdsd/admin-maintenance-assign.png",
   "width": 1440,
-  "height": 900,
-  "capturedAt": "2026-12-01",
+  "height": 938,
+  "capturedAt": "2026-12-04",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-maintenance-assign-open",
-      "x": 1101,
-      "y": 434,
+      "x": 1092,
+      "y": 850,
       "w": 129,
       "h": 32
     },
@@ -16,7 +16,7 @@
       "n": 2,
       "stepId": "admin-maintenance-assign-summary",
       "x": 521,
-      "y": 355,
+      "y": 374,
       "w": 398,
       "h": 117
     },
@@ -24,7 +24,7 @@
       "n": 3,
       "stepId": "admin-maintenance-assign-tech",
       "x": 521,
-      "y": 487,
+      "y": 506,
       "w": 398,
       "h": 72
     },
@@ -32,7 +32,7 @@
       "n": 4,
       "stepId": "admin-maintenance-assign-confirm",
       "x": 754,
-      "y": 587,
+      "y": 606,
       "w": 165,
       "h": 36
     }

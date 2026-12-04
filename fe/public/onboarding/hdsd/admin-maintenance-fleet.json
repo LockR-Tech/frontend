@@ -1,14 +1,14 @@
 {
   "image": "hdsd/admin-maintenance-fleet.png",
   "width": 1440,
-  "height": 2604,
-  "capturedAt": "2026-12-01",
+  "height": 2746,
+  "capturedAt": "2026-12-04",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-maintenance-fleet-filters",
       "x": 317,
-      "y": 2248,
+      "y": 2389,
       "w": 1066,
       "h": 32
     },
@@ -16,7 +16,7 @@
       "n": 2,
       "stepId": "admin-maintenance-fleet-status",
       "x": 317,
-      "y": 2292,
+      "y": 2433,
       "w": 1066,
       "h": 28
     },
@@ -24,7 +24,7 @@
       "n": 3,
       "stepId": "admin-maintenance-fleet-card",
       "x": 317,
-      "y": 2333,
+      "y": 2474,
       "w": 345,
       "h": 216
     },
@@ -32,7 +32,7 @@
       "n": 4,
       "stepId": "admin-maintenance-fleet-detail",
       "x": 334,
-      "y": 2503,
+      "y": 2644,
       "w": 311,
       "h": 28
     }

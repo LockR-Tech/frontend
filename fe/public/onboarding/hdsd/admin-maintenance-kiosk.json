@@ -1,8 +1,8 @@
 {
   "image": "hdsd/admin-maintenance-kiosk.png",
   "width": 1440,
-  "height": 2600,
-  "capturedAt": "2026-12-01",
+  "height": 2679,
+  "capturedAt": "2026-12-04",
   "marks": [
     {
       "n": 1,
@@ -50,13 +50,13 @@
       "x": 293,
       "y": 767,
       "w": 1114,
-      "h": 1503
+      "h": 1582
     },
     {
       "n": 7,
       "stepId": "admin-maintenance-kiosk-heartbeat",
       "x": 292,
-      "y": 2295,
+      "y": 2374,
       "w": 1116,
       "h": 257
     }
