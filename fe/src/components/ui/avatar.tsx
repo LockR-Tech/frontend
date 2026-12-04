@@ -26,11 +26,14 @@ function Avatar({ className, ...props }: React.ComponentProps<typeof AvatarPrimi
   );
 }
 
-function AvatarImage({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
+function AvatarImage({ className, referrerPolicy = 'no-referrer', ...props }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
   return (
-    <div className={cn('relative overflow-hidden rounded-full', className)}>
-      <AvatarPrimitive.Image data-slot="avatar-image" className={cn('aspect-square h-full w-full object-cover')} {...props} />
-    </div>
+    <AvatarPrimitive.Image
+      data-slot="avatar-image"
+      referrerPolicy={referrerPolicy}
+      className={cn('aspect-square h-full w-full rounded-full object-cover', className)}
+      {...props}
+    />
   );
 }
 

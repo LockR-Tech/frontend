@@ -5583,7 +5583,10 @@
       "routing": {
         "awaitingLockerTech": "Awaiting locker technician",
         "awaitingNamed": "Waiting for {{name}} to accept",
-        "allNotified": "Unassigned · all locker technicians notified"
+        "allNotified": "Unassigned · all locker technicians notified",
+        "lockerTechLabel": "Locker tech: {{name}}",
+        "offDutyBroadcast": "Off-duty · all locker techs notified",
+        "offDutyNote": "(assigned to locker · off-duty, all locker techs notified)"
       },
       "kpi": {
         "openIncidents": "Open Incidents",
@@ -5984,6 +5987,9 @@
         "emptyDesc": "Technicians record each repair step, part replacement and on-site evidence photos directly in the mobile app.",
         "slaExtensionApproved": "SLA extension approved",
         "progressPhotos": "Repair progress photos ({{count}}):",
+        "autoSceneConfirmNote": "Captured on-site confirmation photos",
+        "autoProgressNote": "Uploaded repair progress photos",
+        "autoResolutionNote": "Uploaded acceptance photos",
         "galleryTitle": "Log photos · {{title}}",
         "readOnly": "Admin view · technicians update logs & evidence via the mobile app",
         "steps": "{{count}} step(s)"
@@ -6138,7 +6144,10 @@
         },
         "repairTag": {
           "fieldNote": "[FIELD NOTE]",
-          "accepted": "[ACCEPTANCE PASSED]"
+          "accepted": "[ACCEPTANCE PASSED]",
+          "additionalInfo": "[ADDITIONAL INFO]",
+          "sceneConfirm": "[ON-SITE CONFIRMATION]",
+          "progress": "[REPAIR PROGRESS]"
         }
       },
       "deletedAccount": "deleted account (#{{id}})"

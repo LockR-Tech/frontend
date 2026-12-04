@@ -98,6 +98,7 @@ import {
   useClearBoxFaultMutation,
   useGetDeviceStatusesQuery,
   useGetDroneMaintenanceHistoryQuery,
+  useGetStaffLockersQuery,
   useDeleteReportMutation,
   useDeleteReportsBatchMutation,
   type LockerReportResponse,
@@ -240,6 +241,10 @@ export default function MaintenanceAdminPage({
 
   // Users query to get all technicians
   const usersQuery = useGetAllUsersQuery({ page: 0, size: 1000 });
+  const staffLockersQuery = useGetStaffLockersQuery(undefined, {
+    skip: scope === "drone",
+    pollingInterval: 30000,
+  });
   const allReportsQuery = useGetAllAdminReportsQuery(undefined, { pollingInterval: 15000 });
   // Chỉ cần tải danh sách lịch ở route cũ /admin/maintenance khi cần tự phân loại scheduleId về Kiosk hay Drone
   const schedulesQuery = useGetMaintenanceSchedulesQuery(undefined, {
@@ -600,6 +605,20 @@ export default function MaintenanceAdminPage({
     return map;
   }, [usersQuery.data, technicians, t]);
 
+  // KTV phụ trách gắn cố định trên từng tủ Kiosk (kể cả khi KTV đang ngoài ca).
+  const lockerTechMap = useMemo(() => {
+    const map: Record<number, { id: number; name?: string | null }> = {};
+    for (const locker of staffLockersQuery.data?.data ?? []) {
+      if (locker.id != null && locker.assignedTechnicianId != null) {
+        map[locker.id] = {
+          id: locker.assignedTechnicianId,
+          name: locker.assignedTechnicianName,
+        };
+      }
+    }
+    return map;
+  }, [staffLockersQuery.data]);
+
   const act = async (
     id: number,
     fn: () => Promise<unknown>,
@@ -867,7 +886,12 @@ export default function MaintenanceAdminPage({
   const routingLabel = (r: LockerReportResponse): string => {
     if (r.routedToUserId === undefined) return t("common.unassigned");
     // Phiếu tạo trước khi có định tuyến cũng không có routedToUserId ⇒ ghi trung tính.
-    if (r.routedToUserId === null) return t("admin.maintenance.routing.awaitingLockerTech");
+    if (r.routedToUserId === null) {
+      if (!isDroneReport(r) && r.lockerId != null && lockerTechMap[r.lockerId]) {
+        return t("admin.maintenance.routing.offDutyBroadcast");
+      }
+      return t("admin.maintenance.routing.awaitingLockerTech");
+    }
     const name =
       techniciansMap[r.routedToUserId]?.fullName ??
       userNames[r.routedToUserId] ??
@@ -1515,6 +1539,10 @@ export default function MaintenanceAdminPage({
                     const isNew = r.status === "OPEN";
                     const isRecent = r.createdAt && (Date.now() - timestampOf(r.createdAt)) < 3600000;
                     const assignedTech = r.assignedToUserId ? techniciansMap[r.assignedToUserId] : undefined;
+                    const lockerTech = r.lockerId != null ? lockerTechMap[r.lockerId] : undefined;
+                    const lockerTechName = lockerTech
+                      ? (lockerTech.name ?? techniciansMap[lockerTech.id]?.fullName ?? userNames[lockerTech.id] ?? t("admin.maintenance.techFallback", { id: lockerTech.id }))
+                      : undefined;
                     const isSelected = selectedKioskIds.includes(r.id);
                     const isFocused = r.id === focusedReportId;
                     const description = cleanDescription(r.description) || r.description;
@@ -1555,6 +1583,7 @@ export default function MaintenanceAdminPage({
                                   ? assignedTech?.fullName ?? userNames[r.assignedToUserId]
                                   : undefined
                               }
+                              lockerTechnicianName={lockerTechName}
                               report={r}
                             />
 
@@ -1688,9 +1717,22 @@ export default function MaintenanceAdminPage({
                                 )}
                               </button>
                             ) : r.status === "OPEN" ? (
-                              <Badge variant="outline" className="h-6 bg-amber-100 text-amber-800 border-amber-300 text-xs font-semibold">
-                                {routingLabel(r)}
-                              </Badge>
+                              <>
+                                {r.routedToUserId == null && lockerTech && lockerTechName && (
+                                  <button
+                                    type="button"
+                                    onClick={() => navigate(`/admin/technicians/${lockerTech.id}`)}
+                                    className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-colors cursor-pointer"
+                                    title={t("admin.maintenance.reports.viewTechProfile")}
+                                  >
+                                    <UserCheck className="w-3 h-3 text-indigo-600" />
+                                    <span>{t("admin.maintenance.routing.lockerTechLabel", { name: lockerTechName })}</span>
+                                  </button>
+                                )}
+                                <Badge variant="outline" className="h-6 bg-amber-100 text-amber-800 border-amber-300 text-xs font-semibold">
+                                  {routingLabel(r)}
+                                </Badge>
+                              </>
                             ) : null}
                           </div>
 
@@ -2611,6 +2653,14 @@ export default function MaintenanceAdminPage({
           technicianName={
             openReport.assignedToUserId
               ? techniciansMap[openReport.assignedToUserId]?.fullName ?? userNames[openReport.assignedToUserId]
+              : undefined
+          }
+          lockerTechnicianName={
+            openReport.lockerId != null && lockerTechMap[openReport.lockerId]
+              ? (lockerTechMap[openReport.lockerId].name ??
+                  techniciansMap[lockerTechMap[openReport.lockerId].id]?.fullName ??
+                  userNames[lockerTechMap[openReport.lockerId].id] ??
+                  t("admin.maintenance.techFallback", { id: lockerTechMap[openReport.lockerId].id }))
               : undefined
           }
           report={openReport}

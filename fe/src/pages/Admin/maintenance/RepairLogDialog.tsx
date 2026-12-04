@@ -1,10 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AppLoading } from "~/components/ui/app-loading";
 import { useTranslation } from "react-i18next";
 import {
   History,
   Camera,
-  X,
   User,
   Clock,
   FileText,
@@ -14,6 +13,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   Shield,
+  ShieldCheck,
 } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import {
@@ -27,21 +27,52 @@ import { PhotoGallery, type GalleryPhoto } from "~/components/shared/media";
 import {
   useGetReportLogsQuery,
   useGetMaintenanceReportsQuery,
+  useGetStaffLockersQuery,
   type LockerReportResponse,
   type RepairLogResponse,
 } from "~/stores/apis/admin/lockerOps";
+import type { AttachmentStage } from "~/stores/apis/media";
 import { useGetAllUsersQuery } from "~/stores/apis/admin/users";
 import { formatDateTime as formatDT } from "~/lib/datetime";
-import { calculateDurationText as calcDuration, getUserPhotos } from "./maintenancePhotos";
+import {
+  ATTACHMENT_STAGES,
+  STAGE_LABELS,
+  calculateDurationText as calcDuration,
+} from "./maintenancePhotos";
+import { ReportPhotoGroups } from "./ReportPhotoGroups";
 import { DroneOrdersByTicket } from "../drone-orders/HomePickupPanels";
 
 // Thẻ đầu ghi chú do trang tự gắn. Chuỗi tiếng Việt là mã nội bộ (logic tô màu dò theo nó);
 // chỉ nhãn hiển thị được dịch qua TAG_LABEL_KEYS. Thẻ khác lấy nguyên từ ghi chú của server.
 const FIELD_NOTE_TAG = "[GHI CHÚ HIỆN TRƯỜNG]";
 const ACCEPTED_TAG = "[NGHIỆM THU THÀNH CÔNG]";
+const ADDITIONAL_INFO_TAG = "[BỔ SUNG THÔNG TIN]";
+const SCENE_CONFIRM_TAG = "[XÁC NHẬN HIỆN TRƯỜNG]";
+const PROGRESS_TAG = "[TIẾN ĐỘ SỬA CHỮA]";
 const TAG_LABEL_KEYS: Record<string, string> = {
   [FIELD_NOTE_TAG]: "admin.maintenance.ui.repairTag.fieldNote",
   [ACCEPTED_TAG]: "admin.maintenance.ui.repairTag.accepted",
+  [ADDITIONAL_INFO_TAG]: "admin.maintenance.ui.repairTag.additionalInfo",
+  "[BÁO LẠI]": "admin.maintenance.ui.repairTag.additionalInfo",
+  "[REPORTED AGAIN]": "admin.maintenance.ui.repairTag.additionalInfo",
+  "[ADDITIONAL INFO]": "admin.maintenance.ui.repairTag.additionalInfo",
+  [SCENE_CONFIRM_TAG]: "admin.maintenance.ui.repairTag.sceneConfirm",
+  "[ON-SITE CONFIRMATION]": "admin.maintenance.ui.repairTag.sceneConfirm",
+  [PROGRESS_TAG]: "admin.maintenance.ui.repairTag.progress",
+  "[REPAIR PROGRESS]": "admin.maintenance.ui.repairTag.progress",
+};
+
+const STAGE_AUTO_LOG_NOTE: Record<Exclude<AttachmentStage, "REPORT">, { tag: string; noteKey: string }> = {
+  INSPECTION: { tag: SCENE_CONFIRM_TAG, noteKey: "admin.maintenance.repairLog.autoSceneConfirmNote" },
+  PROGRESS: { tag: PROGRESS_TAG, noteKey: "admin.maintenance.repairLog.autoProgressNote" },
+  RESOLUTION: { tag: ACCEPTED_TAG, noteKey: "admin.maintenance.repairLog.autoResolutionNote" },
+};
+
+const LOG_STAGE_VISUAL: Record<AttachmentStage, { icon: typeof Camera; color: string }> = {
+  REPORT: { icon: Camera, color: "text-rose-600 dark:text-rose-400" },
+  INSPECTION: { icon: ShieldCheck, color: "text-amber-600 dark:text-amber-400" },
+  PROGRESS: { icon: Wrench, color: "text-blue-600 dark:text-blue-400" },
+  RESOLUTION: { icon: CheckCircle2, color: "text-emerald-600 dark:text-emerald-400" },
 };
 
 /// Nút "Nhật ký" + hộp thoại đầy đủ thông tin phiếu (Chế độ xem Quản trị viên - Read-only):
@@ -51,6 +82,7 @@ export function RepairLogDialog({
   reportId,
   title,
   technicianName,
+  lockerTechnicianName,
   report,
   open: controlledOpen,
   onOpenChange,
@@ -60,6 +92,7 @@ export function RepairLogDialog({
   reportId: number;
   title: string;
   technicianName?: string;
+  lockerTechnicianName?: string;
   report?: LockerReportResponse;
   /** Trang tự điều khiển việc mở (vào bằng link `?reportId=`); bỏ trống thì nút tự mở. */
   open?: boolean;
@@ -73,21 +106,87 @@ export function RepairLogDialog({
   const [innerOpen, setInnerOpen] = useState(false);
   const open = controlledOpen ?? innerOpen;
   const setOpen = onOpenChange ?? setInnerOpen;
-  const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<"info" | "logs">("info");
 
-  const { data, isLoading } = useGetReportLogsQuery(reportId, { skip: !open });
+  const { data, isLoading } = useGetReportLogsQuery(reportId, {
+    skip: !open,
+    refetchOnMountOrArgChange: true,
+    pollingInterval: open ? 15000 : 0,
+  });
   const { data: allReportsData } = useGetMaintenanceReportsQuery(undefined, { skip: !open });
   const { data: usersData } = useGetAllUsersQuery({ page: 0, size: 1000 }, { skip: !open });
+  const { data: staffLockersData } = useGetStaffLockersQuery(undefined, {
+    skip: !open || Boolean(lockerTechnicianName),
+  });
 
   const logs = data?.data ?? [];
-  const eff = report ?? allReportsData?.data?.find((r) => r.id === reportId);
-  const userPhotos = eff ? getUserPhotos(eff) : [];
+  const eff = allReportsData?.data?.find((r) => r.id === reportId) ?? report;
 
   const rawUsers = usersData?.data as unknown;
-  const userList: any[] = Array.isArray(rawUsers)
-    ? rawUsers
-    : (rawUsers as { content?: any[] })?.content ?? [];
+  const userList: any[] = useMemo(
+    () =>
+      Array.isArray(rawUsers)
+        ? rawUsers
+        : (rawUsers as { content?: any[] })?.content ?? [],
+    [rawUsers]
+  );
+
+  const userNames = useMemo(() => {
+    const map: Record<number, string | undefined> = {};
+    for (const u of userList) {
+      if (u?.id != null) {
+        map[u.id] = u.fullName || u.name;
+      }
+    }
+    return map;
+  }, [userList]);
+
+  const resolvedLockerTechName =
+    lockerTechnicianName ??
+    (eff?.lockerId != null && eff?.category !== "DRONE" && eff?.droneUnitId == null
+      ? (() => {
+          const l = staffLockersData?.data?.find((x) => x.id === eff.lockerId);
+          if (!l?.assignedTechnicianId) return undefined;
+          const u = userList.find((x) => x.id === l.assignedTechnicianId);
+          return l.assignedTechnicianName || u?.fullName || u?.name || t("admin.maintenance.techFallback", { id: l.assignedTechnicianId });
+        })()
+      : undefined);
+
+  // Đồng bộ card ngoài với tab Nhật ký KTV: các ảnh KTV (INSPECTION / PROGRESS / RESOLUTION)
+  // tải lên khi chưa nhập ghi chú (repairLogId == null) vẫn hiện đúng mốc thời gian trong nhật ký.
+  const timelineEntries = useMemo<RepairLogResponse[]>(() => {
+    const linkedIds = new Set<number>();
+    for (const l of logs) {
+      for (const a of l.attachments ?? []) {
+        linkedIds.add(a.id);
+      }
+    }
+    const unlinkedByGroup = new Map<string, NonNullable<LockerReportResponse["attachments"]>>();
+    for (const a of eff?.attachments ?? []) {
+      if (a.repairLogId != null || linkedIds.has(a.id) || a.stage === "REPORT") continue;
+      const groupKey = `${a.stage}:${a.uploadedByUserId ?? "unknown"}`;
+      const existing = unlinkedByGroup.get(groupKey) ?? [];
+      existing.push(a);
+      unlinkedByGroup.set(groupKey, existing);
+    }
+    const synthetic: RepairLogResponse[] = [];
+    let synIdx = 1;
+    for (const [, atts] of unlinkedByGroup) {
+      const sorted = [...atts].sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+      const first = sorted[0];
+      const stage = first.stage as Exclude<AttachmentStage, "REPORT">;
+      const autoMeta = STAGE_AUTO_LOG_NOTE[stage] ?? STAGE_AUTO_LOG_NOTE.INSPECTION;
+      synthetic.push({
+        id: -synIdx++,
+        reportId,
+        actorUserId: first.uploadedByUserId ?? eff?.assignedToUserId ?? null,
+        note: `${autoMeta.tag} ${t(autoMeta.noteKey)}`,
+        createdAt: first.createdAt || first.capturedAt || eff?.createdAt || "",
+        attachments: sorted,
+      });
+    }
+    return [...logs, ...synthetic].sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+  }, [eff?.assignedToUserId, eff?.attachments, eff?.createdAt, logs, reportId, t]);
 
   // Mỗi dòng nhật ký ghi đúng người thao tác (KTV, admin gia hạn SLA…), không gán hết cho KTV phụ trách
   const actorName = (actorUserId: number | null) => {
@@ -139,29 +238,57 @@ export function RepairLogDialog({
     return content.replace(/\[Ảnh đính kèm\]\n(https?:\/\/[^\n]+\n?)*/g, "").trim();
   };
 
-  const logPhotos = (log: RepairLogResponse): GalleryPhoto[] => {
+  const logPhotoGroups = (
+    log: RepairLogResponse
+  ): Array<{ key: string; stage: AttachmentStage | "LEGACY"; label: string; photos: GalleryPhoto[] }> => {
     if (log.attachments?.length) {
-      return log.attachments.map((a, idx) => ({
-        key: `att-${a.id}`,
-        url: a.url,
-        thumbnailUrl: a.thumbnailUrl,
-        alt: t("admin.maintenance.repairLog.photoAlt", { index: idx + 1, id: log.id }),
-        caption: a.caption,
-        time: formatDT(a.capturedAt || a.createdAt),
-        meta: t("admin.maintenance.repairLog.timeMeta", { time: formatDT(a.capturedAt || a.createdAt) }),
-        badge: t("common.photoNumber", { index: idx + 1 }),
-        deletable: false,
-      }));
+      const byStage = new Map<AttachmentStage, NonNullable<RepairLogResponse["attachments"]>>();
+      for (const a of log.attachments) {
+        const list = byStage.get(a.stage) ?? [];
+        list.push(a);
+        byStage.set(a.stage, list);
+      }
+      return ATTACHMENT_STAGES.filter((st) => (byStage.get(st)?.length ?? 0) > 0).map((stage) => {
+        const items = byStage.get(stage)!;
+        return {
+          key: `stage-${log.id}-${stage}`,
+          stage,
+          label: t("admin.maintenance.photos.gallery.stageCount", {
+            stage: STAGE_LABELS[stage],
+            count: items.length,
+          }),
+          photos: items.map((a, idx) => ({
+            key: `att-${a.id}`,
+            url: a.url,
+            thumbnailUrl: a.thumbnailUrl,
+            alt: t("admin.maintenance.repairLog.photoAlt", { index: idx + 1, id: Math.abs(log.id) }),
+            caption: a.caption,
+            time: formatDT(a.capturedAt || a.createdAt),
+            meta: t("admin.maintenance.repairLog.timeMeta", { time: formatDT(a.capturedAt || a.createdAt) }),
+            badge: t("common.photoNumber", { index: idx + 1 }),
+            deletable: false,
+          })),
+        };
+      });
     }
-    return extractImages(log.note).map((url, idx) => ({
-      key: `legacy-${log.id}-${idx}`,
-      url,
-      alt: t("admin.maintenance.repairLog.photoAlt", { index: idx + 1, id: log.id }),
-      time: formatDT(log.createdAt),
-      meta: t("admin.maintenance.repairLog.legacyMeta", { time: formatDT(log.createdAt) }),
-      badge: t("common.photoNumber", { index: idx + 1 }),
-      deletable: false,
-    }));
+    const legacy = extractImages(log.note);
+    if (!legacy.length) return [];
+    return [
+      {
+        key: `legacy-${log.id}`,
+        stage: "LEGACY",
+        label: t("admin.maintenance.repairLog.progressPhotos", { count: legacy.length }),
+        photos: legacy.map((url, idx) => ({
+          key: `legacy-${log.id}-${idx}`,
+          url,
+          alt: t("admin.maintenance.repairLog.photoAlt", { index: idx + 1, id: Math.abs(log.id) }),
+          time: formatDT(log.createdAt),
+          meta: t("admin.maintenance.repairLog.legacyMeta", { time: formatDT(log.createdAt) }),
+          badge: t("common.photoNumber", { index: idx + 1 }),
+          deletable: false,
+        })),
+      },
+    ];
   };
 
   return (
@@ -207,7 +334,7 @@ export function RepairLogDialog({
                 }`}
               >
                 <History className="inline w-3 h-3 mr-1" />
-                {t("admin.maintenance.repairLog.logsTab", { count: logs.length })}
+                {t("admin.maintenance.repairLog.logsTab", { count: timelineEntries.length })}
               </button>
             </div>
           </DialogHeader>
@@ -281,27 +408,13 @@ export function RepairLogDialog({
                     <p className="text-foreground bg-muted/50 p-2.5 rounded-md border border-border/50 leading-relaxed">
                       {eff?.description || t("admin.maintenance.repairLog.noDescription")}
                     </p>
-                    {userPhotos.length > 0 && (
-                      <div className="pt-1.5">
-                        <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1 mb-1.5">
-                          <Camera className="w-3.5 h-3.5 text-amber-600" /> {t("admin.maintenance.repairLog.userPhotos", { count: userPhotos.length })}
-                        </span>
-                        <div className="flex flex-wrap gap-2">
-                          {userPhotos.map((p, idx) => (
-                            <button
-                              key={p.key || idx}
-                              type="button"
-                              onClick={() => setPreviewImage(p.url)}
-                              className="relative group w-16 h-16 rounded-lg overflow-hidden border border-border bg-slate-100 hover:opacity-90 transition-opacity"
-                            >
-                              <img src={p.url} alt={p.caption || t("common.photoNumber", { index: idx + 1 })} className="w-full h-full object-cover" />
-                              <span className="absolute bottom-0 inset-x-0 bg-black/70 text-white text-[8px] text-center px-0.5 truncate">
-                                {p.caption || t("common.photoNumber", { index: idx + 1 })}
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                    {eff && (
+                      <ReportPhotoGroups
+                        report={eff}
+                        variant="stacked"
+                        userNames={userNames}
+                        canManage={false}
+                      />
                     )}
                   </div>
 
@@ -317,6 +430,15 @@ export function RepairLogDialog({
                         {effectiveTechnicianName ? (
                           <span className="font-semibold text-indigo-700 dark:text-indigo-300">
                             {effectiveTechnicianName}
+                          </span>
+                        ) : eff?.status === "OPEN" && eff?.routedToUserId == null && resolvedLockerTechName ? (
+                          <span>
+                            <span className="font-semibold text-indigo-700 dark:text-indigo-300">
+                              {resolvedLockerTechName}
+                            </span>{" "}
+                            <span className="text-xs text-muted-foreground">
+                              {t("admin.maintenance.routing.offDutyNote")}
+                            </span>
                           </span>
                         ) : (
                           <span className="text-muted-foreground">{routingText}</span>
@@ -380,7 +502,7 @@ export function RepairLogDialog({
                 <div className="space-y-3">
                   {isLoading ? (
                     <AppLoading size={80} message={t("admin.maintenance.repairLog.loading")} className="py-6" />
-                  ) : logs.length === 0 ? (
+                  ) : timelineEntries.length === 0 ? (
                     <div className="py-10 text-center space-y-2">
                       <History className="w-8 h-8 text-muted-foreground/40 mx-auto" />
                       <p className="text-sm font-semibold text-foreground">{t("admin.maintenance.repairLog.empty")}</p>
@@ -389,8 +511,8 @@ export function RepairLogDialog({
                       </p>
                     </div>
                   ) : (
-                    logs.map((l) => {
-                      const images = logPhotos(l);
+                    timelineEntries.map((l) => {
+                      const photoGroups = logPhotoGroups(l);
                       let displayNote = l.attachments?.length ? l.note : stripImages(l.note);
                       if (displayNote) {
                         displayNote = displayNote.replace(/^\[(?:SỬA TẠI CHỖ THÀNH CÔNG|XỬ LÝ TẠI CHỖ)\]/i, FIELD_NOTE_TAG);
@@ -404,10 +526,14 @@ export function RepairLogDialog({
                       const restText = match ? match[2] : displayNote;
                       const upperTag = tag ? tag.toUpperCase() : "";
                       let tagBadgeClass = "bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-900/60 dark:text-slate-300";
-                      if (upperTag.includes("NGHIỆM THU") || upperTag.includes("THÀNH CÔNG")) {
+                      if (upperTag.includes("NGHIỆM THU") || upperTag.includes("THÀNH CÔNG") || upperTag.includes("ACCEPTANCE")) {
                         tagBadgeClass = "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700";
-                      } else if (upperTag.includes("HIỆN TRƯỜNG") || upperTag.includes("KIỂM TRA")) {
+                      } else if (upperTag.includes("HIỆN TRƯỜNG") || upperTag.includes("KIỂM TRA") || upperTag.includes("ON-SITE")) {
                         tagBadgeClass = "bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-700";
+                      } else if (upperTag.includes("TIẾN ĐỘ") || upperTag.includes("PROGRESS")) {
+                        tagBadgeClass = "bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-700";
+                      } else if (upperTag.includes("BỔ SUNG") || upperTag.includes("BÁO LẠI") || upperTag.includes("ADDITIONAL") || upperTag.includes("REPORTED AGAIN")) {
+                        tagBadgeClass = "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800";
                       } else if (upperTag.includes("GIA HẠN")) {
                         tagBadgeClass = "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700";
                       }
@@ -442,18 +568,29 @@ export function RepairLogDialog({
                             <p className="text-xs text-foreground whitespace-pre-wrap leading-relaxed">{displayNote}</p>
                           )}
 
-                          {/* Ảnh trong quá trình sửa gắn với dòng nhật ký */}
-                          {images.length > 0 && (
-                            <div className="pt-2 border-t border-border/50">
-                              <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1 mb-2">
-                                <Camera className="w-3.5 h-3.5 text-indigo-500" />
-                                {t("admin.maintenance.repairLog.progressPhotos", { count: images.length })}
-                              </span>
-                              <PhotoGallery
-                                photos={images}
-                                title={t("admin.maintenance.repairLog.galleryTitle", { title })}
-                                thumbClassName="w-20 h-20 rounded-lg border-border bg-slate-100"
-                              />
+                          {/* Ảnh gắn với dòng nhật ký — hiển thị đúng stage thay vì gộp chung "trong quá trình sửa" */}
+                          {photoGroups.length > 0 && (
+                            <div className="pt-2 border-t border-border/50 space-y-2.5">
+                              {photoGroups.map((group) => {
+                                const stageStyle =
+                                  group.stage !== "LEGACY"
+                                    ? LOG_STAGE_VISUAL[group.stage]
+                                    : { icon: Camera, color: "text-indigo-500" };
+                                const StageIcon = stageStyle.icon;
+                                return (
+                                  <div key={group.key}>
+                                    <span className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1 mb-2">
+                                      <StageIcon className={`w-3.5 h-3.5 ${stageStyle.color}`} />
+                                      {group.label}
+                                    </span>
+                                    <PhotoGallery
+                                      photos={group.photos}
+                                      title={t("admin.maintenance.repairLog.galleryTitle", { title })}
+                                      thumbClassName="w-20 h-20 rounded-lg border-border bg-slate-100"
+                                    />
+                                  </div>
+                                );
+                              })}
                             </div>
                           )}
 
@@ -479,9 +616,9 @@ export function RepairLogDialog({
                     <Shield className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
                     {t("admin.maintenance.repairLog.readOnly")}
                   </span>
-                  {logs.length > 0 && (
+                  {timelineEntries.length > 0 && (
                     <Badge variant="outline" className="text-[10px] font-mono">
-                      {t("admin.maintenance.repairLog.steps", { count: logs.length })}
+                      {t("admin.maintenance.repairLog.steps", { count: timelineEntries.length })}
                     </Badge>
                   )}
                 </div>
@@ -490,25 +627,6 @@ export function RepairLogDialog({
           </div>
         </DialogContent>
       </Dialog>
-
-      {/* Lightbox Preview */}
-      {previewImage && (
-        <div
-          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 cursor-pointer"
-          onClick={() => setPreviewImage(null)}
-        >
-          <div className="relative max-w-3xl max-h-[90vh]">
-            <img src={previewImage} alt={t("common.a11y.preview")} className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl" />
-            <button
-              type="button"
-              className="absolute top-2 right-2 bg-black/60 text-white rounded-full p-1.5 hover:bg-black/80"
-              onClick={() => setPreviewImage(null)}
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      )}
     </>
   );
 }

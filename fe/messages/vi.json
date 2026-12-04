@@ -5583,7 +5583,10 @@
       "routing": {
         "awaitingLockerTech": "Chờ KTV tủ nhận",
         "awaitingNamed": "Đang chờ {{name}} nhận",
-        "allNotified": "Chưa phân công · đã báo mọi KTV tủ"
+        "allNotified": "Chưa phân công · đã báo mọi KTV tủ",
+        "lockerTechLabel": "KTV phụ trách tủ: {{name}}",
+        "offDutyBroadcast": "Ngoài ca · đã báo mọi KTV tủ",
+        "offDutyNote": "(phụ trách tủ · đang ngoài ca, đã báo mọi KTV tủ)"
       },
       "kpi": {
         "openIncidents": "Sự cố đang mở",
@@ -5984,6 +5987,9 @@
         "emptyDesc": "Kỹ thuật viên sẽ ghi nhận từng bước xử lý, thay thế linh kiện và chụp ảnh minh chứng hiện trường trực tiếp trên ứng dụng Mobile.",
         "slaExtensionApproved": "Phê duyệt gia hạn SLA",
         "progressPhotos": "Ảnh trong quá trình sửa ({{count}} ảnh):",
+        "autoSceneConfirmNote": "Đã chụp ảnh xác nhận hiện trường",
+        "autoProgressNote": "Đã cập nhật ảnh trong quá trình sửa",
+        "autoResolutionNote": "Đã tải ảnh nghiệm thu",
         "galleryTitle": "Ảnh nhật ký · {{title}}",
         "readOnly": "Chế độ xem quản trị · KTV cập nhật nhật ký & minh chứng qua Mobile App",
         "steps": "{{count}} bước xử lý"
@@ -6138,7 +6144,10 @@
         },
         "repairTag": {
           "fieldNote": "[GHI CHÚ HIỆN TRƯỜNG]",
-          "accepted": "[NGHIỆM THU THÀNH CÔNG]"
+          "accepted": "[NGHIỆM THU THÀNH CÔNG]",
+          "additionalInfo": "[BỔ SUNG THÔNG TIN]",
+          "sceneConfirm": "[XÁC NHẬN HIỆN TRƯỜNG]",
+          "progress": "[TIẾN ĐỘ SỬA CHỮA]"
         }
       },
       "deletedAccount": "tài khoản đã xoá (#{{id}})"
