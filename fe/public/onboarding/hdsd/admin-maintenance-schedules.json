@@ -2,7 +2,7 @@
   "image": "hdsd/admin-maintenance-schedules.png",
   "width": 1440,
   "height": 900,
-  "capturedAt": "2026-12-01",
+  "capturedAt": "2026-12-04",
   "marks": [
     {
       "n": 1,
@@ -10,10 +10,18 @@
       "x": 317,
       "y": 374,
       "w": 1066,
-      "h": 72
+      "h": 88
     },
     {
       "n": 2,
+      "stepId": "admin-maintenance-schedules-due-overdue",
+      "x": 496,
+      "y": 374,
+      "w": 169,
+      "h": 88
+    },
+    {
+      "n": 3,
       "stepId": "admin-maintenance-schedules-create",
       "x": 1213,
       "y": 306,
@@ -21,26 +29,26 @@
       "h": 36
     },
     {
-      "n": 3,
+      "n": 4,
       "stepId": "admin-maintenance-schedules-filters",
       "x": 317,
-      "y": 462,
+      "y": 478,
       "w": 1066,
       "h": 54
     },
     {
-      "n": 4,
+      "n": 5,
       "stepId": "admin-maintenance-schedules-row",
       "x": 317,
-      "y": 532,
+      "y": 548,
       "w": 1066,
       "h": 139
     },
     {
-      "n": 5,
+      "n": 6,
       "stepId": "admin-maintenance-schedules-actions",
       "x": 1039,
-      "y": 551,
+      "y": 567,
       "w": 327,
       "h": 32
     }

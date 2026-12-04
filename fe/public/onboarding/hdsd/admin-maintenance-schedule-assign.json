@@ -2,38 +2,62 @@
   "image": "hdsd/admin-maintenance-schedule-assign.png",
   "width": 1440,
   "height": 900,
-  "capturedAt": "2026-12-01",
+  "capturedAt": "2026-12-04",
   "marks": [
     {
       "n": 1,
+      "stepId": "admin-maintenance-schedule-assign-card",
+      "x": 496,
+      "y": 374,
+      "w": 169,
+      "h": 88
+    },
+    {
+      "n": 2,
       "stepId": "admin-maintenance-schedule-assign-open",
       "x": 1198,
-      "y": 551,
+      "y": 567,
       "w": 92,
       "h": 32
     },
     {
-      "n": 2,
+      "n": 3,
+      "stepId": "admin-maintenance-schedule-assign-warning",
+      "x": 521,
+      "y": 246,
+      "w": 398,
+      "h": 144
+    },
+    {
+      "n": 4,
       "stepId": "admin-maintenance-schedule-assign-summary",
       "x": 521,
-      "y": 353,
+      "y": 405,
       "w": 398,
       "h": 108
     },
     {
-      "n": 3,
+      "n": 5,
       "stepId": "admin-maintenance-schedule-assign-tech",
       "x": 521,
-      "y": 477,
+      "y": 529,
       "w": 398,
-      "h": 81
+      "h": 58
     },
     {
-      "n": 4,
+      "n": 6,
+      "stepId": "admin-maintenance-schedule-assign-reason",
+      "x": 521,
+      "y": 603,
+      "w": 398,
+      "h": 77
+    },
+    {
+      "n": 7,
       "stepId": "admin-maintenance-schedule-assign-save",
-      "x": 814,
-      "y": 581,
-      "w": 105,
+      "x": 832,
+      "y": 704,
+      "w": 87,
       "h": 36
     }
   ]

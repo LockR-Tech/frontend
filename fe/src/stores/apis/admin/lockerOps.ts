@@ -276,6 +276,18 @@ export interface MaintenanceScheduleResponse {
   latestLogId?: number | null;
   inspectionInProgress?: boolean | null;
   pendingReportStatus?: string | null;
+  reassignedToOther?: boolean | null;
+  /** Kỳ hiện tại đến hạn hôm nay (ngày VN) và chưa được kiểm tra. */
+  dueToday?: boolean | null;
+  /** Kỳ hiện tại đã quá hạn mà chưa ai kiểm tra — chỉ lúc này Admin mới được đổi KTV cho riêng kỳ đó. */
+  overdue?: boolean | null;
+  overdueDays?: number | null;
+  /** KTV được Admin giao thay riêng kỳ quá hạn hiện tại (null = KTV phụ trách thiết bị tự làm). */
+  substituteTechnicianId?: number | null;
+  substituteTechnicianName?: string | null;
+  substituteAssignedAt?: string | null;
+  substituteReason?: string | null;
+  viewerRole?: "ADMIN" | "PRIMARY" | "SUBSTITUTE" | "FORMER" | string | null;
 }
 
 export interface PagedMaintenanceSchedulesResponse {
@@ -292,6 +304,9 @@ export interface PagedMaintenanceSchedulesResponse {
   technicianCounts?: Record<string, number>;
   deviceTotalCount?: number;
   technicianTotalCount?: number;
+  /** Card "Đến hạn hôm nay / Quá hạn". */
+  dueOrOverdueCount?: number;
+  overdueCount?: number;
 }
 
 export interface StationDroneAllocationResponse {
@@ -379,6 +394,9 @@ export interface MaintenanceInspectionLogResponse {
   /** Lý do chuyển kết quả chung về Đạt sau khi KTV xử lý xong phiếu sự cố liên quan. */
   remediationReason?: string | null;
   remediatedAt?: string | null;
+  /** Biên bản do KTV thay thế (Admin giao riêng kỳ quá hạn) thực hiện. */
+  substitutionId?: number | null;
+  bySubstitute?: boolean | null;
 }
 
 export interface DroneMaintenanceHistoryResponse {
@@ -1013,12 +1031,13 @@ export const lockerOpsApi = baseApi.injectEndpoints({
 
     assignTechnicianToSchedule: builder.mutation<
       ApiResponse<MaintenanceScheduleResponse>,
-      { id: number; technicianId: number | null }
+      { id: number; technicianId: number | null; reason?: string | null }
     >({
-      query: ({ id, technicianId }) => ({
+      // Chỉ dùng cho kỳ đang QUÁ HẠN: giao KTV khác thực hiện riêng kỳ đó (KTV thiết bị giữ các kỳ sau).
+      query: ({ id, technicianId, reason }) => ({
         url: `/api/admin/lockers/schedules/${id}/assign`,
         method: 'PUT',
-        body: { technicianId },
+        body: { technicianId, reason: reason ?? null },
       }),
       invalidatesTags: [{ type: TAG, id: 'schedules' }],
     }),
