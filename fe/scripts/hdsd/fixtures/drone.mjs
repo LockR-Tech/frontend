@@ -155,7 +155,16 @@ function lifecycleSchedules(h) {
     930004: { startDate: '2026-08-01', endDate: '2026-11-15', lifecycleStatus: 'ENDED' },
     930005: { startDate: '2026-10-15', endDate: '2027-10-14', lifecycleStatus: 'ONGOING', awaitingAdminReview: true, latestLogId: 932005 },
   };
-  return schedules(h).map((s) => ({ awaitingAdminReview: false, inspectionInProgress: false, ...s, ...extra[s.id] }));
+  // 930006: kỳ đã quá hạn 3 ngày mà KTV phụ trách chưa làm ⇒ thẻ "Đến hạn hôm nay / Quá hạn" hiện nút "Đổi KTV".
+  const l3 = lockerOf(h, 3);
+  const overdue = { ...schedules(h)[1], id: 930006, lockerId: l3.id, lockerName: l3.name, lockerCode: l3.code, storeId: l3.storeId,
+    address: l3.address, storeName: l3.storeName, title: 'Kiểm tra định kỳ tủ Landmark 81', due: true, nextDueAt: ago(1440 * 3),
+    lastDoneAt: ago(1440 * 10), lastResult: 'PASSED', assignedTechnicianId: 800202, assignedTechnicianName: staffName(h, 800202),
+    startDate: '2026-10-01', endDate: '2027-09-30', lifecycleStatus: 'ONGOING', overdue: true, overdueDays: 3, dueToday: false };
+  return [
+    ...schedules(h).map((s) => ({ awaitingAdminReview: false, inspectionInProgress: false, overdue: false, dueToday: false, ...s, ...extra[s.id] })),
+    { awaitingAdminReview: false, inspectionInProgress: false, ...overdue },
+  ];
 }
 
 function pagedSchedules(h, query) {
@@ -163,7 +172,13 @@ function pagedSchedules(h, query) {
   const all = lifecycleSchedules(h).filter((s) => (s.droneUnitId != null) === (target === 'DRONE'));
   const count = (f) => all.filter(f).length;
   const status = query.status ?? 'ALL';
-  const content = all.filter((s) => status === 'ALL' || (status === 'AWAITING_REVIEW' ? s.awaitingAdminReview : s.lifecycleStatus === status));
+  const matches = (s) => {
+    if (status === 'ALL') return true;
+    if (status === 'AWAITING_REVIEW') return s.awaitingAdminReview;
+    if (status === 'DUE_OVERDUE') return s.dueToday || s.overdue;
+    return s.lifecycleStatus === status;
+  };
+  const content = all.filter(matches);
   const tally = (key) => all.reduce((acc, s) => (s[key] == null ? acc : { ...acc, [s[key]]: (acc[s[key]] ?? 0) + 1 }), {});
   return {
     content, page: 0, size: Number(query.size ?? 10), totalElements: content.length, totalPages: 1,
@@ -171,6 +186,7 @@ function pagedSchedules(h, query) {
     upcomingCount: count((s) => s.lifecycleStatus === 'UPCOMING'), endedCount: count((s) => s.lifecycleStatus === 'ENDED'),
     deviceCounts: tally(target === 'DRONE' ? 'droneUnitId' : 'lockerId'), technicianCounts: tally('assignedTechnicianId'),
     deviceTotalCount: all.length, technicianTotalCount: all.length,
+    dueOrOverdueCount: count((s) => s.dueToday || s.overdue), overdueCount: count((s) => s.overdue),
   };
 }
 

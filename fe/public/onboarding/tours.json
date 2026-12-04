@@ -7737,7 +7737,7 @@
     },
     {
       "id": "admin-maintenance-schedules",
-      "version": 3,
+      "version": 4,
       "order": 411,
       "roles": [
         "ADMIN"
@@ -7746,6 +7746,16 @@
         {
           "id": "admin-maintenance-schedules-kpis",
           "anchor": "maintenance-sched-kpis",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "webRoute": "/admin/kiosk-maintenance",
+          "via": "maintenance-tab-schedules"
+        },
+        {
+          "id": "admin-maintenance-schedules-due-overdue",
+          "anchor": "maintenance-sched-due-overdue",
           "platforms": [
             "web"
           ],
@@ -7799,7 +7809,7 @@
     },
     {
       "id": "admin-maintenance-schedules-drone",
-      "version": 3,
+      "version": 4,
       "order": 412,
       "roles": [
         "ADMIN"
@@ -7817,6 +7827,16 @@
         {
           "id": "admin-maintenance-schedules-drone-kpis",
           "anchor": "maintenance-sched-drone-kpis",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "webRoute": "/admin/drone-maintenance",
+          "via": "maintenance-tab-schedules"
+        },
+        {
+          "id": "admin-maintenance-schedules-drone-due-overdue",
+          "anchor": "maintenance-sched-drone-due-overdue",
           "platforms": [
             "web"
           ],
@@ -8043,12 +8063,22 @@
     },
     {
       "id": "admin-maintenance-schedule-assign",
-      "version": 1,
+      "version": 2,
       "order": 416,
       "roles": [
         "ADMIN"
       ],
       "steps": [
+        {
+          "id": "admin-maintenance-schedule-assign-card",
+          "anchor": "maintenance-sched-due-overdue",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "webRoute": "/admin/kiosk-maintenance",
+          "via": "maintenance-tab-schedules"
+        },
         {
           "id": "admin-maintenance-schedule-assign-open",
           "anchor": "maintenance-sched-first-assign",
@@ -8057,8 +8087,18 @@
           ],
           "placement": "left",
           "webRoute": "/admin/kiosk-maintenance",
-          "via": "maintenance-tab-schedules",
+          "via": "maintenance-sched-due-overdue",
           "optional": true
+        },
+        {
+          "id": "admin-maintenance-schedule-assign-warning",
+          "anchor": "sched-assign-warning",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "webRoute": "/admin/kiosk-maintenance",
+          "via": "maintenance-sched-first-assign"
         },
         {
           "id": "admin-maintenance-schedule-assign-summary",
@@ -8077,6 +8117,16 @@
             "web"
           ],
           "placement": "bottom",
+          "webRoute": "/admin/kiosk-maintenance",
+          "via": "maintenance-sched-first-assign"
+        },
+        {
+          "id": "admin-maintenance-schedule-assign-reason",
+          "anchor": "sched-assign-reason",
+          "platforms": [
+            "web"
+          ],
+          "placement": "top",
           "webRoute": "/admin/kiosk-maintenance",
           "via": "maintenance-sched-first-assign"
         },
@@ -15644,7 +15694,7 @@
     },
     {
       "id": "locker-tech-routine",
-      "version": 1,
+      "version": 2,
       "order": 2400,
       "roles": [
         "LOCKER_TECHNICIAN"
@@ -15688,6 +15738,28 @@
           "placement": "bottom",
           "mobileRoute": "/technician-home",
           "via": "tech-tab-routine"
+        },
+        {
+          "id": "locker-tech-routine-substitute",
+          "anchor": "tech-routine-substitute",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-home",
+          "via": "tech-tab-routine",
+          "optional": true
+        },
+        {
+          "id": "locker-tech-routine-device-group",
+          "anchor": "tech-routine-device-group",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-home",
+          "via": "tech-tab-routine",
+          "optional": true
         },
         {
           "id": "locker-tech-routine-first-card",
@@ -17439,7 +17511,7 @@
     },
     {
       "id": "drone-tech-routine",
-      "version": 1,
+      "version": 2,
       "order": 3190,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -17484,6 +17556,28 @@
           "placement": "bottom",
           "mobileRoute": "/maintenance-home",
           "via": "drone-hud-routine"
+        },
+        {
+          "id": "drone-tech-routine-substitute",
+          "anchor": "drone-routine-substitute",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-hud-routine",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-routine-device-group",
+          "anchor": "drone-routine-device-group",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-hud-routine",
+          "optional": true
         },
         {
           "id": "drone-tech-routine-list",

@@ -160,6 +160,7 @@ const defaultChecklist = (t: TFunction, kind: "kiosk" | "drone"): string[] =>
 
 type LifecycleFilter =
   | "AWAITING_REVIEW"
+  | "DUE_OVERDUE"
   | "ONGOING"
   | "UPCOMING"
   | "ENDED"
@@ -711,6 +712,7 @@ export function MaintenanceSchedules({
   const [filterStatus, setFilterStatus] = useState<LifecycleFilter>(() => {
     if (
       statusParam === "AWAITING_REVIEW" ||
+      statusParam === "DUE_OVERDUE" ||
       statusParam === "ONGOING" ||
       statusParam === "UPCOMING" ||
       statusParam === "ENDED" ||
@@ -1232,6 +1234,7 @@ export function MaintenanceSchedules({
   const [selectedTechToAssign, setSelectedTechToAssign] = useState<number | "">(
     "",
   );
+  const [assignReason, setAssignReason] = useState("");
   const [enlargedPhoto, setEnlargedPhoto] = useState<string | null>(null);
 
   // ---- Modal Nghiệm thu (Admin xác nhận biên bản KTV) ----
@@ -1726,6 +1729,7 @@ export function MaintenanceSchedules({
     } else {
       if (
         statusParam === "AWAITING_REVIEW" ||
+      statusParam === "DUE_OVERDUE" ||
         statusParam === "ONGOING" ||
         statusParam === "UPCOMING" ||
         statusParam === "ENDED" ||
@@ -1869,15 +1873,21 @@ export function MaintenanceSchedules({
     }
   };
 
+  // KTV phụ trách lịch = KTV phụ trách thiết bị. Admin chỉ được đổi KTV cho RIÊNG kỳ đang quá hạn,
+  // và chỉ thao tác ở card "Đến hạn hôm nay / Quá hạn".
+  const canSubstitute = (s: MaintenanceScheduleResponse) =>
+    filterStatus === "DUE_OVERDUE" && Boolean(s.overdue) && !isScheduleLocked(s);
+
   const handleOpenAssignModal = (s: MaintenanceScheduleResponse) => {
-    if (isScheduleLocked(s)) {
+    if (!s.overdue || isScheduleLocked(s)) {
       toast.warning(
-        "Lịch đang có kỹ thuật viên thực hiện/chờ nghiệm thu, không thể đổi KTV lúc này.",
+        "Chỉ được đổi KTV khi kỳ kiểm tra đã quá hạn mà KTV phụ trách chưa thực hiện.",
       );
       return;
     }
     setAssigningSchedule(s);
-    setSelectedTechToAssign(s.assignedTechnicianId ?? "");
+    setSelectedTechToAssign("");
+    setAssignReason("");
   };
 
   const handleSaveTechnicianAssignment = async () => {
@@ -1891,15 +1901,22 @@ export function MaintenanceSchedules({
         t("admin.maintenance.schedules.labels.techNumber", { id: techId }))
       : null;
 
+    if (techId === null) {
+      toast.warning("Vui lòng chọn KTV thực hiện kỳ kiểm tra quá hạn.");
+      return;
+    }
+    const backToPrimary = techId === assigningSchedule.assignedTechnicianId;
+
     try {
       await assignTechnician({
         id: assigningSchedule.id,
         technicianId: techId,
+        reason: assignReason.trim() || null,
       }).unwrap();
       toast.success(
-        techId === null
-          ? t("admin.maintenance.schedules.toast.unassigned")
-          : t("admin.maintenance.schedules.toast.assigned", { name: techName }),
+        backToPrimary
+          ? `Đã trả kỳ kiểm tra này về cho KTV phụ trách thiết bị ${techName}.`
+          : `Đã giao kỳ kiểm tra quá hạn cho KTV ${techName}. Các kỳ sau vẫn do KTV phụ trách thiết bị thực hiện.`,
       );
       setAssigningSchedule(null);
     } catch (err: any) {
@@ -1974,6 +1991,8 @@ export function MaintenanceSchedules({
   const totalKioskCount = kioskCountData?.data?.totalElements ?? 0;
   const totalDroneCount = droneCountData?.data?.totalElements ?? 0;
   const awaitingReviewCount = paged?.awaitingReviewCount ?? 0;
+  const dueOrOverdueCount = paged?.dueOrOverdueCount ?? 0;
+  const overdueCount = paged?.overdueCount ?? 0;
   const ongoingCount = paged?.ongoingCount ?? 0;
   const upcomingCount = paged?.upcomingCount ?? 0;
   let newOngoingCount = 0;
@@ -2066,7 +2085,7 @@ export function MaintenanceSchedules({
       <CardContent className="space-y-4 pt-4">
         {/* THANH THỐNG KÊ THEO TRẠNG THÁI (MẶC ĐỊNH: CẦN GHI NHẬN; TẤT CẢ KẾ HOẠCH Ở CUỐI) */}
         <div
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs"
+          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs"
           data-tour={
             subTab === "kiosk"
               ? "maintenance-sched-kpis"
@@ -2091,6 +2110,38 @@ export function MaintenanceSchedules({
             </span>
             <span className="text-lg font-bold text-amber-700 mt-0.5 block">
               {awaitingReviewCount}
+            </span>
+          </button>
+
+          {/* Kỳ kiểm tra đến hạn hôm nay hoặc đã quá hạn mà chưa ai làm — chỉ lịch QUÁ HẠN mới được đổi KTV */}
+          <button
+            type="button"
+            data-tour={
+              subTab === "kiosk"
+                ? "maintenance-sched-due-overdue"
+                : "maintenance-sched-drone-due-overdue"
+            }
+            onClick={() => {
+              setFilterStatus("DUE_OVERDUE");
+              setPage(0);
+            }}
+            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+              filterStatus === "DUE_OVERDUE"
+                ? "bg-rose-50 border-rose-400 ring-1 ring-rose-300"
+                : "bg-card border-border/70 hover:border-rose-300"
+            }`}
+          >
+            <span className="text-rose-800 font-medium flex items-center gap-1">
+              <AlertTriangle className="w-3.5 h-3.5 text-rose-600" /> Đến hạn
+              hôm nay / Quá hạn
+            </span>
+            <span className="text-lg font-bold text-rose-700 mt-0.5 flex items-baseline gap-1.5">
+              {dueOrOverdueCount}
+              {overdueCount > 0 && (
+                <span className="text-[11px] font-semibold text-rose-600">
+                  ({overdueCount} quá hạn)
+                </span>
+              )}
             </span>
           </button>
 
@@ -2378,6 +2429,12 @@ export function MaintenanceSchedules({
                   Cần ghi nhận ({awaitingReviewCount})
                 </SelectItem>
                 <SelectItem
+                  value="DUE_OVERDUE"
+                  className={TRUNCATED_SELECT_ITEM_CLASS}
+                >
+                  Đến hạn hôm nay / Quá hạn ({dueOrOverdueCount})
+                </SelectItem>
+                <SelectItem
                   value="ONGOING"
                   className={TRUNCATED_SELECT_ITEM_CLASS}
                 >
@@ -2517,9 +2574,7 @@ export function MaintenanceSchedules({
           >
             {activeSchedules.map((s, index, list) => {
               // Neo hướng dẫn đặt ở kế hoạch ĐẦU TIÊN có nút đó (nút Phân công / Sửa ẩn ở kế hoạch đang khoá / đã kết thúc).
-              const firstAssignable = list.find(
-                (x) => !isScheduleLocked(x) && x.lifecycleStatus !== "ENDED",
-              );
+              const firstAssignable = list.find((x) => canSubstitute(x));
               const firstEditable = list.find(
                 (x) => x.lifecycleStatus !== "ENDED",
               );
@@ -2678,29 +2733,21 @@ export function MaintenanceSchedules({
                         & Lịch sử
                       </Button>
 
-                      {!locked && s.lifecycleStatus !== "ENDED" && (
+                      {canSubstitute(s) && (
                         <Button
                           size="sm"
                           variant="outline"
-                          className={`h-8 text-xs gap-1.5 font-medium cursor-pointer ${
-                            !s.assignedTechnicianId
-                              ? "border-amber-300 text-amber-800 bg-amber-50/70 hover:bg-amber-100"
-                              : "border-border/90 text-foreground hover:bg-muted/70"
-                          }`}
+                          className="h-8 text-xs gap-1.5 font-medium cursor-pointer border-rose-300 text-rose-800 bg-rose-50/70 hover:bg-rose-100"
                           onClick={() => handleOpenAssignModal(s)}
                           data-tour={
                             s === firstAssignable
                               ? "maintenance-sched-first-assign"
                               : undefined
                           }
-                          title={
-                            s.assignedTechnicianId
-                              ? "Đổi kỹ thuật viên phụ trách"
-                              : "Phân công kỹ thuật viên"
-                          }
+                          title="Giao KTV khác thực hiện riêng kỳ kiểm tra đã quá hạn này"
                         >
-                          <UserCheck className="w-3.5 h-3.5 text-amber-600" />
-                          {s.assignedTechnicianId ? "Đổi KTV" : "Phân công"}
+                          <UserCheck className="w-3.5 h-3.5 text-rose-600" />
+                          Đổi KTV
                         </Button>
                       )}
 
@@ -2736,6 +2783,32 @@ export function MaintenanceSchedules({
                       )}
                     </div>
                   </div>
+
+                  {/* Cảnh báo cho Admin: kỳ quá hạn có thể đổi KTV (chỉ ở card Đến hạn hôm nay / Quá hạn) */}
+                  {canSubstitute(s) && (
+                    <div className="px-4 py-2 border-t border-rose-200 bg-rose-50/80 text-[11px] text-rose-800 flex items-start gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px text-rose-600" />
+                      <span>
+                        Quá hạn{" "}
+                        <strong>{s.overdueDays ?? 0} ngày</strong> mà{" "}
+                        {s.substituteTechnicianId
+                          ? `KTV thay thế ${s.substituteTechnicianName ?? ""}`
+                          : "KTV phụ trách"}{" "}
+                        chưa thực hiện. Nếu KTV không làm, bạn có thể bấm{" "}
+                        <strong>Đổi KTV</strong> để giao riêng kỳ này cho KTV
+                        khác — các kỳ sau vẫn do KTV phụ trách thiết bị thực
+                        hiện.
+                      </span>
+                    </div>
+                  )}
+                  {filterStatus === "DUE_OVERDUE" && s.dueToday && (
+                    <div className="px-4 py-2 border-t border-amber-200 bg-amber-50/80 text-[11px] text-amber-800 flex items-start gap-1.5">
+                      <CalendarClock className="w-3.5 h-3.5 shrink-0 mt-px text-amber-600" />
+                      <span>
+                        Đến hạn hôm nay. Chỉ đổi được KTV khi kỳ này đã quá hạn.
+                      </span>
+                    </div>
+                  )}
 
                   {/* HÀNG DƯỚI: 4 CỘT THÔNG SỐ CÂN ĐỐI (12-COL GRID) */}
                   <div
@@ -2834,7 +2907,7 @@ export function MaintenanceSchedules({
                           </span>
                           <ExternalLink className="w-2.5 h-2.5 shrink-0 opacity-75" />
                         </Link>
-                      ) : locked || s.lifecycleStatus === "ENDED" ? (
+                      ) : !canSubstitute(s) ? (
                         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                           <UserCheck className="w-3.5 h-3.5 shrink-0" />
                           Chưa phân công
@@ -2848,6 +2921,21 @@ export function MaintenanceSchedules({
                           <UserPlus className="w-3.5 h-3.5 shrink-0" />
                           Chưa phân công
                         </button>
+                      )}
+                      {s.substituteTechnicianId && (
+                        <p
+                          className="text-[11px] text-rose-700 leading-snug"
+                          title={s.substituteReason ?? undefined}
+                        >
+                          Kỳ này giao thay:{" "}
+                          <Link
+                            to={`/admin/technicians/${s.substituteTechnicianId}`}
+                            className="font-semibold hover:underline"
+                          >
+                            {s.substituteTechnicianName ??
+                              `KTV #${s.substituteTechnicianId}`}
+                          </Link>
+                        </p>
                       )}
                     </div>
 
@@ -2916,7 +3004,7 @@ export function MaintenanceSchedules({
                 <DialogDescription className="text-xs">
                   {planModal.mode === "create"
                     ? "Cấu hình thiết bị, chu kỳ, ngày kết thúc và bộ tiêu chí kiểm định."
-                    : "Cập nhật thông số kế hoạch và bộ tiêu chí. Đổi KTV phụ trách dùng nút Đổi KTV riêng."}
+                    : "Cập nhật thông số kế hoạch và bộ tiêu chí. KTV phụ trách lịch theo KTV phụ trách thiết bị."}
                 </DialogDescription>
               </DialogHeader>
 
@@ -3467,12 +3555,13 @@ export function MaintenanceSchedules({
                                   )}
                                 </div>
                                 <p className="text-[11px] text-muted-foreground">
-                                  Tự động gán cho KTV phụ trách thiết bị này.
-                                  Sau khi tạo vẫn có thể dùng nút{" "}
+                                  Lịch luôn do KTV phụ trách thiết bị thực hiện.
+                                  Chỉ khi một kỳ{" "}
                                   <strong className="text-foreground">
-                                    Đổi KTV
-                                  </strong>
-                                  .
+                                    quá hạn
+                                  </strong>{" "}
+                                  mới đổi được KTV cho riêng kỳ đó (card Đến hạn
+                                  hôm nay / Quá hạn).
                                 </p>
                               </div>
                             ) : (
@@ -4926,6 +5015,14 @@ export function MaintenanceSchedules({
                                           "Không xác định"}
                                       </span>
                                     )}
+                                    {log.bySubstitute && (
+                                      <Badge
+                                        variant="outline"
+                                        className="bg-rose-50 text-rose-700 border-rose-200 text-[10px] font-semibold px-1.5 py-0"
+                                      >
+                                        KTV thay thế kỳ quá hạn
+                                      </Badge>
+                                    )}
                                   </div>
 
                                   {log.remediationReason && (
@@ -5168,22 +5265,19 @@ export function MaintenanceSchedules({
                         <Pencil className="w-3.5 h-3.5 mr-0.5" /> Sửa lịch
                       </Button>
                     )}
-                    {!isScheduleLocked(selectedSchedule) &&
-                      selectedSchedule.lifecycleStatus !== "ENDED" && (
+                    {canSubstitute(selectedSchedule) && (
                         <Button
                           size="sm"
                           variant="outline"
-                          className="border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 text-xs gap-1 cursor-pointer"
+                          className="border-rose-300 text-rose-800 bg-rose-50 hover:bg-rose-100 text-xs gap-1 cursor-pointer"
                           onClick={() => {
                             const target = selectedSchedule;
                             setSelectedSchedule(null);
                             handleOpenAssignModal(target);
                           }}
                         >
-                          <UserCheck className="w-3.5 h-3.5 mr-0.5 text-amber-600" />
-                          {selectedSchedule.assignedTechnicianId
-                            ? "Đổi KTV"
-                            : "Phân công"}
+                          <UserCheck className="w-3.5 h-3.5 mr-0.5 text-rose-600" />
+                          Đổi KTV kỳ quá hạn
                         </Button>
                       )}
                   </div>
@@ -5194,7 +5288,7 @@ export function MaintenanceSchedules({
         </DialogContent>
       </Dialog>
 
-      {/* DIALOG PHÂN CÔNG / ĐỔI KỸ THUẬT VIÊN */}
+      {/* DIALOG ĐỔI KTV CHO RIÊNG KỲ KIỂM TRA QUÁ HẠN */}
       <Dialog
         open={!!assigningSchedule}
         onOpenChange={(open) => !open && setAssigningSchedule(null)}
@@ -5202,19 +5296,39 @@ export function MaintenanceSchedules({
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="text-base font-semibold flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-amber-600" />
-              {assigningSchedule && isDroneSchedule(assigningSchedule)
-                ? "Phân công KTV bảo dưỡng Drone"
-                : "Phân công KTV kiểm tra Kiosk"}
+              <UserCheck className="w-5 h-5 text-rose-600" />
+              Đổi KTV cho kỳ kiểm tra quá hạn
             </DialogTitle>
             <DialogDescription className="text-xs">
-              Chọn kỹ thuật viên phụ trách thực hiện kế hoạch kiểm tra định kỳ
-              này.
+              KTV phụ trách lịch luôn là KTV phụ trách thiết bị. Ở đây chỉ giao
+              KTV khác thực hiện riêng kỳ đang quá hạn.
             </DialogDescription>
           </DialogHeader>
 
           {assigningSchedule && (
             <div className="space-y-4 py-2 text-xs">
+              <div
+                className="p-3 rounded-lg border border-rose-200 bg-rose-50/80 text-rose-900 space-y-1"
+                data-tour="sched-assign-warning"
+              >
+                <p className="font-semibold flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-rose-600" />
+                  Kỳ kiểm tra đã quá hạn{" "}
+                  {assigningSchedule.overdueDays
+                    ? `${assigningSchedule.overdueDays} ngày`
+                    : ""}{" "}
+                  mà chưa được thực hiện
+                </p>
+                <p className="leading-relaxed">
+                  Nếu KTV phụ trách không làm (nghỉ phép, không phản hồi…), bạn có
+                  thể giao kỳ này cho KTV khác. KTV mới{" "}
+                  <strong>chỉ phụ trách 1 lần này</strong>, chỉ xem được lượt
+                  kiểm tra gần nhất và các lượt do chính họ làm. KTV phụ trách
+                  thiết bị được báo kỳ này đã giao cho ai và vẫn phụ trách các kỳ
+                  sau.
+                </p>
+              </div>
+
               <div
                 className="p-3 rounded-lg bg-muted/40 border border-border/70 space-y-1.5"
                 data-tour="sched-assign-summary"
@@ -5244,15 +5358,15 @@ export function MaintenanceSchedules({
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-muted-foreground font-medium">
-                    Hạn kiểm tra:
+                    Hạn kỳ này:
                   </span>
-                  <span className="font-mono font-medium text-foreground">
+                  <span className="font-mono font-medium text-rose-700">
                     {formatDateOnly(assigningSchedule.nextDueAt)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-muted-foreground font-medium">
-                    KTV hiện tại:
+                    KTV phụ trách thiết bị:
                   </span>
                   {assigningSchedule.assignedTechnicianId ? (
                     <Link
@@ -5270,57 +5384,66 @@ export function MaintenanceSchedules({
                     </span>
                   )}
                 </div>
+                {assigningSchedule.substituteTechnicianId && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-muted-foreground font-medium">
+                      Đang giao thay cho:
+                    </span>
+                    <span className="font-semibold text-rose-700">
+                      {assigningSchedule.substituteTechnicianName ??
+                        `KTV #${assigningSchedule.substituteTechnicianId}`}
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-1.5 min-w-0" data-tour="sched-assign-tech">
                 <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <Wrench className="w-3.5 h-3.5 text-orange-600" />
-                  Kỹ thuật viên phụ trách
+                  KTV thực hiện kỳ này <span className="text-rose-500">*</span>
                 </label>
                 <Select
                   value={
                     selectedTechToAssign === ""
-                      ? "__NONE__"
+                      ? undefined
                       : String(selectedTechToAssign)
                   }
-                  onValueChange={(val) =>
-                    setSelectedTechToAssign(
-                      val === "__NONE__" ? "" : Number(val),
-                    )
-                  }
+                  onValueChange={(val) => setSelectedTechToAssign(Number(val))}
                 >
-                  <SelectTrigger className="w-full h-9 rounded-md border-border/80 px-3 text-xs bg-background text-foreground focus:ring-amber-500">
-                    <SelectValue />
+                  <SelectTrigger className="w-full h-9 rounded-md border-border/80 px-3 text-xs bg-background text-foreground focus:ring-rose-500">
+                    <SelectValue placeholder="Chọn KTV thực hiện kỳ quá hạn" />
                   </SelectTrigger>
                   <SelectContent
                     matchTriggerWidth
                     className="z-[60] max-h-72"
                   >
-                    <SelectItem
-                      value="__NONE__"
-                      title="-- Bỏ phân công --"
-                      className={TRUNCATED_SELECT_ITEM_CLASS}
-                    >
-                      -- Bỏ phân công --
-                    </SelectItem>
                     {(isDroneSchedule(assigningSchedule)
                       ? droneTechnicians
                       : technicians
-                    ).map((tech: any) => {
-                      const label = `${tech.fullName || tech.name || `KTV #${tech.id}`}${
-                        tech.phoneNumber ? ` · ${tech.phoneNumber}` : ""
-                      }`;
-                      return (
-                        <SelectItem
-                          key={tech.id}
-                          value={String(tech.id)}
-                          title={label}
-                          className={TRUNCATED_SELECT_ITEM_CLASS}
-                        >
-                          {label}
-                        </SelectItem>
-                      );
-                    })}
+                    )
+                      .filter(
+                        (tech: any) =>
+                          tech.id !==
+                          (assigningSchedule.substituteTechnicianId ??
+                            assigningSchedule.assignedTechnicianId),
+                      )
+                      .map((tech: any) => {
+                        const isPrimary =
+                          tech.id === assigningSchedule.assignedTechnicianId;
+                        const label = `${tech.fullName || tech.name || `KTV #${tech.id}`}${
+                          tech.phoneNumber ? ` · ${tech.phoneNumber}` : ""
+                        }${isPrimary ? " (trả lại KTV thiết bị)" : ""}`;
+                        return (
+                          <SelectItem
+                            key={tech.id}
+                            value={String(tech.id)}
+                            title={label}
+                            className={TRUNCATED_SELECT_ITEM_CLASS}
+                          >
+                            {label}
+                          </SelectItem>
+                        );
+                      })}
                   </SelectContent>
                 </Select>
                 {selectedTechToAssign !== "" && (
@@ -5333,6 +5456,20 @@ export function MaintenanceSchedules({
                     <ExternalLink className="w-3 h-3" />
                   </Link>
                 )}
+              </div>
+
+              <div className="space-y-1" data-tour="sched-assign-reason">
+                <label className="font-semibold text-foreground block">
+                  Lý do đổi KTV (tuỳ chọn)
+                </label>
+                <textarea
+                  rows={2}
+                  value={assignReason}
+                  maxLength={1000}
+                  onChange={(e) => setAssignReason(e.target.value)}
+                  placeholder="Ví dụ: KTV phụ trách nghỉ phép, không phản hồi..."
+                  className="w-full rounded-md border p-2.5 text-xs bg-background border-border/80 focus:outline-none focus:ring-1 focus:ring-rose-400"
+                />
               </div>
             </div>
           )}
@@ -5351,12 +5488,12 @@ export function MaintenanceSchedules({
             <Button
               type="button"
               size="sm"
-              className="text-xs bg-amber-600 hover:bg-amber-700 text-white font-medium cursor-pointer"
+              className="text-xs bg-rose-600 hover:bg-rose-700 text-white font-medium cursor-pointer"
               onClick={handleSaveTechnicianAssignment}
               data-tour="sched-assign-save"
-              disabled={isAssigningTech}
+              disabled={isAssigningTech || selectedTechToAssign === ""}
             >
-              {isAssigningTech ? "Đang lưu..." : "Lưu phân công"}
+              {isAssigningTech ? "Đang lưu..." : "Giao kỳ này"}
             </Button>
           </DialogFooter>
         </DialogContent>

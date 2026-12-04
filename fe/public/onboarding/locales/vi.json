@@ -121,8 +121,8 @@
       "summary": "Hồ sơ kế hoạch và lịch sử nghiệm thu thực tế."
     },
     "admin-maintenance-schedule-assign": {
-      "title": "Phân công KTV cho kế hoạch",
-      "summary": "Chọn KTV phụ trách một lịch kiểm tra định kỳ."
+      "title": "Đổi KTV cho kỳ kiểm tra quá hạn",
+      "summary": "KTV phụ trách lịch là KTV phụ trách thiết bị; chỉ kỳ quá hạn mới được giao riêng cho KTV khác."
     },
     "admin-maintenance-schedule-edit": {
       "title": "Sửa kế hoạch kiểm tra",
@@ -894,7 +894,7 @@
     },
     "drone-tech-routine": {
       "title": "Bảo trì định kỳ",
-      "summary": "Lịch bảo trì drone do quản trị tạo: tìm, lọc theo hạn và ưu tiên, kiểm tra theo checklist."
+      "summary": "Lịch bảo trì drone theo từng drone, phần kỳ được giao kiểm tra thay: tìm, lọc theo hạn và ưu tiên, kiểm tra theo checklist."
     },
     "drone-tech-flight-tools": {
       "title": "Công cụ bay",
@@ -1070,7 +1070,7 @@
     },
     "locker-tech-routine": {
       "title": "Tab Định kỳ",
-      "summary": "Lịch kiểm tra định kỳ Kiosk: lọc theo người phụ trách và hạn, mở chi tiết, bắt đầu kiểm tra."
+      "summary": "Lịch kiểm tra định kỳ Kiosk theo từng tủ, phần kỳ được giao kiểm tra thay: lọc theo hạn, mở chi tiết, bắt đầu kiểm tra."
     },
     "locker-tech-schedule-detail": {
       "title": "Hồ sơ lịch định kỳ",
@@ -1568,7 +1568,7 @@
     },
     "admin-maintenance-schedules-kpis": {
       "title": "Số liệu kế hoạch",
-      "body": "Số kế hoạch Cần ghi nhận (KTV đã nộp kết quả, chờ bạn xác nhận), Đang hiệu lực, Chưa bắt đầu, Đã kết thúc và tổng số."
+      "body": "Số kế hoạch Cần ghi nhận (KTV đã nộp kết quả, chờ bạn xác nhận), Đến hạn hôm nay / Quá hạn, Đang hiệu lực, Chưa bắt đầu, Đã kết thúc và tổng số."
     },
     "admin-maintenance-schedules-create": {
       "title": "Thiết lập kế hoạch mới",
@@ -1576,7 +1576,7 @@
     },
     "admin-maintenance-schedules-filters": {
       "title": "Tìm và lọc",
-      "body": "Tìm theo tên kế hoạch, tủ, KTV; lọc theo thiết bị, KTV phụ trách và trạng thái: Cần ghi nhận, Đang hiệu lực, Chưa bắt đầu, Đã kết thúc. Mỗi lựa chọn kèm số lượng."
+      "body": "Tìm theo tên kế hoạch, tủ, KTV; lọc theo thiết bị, KTV phụ trách và trạng thái: Cần ghi nhận, Đến hạn hôm nay / Quá hạn, Đang hiệu lực, Chưa bắt đầu, Đã kết thúc. Mỗi lựa chọn kèm số lượng."
     },
     "admin-maintenance-schedules-row": {
       "title": "Một kế hoạch",
@@ -1584,7 +1584,7 @@
     },
     "admin-maintenance-schedules-actions": {
       "title": "Thao tác",
-      "body": "\"Ghi nhận kiểm tra\" (chỉ hiện khi KTV đã nộp kết quả chờ xác nhận), \"Chi tiết & Lịch sử\", \"Phân công\" / \"Đổi KTV\", nút bút để sửa và thùng rác để xoá. Nút không dùng được thì ẩn."
+      "body": "\"Ghi nhận kiểm tra\" (chỉ hiện khi KTV đã nộp kết quả chờ xác nhận), \"Chi tiết & Lịch sử\", \"Đổi KTV\" (chỉ ở thẻ Đến hạn hôm nay / Quá hạn, với kỳ đã quá hạn), nút bút để sửa và thùng rác để xoá. Nút không dùng được thì ẩn."
     },
     "admin-maintenance-schedules-drone-tab": {
       "title": "Lịch của drone",
@@ -1592,7 +1592,7 @@
     },
     "admin-maintenance-schedules-drone-kpis": {
       "title": "Số liệu kế hoạch drone",
-      "body": "Cùng các thẻ như phần Kiosk: Cần ghi nhận, Đang hiệu lực, Chưa bắt đầu, Đã kết thúc và tổng số kế hoạch drone."
+      "body": "Cùng các thẻ như phần Kiosk: Cần ghi nhận, Đến hạn hôm nay / Quá hạn, Đang hiệu lực, Chưa bắt đầu, Đã kết thúc và tổng số kế hoạch drone."
     },
     "admin-maintenance-schedules-drone-create": {
       "title": "Thiết lập kế hoạch drone",
@@ -1651,20 +1651,20 @@
       "body": "\"Xóa lịch\", \"Sửa lịch\", \"Nghiệm thu kiểm tra\" và \"Đóng\"."
     },
     "admin-maintenance-schedule-assign-open": {
-      "title": "Mở phân công",
-      "body": "Bấm \"Gán KTV\" hoặc \"Đổi KTV\" ở kế hoạch."
+      "title": "Mở đổi KTV",
+      "body": "Ở thẻ \"Đến hạn hôm nay / Quá hạn\", bấm \"Đổi KTV\" ở lịch đã quá hạn. Lịch còn hạn hoặc ở thẻ khác không có nút này."
     },
     "admin-maintenance-schedule-assign-summary": {
-      "title": "Kế hoạch",
-      "body": "Tên kế hoạch, thiết bị, địa chỉ công tác, vị trí, hạn & ca, chu kỳ."
+      "title": "Kỳ kiểm tra",
+      "body": "Tên kế hoạch, thiết bị, hạn của kỳ quá hạn, KTV phụ trách thiết bị và người đang được giao thay (nếu có)."
     },
     "admin-maintenance-schedule-assign-tech": {
-      "title": "Chọn KTV",
-      "body": "Chọn KTV đúng chuyên môn, hoặc \"Chưa phân công\" để bỏ gán. Lịch tự đồng bộ vào ứng dụng của KTV."
+      "title": "Chọn KTV thực hiện kỳ này",
+      "body": "Chọn KTV đúng chuyên môn. Chọn lại KTV phụ trách thiết bị để trả kỳ về cho họ."
     },
     "admin-maintenance-schedule-assign-save": {
-      "title": "Lưu phân công",
-      "body": "Bấm \"Lưu phân công\" để áp dụng."
+      "title": "Giao kỳ này",
+      "body": "Bấm \"Giao kỳ này\" để áp dụng. Cả hai KTV đều nhận thông báo."
     },
     "admin-maintenance-schedule-edit-open": {
       "title": "Mở sửa",
@@ -5722,6 +5722,14 @@
       "title": "Ưu tiên và sắp xếp",
       "body": "Lọc mức ưu tiên (Khẩn cấp, Cao, Bình thường, Thấp); sắp xếp theo \"Hạn gần nhất\", \"Ưu tiên\" hoặc \"Mới tạo\". \"Đặt lại\" hiện khi đang lọc."
     },
+    "drone-tech-routine-substitute": {
+      "title": "Kỳ được giao kiểm tra thay",
+      "body": "Khi một kỳ của KTV khác quá hạn, Admin có thể giao riêng kỳ đó cho bạn. Bạn chỉ làm 1 lần này và chỉ xem được lượt kiểm tra gần nhất trước đó cùng kết quả của mình; các kỳ sau vẫn do KTV phụ trách drone làm."
+    },
+    "drone-tech-routine-device-group": {
+      "title": "Lịch theo từng drone",
+      "body": "Lịch của bạn được gom theo drone bạn phụ trách. Nếu một kỳ của bạn quá hạn và Admin đã giao cho KTV khác, thẻ ghi tên người đó; các kỳ sau vẫn là của bạn và bạn vẫn xem được lượt họ kiểm tra."
+    },
     "drone-tech-routine-list": {
       "title": "Thẻ lịch bảo trì",
       "body": "Tên, nhãn \"Đến hạn\", ưu tiên, drone, chu kỳ, hạn tới, lần làm gần nhất và KTV; chưa có lịch thì hiện thông báo trống. \"Chi tiết\" xem lịch và chỉ đường; \"Kiểm tra\" mở checklist (khoá khi lịch của KTV khác hoặc còn phiếu chưa hoàn tất)."
@@ -6570,6 +6578,14 @@
       "title": "Lọc theo hạn",
       "body": "\"Mọi hạn\", \"Đến hạn\" hoặc \"Sắp tới\"."
     },
+    "locker-tech-routine-substitute": {
+      "title": "Kỳ được giao kiểm tra thay",
+      "body": "Khi một kỳ của KTV khác quá hạn, Admin có thể giao riêng kỳ đó cho bạn. Bạn chỉ làm 1 lần này và chỉ xem được lượt kiểm tra gần nhất trước đó cùng kết quả của mình; các kỳ sau vẫn do KTV phụ trách tủ làm."
+    },
+    "locker-tech-routine-device-group": {
+      "title": "Lịch theo từng tủ",
+      "body": "Lịch của bạn được gom theo tủ Kiosk bạn phụ trách. Nếu một kỳ của bạn quá hạn và Admin đã giao cho KTV khác, thẻ ghi tên người đó; các kỳ sau vẫn là của bạn và bạn vẫn xem được lượt họ kiểm tra."
+    },
     "locker-tech-routine-first-card": {
       "title": "Thẻ lịch",
       "body": "Mã lịch, tên, nhãn \"Đến hạn\" hoặc số ngày còn lại, trạm, hạn, chu kỳ, nhãn \"Phụ trách\"; viền cam khi lần trước không đạt."
@@ -7085,6 +7101,26 @@
     "drone-tech-flight-history-first": {
       "title": "Một chuyến bay",
       "body": "Tuyến, giờ cất cánh, giờ kết thúc, pin lúc cất cánh và KTV đã bay. Chuyến do bạn phụ trách bấm vào mở được chi tiết đơn; chuyến của KTV khác chỉ xem tóm tắt."
+    },
+    "admin-maintenance-schedules-due-overdue": {
+      "title": "Đến hạn hôm nay / Quá hạn",
+      "body": "Các kỳ kiểm tra đến hạn hôm nay hoặc đã quá hạn mà chưa ai làm. Chỉ ở thẻ này, lịch QUÁ HẠN mới hiện nút \"Đổi KTV\" để giao riêng kỳ đó cho KTV khác."
+    },
+    "admin-maintenance-schedules-drone-due-overdue": {
+      "title": "Đến hạn hôm nay / Quá hạn",
+      "body": "Kỳ bảo dưỡng drone đến hạn hôm nay hoặc đã quá hạn. Lịch quá hạn mới hiện nút \"Đổi KTV\"; KTV mới chỉ làm kỳ đó, các kỳ sau vẫn do KTV phụ trách drone."
+    },
+    "admin-maintenance-schedule-assign-warning": {
+      "title": "Lưu ý khi đổi KTV",
+      "body": "Chỉ đổi khi KTV phụ trách không thực hiện. KTV mới chỉ phụ trách 1 lần này, chỉ xem lượt kiểm tra gần nhất và lượt của chính họ; KTV phụ trách thiết bị được báo tên người làm thay và vẫn giữ các kỳ sau."
+    },
+    "admin-maintenance-schedule-assign-reason": {
+      "title": "Lý do",
+      "body": "Ghi lý do đổi KTV (tuỳ chọn), ví dụ KTV phụ trách nghỉ phép. Lý do được gửi kèm thông báo cho KTV mới."
+    },
+    "admin-maintenance-schedule-assign-card": {
+      "title": "Mở thẻ Đến hạn hôm nay / Quá hạn",
+      "body": "Bấm thẻ \"Đến hạn hôm nay / Quá hạn\". Chỉ ở thẻ này, lịch đã quá hạn mới có nút \"Đổi KTV\"."
     }
   }
 }

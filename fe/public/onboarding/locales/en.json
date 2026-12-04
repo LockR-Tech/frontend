@@ -121,8 +121,8 @@
       "summary": "The plan record and its real inspection history."
     },
     "admin-maintenance-schedule-assign": {
-      "title": "Assign a plan technician",
-      "summary": "Choose the technician in charge of a preventive plan."
+      "title": "Change technician for an overdue cycle",
+      "summary": "A plan's technician is the device's technician; only an overdue cycle can be handed to another technician."
     },
     "admin-maintenance-schedule-edit": {
       "title": "Edit an inspection plan",
@@ -894,7 +894,7 @@
     },
     "drone-tech-routine": {
       "title": "Routine maintenance",
-      "summary": "Drone maintenance schedules created by admins: search, filter by due date and priority, inspect with the checklist."
+      "summary": "Drone maintenance schedules grouped by drone, plus cycles assigned to you as a substitute: search, filter by due date and priority, inspect with the checklist."
     },
     "drone-tech-flight-tools": {
       "title": "Flight tools",
@@ -1070,7 +1070,7 @@
     },
     "locker-tech-routine": {
       "title": "Routine tab",
-      "summary": "Kiosk routine inspections: filter by assignee and due date, open details, start an inspection."
+      "summary": "Kiosk routine inspections grouped by locker, plus cycles assigned to you as a substitute: filter by due date, open details, start an inspection."
     },
     "locker-tech-schedule-detail": {
       "title": "Routine schedule details",
@@ -1568,7 +1568,7 @@
     },
     "admin-maintenance-schedules-kpis": {
       "title": "Plan figures",
-      "body": "Plans that need recording (a technician submitted results awaiting your confirmation), active, not started, ended, and the total."
+      "body": "Counts for Needs review (technician submitted, awaiting your confirmation), Due today / Overdue, Active, Not started, Ended and the total."
     },
     "admin-maintenance-schedules-create": {
       "title": "New plan",
@@ -1576,7 +1576,7 @@
     },
     "admin-maintenance-schedules-filters": {
       "title": "Search and filter",
-      "body": "Search by plan name, locker or technician; filter by device, assigned technician and status: needs recording, active, not started, ended. Each option shows its count."
+      "body": "Search by plan name, locker, technician; filter by device, technician and status: Needs review, Due today / Overdue, Active, Not started, Ended. Each option shows its count."
     },
     "admin-maintenance-schedules-row": {
       "title": "One plan",
@@ -1584,7 +1584,7 @@
     },
     "admin-maintenance-schedules-actions": {
       "title": "Actions",
-      "body": "\"Ghi nhận kiểm tra\" (record, shown only when a technician submitted results awaiting confirmation), \"Chi tiết & Lịch sử\" (details), \"Phân công\" / \"Đổi KTV\" (assign / change technician), the pen to edit and the bin to delete. Unavailable buttons are hidden."
+      "body": "\"Record inspection\" (only when a technician submitted results awaiting confirmation), \"Details & History\", \"Change technician\" (only in the Due today / Overdue card, for overdue cycles), the pencil to edit and the bin to delete. Unavailable buttons are hidden."
     },
     "admin-maintenance-schedules-drone-tab": {
       "title": "Drone schedules",
@@ -1592,7 +1592,7 @@
     },
     "admin-maintenance-schedules-drone-kpis": {
       "title": "Drone plan figures",
-      "body": "The same cards as the Kiosk section: needs recording, active, not started, ended, and the total of drone plans."
+      "body": "Same cards as Kiosk: Needs review, Due today / Overdue, Active, Not started, Ended and the total of drone plans."
     },
     "admin-maintenance-schedules-drone-create": {
       "title": "New drone plan",
@@ -1651,20 +1651,20 @@
       "body": "\"Delete Schedule\", \"Edit Schedule\", \"Record Inspection\" and \"Close\"."
     },
     "admin-maintenance-schedule-assign-open": {
-      "title": "Open assignment",
-      "body": "Click \"Assign Technician\" or \"Change Technician\" on the plan."
+      "title": "Open change technician",
+      "body": "In the \"Due today / Overdue\" card, click \"Change technician\" on an overdue plan. Plans not yet overdue, or in other cards, don't have this button."
     },
     "admin-maintenance-schedule-assign-summary": {
-      "title": "Plan",
-      "body": "Plan name, device, work address, position, due date & slot, interval."
+      "title": "Cycle",
+      "body": "Plan name, device, due date of the overdue cycle, the device's technician and the current substitute (if any)."
     },
     "admin-maintenance-schedule-assign-tech": {
-      "title": "Pick a technician",
-      "body": "Choose a technician of the right specialty, or \"Unassigned\" to clear. The plan syncs to their app."
+      "title": "Technician for this cycle",
+      "body": "Pick a technician with the right role. Pick the device's technician again to hand the cycle back."
     },
     "admin-maintenance-schedule-assign-save": {
-      "title": "Save",
-      "body": "Click \"Save Assignment\" to apply."
+      "title": "Assign this cycle",
+      "body": "Click \"Assign this cycle\" to apply. Both technicians are notified."
     },
     "admin-maintenance-schedule-edit-open": {
       "title": "Open edit",
@@ -5722,6 +5722,14 @@
       "title": "Priority and sort",
       "body": "Filter by priority (Urgent, High, Normal, Low); sort by \"Due soonest\", \"Priority\" or \"Newly created\". \"Reset\" appears while filtering."
     },
+    "drone-tech-routine-substitute": {
+      "title": "Cycles assigned to you as a substitute",
+      "body": "When another technician's cycle is overdue, the admin can hand that single cycle to you. You do it once and only see the latest earlier inspection plus your own result; later cycles stay with the drone's technician."
+    },
+    "drone-tech-routine-device-group": {
+      "title": "Schedules by drone",
+      "body": "Your schedules are grouped by the drones you look after. If one of your cycles went overdue and the admin gave it to someone else, the card shows their name; later cycles are still yours and you can still see their inspection."
+    },
     "drone-tech-routine-list": {
       "title": "Schedule card",
       "body": "Name, \"Due\" tag, priority, drone, interval, next due, last done and technician; with no schedules an empty notice shows. \"Details\" shows the schedule and directions; \"Inspect\" opens the checklist (locked if it belongs to another technician or a ticket is still open)."
@@ -6570,6 +6578,14 @@
       "title": "Due filter",
       "body": "\"Any due date\", \"Due\" or \"Upcoming\"."
     },
+    "locker-tech-routine-substitute": {
+      "title": "Cycles assigned to you as a substitute",
+      "body": "When another technician's cycle is overdue, the admin can hand that single cycle to you. You do it once and only see the latest earlier inspection plus your own result; later cycles stay with the locker's technician."
+    },
+    "locker-tech-routine-device-group": {
+      "title": "Schedules by locker",
+      "body": "Your schedules are grouped by the kiosk lockers you look after. If one of your cycles went overdue and the admin gave it to someone else, the card shows their name; later cycles are still yours and you can still see their inspection."
+    },
     "locker-tech-routine-first-card": {
       "title": "Schedule card",
       "body": "Schedule ID, title, a \"Due\" badge or days left, station, due date, cycle and the \"Assigned\" badge; an orange border means the last check failed."
@@ -7085,6 +7101,26 @@
     "drone-tech-flight-history-first": {
       "title": "One flight",
       "body": "Route, take-off and end times, battery at take-off and the technician who flew it. Flights you handled open the order detail; flights by other technicians show a summary only."
+    },
+    "admin-maintenance-schedules-due-overdue": {
+      "title": "Due today / Overdue",
+      "body": "Inspection cycles due today or overdue that nobody has done yet. Only in this card do OVERDUE plans show \"Change technician\" to hand that one cycle to someone else."
+    },
+    "admin-maintenance-schedules-drone-due-overdue": {
+      "title": "Due today / Overdue",
+      "body": "Drone maintenance cycles due today or overdue. Only overdue plans show \"Change technician\"; the new technician handles just that cycle, later cycles stay with the drone's technician."
+    },
+    "admin-maintenance-schedule-assign-warning": {
+      "title": "Before you change",
+      "body": "Only change when the assigned technician hasn't done it. The new technician handles this one cycle only and sees just the latest inspection plus their own; the device's technician is told who took over and keeps later cycles."
+    },
+    "admin-maintenance-schedule-assign-reason": {
+      "title": "Reason",
+      "body": "Optional reason, e.g. the assigned technician is on leave. It is sent with the new technician's notification."
+    },
+    "admin-maintenance-schedule-assign-card": {
+      "title": "Open Due today / Overdue",
+      "body": "Click the \"Due today / Overdue\" card. Only there do overdue plans show \"Change technician\"."
     }
   }
 }

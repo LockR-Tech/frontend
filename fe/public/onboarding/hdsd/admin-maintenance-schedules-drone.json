@@ -2,7 +2,7 @@
   "image": "hdsd/admin-maintenance-schedules-drone.png",
   "width": 1440,
   "height": 900,
-  "capturedAt": "2026-12-01",
+  "capturedAt": "2026-12-04",
   "marks": [
     {
       "n": 1,
@@ -18,10 +18,18 @@
       "x": 317,
       "y": 374,
       "w": 1066,
-      "h": 72
+      "h": 88
     },
     {
       "n": 3,
+      "stepId": "admin-maintenance-schedules-drone-due-overdue",
+      "x": 496,
+      "y": 374,
+      "w": 169,
+      "h": 88
+    },
+    {
+      "n": 4,
       "stepId": "admin-maintenance-schedules-drone-create",
       "x": 1213,
       "y": 306,
@@ -29,10 +37,10 @@
       "h": 36
     },
     {
-      "n": 4,
+      "n": 5,
       "stepId": "admin-maintenance-schedules-drone-list",
       "x": 317,
-      "y": 574,
+      "y": 590,
       "w": 1066,
       "h": 148
     }
