@@ -5904,11 +5904,11 @@
     },
     "kiosk-boxes-legend": {
       "title": "Chú thích màu",
-      "body": "Màu cửa ô: \"Trống\", \"Đang chọn\", \"Đang dùng\", \"Drone\" (chỉ nhận hàng drone) và \"Lỗi / bảo trì\"."
+      "body": "Màu cửa ô: \"Trống\", \"Đang chọn\", \"Đang dùng\", \"Đã đặt\" (đang giữ cho một đơn), \"Ô của bạn\", \"Drone\" (chỉ nhận hàng drone) và \"Lỗi / bảo trì\"."
     },
     "kiosk-boxes-map": {
       "title": "Sơ đồ tủ",
-      "body": "Ô xếp đúng vị trí trên tủ thật. Chạm một ô \"Trống\" để chọn; ô \"Ô của bạn\" là ô bạn đang thuê — chạm để mở hộp quản lý. Ô \"Đang dùng\", \"Đã đặt\", \"Chờ kiểm tra\" không chọn được."
+      "body": "Ô xếp đúng vị trí trên tủ thật, trạng thái tự cập nhật vài giây một lần; ô bạn đang chọn mà vừa bị đặt thì kiosk bỏ chọn và báo chọn ô khác. Chạm một ô \"Trống\" để chọn; ô \"Ô của bạn\" là ô bạn đang thuê — chạm để mở hộp quản lý. Ô \"Đang dùng\", \"Đã đặt\", \"Chờ kiểm tra\" không chọn được."
     },
     "kiosk-boxes-picked": {
       "title": "Ô đã chọn",
