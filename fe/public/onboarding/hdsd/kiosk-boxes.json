@@ -2,7 +2,7 @@
   "image": "hdsd/kiosk-boxes.png",
   "width": 1024,
   "height": 600,
-  "capturedAt": "2026-11-30",
+  "capturedAt": "2026-12-04",
   "marks": [
     {
       "n": 1,
@@ -26,7 +26,7 @@
       "x": 30,
       "y": 290,
       "w": 296,
-      "h": 57
+      "h": 78
     },
     {
       "n": 4,
@@ -40,7 +40,7 @@
       "n": 5,
       "stepId": "kiosk-boxes-picked",
       "x": 30,
-      "y": 357,
+      "y": 378,
       "w": 296,
       "h": 40
     },

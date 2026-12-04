@@ -5904,11 +5904,11 @@
     },
     "kiosk-boxes-legend": {
       "title": "Colour key",
-      "body": "Door colours: \"Trống\" (free), \"Đang chọn\" (selected), \"Đang dùng\" (in use), \"Drone\" (drone deliveries only) and \"Lỗi / bảo trì\" (fault / maintenance)."
+      "body": "Door colours: \"Trống\" (free), \"Đang chọn\" (selected), \"Đang dùng\" (in use), \"Đã đặt\" (held for an order), \"Ô của bạn\" (yours), \"Drone\" (drone deliveries only) and \"Lỗi / bảo trì\" (fault / maintenance)."
     },
     "kiosk-boxes-map": {
       "title": "Locker map",
-      "body": "Boxes sit where they are on the real locker. Tap a \"Trống\" box to select it; \"Ô của bạn\" is a box you rent — tap it to manage it. Boxes marked \"Đang dùng\", \"Đã đặt\" or \"Chờ kiểm tra\" can't be picked."
+      "body": "Boxes sit where they are on the real locker and their status refreshes every few seconds; if the box you picked gets taken, the kiosk clears it and asks you to pick another. Tap a \"Trống\" box to select it; \"Ô của bạn\" is a box you rent — tap it to manage it. Boxes marked \"Đang dùng\", \"Đã đặt\" or \"Chờ kiểm tra\" can't be picked."
     },
     "kiosk-boxes-picked": {
       "title": "Selected box",
