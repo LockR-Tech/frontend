@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Camera, CheckCircle2, Clock, ShieldCheck, Wrench } from "lucide-react";
+import { Camera, CheckCircle2, Clock, ImageOff, ShieldCheck, Wrench } from "lucide-react";
 import { PhotoGallery, type GalleryPhoto } from "~/components/shared/media";
 import type { LockerReportResponse } from "~/stores/apis/admin/lockerOps";
 import type { AttachmentStage } from "~/stores/apis/media";
@@ -60,7 +60,7 @@ const STAGE_STYLE: Record<
 interface ReportPhotoGroupsProps {
   report: LockerReportResponse;
   /**
-   * `panel`: khung 2 cột, mỗi ô 1 stage — chip + ảnh xuống dòng hoặc "Chưa có ảnh" (thẻ phiếu Kiosk / Drone).
+   * `panel`: khung 2 cột, mỗi ô 1 stage — chip, dưới là ảnh hoặc ô giữ chỗ "Chưa có ảnh" cao bằng ảnh (thẻ phiếu Kiosk / Drone).
    * `stacked`: đủ 4 stage kèm chi tiết từng ảnh (trang chi tiết KTV).
    */
   variant?: "panel" | "stacked";
@@ -136,10 +136,7 @@ export function ReportPhotoGroups({
           const stagePhotos = groups[stage];
           const hasPhotos = stagePhotos.length > 0;
           return (
-            <div
-              key={stage}
-              className={`min-w-0 flex gap-2 ${hasPhotos ? "flex-col items-start" : "items-center flex-wrap"}`}
-            >
+            <div key={stage} className="min-w-0 flex flex-col items-start gap-2">
               <span
                 className={`text-[11px] font-semibold flex items-center gap-1 shrink-0 px-2 py-0.5 rounded border shadow-2xs ${style.chip}`}
               >
@@ -153,7 +150,11 @@ export function ReportPhotoGroups({
                   thumbClassName={`w-14 h-14 ${style.thumb}`}
                 />
               ) : (
-                <span className="text-[11px] text-muted-foreground italic">{t("admin.maintenance.photos.gallery.noPhotos")}</span>
+                // Ô giữ chỗ cao bằng ảnh thu nhỏ (h-14) ⇒ 4 nhóm thẳng hàng dù nhóm nào thiếu ảnh
+                <span className="inline-flex items-center gap-1.5 h-14 px-4 rounded-md border border-dashed border-slate-300 dark:border-border bg-card text-xs text-muted-foreground">
+                  <ImageOff className="w-4 h-4 shrink-0" aria-hidden />
+                  {t("admin.maintenance.photos.gallery.noPhotos")}
+                </span>
               )}
             </div>
           );
