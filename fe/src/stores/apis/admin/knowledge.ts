@@ -129,6 +129,23 @@ export interface AssistantConversationDetail {
   messages: AssistantMessageView[];
 }
 
+export interface AskAssistantArgs {
+  /** null ⇒ mở hội thoại mới. */
+  conversationId?: number | null;
+  question: string;
+  /** Vai trò đang dùng; web quản trị luôn hỏi với vai trò ADMIN (F4-G12). */
+  role: "ADMIN";
+}
+
+export interface AssistantAnswer {
+  conversationId: number;
+  messageId: number;
+  answer: string;
+  refused: boolean;
+  sources: AssistantSourceView[] | null;
+  createdAt: string | null;
+}
+
 export interface AssistantConversationsArgs {
   userId?: number;
   page?: number;
@@ -402,6 +419,16 @@ export const knowledgeApi = baseApi.injectEndpoints({
     getAssistantStatus: builder.query<KnowledgeApiResponse<AssistantStatus>, void>({
       query: () => ASSISTANT_ENDPOINTS.STATUS,
     }),
+
+    askAssistant: builder.mutation<KnowledgeApiResponse<AssistantAnswer>, AskAssistantArgs>({
+      query: ({ conversationId, question, role }) => ({
+        url: ASSISTANT_ENDPOINTS.ASK,
+        method: "POST",
+        body: conversationId != null ? { conversationId, question, role } : { question, role },
+      }),
+      // Câu hỏi của admin cũng là một hội thoại ⇒ tab "Hội thoại" tải lại.
+      invalidatesTags: [{ type: CONVERSATION_TAG, id: "LIST" }],
+    }),
   }),
 });
 
@@ -421,6 +448,7 @@ export const {
   useDeleteKnowledgeEvalCaseMutation,
   useRunKnowledgeEvalMutation,
   useGetAssistantStatusQuery,
+  useAskAssistantMutation,
 } = knowledgeApi;
 
 /**

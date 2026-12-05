@@ -1,15 +1,15 @@
 {
   "image": "hdsd/admin-knowledge-conversations.png",
   "width": 1440,
-  "height": 910,
-  "capturedAt": "2026-11-30",
+  "height": 1002,
+  "capturedAt": "2026-12-05",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-knowledge-conversations-filter",
       "x": 292,
       "y": 252,
-      "w": 312,
+      "w": 288,
       "h": 36
     },
     {
@@ -26,13 +26,13 @@
       "x": 292,
       "y": 304,
       "w": 1116,
-      "h": 498
+      "h": 590
     },
     {
       "n": 4,
       "stepId": "admin-knowledge-conversations-pages",
       "x": 292,
-      "y": 818,
+      "y": 910,
       "w": 1116,
       "h": 36
     }

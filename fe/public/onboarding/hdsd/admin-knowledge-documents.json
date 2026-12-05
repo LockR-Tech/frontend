@@ -2,7 +2,7 @@
   "image": "hdsd/admin-knowledge-documents.png",
   "width": 1440,
   "height": 900,
-  "capturedAt": "2026-11-30",
+  "capturedAt": "2026-12-05",
   "marks": [
     {
       "n": 1,
@@ -17,7 +17,7 @@
       "stepId": "admin-knowledge-documents-tabs",
       "x": 292,
       "y": 182,
-      "w": 322,
+      "w": 433,
       "h": 46
     },
     {
@@ -25,14 +25,14 @@
       "stepId": "admin-knowledge-documents-stats",
       "x": 292,
       "y": 252,
-      "w": 357,
-      "h": 60
+      "w": 365,
+      "h": 62
     },
     {
       "n": 4,
       "stepId": "admin-knowledge-documents-toolbar",
       "x": 895,
-      "y": 264,
+      "y": 265,
       "w": 513,
       "h": 36
     },
@@ -40,7 +40,7 @@
       "n": 5,
       "stepId": "admin-knowledge-documents-table",
       "x": 292,
-      "y": 328,
+      "y": 330,
       "w": 1116,
       "h": 454
     },
@@ -48,7 +48,7 @@
       "n": 6,
       "stepId": "admin-knowledge-documents-actions",
       "x": 1255,
-      "y": 384,
+      "y": 386,
       "w": 140,
       "h": 32
     }

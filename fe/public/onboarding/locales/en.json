@@ -586,7 +586,7 @@
     },
     "admin-knowledge-conversations": {
       "title": "Knowledge base: conversations",
-      "summary": "Read back users' questions and the assistant's answers to check quality (view only, no asking on the web)."
+      "summary": "Re-read users' questions (and your own from the \"Ask the assistant\" tab) with the assistant's answers to check quality."
     },
     "admin-knowledge-conversation": {
       "title": "Reading a conversation",
@@ -603,6 +603,10 @@
     "admin-knowledge-import": {
       "title": "Importing cases from JSON",
       "summary": "Opened with \"Import JSON\" in the \"Evaluation\" tab: paste a whole set at once, with every case validated before import."
+    },
+    "admin-knowledge-ask": {
+      "title": "Knowledge base: ask the assistant",
+      "summary": "Ask the assistant right on the web as an administrator: answers from the documents plus live system data (orders, lockers, drones, tickets, payments…)."
     },
     "admin-guide-manual": {
       "title": "The user guide page",
@@ -4051,8 +4055,8 @@
       "body": "Shown when the server lacks model API keys or the assistant is off, with what to do."
     },
     "admin-knowledge-documents-tabs": {
-      "title": "Three tabs",
-      "body": "\"Documents\", users' \"Conversations\" with the assistant, and retrieval quality \"Evaluation\"."
+      "title": "Four tabs",
+      "body": "\"Documents\", users' \"Conversations\" with the assistant, retrieval \"Evaluation\", and \"Ask the assistant\" to ask yourself as an administrator."
     },
     "admin-knowledge-documents-stats": {
       "title": "Document counts",
@@ -4201,6 +4205,26 @@
     "admin-knowledge-import-submit": {
       "title": "\"Import\"",
       "body": "Only enabled when there are no errors; the cases are added to the set."
+    },
+    "admin-knowledge-ask-intro": {
+      "title": "Ask as an administrator",
+      "body": "The assistant reads every document and can look up system-wide data when you ask. Read-only; PIN/QR codes, OTPs, passwords and bank account numbers are never sent, and phone numbers and emails are masked."
+    },
+    "admin-knowledge-ask-new": {
+      "title": "New conversation",
+      "body": "Start over when you switch topics; follow-up questions in the same conversation keep their context."
+    },
+    "admin-knowledge-ask-suggestions": {
+      "title": "Suggested questions",
+      "body": "Click one to ask right away, e.g. today's orders, tickets past SLA, pending refunds, paused stations."
+    },
+    "admin-knowledge-ask-input": {
+      "title": "Type a question",
+      "body": "Ask in plain words, Vietnamese with or without accents, or English. Enter sends, Shift+Enter adds a line."
+    },
+    "admin-knowledge-ask-send": {
+      "title": "Send and check sources",
+      "body": "Answers list their sources: the quoted documents, or \"data fetched when asked\" when the assistant looked up system data. The conversation is saved in the \"Conversations\" tab."
     },
     "admin-guide-manual-header": {
       "title": "\"User guide\"",

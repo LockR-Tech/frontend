@@ -221,6 +221,8 @@ export const PUBLIC_SETTINGS_ENDPOINTS = {
 // Trợ lý hỏi đáp (mọi người dùng đã đăng nhập, kể cả ADMIN)
 export const ASSISTANT_ENDPOINTS = {
   STATUS: "/api/assistant/status",
+  // Hỏi với vai trò đang dùng (web admin gửi ADMIN): trả lời từ tài liệu + dữ liệu hệ thống (F4-G12).
+  ASK: "/api/assistant/ask",
 } as const;
 
 // Media Endpoints (chữ ký upload Cloudinary — xem docs/01-overview/media-storage.md)

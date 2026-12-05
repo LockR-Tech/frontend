@@ -1,0 +1,48 @@
+{
+  "image": "hdsd/admin-knowledge-ask.png",
+  "width": 1440,
+  "height": 900,
+  "capturedAt": "2026-12-05",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "admin-knowledge-ask-intro",
+      "x": 313,
+      "y": 269,
+      "w": 672,
+      "h": 83
+    },
+    {
+      "n": 2,
+      "stepId": "admin-knowledge-ask-new",
+      "x": 1252,
+      "y": 269,
+      "w": 135,
+      "h": 36
+    },
+    {
+      "n": 3,
+      "stepId": "admin-knowledge-ask-suggestions",
+      "x": 466,
+      "y": 509,
+      "w": 768,
+      "h": 68
+    },
+    {
+      "n": 4,
+      "stepId": "admin-knowledge-ask-input",
+      "x": 313,
+      "y": 673,
+      "w": 990,
+      "h": 60
+    },
+    {
+      "n": 5,
+      "stepId": "admin-knowledge-ask-send",
+      "x": 1311,
+      "y": 673,
+      "w": 76,
+      "h": 60
+    }
+  ]
+}
