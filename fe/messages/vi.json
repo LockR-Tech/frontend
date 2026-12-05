@@ -4859,7 +4859,8 @@
       "tabs": {
         "documents": "Tài liệu",
         "conversations": "Hội thoại",
-        "eval": "Đánh giá"
+        "eval": "Đánh giá",
+        "ask": "Hỏi trợ lý"
       },
       "alerts": {
         "missingKeysTitle": "Máy chủ chưa cấu hình đủ khoá API mô hình",
@@ -5128,7 +5129,26 @@
         "refused": "Từ chối / tài liệu chưa đề cập",
         "topScore": "Điểm liên quan cao nhất {{score}}",
         "sources": "{{count}} nguồn trích dẫn",
-        "sourceRef": "Tài liệu #{{documentId}} · đoạn #{{chunkId}}"
+        "sourceRef": "Tài liệu #{{documentId}} · đoạn #{{chunkId}}",
+        "liveSource": "Dữ liệu lấy lúc hỏi, không thuộc kho tài liệu"
+      },
+      "ask": {
+        "title": "Hỏi trợ lý với vai trò quản trị viên",
+        "description": "Trợ lý trả lời từ mọi tài liệu trong kho và tra được dữ liệu thật của toàn hệ thống lúc hỏi: đơn, người dùng, tủ, drone, phiếu sự cố, lịch bảo trì, thanh toán, hoàn tiền. Chỉ đọc, không thay đổi gì; mã PIN/QR, OTP, mật khẩu và số tài khoản không bao giờ được gửi, số điện thoại và email bị che.",
+        "newConversation": "Hội thoại mới",
+        "empty": "Hỏi bằng tiếng Việt hoặc tiếng Anh, ví dụ:",
+        "suggestions": {
+          "ordersToday": "Hôm nay có bao nhiêu đơn, bao nhiêu đơn đang chạy?",
+          "overdueReports": "Có phiếu sự cố nào quá hạn SLA không? KTV nào đang giữ?",
+          "pendingRefunds": "Có bao nhiêu yêu cầu hoàn tiền đang chờ xử lý?",
+          "pausedStations": "Trạm nào đang dừng bay, ai dừng và vì sao?"
+        },
+        "placeholder": "Nhập câu hỏi… (Enter để gửi, Shift+Enter xuống dòng)",
+        "send": "Gửi",
+        "thinking": "Trợ lý đang tra tài liệu và dữ liệu…",
+        "failed": "Không gửi được câu hỏi",
+        "tooLong": "Câu hỏi tối đa {{max}} ký tự.",
+        "hint": "Mỗi câu hỏi tính vào giới hạn số câu mỗi giờ và được lưu ở tab \"Hội thoại\"."
       }
     },
     "preferences": {

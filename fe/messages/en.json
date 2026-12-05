@@ -4859,7 +4859,8 @@
       "tabs": {
         "documents": "Documents",
         "conversations": "Conversations",
-        "eval": "Evaluation"
+        "eval": "Evaluation",
+        "ask": "Ask the assistant"
       },
       "alerts": {
         "missingKeysTitle": "The server is missing model API keys",
@@ -5128,7 +5129,26 @@
         "refused": "Refused / not covered by documents",
         "topScore": "Top relevance score {{score}}",
         "sources": "{{count}} cited source(s)",
-        "sourceRef": "Document #{{documentId}} · chunk #{{chunkId}}"
+        "sourceRef": "Document #{{documentId}} · chunk #{{chunkId}}",
+        "liveSource": "Data fetched when asked, not from the knowledge base"
+      },
+      "ask": {
+        "title": "Ask the assistant as an administrator",
+        "description": "The assistant answers from every document in the knowledge base and can look up live system data at the time you ask: orders, users, lockers, drones, incident tickets, maintenance schedules, payments and refunds. Read-only; PIN/QR codes, OTPs, passwords and bank account numbers are never sent, and phone numbers and emails are masked.",
+        "newConversation": "New conversation",
+        "empty": "Ask in Vietnamese or English, for example:",
+        "suggestions": {
+          "ordersToday": "How many orders today, and how many are in progress?",
+          "overdueReports": "Are any incident tickets past their SLA? Which technician holds them?",
+          "pendingRefunds": "How many refund requests are waiting?",
+          "pausedStations": "Which stations have flights paused, by whom and why?"
+        },
+        "placeholder": "Type a question… (Enter to send, Shift+Enter for a new line)",
+        "send": "Send",
+        "thinking": "The assistant is checking documents and data…",
+        "failed": "Could not send the question",
+        "tooLong": "Questions are limited to {{max}} characters.",
+        "hint": "Each question counts toward the hourly question limit and is saved in the \"Conversations\" tab."
       }
     },
     "preferences": {

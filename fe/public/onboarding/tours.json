@@ -1878,7 +1878,7 @@
     },
     {
       "id": "admin-knowledge-documents",
-      "version": 2,
+      "version": 3,
       "order": 160,
       "roles": [
         "ADMIN"
@@ -2092,7 +2092,7 @@
     },
     {
       "id": "admin-knowledge-conversations",
-      "version": 1,
+      "version": 2,
       "order": 164,
       "roles": [
         "ADMIN"
@@ -2362,6 +2362,67 @@
           ],
           "placement": "top",
           "via": "knowledge-eval-import"
+        }
+      ]
+    },
+    {
+      "id": "admin-knowledge-ask",
+      "version": 1,
+      "order": 169,
+      "roles": [
+        "ADMIN"
+      ],
+      "steps": [
+        {
+          "id": "admin-knowledge-ask-intro",
+          "anchor": "knowledge-ask-intro",
+          "webRoute": "/admin/knowledge",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "via": "knowledge-tab-ask"
+        },
+        {
+          "id": "admin-knowledge-ask-new",
+          "anchor": "knowledge-ask-new",
+          "webRoute": "/admin/knowledge",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left",
+          "via": "knowledge-tab-ask"
+        },
+        {
+          "id": "admin-knowledge-ask-suggestions",
+          "anchor": "knowledge-ask-suggestions",
+          "webRoute": "/admin/knowledge",
+          "platforms": [
+            "web"
+          ],
+          "placement": "top",
+          "optional": true,
+          "via": "knowledge-tab-ask"
+        },
+        {
+          "id": "admin-knowledge-ask-input",
+          "anchor": "knowledge-ask-input",
+          "webRoute": "/admin/knowledge",
+          "platforms": [
+            "web"
+          ],
+          "placement": "top",
+          "via": "knowledge-tab-ask"
+        },
+        {
+          "id": "admin-knowledge-ask-send",
+          "anchor": "knowledge-ask-send",
+          "webRoute": "/admin/knowledge",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left",
+          "via": "knowledge-tab-ask"
         }
       ]
     },

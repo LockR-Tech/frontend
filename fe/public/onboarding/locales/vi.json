@@ -586,7 +586,7 @@
     },
     "admin-knowledge-conversations": {
       "title": "Kho tri thức: hội thoại",
-      "summary": "Đọc lại câu hỏi của người dùng và câu trả lời của trợ lý để kiểm tra chất lượng (web chỉ xem, không hỏi)."
+      "summary": "Đọc lại câu hỏi của người dùng (và của chính bạn ở tab \"Hỏi trợ lý\") cùng câu trả lời của trợ lý để kiểm tra chất lượng."
     },
     "admin-knowledge-conversation": {
       "title": "Đọc một hội thoại",
@@ -603,6 +603,10 @@
     "admin-knowledge-import": {
       "title": "Nhập câu đánh giá từ JSON",
       "summary": "Mở bằng \"Nhập JSON\" ở tab \"Đánh giá\": dán cả bộ câu một lần, có kiểm lỗi từng câu trước khi nhập."
+    },
+    "admin-knowledge-ask": {
+      "title": "Kho tri thức: hỏi trợ lý",
+      "summary": "Hỏi trợ lý ngay trên web với vai trò quản trị viên: trả lời từ tài liệu và tra dữ liệu thật của hệ thống (đơn, tủ, drone, phiếu, thanh toán…)."
     },
     "admin-guide-manual": {
       "title": "Trang Hướng dẫn sử dụng",
@@ -4051,8 +4055,8 @@
       "body": "Hiện khi máy chủ thiếu khoá API mô hình hoặc trợ lý đang tắt, kèm việc cần làm."
     },
     "admin-knowledge-documents-tabs": {
-      "title": "Ba tab",
-      "body": "\"Tài liệu\", \"Hội thoại\" của người dùng với trợ lý, và \"Đánh giá\" chất lượng truy xuất."
+      "title": "Bốn tab",
+      "body": "\"Tài liệu\", \"Hội thoại\" của người dùng với trợ lý, \"Đánh giá\" chất lượng truy xuất, và \"Hỏi trợ lý\" để tự hỏi với vai trò quản trị viên."
     },
     "admin-knowledge-documents-stats": {
       "title": "Số tài liệu",
@@ -4201,6 +4205,26 @@
     "admin-knowledge-import-submit": {
       "title": "\"Nhập\"",
       "body": "Chỉ bấm được khi không còn lỗi; các câu được thêm vào bộ đánh giá."
+    },
+    "admin-knowledge-ask-intro": {
+      "title": "Hỏi với vai trò quản trị viên",
+      "body": "Trợ lý đọc mọi tài liệu và tra được dữ liệu toàn hệ thống lúc hỏi. Chỉ đọc, không thay đổi gì; mã PIN/QR, OTP, mật khẩu, số tài khoản không bao giờ được gửi, số điện thoại và email bị che."
+    },
+    "admin-knowledge-ask-new": {
+      "title": "Hội thoại mới",
+      "body": "Bắt đầu lại từ đầu khi chuyển sang chủ đề khác; câu hỏi nối tiếp trong cùng hội thoại được hiểu theo ngữ cảnh."
+    },
+    "admin-knowledge-ask-suggestions": {
+      "title": "Câu hỏi gợi ý",
+      "body": "Bấm một câu để hỏi ngay, ví dụ số đơn hôm nay, phiếu quá hạn SLA, hoàn tiền đang chờ, trạm đang dừng bay."
+    },
+    "admin-knowledge-ask-input": {
+      "title": "Nhập câu hỏi",
+      "body": "Hỏi bằng lời thường, tiếng Việt có dấu hoặc không dấu, hoặc tiếng Anh. Enter để gửi, Shift+Enter xuống dòng."
+    },
+    "admin-knowledge-ask-send": {
+      "title": "Gửi và xem nguồn",
+      "body": "Câu trả lời kèm mục nguồn: tài liệu được trích, hoặc \"dữ liệu lấy lúc hỏi\" khi trợ lý tra dữ liệu hệ thống. Hội thoại được lưu ở tab \"Hội thoại\"."
     },
     "admin-guide-manual-header": {
       "title": "\"Hướng dẫn sử dụng\"",

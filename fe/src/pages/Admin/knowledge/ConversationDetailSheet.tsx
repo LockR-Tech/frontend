@@ -132,7 +132,8 @@ export function ConversationDetailSheet({
   );
 }
 
-function MessageBubble({ message }: { message: AssistantMessageView }) {
+/** Một tin nhắn hỏi–đáp kèm cờ từ chối, điểm liên quan và nguồn; dùng chung cho tab "Hỏi trợ lý". */
+export function MessageBubble({ message }: { message: AssistantMessageView }) {
   const { t } = useTranslation();
   const isUser = message.role === "USER";
   const sources = message.sources ?? [];
@@ -217,12 +218,19 @@ function SourcesList({ sources }: { sources: NonNullable<AssistantMessageView["s
                 <span className="whitespace-pre-wrap">{source.citedText}</span>
               </blockquote>
             )}
-            <p className="mt-1.5 font-mono text-[10px] text-muted-foreground/80">
-              {t("admin.knowledge.conversation.sourceRef", {
-                documentId: source.documentId,
-                chunkId: source.chunkId,
-              })}
-            </p>
+            {/* documentId 0 = dữ liệu lấy lúc hỏi (đơn hàng, dữ liệu hệ thống — F4-G12), không thuộc kho. */}
+            {source.documentId > 0 ? (
+              <p className="mt-1.5 font-mono text-[10px] text-muted-foreground/80">
+                {t("admin.knowledge.conversation.sourceRef", {
+                  documentId: source.documentId,
+                  chunkId: source.chunkId,
+                })}
+              </p>
+            ) : (
+              <p className="mt-1.5 text-[10px] text-muted-foreground/80">
+                {t("admin.knowledge.conversation.liveSource")}
+              </p>
+            )}
           </div>
         ))}
       </CollapsibleContent>

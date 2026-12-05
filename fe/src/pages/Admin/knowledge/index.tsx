@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { FileText, FlaskConical, MessagesSquare, PowerOff, Settings2, TriangleAlert } from "lucide-react";
+import { Bot, FileText, FlaskConical, MessagesSquare, PowerOff, Settings2, TriangleAlert } from "lucide-react";
 import { PageHeader } from "~/components/shared/page-header";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { TooltipProvider } from "~/components/ui/tooltip";
 import { useGetAssistantStatusQuery } from "~/stores/apis/admin/knowledge";
+import { AskTab } from "./AskTab";
 import { ConversationsTab } from "./ConversationsTab";
 import { DocumentsTab } from "./DocumentsTab";
 import { EvalTab } from "./EvalTab";
@@ -17,6 +18,7 @@ const TABS = [
   { value: "documents", labelKey: "admin.knowledge.tabs.documents", icon: FileText },
   { value: "conversations", labelKey: "admin.knowledge.tabs.conversations", icon: MessagesSquare },
   { value: "eval", labelKey: "admin.knowledge.tabs.eval", icon: FlaskConical },
+  { value: "ask", labelKey: "admin.knowledge.tabs.ask", icon: Bot },
 ] as const;
 
 type TabValue = (typeof TABS)[number]["value"];
@@ -29,7 +31,7 @@ const SETTINGS_PATH = "/admin/settings?tab=assistant";
 
 /**
  * Kho tri thức của trợ lý hỏi đáp RAG: tài liệu làm căn cứ trả lời, hội thoại của người dùng
- * để kiểm tra chất lượng, và bộ đánh giá truy xuất. Quy tắc (bật/tắt, ngưỡng, top-k…) chỉnh ở
+ * để kiểm tra chất lượng, bộ đánh giá truy xuất, và ô hỏi trợ lý với vai trò quản trị viên (F4-G12). Quy tắc (bật/tắt, ngưỡng, top-k…) chỉnh ở
  * trang Cấu hình nghiệp vụ, scope `assistant`.
  */
 export default function KnowledgePage() {
@@ -120,7 +122,7 @@ export default function KnowledgePage() {
                   <TabsTrigger
                     key={tab.value}
                     value={tab.value}
-                    data-tour={`knowledge-tab-${tab.value}`} /* "knowledge-tab-documents" "knowledge-tab-conversations" "knowledge-tab-eval" */
+                    data-tour={`knowledge-tab-${tab.value}`} /* "knowledge-tab-documents" "knowledge-tab-conversations" "knowledge-tab-eval" "knowledge-tab-ask" */
                     className="gap-2 rounded-lg px-3 py-2 text-xs sm:text-sm"
                   >
                     <Icon className="h-4 w-4" />
@@ -139,6 +141,9 @@ export default function KnowledgePage() {
           </TabsContent>
           <TabsContent value="eval" className="mt-0">
             <EvalTab lastRun={lastRun} onRun={setLastRun} />
+          </TabsContent>
+          <TabsContent value="ask" className="mt-0">
+            <AskTab />
           </TabsContent>
         </Tabs>
       </div>
