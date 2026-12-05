@@ -11,12 +11,16 @@ interface SidebarContextType {
   sidebarWidth: number;
   toggleSidebar: () => void;
   setIsExpanded: (value: boolean) => void;
+  /// Màn hẹp (< 1024px): menu là ngăn kéo trượt ra, đóng/mở bằng nút ☰ trên thanh đầu trang.
+  isMobileOpen: boolean;
+  setMobileOpen: (value: boolean) => void;
 }
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 export function SidebarProvider({ children }: { children: ReactNode }) {
   const [isExpanded, setIsExpanded] = useState(true);
+  const [isMobileOpen, setMobileOpen] = useState(false);
   const sidebarWidth = isExpanded ? 260 : 72;
 
   const toggleSidebar = useCallback(() => {
@@ -30,6 +34,8 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
         sidebarWidth,
         toggleSidebar,
         setIsExpanded,
+        isMobileOpen,
+        setMobileOpen,
       }}
     >
       {children}
@@ -46,6 +52,8 @@ export function useSidebar() {
       sidebarWidth: 0,
       toggleSidebar: () => {},
       setIsExpanded: () => {},
+      isMobileOpen: false,
+      setMobileOpen: () => {},
     };
   }
   return context;

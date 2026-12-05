@@ -8,7 +8,6 @@ import {
   LogOut,
   Settings,
   User,
-  Menu,
   X,
   ChevronsUpDown,
   Shield,
@@ -69,8 +68,9 @@ export function Sidebar({
     toggleSidebar: toggleDesktopSidebar,
     setIsExpanded,
     sidebarWidth,
+    isMobileOpen,
+    setMobileOpen: setIsMobileOpen,
   } = useSidebar();
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
   const location = useLocation();
   const { user, logout } = useAuth();
@@ -86,14 +86,14 @@ export function Sidebar({
   // Tự động đóng sidebar mobile khi chuyển trang
   useEffect(() => {
     setIsMobileOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, setIsMobileOpen]);
 
   // Hướng dẫn trên màn hình (F3-G13): màn hẹp phải mở menu ngăn kéo trước khi khoanh mục trong đó.
   useEffect(() => {
     const open = () => setIsMobileOpen(true);
     window.addEventListener(OPEN_NAV_EVENT, open);
     return () => window.removeEventListener(OPEN_NAV_EVENT, open);
-  }, []);
+  }, [setIsMobileOpen]);
 
   // Detect tablet / mobile screens
   useEffect(() => {
@@ -110,15 +110,17 @@ export function Sidebar({
     checkScreenSize();
     window.addEventListener("resize", checkScreenSize);
     return () => window.removeEventListener("resize", checkScreenSize);
-  }, [setIsExpanded]);
+  }, [setIsExpanded, setIsMobileOpen]);
 
-  const toggleSidebar = useCallback(() => {
-    if (isTablet) {
-      setIsMobileOpen((prev) => !prev);
-    } else {
-      toggleDesktopSidebar();
-    }
-  }, [isTablet, toggleDesktopSidebar]);
+  // Ngăn kéo đang mở trên màn hẹp: phím Esc đóng lại.
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isMobileOpen, setIsMobileOpen]);
 
   // logout() thu hồi refresh token ở backend (best-effort) rồi mới xoá phiên
   const handleLogout = useCallback(async () => {
@@ -165,7 +167,8 @@ export function Sidebar({
     }
   }, [location.pathname, activeGroupId, setGroupOpen]);
 
-  const showLabels = isExpanded || isMobileOpen;
+  // Màn hẹp: ngăn kéo luôn đủ rộng nên luôn có chữ (kể cả lúc đang trượt ra/vào).
+  const showLabels = isTablet || isExpanded;
 
   const renderItem = (item: NavItem) => {
     const Icon = item.icon;
@@ -232,29 +235,20 @@ export function Sidebar({
         />
       )}
 
-      {/* Mobile Toggle Button (chỉ hiển thị khi menu đang đóng để không đè lên logo) */}
-      {!isMobileOpen && (
-        <button
-          onClick={toggleSidebar}
-          className={cn(
-            "fixed top-3.5 left-4 z-50 p-2 rounded-lg bg-card text-foreground border border-border shadow-xs lg:hidden",
-            "hover:bg-accent transition-colors",
-          )}
-          aria-label={t("common.a11y.toggleMenu")}
-        >
-          <Menu size={18} />
-        </button>
-      )}
-
-      {/* Sidebar Container */}
+      {/* Sidebar Container.
+          Màn hẹp: ngăn kéo luôn rộng 260px, đóng thì trượt hẳn ra ngoài mép trái và ẩn đi
+          (trước đây đặt rộng 0 rồi dịch -100% của 0 = không dịch, icon bên trong tràn đè lên trang).
+          Nút mở là nút ☰ trên thanh đầu trang (Header), không còn nút nổi đè lên thanh đầu trang. */}
       <aside
         data-tour="nav-sidebar"
+        id="admin-nav"
         className={cn(
-          "fixed left-0 top-0 h-screen bg-sidebar-background text-sidebar-foreground border-r border-sidebar-border flex flex-col z-50 transition-all duration-300 ease-in-out",
-          isTablet && !isMobileOpen && "-translate-x-full lg:translate-x-0",
+          "fixed left-0 top-0 h-dvh bg-sidebar-background text-sidebar-foreground border-r border-sidebar-border flex flex-col z-50 transition-[width,transform,visibility] duration-300 ease-in-out",
+          isTablet && "max-w-[85vw] overflow-hidden shadow-xl",
+          isTablet && !isMobileOpen && "-translate-x-full invisible shadow-none",
         )}
         style={{
-          width: isTablet ? (isMobileOpen ? 260 : 0) : sidebarWidth,
+          width: isTablet ? 260 : sidebarWidth,
         }}
       >
         {/* Brand Header */}
@@ -272,7 +266,7 @@ export function Sidebar({
               alt="Lock.R"
               className="w-9 h-9 rounded-lg shadow-xs shrink-0"
             />
-            {(isExpanded || isMobileOpen) && (
+            {showLabels && (
               <div className="flex flex-col min-w-0 transition-opacity duration-200">
                 <span className="font-semibold text-sm text-sidebar-foreground truncate tracking-tight">
                   Lock.R Admin
@@ -289,7 +283,7 @@ export function Sidebar({
           {!isTablet && (
             <button
               data-tour="nav-collapse"
-              onClick={toggleSidebar}
+              onClick={toggleDesktopSidebar}
               className={cn(
                 "p-1.5 rounded-md text-sidebar-muted-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent transition-colors",
                 !isExpanded &&
@@ -306,10 +300,11 @@ export function Sidebar({
           )}
 
           {/* Mobile Close Button */}
-          {isTablet && isMobileOpen && (
+          {isTablet && (
             <button
               onClick={() => setIsMobileOpen(false)}
               className="p-1.5 rounded-md text-sidebar-muted-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent"
+              aria-label={t("common.a11y.toggleMenu")}
             >
               <X size={18} />
             </button>
@@ -390,14 +385,14 @@ export function Sidebar({
                 data-tour="nav-account"
                 className={cn(
                   "w-full flex items-center gap-2.5 p-2 rounded-lg hover:bg-sidebar-accent transition-colors text-left group",
-                  !isExpanded && !isMobileOpen && "justify-center p-1.5",
+                  !showLabels && "justify-center p-1.5",
                 )}
               >
                 <div className="w-8 h-8 rounded-full bg-sidebar-accent flex items-center justify-center text-sidebar-foreground font-medium text-xs shrink-0 border border-sidebar-border">
                   <User size={15} />
                 </div>
 
-                {(isExpanded || isMobileOpen) && (
+                {showLabels && (
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-sidebar-foreground truncate">
                       {displayName}
@@ -408,7 +403,7 @@ export function Sidebar({
                   </div>
                 )}
 
-                {(isExpanded || isMobileOpen) && (
+                {showLabels && (
                   <ChevronsUpDown
                     size={14}
                     className="text-sidebar-muted-foreground group-hover:text-sidebar-foreground shrink-0"
@@ -418,7 +413,7 @@ export function Sidebar({
             </DropdownMenuTrigger>
 
             <DropdownMenuContent
-              side={!isExpanded && !isMobileOpen ? "right" : "top"}
+              side={showLabels ? "top" : "right"}
               align="end"
               sideOffset={8}
               className="w-56"

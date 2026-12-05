@@ -5,7 +5,7 @@ import {
   Monitor,
   ChevronDown,
   Check,
-  PanelLeft,
+  Menu,
   Bell,
   ChevronRight,
   Search,
@@ -468,7 +468,8 @@ function NotificationBell() {
 export function Header({ className }: HeaderProps) {
   const { t, i18n: i18nInstance } = useTranslation();
   const { theme, setTheme } = useTheme();
-  const { toggleSidebar } = useSidebar();
+  // Nút ☰ chỉ hiện ở màn hẹp (< 1024px), nơi menu trái là ngăn kéo: bấm là mở/đóng ngăn kéo.
+  const { isMobileOpen, setMobileOpen } = useSidebar();
   const { openGuide } = useTour();
   const [openLang, setOpenLang] = useState(false);
   const [openTheme, setOpenTheme] = useState(false);
@@ -507,10 +508,13 @@ export function Header({ className }: HeaderProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-muted-foreground hover:text-foreground lg:hidden"
-            onClick={toggleSidebar}
+            className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground lg:hidden"
+            onClick={() => setMobileOpen(!isMobileOpen)}
+            aria-label={t("common.a11y.toggleMenu")}
+            aria-expanded={isMobileOpen}
+            aria-controls="admin-nav"
           >
-            <PanelLeft size={18} />
+            <Menu size={18} />
           </Button>
 
           <Breadcrumb />
