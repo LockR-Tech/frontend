@@ -63,6 +63,7 @@ interface RefundUserLinkProps {
   email?: string | null;
   showId?: boolean;
   compact?: boolean;
+  dense?: boolean;
   className?: string;
   onNavigate?: () => void;
 }
@@ -74,6 +75,7 @@ export function RefundUserLink({
   email,
   showId = false,
   compact = false,
+  dense = false,
   className,
   onNavigate,
 }: RefundUserLinkProps) {
@@ -93,12 +95,22 @@ export function RefundUserLink({
       {path ? <ExternalLink className="h-3 w-3 shrink-0 opacity-65" /> : null}
     </span>
   ) : (
-    <div className="min-w-0">
-      <p className="text-sm font-medium truncate inline-flex items-center gap-1 max-w-full">
+    <div className="min-w-0" title={displayName}>
+      <p
+        className={cn(
+          "font-medium truncate inline-flex items-center gap-1 max-w-full",
+          dense ? "text-xs" : "text-sm",
+        )}
+      >
         <span className="truncate">{displayName}</span>
         {path ? <ExternalLink className="h-3 w-3 shrink-0 opacity-60" /> : null}
       </p>
-      <p className="text-[11px] text-muted-foreground font-mono truncate">
+      <p
+        className={cn(
+          "text-muted-foreground font-mono truncate",
+          dense ? "text-[10px]" : "text-[11px]",
+        )}
+      >
         {[showId && userId ? `#${userId}` : null, phoneNumber || email || EMPTY_VALUE]
           .filter(Boolean)
           .join(" · ")}
@@ -140,18 +152,19 @@ export function RefundPaymentButton({
   className,
 }: RefundPaymentButtonProps) {
   const { t } = useTranslation();
+  const label = referenceId || t("admin.payments.refund.table.paymentRef", { id: paymentId });
   return (
     <button
       type="button"
       onClick={() => onOpenPayment(paymentId)}
-      title={t("admin.refunds.page.links.viewPaymentDetail")}
+      title={`${t("admin.refunds.page.links.viewPaymentDetail")}: ${label}`}
       className={cn(
-        "inline-flex items-center gap-1 font-mono text-[11px] font-medium text-primary hover:underline cursor-pointer",
+        "inline-flex items-center gap-1 font-mono text-[11px] font-medium text-primary hover:underline cursor-pointer min-w-0",
         className,
       )}
     >
       <CreditCard className="h-3 w-3 shrink-0 opacity-70" />
-      <span>{referenceId || t("admin.payments.refund.table.paymentRef", { id: paymentId })}</span>
+      <span className="truncate">{label}</span>
       <ExternalLink className="h-2.5 w-2.5 shrink-0 opacity-60" />
     </button>
   );

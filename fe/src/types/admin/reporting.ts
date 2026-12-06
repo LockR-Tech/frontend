@@ -524,6 +524,8 @@ export interface AdminPaymentOrderBrief {
   totalPrice: number | null;
   lockerId: number | null;
   createdAt: string | null;
+  paidAmount?: number | null;
+  parcelDeclaredValue?: number | null;
 }
 
 export interface AdminPayment {
@@ -577,6 +579,7 @@ export interface AdminRefund {
   order: AdminPaymentOrderBrief | null;
   customer: CustomerSummary | null;
   processedBy: CustomerSummary | null;
+  refundPercentage?: number | null;
 }
 
 export interface AdminPaymentDetail {

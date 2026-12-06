@@ -6340,6 +6340,15 @@
         },
         "zoom": "Phóng to",
         "customerReason": "Lý do yêu cầu từ khách:",
+        "refundReasonLabel": "Lý do hoàn tiền:",
+        "refundPercentRowLabel": "Mức hoàn (theo đơn):",
+        "refundPercentValue": "Hoàn {{pct}} ({{amount}} / {{base}})",
+        "refundPercentBadge": "Hoàn {{pct}}",
+        "baseKind": {
+          "declaredValue": "Giá trị khai báo kiện hàng:",
+          "paidAmount": "Số tiền đơn đã thanh toán:",
+          "orderTotal": "Tổng giá trị đơn hàng:"
+        },
         "noReasonNote": "Không có ghi chú lý do",
         "transferProof": "Ảnh minh chứng chuyển khoản",
         "table": {
@@ -6393,6 +6402,9 @@
           "customerAttachmentAlt": "Ảnh đính kèm từ khách"
         },
         "detail": {
+          "orderSectionTitle": "Thông tin đơn & khách hàng",
+          "bankSectionTitle": "Tài khoản nhận & đối soát",
+          "proofSectionTitle": "Ảnh minh chứng đối soát",
           "orderCode": "Mã đơn hàng:",
           "bankTransferRef": "Mã GD ngân hàng / UNC:",
           "noTransferRef": "Chưa có mã UNC",

@@ -10,6 +10,7 @@ import {
   RotateCcw,
   XCircle,
 } from "lucide-react";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -23,7 +24,13 @@ import { Skeleton } from "~/components/ui/skeleton";
 import { MetaBadge, ReportErrorState, refundStatusMeta } from "~/components/shared/reporting";
 import { useGetAdminRefundsQuery } from "~/stores/apis/admin/payments";
 import { formatDateTime } from "~/lib/datetime";
-import { cleanReason, cleanTransferRef, type RefundUserSummary } from "~/lib/refund-history";
+import {
+  cleanReason,
+  cleanTransferRef,
+  formatRefundPercent,
+  getRefundRateInfo,
+  type RefundUserSummary,
+} from "~/lib/refund-history";
 import { EMPTY_VALUE, formatCurrency, formatNumber } from "~/lib/report-format";
 import type { AdminRefund } from "~/types/admin/reporting";
 import {
@@ -217,6 +224,8 @@ export function UserRefundHistoryModal({
               {items.map((refund) => {
                 const transferRef = cleanTransferRef(refund.bankTransferRef);
                 const reasonText = cleanReason(refund.reason);
+                const rateInfo = getRefundRateInfo(refund);
+                const pctLabel = formatRefundPercent(rateInfo.percent);
                 return (
                   <div
                     key={refund.id}
@@ -240,10 +249,18 @@ export function UserRefundHistoryModal({
                         />
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
                         <span className="font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">
                           {formatCurrency(refund.amount)}
                         </span>
+                        {pctLabel && (
+                          <Badge
+                            variant="outline"
+                            className="bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 text-[10px] font-mono font-semibold py-0 px-1.5"
+                          >
+                            {pctLabel}
+                          </Badge>
+                        )}
                         <Button
                           type="button"
                           size="sm"

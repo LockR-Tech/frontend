@@ -13,6 +13,7 @@ import {
   refundStatusMeta,
 } from "~/components/shared/reporting";
 import { formatDateTime } from "~/lib/datetime";
+import { cleanReason, formatRefundPercent, getRefundRateInfo } from "~/lib/refund-history";
 import { formatCurrency, formatNumber } from "~/lib/report-format";
 import type { DroneOrderTracking } from "~/stores/apis/admin/droneOrders";
 import type {
@@ -445,16 +446,26 @@ function PaymentRow({ payment, index, total }: { payment: AdminPayment; index: n
 
 function RefundRow({ refund }: { refund: AdminRefund }) {
   const { t } = useTranslation();
+  const rateInfo = getRefundRateInfo(refund);
+  const pctLabel = formatRefundPercent(rateInfo.percent);
+  const reasonText = cleanReason(refund.reason);
   return (
     <div className="space-y-2 rounded-lg border border-dashed p-3">
       <div className="flex flex-wrap items-center gap-2">
         <Undo2 className="h-3.5 w-3.5 text-muted-foreground" />
         <span className="text-xs font-semibold">{t("admin.orders.detail.payment.refundNo", { id: refund.id })}</span>
         <MetaBadge meta={refundStatusMeta(refund.status)} hideIcon />
-        <span className="ml-auto text-sm font-semibold">{formatCurrency(refund.amount)}</span>
+        <div className="ml-auto flex items-center gap-1.5">
+          {pctLabel && (
+            <span className="inline-flex items-center rounded border border-emerald-300 bg-emerald-50 px-1.5 py-0 text-[10px] font-mono font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+              {pctLabel}
+            </span>
+          )}
+          <span className="text-sm font-semibold">{formatCurrency(refund.amount)}</span>
+        </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <LabelValue label={t("admin.orders.detail.payment.refundReason")}>{refund.reason}</LabelValue>
+        <LabelValue label={t("admin.orders.detail.payment.refundReason")}>{reasonText || null}</LabelValue>
         <LabelValue label={t("admin.droneOrders.fields.transactionId")} mono>{refund.transactionId}</LabelValue>
         <LabelValue label={t("admin.orders.detail.payment.refundRequestedAt")} mono>{at(refund.requestedAt)}</LabelValue>
         <LabelValue label={t("admin.orders.detail.payment.refundProcessedAt")} mono>{at(refund.processedAt)}</LabelValue>

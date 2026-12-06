@@ -39,6 +39,8 @@ interface DataTableProps<TData, TValue> {
   emptyMessage?: string;
   isLoading?: boolean;
   serverPagination?: ServerPaginationProps;
+  /** Thu gọn padding/cỡ chữ ô bảng để hiển thị gọn trên màn hình nhỏ mà không cần kéo ngang. */
+  compact?: boolean;
   /** Bấm vào dòng (trừ các nút, ô tích, công tắc nằm trong dòng). */
   onRowClick?: (row: TData) => void;
 }
@@ -54,6 +56,7 @@ export function DataTable<TData, TValue>({
   emptyMessage,
   isLoading = false,
   serverPagination,
+  compact = false,
   onRowClick,
 }: DataTableProps<TData, TValue>) {
   const { t } = useTranslation();
@@ -167,7 +170,12 @@ export function DataTable<TData, TValue>({
                 {headerGroup.headers.map((header) => (
                   <TableHead
                     key={header.id}
-                    className="text-muted-foreground font-semibold text-xs uppercase tracking-wider py-3 px-4 first:pl-6 last:pr-6"
+                    className={cn(
+                      "text-muted-foreground font-semibold uppercase",
+                      compact
+                        ? "h-9 text-[10.5px] tracking-wide py-2 px-1.5 first:pl-3 last:pr-3 whitespace-nowrap"
+                        : "text-xs tracking-wider py-3 px-4 first:pl-6 last:pr-6",
+                    )}
                   >
                     {header.isPlaceholder ? null : (
                       <div
@@ -221,7 +229,12 @@ export function DataTable<TData, TValue>({
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
-                      className="py-2.5 px-4 text-sm text-card-foreground first:pl-6 last:pr-6"
+                      className={cn(
+                        "text-card-foreground",
+                        compact
+                          ? "py-2 px-1.5 text-xs first:pl-3 last:pr-3"
+                          : "py-2.5 px-4 text-sm first:pl-6 last:pr-6",
+                      )}
                     >
                       {flexRender(
                         cell.column.columnDef.cell,
