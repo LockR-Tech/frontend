@@ -50,6 +50,95 @@ export function compensationIncidentCode(reason?: string | null): string | null 
   return match ? match[1].trim() : null;
 }
 
+export function isCompensationRefund(
+  refund?: Pick<AdminRefund, "reason" | "transactionId"> | null,
+): boolean {
+  if (!refund) return false;
+  if ((refund.transactionId || "").startsWith("RF-CMP-")) return true;
+  return (refund.reason || "").includes("[Bồi thường sự cố");
+}
+
+export type RefundBaseKind = "declaredValue" | "paidAmount" | "orderTotal";
+
+export interface RefundRateInfo {
+  isCompensation: boolean;
+  percent: number | null;
+  baseAmount: number | null;
+  baseKind: RefundBaseKind | null;
+}
+
+function positiveNum(value?: number | null): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return null;
+  return value;
+}
+
+function parseVndNumber(raw?: string | null): number | null {
+  if (!raw) return null;
+  const digits = raw.replace(/[^\d]/g, "");
+  if (!digits) return null;
+  const n = Number(digits);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/** Tính số tiền gốc của đơn và tỷ lệ % hoàn tiền dựa vào đơn/thanh toán. */
+export function getRefundRateInfo(refund?: AdminRefund | null): RefundRateInfo {
+  if (!refund) {
+    return { isCompensation: false, percent: null, baseAmount: null, baseKind: null };
+  }
+  const isCompensation = isCompensationRefund(refund);
+  const reason = refund.reason || "";
+
+  let baseAmount: number | null = null;
+  let baseKind: RefundBaseKind | null = null;
+
+  if (isCompensation) {
+    const declared =
+      positiveNum(refund.order?.parcelDeclaredValue) ??
+      parseVndNumber(reason.match(/giá trị khai báo\s+([\d.,]+)\s*đ/i)?.[1]);
+    if (declared != null) {
+      baseAmount = declared;
+      baseKind = "declaredValue";
+    } else if (positiveNum(refund.order?.totalPrice) != null) {
+      baseAmount = positiveNum(refund.order?.totalPrice);
+      baseKind = "orderTotal";
+    } else if (positiveNum(refund.order?.paidAmount) != null) {
+      baseAmount = positiveNum(refund.order?.paidAmount);
+      baseKind = "paidAmount";
+    }
+  } else {
+    const paid = positiveNum(refund.order?.paidAmount) ?? positiveNum(refund.paymentAmount);
+    if (paid != null) {
+      baseAmount = paid;
+      baseKind = "paidAmount";
+    } else if (positiveNum(refund.order?.totalPrice) != null) {
+      baseAmount = positiveNum(refund.order?.totalPrice);
+      baseKind = "orderTotal";
+    }
+  }
+
+  let percent = positiveNum(refund.refundPercentage);
+  if (percent == null && isCompensation) {
+    const pctMatch =
+      reason.match(/=\s*(\d+(?:[.,]\d+)?)\s*%/i) ??
+      reason.match(/Hoàn\s+(\d+(?:[.,]\d+)?)\s*%/i);
+    if (pctMatch?.[1]) {
+      const parsed = Number(pctMatch[1].replace(",", "."));
+      if (Number.isFinite(parsed) && parsed > 0) percent = parsed;
+    }
+  }
+  if (percent == null && baseAmount != null && positiveNum(refund.amount) != null) {
+    percent = Math.round((refund.amount / baseAmount) * 1000) / 10;
+  }
+
+  return { isCompensation, percent, baseAmount, baseKind };
+}
+
+export function formatRefundPercent(percent?: number | null): string | null {
+  if (typeof percent !== "number" || !Number.isFinite(percent) || percent <= 0) return null;
+  const rounded = Math.round(percent * 10) / 10;
+  return `${Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(1)}%`;
+}
+
 export function buildRefundOrderPath(refund: Pick<AdminRefund, "orderId" | "order">): string | null {
   const targetOrderId = refund.order?.id ?? refund.orderId;
   return targetOrderId ? `/admin/orders/${targetOrderId}` : null;

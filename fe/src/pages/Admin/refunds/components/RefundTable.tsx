@@ -43,7 +43,9 @@ import {
   cleanReason,
   cleanTransferRef,
   compensationIncidentCode,
+  formatRefundPercent,
   getCustomerAttachment,
+  getRefundRateInfo,
 } from "~/lib/refund-history";
 import { EMPTY_VALUE, formatCurrency, formatNumber } from "~/lib/report-format";
 import type { AdminRefund } from "~/types/admin/reporting";
@@ -327,16 +329,16 @@ export function RefundTable({
     columnHelper.accessor("id", {
       header: t("admin.payments.refund.table.ticket"),
       cell: ({ row }) => (
-        <div data-tour={row.index === 0 ? "refunds-first-row" : undefined}>
+        <div className="max-w-[112px]" data-tour={row.index === 0 ? "refunds-first-row" : undefined}>
           <button
             type="button"
             onClick={() => handleOpenAction(row.original, "DETAIL")}
-            className="font-mono font-bold text-sm text-primary hover:underline cursor-pointer text-left"
+            className="font-mono font-bold text-xs text-primary hover:underline cursor-pointer text-left"
             title={t("admin.refunds.page.table.viewTicketDetail")}
           >
             {/* Chấm đỏ: yêu cầu đang chờ hoàn — cùng điều kiện chấm trên sidebar */}
             {row.original.status === "PENDING" && (
-              <AlertDot inline label={t("admin.refunds.rowAlert")} className="mr-1.5 -mt-0.5" />
+              <AlertDot inline label={t("admin.refunds.rowAlert")} className="mr-1 -mt-0.5" />
             )}
             #{row.original.id}
           </button>
@@ -345,6 +347,7 @@ export function RefundTable({
               paymentId={row.original.paymentId}
               referenceId={row.original.paymentReferenceId}
               onOpenPayment={setDetailPaymentId}
+              className="max-w-[110px] text-[10px]"
             />
           </div>
         </div>
@@ -358,6 +361,8 @@ export function RefundTable({
           fullName={row.original.customer?.fullName}
           phoneNumber={row.original.customer?.phoneNumber}
           email={row.original.customer?.email}
+          dense
+          className="max-w-[120px]"
         />
       ),
     }),
@@ -366,9 +371,13 @@ export function RefundTable({
       cell: ({ row }) => {
         const item = row.original;
         return (
-          <div className="space-y-1">
+          <div className="space-y-0.5">
             <div>
-              <RefundOrderLink orderId={item.orderId} order={item.order} />
+              <RefundOrderLink
+                orderId={item.orderId}
+                order={item.order}
+                className="text-[10.5px] tracking-tight whitespace-nowrap"
+              />
             </div>
             <RefundIncidentLink
               reason={item.reason}
@@ -381,24 +390,31 @@ export function RefundTable({
     columnHelper.accessor("amount", {
       header: t("admin.payments.refund.table.amount"),
       cell: ({ row }) => {
-        const reason = row.original.reason || "";
-        const isCompensation = reason.includes("[Bồi thường sự cố");
-        const pctMatch = reason.match(/Hoàn\s+(\d+(?:\.\d+)?%)/i);
+        const rateInfo = getRefundRateInfo(row.original);
+        const pctLabel = formatRefundPercent(rateInfo.percent);
+        const baseDisplay = rateInfo.baseAmount ?? row.original.paymentAmount;
         return (
-          <div className="text-right space-y-0.5">
-            <p className="font-semibold text-sm text-emerald-600 dark:text-emerald-400 font-mono">
-              {formatCurrency(row.original.amount)}
-            </p>
-            {isCompensation ? (
-              <span className="inline-block text-[10px] font-semibold text-red-700 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded">
-                {pctMatch
-                  ? t("admin.refunds.page.table.compensationBadgePct", { pct: pctMatch[1] })
+          <div className="text-right space-y-0.5 whitespace-nowrap">
+            <div className="flex items-center justify-end gap-1">
+              <p className="font-semibold text-xs text-emerald-600 dark:text-emerald-400 font-mono">
+                {formatCurrency(row.original.amount)}
+              </p>
+              {!rateInfo.isCompensation && pctLabel && (
+                <span className="inline-block text-[9px] font-mono font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 px-1 py-0 rounded">
+                  {pctLabel}
+                </span>
+              )}
+            </div>
+            {rateInfo.isCompensation ? (
+              <span className="inline-block text-[9.5px] font-semibold text-red-700 bg-red-50 border border-red-200 px-1 py-0.5 rounded">
+                {pctLabel
+                  ? t("admin.refunds.page.table.compensationBadgePct", { pct: pctLabel })
                   : t("admin.refunds.page.table.compensationBadge")}
               </span>
             ) : (
-              <p className="text-[11px] text-muted-foreground font-mono">
+              <p className="text-[10px] text-muted-foreground font-mono">
                 {t("admin.payments.refund.table.original", {
-                  amount: formatCurrency(row.original.paymentAmount),
+                  amount: formatCurrency(baseDisplay),
                 })}
               </p>
             )}
@@ -413,8 +429,8 @@ export function RefundTable({
         if (!accountNumber) {
           const isCompensation = (row.original.reason || "").includes("[Bồi thường sự cố");
           return (
-            <div className="space-y-1">
-              <span className="text-xs text-amber-600 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded font-medium inline-block">
+            <div className="space-y-0.5 max-w-[135px]">
+              <span className="text-[11px] text-amber-600 bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 rounded font-medium inline-block">
                 {t("admin.payments.refund.table.noAccount")}
               </span>
               {isCompensation && (
@@ -426,18 +442,18 @@ export function RefundTable({
           );
         }
         return (
-          <div className="space-y-0.5 text-xs min-w-[160px]">
-            <div className="flex items-center gap-1.5 font-medium">
-              <Building2 className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-              <span className="truncate max-w-[150px]">{bankName || bankCode}</span>
+          <div className="space-y-0.5 text-[11px] max-w-[125px]">
+            <div className="flex items-center gap-1 font-medium">
+              <Building2 className="h-3 w-3 text-muted-foreground shrink-0" />
+              <span className="truncate">{bankName || bankCode}</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <CreditCard className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-              <span className="font-mono font-semibold">{accountNumber}</span>
+            <div className="flex items-center gap-1">
+              <CreditCard className="h-3 w-3 text-muted-foreground shrink-0" />
+              <span className="font-mono font-semibold truncate">{accountNumber}</span>
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-              <User className="h-3 w-3 shrink-0" />
-              <span className="uppercase font-medium truncate max-w-[150px]">
+            <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+              <User className="h-2.5 w-2.5 shrink-0" />
+              <span className="uppercase font-medium truncate" title={accountHolderName || undefined}>
                 {accountHolderName || EMPTY_VALUE}
               </span>
             </div>
@@ -448,19 +464,19 @@ export function RefundTable({
     columnHelper.accessor("status", {
       header: t("common.status"),
       cell: ({ row }) => (
-        <div className="space-y-1">
-          <MetaBadge meta={refundStatusMeta(row.original.status)} />
+        <div className="space-y-0.5 max-w-[120px]">
+          <MetaBadge meta={refundStatusMeta(row.original.status)} className="text-[10.5px] px-1.5 py-0" />
           {cleanTransferRef(row.original.bankTransferRef) && (
-            <div className="text-[10px] text-muted-foreground font-mono flex items-center gap-1">
+            <div className="text-[10px] text-muted-foreground font-mono flex items-center gap-1 whitespace-nowrap">
               <span>{t("admin.refunds.page.table.transferRef")}</span>
               <CopyableCode
                 value={cleanTransferRef(row.original.bankTransferRef)}
-                className="text-[10px]"
+                className="text-[10px] max-w-[78px] [&_span]:truncate"
               />
             </div>
           )}
           {row.original.rejectionReason && (
-            <p className="text-[11px] text-rose-600 max-w-[140px] truncate" title={row.original.rejectionReason}>
+            <p className="text-[10px] text-rose-600 max-w-[115px] truncate" title={row.original.rejectionReason}>
               {t("admin.payments.refund.table.rejectionReason", {
                 reason: row.original.rejectionReason,
               })}
@@ -475,16 +491,19 @@ export function RefundTable({
         const dt = formatDateTime(row.original.requestedAt);
         const [timePart, datePart] = dt.includes(" ") ? dt.split(" ") : [dt, ""];
         return (
-          <div className="font-mono text-xs whitespace-nowrap space-y-0.5">
-            <div className="flex items-center gap-1.5">
+          <div className="font-mono text-[10.5px] space-y-0.5 max-w-[96px]">
+            <div className="flex items-center gap-1 whitespace-nowrap">
               <Clock className="h-3 w-3 text-muted-foreground shrink-0" />
               <div className="flex flex-col leading-tight">
                 <span className="font-semibold text-foreground">{timePart}</span>
-                <span className="text-[11px] text-muted-foreground">{datePart}</span>
+                <span className="text-[10px] text-muted-foreground">{datePart}</span>
               </div>
             </div>
             {row.original.processedAt && (
-              <p className="text-[10px] text-muted-foreground pl-4.5 leading-tight" title={t("admin.payments.refund.table.processedAt", { time: formatDateTime(row.original.processedAt) })}>
+              <p
+                className="text-[9.5px] text-muted-foreground pl-4 leading-tight whitespace-normal"
+                title={t("admin.payments.refund.table.processedAt", { time: formatDateTime(row.original.processedAt) })}
+              >
                 {t("admin.refunds.page.table.processedShort", { time: formatDateTime(row.original.processedAt) })}
               </p>
             )}
@@ -501,7 +520,7 @@ export function RefundTable({
         const item = row.original;
         const first = row.index === 0;
         // Nút xếp dọc, cùng bề rộng, cỡ nhỏ: cột hẹp lại để cả bảng vừa màn hình, không phải kéo ngang.
-        const btn = "h-6 w-full justify-start gap-1 px-2 text-[11px] font-medium";
+        const btn = "h-6 w-full justify-start gap-1 px-1.5 text-[11px] font-medium";
         return (
           <div className="ml-auto flex w-max flex-col gap-1" data-tour={first ? "refunds-first-actions" : undefined}>
             <Button
@@ -556,6 +575,8 @@ export function RefundTable({
   const qrUrl = selectedRefund ? getVietQrUrl(selectedRefund) : null;
   const transferContent = selectedRefund ? transferContentOf(selectedRefund) : "";
   const selectedIncidentCode = selectedRefund ? compensationIncidentCode(selectedRefund.reason) : null;
+  const selectedRateInfo = getRefundRateInfo(selectedRefund);
+  const selectedPctLabel = formatRefundPercent(selectedRateInfo.percent);
 
   return (
     <div className="space-y-4">
@@ -613,6 +634,7 @@ export function RefundTable({
         columns={columns}
         data={refunds}
         isLoading={isLoading}
+        compact
         emptyMessage={t("admin.payments.refund.empty")}
         serverPagination={{
           pageIndex: page,
@@ -776,18 +798,30 @@ export function RefundTable({
                       )}
 
                       <div className="space-y-0.5">
-                        <span className="text-[11px] text-muted-foreground block">{t("admin.refunds.page.approve.originalPaidAmount")}</span>
+                        <span className="text-[11px] text-muted-foreground block">
+                          {selectedRateInfo.baseKind
+                            ? t(`admin.refunds.page.baseKind.${selectedRateInfo.baseKind}`)
+                            : t("admin.refunds.page.approve.originalPaidAmount")}
+                        </span>
                         <span className="font-mono text-foreground font-medium">
-                          {formatCurrency(selectedRefund.paymentAmount)}
+                          {formatCurrency(selectedRateInfo.baseAmount ?? selectedRefund.paymentAmount)}
                         </span>
                       </div>
 
                       <div className="space-y-0.5">
                         <span className="text-[11px] text-muted-foreground block">{t("admin.refunds.page.approve.requestedAmount")}</span>
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center gap-1 flex-wrap">
                           <span className="font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">
                             {formatCurrency(selectedRefund.amount)}
                           </span>
+                          {selectedPctLabel && (
+                            <Badge
+                              variant="outline"
+                              className="bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 text-[10px] font-mono font-semibold py-0 px-1.5"
+                            >
+                              {selectedPctLabel}
+                            </Badge>
+                          )}
                           <button
                             type="button"
                             onClick={() => handleCopy(selectedRefund.amount.toString(), "amount")}
@@ -802,11 +836,30 @@ export function RefundTable({
                           </button>
                         </div>
                       </div>
+
+                      {selectedPctLabel && (
+                        <div className="col-span-2 flex items-center justify-between gap-2 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-900/50 px-2.5 py-1.5">
+                          <span className="text-[11px] text-emerald-800 dark:text-emerald-200 font-medium">
+                            {t("admin.refunds.page.refundPercentRowLabel")}
+                          </span>
+                          <span className="font-mono text-[11px] font-bold text-emerald-700 dark:text-emerald-300 text-right">
+                            {selectedRateInfo.baseAmount != null
+                              ? t("admin.refunds.page.refundPercentValue", {
+                                  pct: selectedPctLabel,
+                                  amount: formatCurrency(selectedRefund.amount),
+                                  base: formatCurrency(selectedRateInfo.baseAmount),
+                                })
+                              : t("admin.refunds.page.refundPercentBadge", { pct: selectedPctLabel })}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="pt-1 border-t border-border/40 space-y-1 text-xs">
-                      <span className="text-[11px] text-muted-foreground">{t("admin.refunds.page.customerReason")}</span>
-                      <p className="p-2 rounded-lg bg-muted/40 border border-border/40 text-foreground/90 italic leading-snug line-clamp-2" title={cleanReason(selectedRefund.reason) ?? undefined}>
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        {t("admin.refunds.page.refundReasonLabel")}
+                      </span>
+                      <p className="p-2 rounded-lg bg-muted/40 border border-border/40 text-foreground/90 italic leading-snug whitespace-pre-wrap max-h-28 overflow-y-auto">
                         {cleanReason(selectedRefund.reason) ? `"${cleanReason(selectedRefund.reason)}"` : t("admin.refunds.page.noReasonNote")}
                       </p>
                     </div>
@@ -1034,6 +1087,14 @@ export function RefundTable({
                         <span className="font-mono font-bold text-emerald-600">
                           {formatCurrency(selectedRefund.amount)}
                         </span>
+                        {selectedPctLabel && (
+                          <Badge
+                            variant="outline"
+                            className="bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 text-[10px] font-mono font-semibold py-0 px-1.5"
+                          >
+                            {selectedPctLabel}
+                          </Badge>
+                        )}
                         <button
                           type="button"
                           onClick={() => handleCopy(selectedRefund.amount.toString(), "amount2")}
@@ -1138,18 +1199,52 @@ export function RefundTable({
                     onNavigate={handleCloseModal}
                   />
                 </div>
+                {selectedRateInfo.baseAmount != null && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">
+                      {t(`admin.refunds.page.baseKind.${selectedRateInfo.baseKind ?? "paidAmount"}`)}
+                    </span>
+                    <span className="font-mono font-medium">
+                      {formatCurrency(selectedRateInfo.baseAmount)}
+                    </span>
+                  </div>
+                )}
                 <div className="flex justify-between items-center">
                   <span className="text-muted-foreground">{t("admin.payments.refund.reject.requestedAmount")}:</span>
-                  <span className="font-mono font-bold text-rose-600">
-                    {formatCurrency(selectedRefund.amount)}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono font-bold text-rose-600">
+                      {formatCurrency(selectedRefund.amount)}
+                    </span>
+                    {selectedPctLabel && (
+                      <Badge
+                        variant="outline"
+                        className="bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800 text-[10px] font-mono font-semibold py-0 px-1.5"
+                      >
+                        {selectedPctLabel}
+                      </Badge>
+                    )}
+                  </div>
                 </div>
+                {selectedPctLabel && (
+                  <div className="flex justify-between items-center gap-2">
+                    <span className="text-muted-foreground">{t("admin.refunds.page.refundPercentRowLabel")}</span>
+                    <span className="font-mono font-semibold text-foreground text-right">
+                      {selectedRateInfo.baseAmount != null
+                        ? t("admin.refunds.page.refundPercentValue", {
+                            pct: selectedPctLabel,
+                            amount: formatCurrency(selectedRefund.amount),
+                            base: formatCurrency(selectedRateInfo.baseAmount),
+                          })
+                        : t("admin.refunds.page.refundPercentBadge", { pct: selectedPctLabel })}
+                    </span>
+                  </div>
+                )}
               </div>
 
-              {/* Thông tin lý do yêu cầu từ khách hàng */}
+              {/* Thông tin lý do hoàn tiền */}
               <div className="bg-muted/40 p-3 rounded-lg border border-border/40 space-y-1 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground font-medium">{t("admin.refunds.page.customerReason")}</span>
+                  <span className="text-muted-foreground font-medium">{t("admin.refunds.page.refundReasonLabel")}</span>
                   {cleanReason(selectedRefund.reason).includes("[Bồi thường sự cố") && (
                     <Badge variant="outline" className="bg-rose-50 text-rose-700 border-rose-300 text-[10px] py-0 px-1 font-semibold">
                       {t("admin.refunds.page.reject.compensationDropBadge")}

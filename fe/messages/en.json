@@ -6340,6 +6340,15 @@
         },
         "zoom": "Enlarge",
         "customerReason": "Customer's reason:",
+        "refundReasonLabel": "Refund reason:",
+        "refundPercentRowLabel": "Refund rate (per order):",
+        "refundPercentValue": "Refund {{pct}} ({{amount}} / {{base}})",
+        "refundPercentBadge": "Refund {{pct}}",
+        "baseKind": {
+          "declaredValue": "Declared parcel value:",
+          "paidAmount": "Order amount paid:",
+          "orderTotal": "Order total:"
+        },
         "noReasonNote": "No reason provided",
         "transferProof": "Transfer proof image",
         "table": {
@@ -6393,6 +6402,9 @@
           "customerAttachmentAlt": "Customer attachment"
         },
         "detail": {
+          "orderSectionTitle": "Order & customer info",
+          "bankSectionTitle": "Receiving bank & reconciliation",
+          "proofSectionTitle": "Proof & receipt images",
           "orderCode": "Order code:",
           "bankTransferRef": "Bank txn ID / transfer order:",
           "noTransferRef": "No transfer order no.",

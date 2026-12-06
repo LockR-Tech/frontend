@@ -37,6 +37,7 @@ import {
   useUpdateAdminPaymentStatusMutation,
 } from "~/stores/apis/admin/payments";
 import { formatDateTime } from "~/lib/datetime";
+import { cleanReason, formatRefundPercent, getRefundRateInfo } from "~/lib/refund-history";
 import { toReportError } from "~/lib/report-error";
 import { EMPTY_VALUE, formatCurrency } from "~/lib/report-format";
 import {
@@ -345,43 +346,53 @@ function RefundSection({ refunds }: { refunds: AdminRefund[] }) {
         </p>
       ) : (
         <div className="space-y-2">
-          {refunds.map((refund) => (
-            <div
-              key={refund.id}
-              className="rounded-lg border border-border p-3 space-y-1.5"
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <MetaBadge meta={refundStatusMeta(refund.status)} hideIcon />
-                <span className="font-semibold text-sm">
-                  {formatCurrency(refund.amount)}
-                </span>
-                <span className="text-[11px] text-muted-foreground font-mono ml-auto">
-                  {refund.processedAt
-                    ? formatDateTime(refund.processedAt)
-                    : formatDateTime(refund.requestedAt)}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                <LabelValue label={t("admin.payments.detail.reason")}>{refund.reason}</LabelValue>
-                <LabelValue label={t("admin.payments.detail.refundTxnId")} mono>
-                  {refund.transactionId}
-                </LabelValue>
-                <LabelValue label={t("admin.payments.detail.processedBy")}>
-                  {refund.processedByUserId ? (
-                    <Link
-                      to={`/admin/users/${refund.processedByUserId}`}
-                      className="inline-flex items-center gap-1 text-primary hover:underline"
-                    >
-                      <span>{refund.processedBy?.fullName ?? t("admin.orders.lookup.name")}</span>
-                      <ExternalLink className="h-3 w-3 shrink-0 opacity-65" />
-                    </Link>
-                  ) : (
-                    refund.processedBy?.fullName ?? null
+          {refunds.map((refund) => {
+            const rateInfo = getRefundRateInfo(refund);
+            const pctLabel = formatRefundPercent(rateInfo.percent);
+            const reasonText = cleanReason(refund.reason);
+            return (
+              <div
+                key={refund.id}
+                className="rounded-lg border border-border p-3 space-y-1.5"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <MetaBadge meta={refundStatusMeta(refund.status)} hideIcon />
+                  <span className="font-semibold text-sm">
+                    {formatCurrency(refund.amount)}
+                  </span>
+                  {pctLabel && (
+                    <span className="inline-flex items-center rounded border border-emerald-300 bg-emerald-50 px-1.5 py-0 text-[10px] font-mono font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                      {pctLabel}
+                    </span>
                   )}
-                </LabelValue>
+                  <span className="text-[11px] text-muted-foreground font-mono ml-auto">
+                    {refund.processedAt
+                      ? formatDateTime(refund.processedAt)
+                      : formatDateTime(refund.requestedAt)}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  <LabelValue label={t("admin.payments.detail.reason")}>{reasonText || null}</LabelValue>
+                  <LabelValue label={t("admin.payments.detail.refundTxnId")} mono>
+                    {refund.transactionId}
+                  </LabelValue>
+                  <LabelValue label={t("admin.payments.detail.processedBy")}>
+                    {refund.processedByUserId ? (
+                      <Link
+                        to={`/admin/users/${refund.processedByUserId}`}
+                        className="inline-flex items-center gap-1 text-primary hover:underline"
+                      >
+                        <span>{refund.processedBy?.fullName ?? t("admin.orders.lookup.name")}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0 opacity-65" />
+                      </Link>
+                    ) : (
+                      refund.processedBy?.fullName ?? null
+                    )}
+                  </LabelValue>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
           {/* Backend hiện không đổi trạng thái giao dịch hay đơn khi tạo hoàn tiền. */}
           <p className="text-[11px] text-muted-foreground">
             {t("admin.payments.detail.refundNote")}
