@@ -306,7 +306,7 @@
         "description": "Số đơn tạo theo giờ trong ngày, từ {{from}} đến {{to}}"
       },
       "serviceRevenue": {
-        "title": "Doanh thu theo dịch vụ Kiosk",
+        "title": "Doanh thu theo dịch vụ",
         "description": "Tiền thực thu theo loại dịch vụ và phí quá hạn — năm {{year}}",
         "tooltipValue": "{{value}} ({{count}} đơn có thu)"
       },

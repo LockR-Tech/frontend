@@ -3687,7 +3687,7 @@
       "body": "Every order in the system by its current status (stored, overdue, completed, cancelled…) with counts and shares. Click a status to open those orders."
     },
     "admin-dashboard-charts-service": {
-      "title": "\"Revenue by kiosk service\"",
+      "title": "\"Revenue by service\"",
       "body": "Money collected for parcels, box rental, drone delivery and overdue fees this year. Click a service bar for its paid orders (overdue fees have no list as they are not one order type)."
     },
     "admin-dashboard-charts-peak": {

@@ -3687,7 +3687,7 @@
       "body": "Mọi đơn trong hệ thống theo trạng thái hiện tại (đang giữ hàng, quá hạn, hoàn tất, đã huỷ…), kèm số lượng và tỷ lệ. Bấm một trạng thái để mở danh sách đơn đó."
     },
     "admin-dashboard-charts-service": {
-      "title": "\"Doanh thu theo dịch vụ Kiosk\"",
+      "title": "\"Doanh thu theo dịch vụ\"",
       "body": "Tiền thực thu của gửi hàng, thuê ô, giao bằng drone và phí quá hạn trong năm. Bấm thanh của một dịch vụ để xem đơn có thu tiền (phí quá hạn không mở danh sách vì không gắn một loại đơn)."
     },
     "admin-dashboard-charts-peak": {
