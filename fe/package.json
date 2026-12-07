@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test tests/homePickupRules.test.mjs tests/adminRealtimeTags.test.mjs tests/adminNavAlerts.test.mjs tests/refundHistory.test.mjs tests/userActivityFilters.test.mjs tests/userPasswordReset.test.mjs tests/orderNextAction.test.mjs tests/onboarding-engine.test.mjs tests/onboarding-content.test.mjs tests/processes-content.test.mjs tests/i18n-keys.test.mjs tests/settingsGroupFilter.test.mjs tests/noExternalMaps.test.mjs tests/noPlaneIcon.test.mjs",
+    "test": "node --experimental-strip-types --test tests/homePickupRules.test.mjs tests/adminRealtimeTags.test.mjs tests/adminNavAlerts.test.mjs tests/refundHistory.test.mjs tests/userActivityFilters.test.mjs tests/userPasswordReset.test.mjs tests/orderNextAction.test.mjs tests/onboarding-engine.test.mjs tests/onboarding-content.test.mjs tests/processes-content.test.mjs tests/i18n-keys.test.mjs tests/settingsGroupFilter.test.mjs tests/noExternalMaps.test.mjs tests/noPlaneIcon.test.mjs tests/stationSearch.test.mjs",
     "preview": "vite preview",
     "hdsd:capture": "node scripts/hdsd/capture.mjs",
     "prepare": "git config core.hooksPath .githooks || true"

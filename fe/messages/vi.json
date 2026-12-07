@@ -5233,6 +5233,8 @@
           "addressAttachNote": "* Địa chỉ sẽ được tự động đính kèm vào phiếu phân công KTV",
           "kioskDevice": "Thiết bị Kiosk",
           "selectKiosk": "— Chọn thiết bị Kiosk —",
+          "stationSearch": "Tìm theo tên, mã tủ hoặc địa chỉ…",
+          "stationSearchEmpty": "Không có trạm nào khớp",
           "planName": "Tên kế hoạch kiểm tra",
           "kioskPlanPlaceholder": "VD: Kiểm tra định kỳ ổ khóa, cảm biến & nguồn UPS",
           "technician": "Kỹ thuật viên phụ trách",
