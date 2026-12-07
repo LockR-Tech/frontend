@@ -3572,7 +3572,7 @@
     },
     "admin-technicians-tickets-summary": {
       "title": "Report content",
-      "body": "Code, title, status (\"Newly received\", \"In Progress\", \"Completed\"), SLA countdown, overdue / extended tags, the customer's report and reporter."
+      "body": "Code, title, status (\"Newly received\", \"In Progress\", \"Completed\", \"Not confirmed\" when the technician found nothing as described), SLA countdown (open reports only), overdue / extended tags, the customer's report and reporter."
     },
     "admin-technicians-tickets-actions": {
       "title": "Report actions",

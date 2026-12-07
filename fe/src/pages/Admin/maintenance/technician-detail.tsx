@@ -1672,8 +1672,11 @@ export default function TechnicianDetailPage() {
                 <div className="space-y-3">
                   {filteredReports.map((report, index) => {
                     const isDone = report.status === "RESOLVED";
-                    const isWorking = report.status === "IN_PROGRESS";
-                    const isNew = !isDone && !isWorking;
+                    // Phiếu bị từ chối (KTV kiểm tra không đúng mô tả) đã đóng như phiếu hoàn tất.
+                    const isRejected = report.status === "REJECTED";
+                    const isClosed = isDone || isRejected;
+                    // Chỉ phiếu OPEN (giao KTV, chưa nhận) mới là "mới tiếp nhận".
+                    const isNew = report.status === "OPEN";
                     // Hạn SLA + số giờ gia hạn + cờ quá hạn đều lấy từ server
                     const extHours = report.slaExtendedHours ?? 0;
                     const isExtended = extHours > 0;
@@ -1721,14 +1724,18 @@ export default function TechnicianDetailPage() {
                                     className={
                                       isDone
                                         ? "bg-emerald-100 text-emerald-800 border-emerald-300 font-medium text-xs dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700"
-                                        : "bg-blue-100 text-blue-800 border-blue-300 font-medium text-xs dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-700"
+                                        : isRejected
+                                          ? "bg-slate-100 text-slate-700 border-slate-300 font-medium text-xs dark:bg-slate-900/60 dark:text-slate-300 dark:border-slate-700"
+                                          : "bg-blue-100 text-blue-800 border-blue-300 font-medium text-xs dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-700"
                                     }
                                   >
                                     {isDone
                                       ? t("admin.maintenance.status.resolved")
-                                      : t(
-                                          "admin.maintenance.status.inProgress",
-                                        )}
+                                      : isRejected
+                                        ? t("admin.maintenance.status.rejected")
+                                        : t(
+                                            "admin.maintenance.status.inProgress",
+                                          )}
                                   </Badge>
                                 )}
                                 <SlaCountdownBadge
@@ -1809,7 +1816,7 @@ export default function TechnicianDetailPage() {
                                 technicianName={technician.fullName}
                                 report={report}
                               />
-                              {!isDone && (
+                              {!isClosed && (
                                 <>
                                   <Button
                                     variant="outline"
@@ -1920,11 +1927,12 @@ export default function TechnicianDetailPage() {
                     <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-border">
                       {techReports.slice(0, 10).map((r, idx) => {
                         const isDone = r.status === "RESOLVED";
+                        const isRejected = r.status === "REJECTED";
                         return (
                           <div key={idx} className="relative group">
                             <div
                               className={`absolute -left-6 top-1 w-4 h-4 rounded-full border-2 border-background ${
-                                isDone ? "bg-emerald-500" : "bg-blue-500"
+                                isDone ? "bg-emerald-500" : isRejected ? "bg-slate-400" : "bg-blue-500"
                               }`}
                             />
                             <div className="space-y-1">
@@ -1935,7 +1943,12 @@ export default function TechnicianDetailPage() {
                                         "admin.maintenance.techDetail.timelineResolved",
                                         { id: r.id, title: r.title },
                                       )
-                                    : t(
+                                    : isRejected
+                                      ? t(
+                                          "admin.maintenance.techDetail.timelineRejected",
+                                          { id: r.id, title: r.title },
+                                        )
+                                      : t(
                                         "admin.maintenance.techDetail.timelineInProgress",
                                         { id: r.id, title: r.title },
                                       )}
