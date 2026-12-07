@@ -538,7 +538,7 @@
     },
     "admin-feedback-reports": {
       "title": "Feedback: incident reports",
-      "summary": "Locker problems customers report from the app: filter by status and resolve them with acceptance photos."
+      "summary": "Locker problems customers report from the app: filter by status, open each report's details and resolve them with acceptance photos."
     },
     "admin-feedback-ratings": {
       "title": "Feedback: service ratings",
@@ -3922,6 +3922,10 @@
       "title": "Report list",
       "body": "Reporter, locker and box, description, status, created and resolved times."
     },
+    "admin-feedback-reports-detail": {
+      "title": "\"Details\"",
+      "body": "Opens the case file: what the customer reported and their photos, the assigned technician, SLA times and the repair log. On every report, resolved ones included."
+    },
     "admin-feedback-reports-resolve": {
       "title": "\"Resolve\"",
       "body": "Opens a box to note the fix and attach acceptance photos, then marks it resolved. Only on unresolved reports."
@@ -5464,7 +5468,7 @@
     },
     "customer-order-detail-feedback": {
       "title": "Rate & complain",
-      "body": "Finished orders: “Rate the order” with stars and a comment, or “File a complaint” if something went wrong."
+      "body": "Finished orders: “Rate the order” with stars and a comment, or “File a complaint” if something went wrong. When Lock.R replies to your rating, the reply shows right below it under “Reply from Lock.R”."
     },
     "customer-order-actions-track": {
       "title": "Track drone",

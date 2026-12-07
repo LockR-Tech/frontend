@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, Lock } from "lucide-react";
+import { CheckCircle2, FileText, Lock } from "lucide-react";
 import { Card } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -21,7 +21,11 @@ import {
 } from "~/components/ui/table";
 import { useGetAllReportsQuery } from "~/stores/apis/admin";
 // Endpoint admin (PUT /api/admin/lockers/reports/{id}/resolve), dùng chung với trang Bảo trì.
-import { useResolveAdminReportMutation } from "~/stores/apis/admin/lockerOps";
+import {
+  useResolveAdminReportMutation,
+  type LockerReportResponse,
+} from "~/stores/apis/admin/lockerOps";
+import { RepairLogDialog } from "~/pages/Admin/maintenance/RepairLogDialog";
 import { cleanDescription } from "~/pages/Admin/maintenance/maintenancePhotos";
 import { fmtDate, REPORT_STATUS_META, ErrorBanner } from "./shared";
 import { extractList } from "~/lib/extract-list";
@@ -46,6 +50,7 @@ export function ReportsTab() {
 
   const [resolveReport, { isLoading: isResolving }] = useResolveAdminReportMutation();
   const [resolving, setResolving] = useState<ReportDTO | null>(null);
+  const [viewing, setViewing] = useState<ReportDTO | null>(null);
 
   // Lỗi được ResolveReportDialog hiển thị (kể cả RESOLUTION_PHOTO_REQUIRED)
   const handleResolve = async (id: number, payload: ResolveReportPayload) => {
@@ -120,7 +125,7 @@ export function ReportsTab() {
                 <TableHead className="font-semibold text-foreground">{t("common.status")}</TableHead>
                 <TableHead className="font-semibold text-foreground">{t("common.createdAt")}</TableHead>
                 <TableHead className="font-semibold text-foreground">{t("admin.feedback.columns.resolvedAt")}</TableHead>
-                <TableHead className="w-24 text-right" />
+                <TableHead className="text-right" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -152,7 +157,7 @@ export function ReportsTab() {
                         <Lock size={13} className="text-muted-foreground shrink-0" />
                         {r.lockerName || t("admin.feedback.reports.lockerFallback", { id: r.lockerId ?? "" })}
                         {r.boxNumber != null && (
-                          <span className="text-muted-foreground">
+                          <span className="text-muted-foreground whitespace-nowrap">
                             {" · "}
                             {t("admin.feedback.reports.box", { number: r.boxNumber })}
                           </span>
@@ -165,7 +170,7 @@ export function ReportsTab() {
                       </p>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline" className={`text-[11px] ${statusMeta.cls}`}>
+                      <Badge variant="outline" className={`text-[11px] whitespace-nowrap ${statusMeta.cls}`}>
                         {t(statusMeta.labelKey)}
                       </Badge>
                     </TableCell>
@@ -176,19 +181,31 @@ export function ReportsTab() {
                       {r.resolvedAt ? fmtDate(r.resolvedAt) : "—"}
                     </TableCell>
                     <TableCell className="text-right">
-                      {r.status !== "RESOLVED" && (
+                      <div className="flex items-center justify-end gap-2">
+                        {r.status !== "RESOLVED" && (
+                          <Button
+                            data-tour={index === 0 ? "feedback-reports-resolve" : undefined}
+                            variant="outline"
+                            size="sm"
+                            className="h-7 text-xs gap-1"
+                            disabled={isResolving}
+                            onClick={() => setResolving(r)}
+                          >
+                            <CheckCircle2 size={13} />
+                            {t("admin.feedback.reports.resolve")}
+                          </Button>
+                        )}
                         <Button
-                          data-tour={index === 0 ? "feedback-reports-resolve" : undefined}
+                          data-tour={index === 0 ? "feedback-reports-detail" : undefined}
                           variant="outline"
                           size="sm"
                           className="h-7 text-xs gap-1"
-                          disabled={isResolving}
-                          onClick={() => setResolving(r)}
+                          onClick={() => setViewing(r)}
                         >
-                          <CheckCircle2 size={13} />
-                          {t("admin.feedback.reports.resolve")}
+                          <FileText size={13} className="text-indigo-600" />
+                          {t("admin.feedback.reports.detail")}
                         </Button>
-                      )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 );
@@ -221,6 +238,21 @@ export function ReportsTab() {
             {t("admin.feedback.pagination.next")}
           </Button>
         </div>
+      )}
+
+      {/* Chi tiết phiếu: cùng hộp thoại "Hồ sơ xử lý" của trang Bảo trì (nội dung báo, ảnh,
+          KTV, mốc SLA, nhật ký xử lý). API admin trả đúng LockerReportResponse; ReportDTO chỉ
+          khai báo phần cột bảng cần. */}
+      {viewing && (
+        <RepairLogDialog
+          key={viewing.id}
+          reportId={viewing.id}
+          title={viewing.title || cleanDescription(viewing.description)}
+          report={viewing as unknown as LockerReportResponse}
+          hideTrigger
+          open
+          onOpenChange={(open) => !open && setViewing(null)}
+        />
       )}
 
       <ResolveReportDialog

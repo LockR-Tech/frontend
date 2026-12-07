@@ -2432,6 +2432,7 @@
         "empty": "Không có báo cáo nào",
         "lockerFallback": "Tủ #{{id}}",
         "box": "Ô {{number}}",
+        "detail": "Chi tiết",
         "resolve": "Giải quyết",
         "resolveTitle": "Giải quyết báo cáo RPT-{{id}}?",
         "resolveFailed": "Không giải quyết được báo cáo",
