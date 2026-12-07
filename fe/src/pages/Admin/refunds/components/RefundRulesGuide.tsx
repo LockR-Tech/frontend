@@ -1,24 +1,24 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ShieldAlert,
-  HelpCircle,
   CheckCircle2,
   AlertTriangle,
   RotateCcw,
   Drone as DroneIcon,
   Box,
-  Shirt,
   CreditCard,
   FileCheck2,
   ChevronDown,
   ChevronUp,
   Info,
+  SlidersHorizontal,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
-import { Button } from "~/components/ui/button";
 import { useGetPublicBusinessSettingsQuery } from "~/stores/apis/admin/businessSettings";
+import { formatCurrency } from "~/lib/report-format";
 
 interface ScenarioItem {
   id: string;
@@ -32,11 +32,60 @@ interface ScenarioItem {
   adminCheck: string[];
 }
 
+function readNum(map: Record<string, unknown> | undefined, key: string, fallback: number): number {
+  const raw = map?.[key];
+  const n = typeof raw === "number" ? raw : Number(raw);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function readBool(map: Record<string, unknown> | undefined, key: string, fallback: boolean): boolean {
+  const raw = map?.[key];
+  if (typeof raw === "boolean") return raw;
+  if (raw === "true") return true;
+  if (raw === "false") return false;
+  return fallback;
+}
+
 export function RefundRulesGuide() {
   const { t } = useTranslation();
   const [expandedId, setExpandedId] = useState<string | null>("locker-fault");
   const { data: paymentSettingsRes } = useGetPublicBusinessSettingsQuery("payment");
-  const refundMaxDays = (paymentSettingsRes?.data?.["app.payment.refund-max-days"] as number) ?? 7;
+  const { data: orderSettingsRes } = useGetPublicBusinessSettingsQuery("order");
+
+  const paymentSettings = paymentSettingsRes?.data;
+  const orderSettings = orderSettingsRes?.data;
+
+  const refundEnabled = readBool(paymentSettings, "app.payment.refund-enabled", true);
+  const refundMinAmount = readNum(paymentSettings, "app.payment.refund-min-amount", 1000);
+  const refundMaxDays = readNum(paymentSettings, "app.payment.refund-max-days", 7);
+  const lockerFaultRate = readNum(paymentSettings, "app.payment.refund-rate-locker-fault", 100);
+  const droneFaultRate = readNum(paymentSettings, "app.payment.refund-rate-drone-fault", 100);
+  const userCancelRate = readNum(paymentSettings, "app.payment.refund-rate-user-cancel", 100);
+  const doublePayRate = readNum(paymentSettings, "app.payment.refund-rate-double-pay", 100);
+
+  const incidentPolicyEnabled = readBool(orderSettings, "app.order.incident-policy-enabled", true);
+  const incidentCompRate = readNum(orderSettings, "app.order.incident-compensation-rate", 60);
+  const incidentCompCap = readNum(orderSettings, "app.order.incident-compensation-cap", 0);
+  const incidentRefundShipping = readBool(orderSettings, "app.order.incident-refund-shipping-fee", true);
+  const incidentSlaHours = readNum(orderSettings, "app.order.incident-recovery-sla-hours", 4);
+
+  const droneRefundRateText = !incidentPolicyEnabled
+    ? t("admin.refunds.page.guide.scenarios.droneFault.refundRateFeeOnly", { rate: droneFaultRate })
+    : incidentRefundShipping
+      ? incidentCompCap > 0
+        ? t("admin.refunds.page.guide.scenarios.droneFault.refundRateWithCap", {
+            rate: droneFaultRate,
+            compRate: incidentCompRate,
+            cap: formatCurrency(incidentCompCap),
+          })
+        : t("admin.refunds.page.guide.scenarios.droneFault.refundRate", {
+            rate: droneFaultRate,
+            compRate: incidentCompRate,
+          })
+      : t("admin.refunds.page.guide.scenarios.droneFault.refundRateCompSeparate", {
+          rate: droneFaultRate,
+          compRate: incidentCompRate,
+        });
 
   const scenarios: ScenarioItem[] = [
     {
@@ -45,7 +94,9 @@ export function RefundRulesGuide() {
       icon: Box,
       color: "text-amber-600 bg-amber-500/10 border-amber-200 dark:border-amber-900/50",
       badge: t("admin.refunds.page.guide.scenarios.lockerFault.badge"),
-      refundRate: t("admin.refunds.page.guide.scenarios.lockerFault.refundRate"),
+      refundRate: t("admin.refunds.page.guide.scenarios.lockerFault.refundRate", {
+        rate: lockerFaultRate,
+      }),
       conditions: [
         t("admin.refunds.page.guide.scenarios.lockerFault.conditions.c1"),
         t("admin.refunds.page.guide.scenarios.lockerFault.conditions.c2"),
@@ -66,10 +117,12 @@ export function RefundRulesGuide() {
       icon: DroneIcon,
       color: "text-sky-600 bg-sky-500/10 border-sky-200 dark:border-sky-900/50",
       badge: t("admin.refunds.page.guide.scenarios.droneFault.badge"),
-      refundRate: t("admin.refunds.page.guide.scenarios.droneFault.refundRate"),
+      refundRate: droneRefundRateText,
       conditions: [
         t("admin.refunds.page.guide.scenarios.droneFault.conditions.c1"),
-        t("admin.refunds.page.guide.scenarios.droneFault.conditions.c2"),
+        t("admin.refunds.page.guide.scenarios.droneFault.conditions.c2", {
+          sla: incidentSlaHours,
+        }),
         t("admin.refunds.page.guide.scenarios.droneFault.conditions.c3"),
       ],
       evidence: [
@@ -78,7 +131,9 @@ export function RefundRulesGuide() {
       ],
       adminCheck: [
         t("admin.refunds.page.guide.scenarios.droneFault.adminCheck.a1"),
-        t("admin.refunds.page.guide.scenarios.droneFault.adminCheck.a2"),
+        t("admin.refunds.page.guide.scenarios.droneFault.adminCheck.a2", {
+          compRate: incidentCompRate,
+        }),
       ],
     },
     {
@@ -87,15 +142,22 @@ export function RefundRulesGuide() {
       icon: RotateCcw,
       color: "text-emerald-600 bg-emerald-500/10 border-emerald-200 dark:border-emerald-900/50",
       badge: t("admin.refunds.page.guide.scenarios.userCancel.badge"),
-      refundRate: t("admin.refunds.page.guide.scenarios.userCancel.refundRate"),
+      refundRate: t("admin.refunds.page.guide.scenarios.userCancel.refundRate", {
+        rate: userCancelRate,
+      }),
       conditions: [
         t("admin.refunds.page.guide.scenarios.userCancel.conditions.c1"),
-        t("admin.refunds.page.guide.scenarios.userCancel.conditions.c2", { days: refundMaxDays }),
+        t("admin.refunds.page.guide.scenarios.userCancel.conditions.c2", {
+          days: refundMaxDays,
+          minAmount: formatCurrency(refundMinAmount),
+        }),
         t("admin.refunds.page.guide.scenarios.userCancel.conditions.c3"),
       ],
       evidence: [
         t("admin.refunds.page.guide.scenarios.userCancel.evidence.e1"),
-        t("admin.refunds.page.guide.scenarios.userCancel.evidence.e2"),
+        t("admin.refunds.page.guide.scenarios.userCancel.evidence.e2", {
+          days: refundMaxDays,
+        }),
       ],
       adminCheck: [
         t("admin.refunds.page.guide.scenarios.userCancel.adminCheck.a1"),
@@ -107,7 +169,9 @@ export function RefundRulesGuide() {
       icon: CreditCard,
       color: "text-purple-600 bg-purple-500/10 border-purple-200 dark:border-purple-900/50",
       badge: t("admin.refunds.page.guide.scenarios.doublePay.badge"),
-      refundRate: t("admin.refunds.page.guide.scenarios.doublePay.refundRate"),
+      refundRate: t("admin.refunds.page.guide.scenarios.doublePay.refundRate", {
+        rate: doublePayRate,
+      }),
       conditions: [
         t("admin.refunds.page.guide.scenarios.doublePay.conditions.c1"),
         t("admin.refunds.page.guide.scenarios.doublePay.conditions.c2"),
@@ -121,25 +185,6 @@ export function RefundRulesGuide() {
         t("admin.refunds.page.guide.scenarios.doublePay.adminCheck.a2"),
       ],
     },
-    {
-      id: "laundry-fault",
-      title: t("admin.refunds.page.guide.scenarios.laundryFault.title"),
-      icon: Shirt,
-      color: "text-rose-600 bg-rose-500/10 border-rose-200 dark:border-rose-900/50",
-      badge: t("admin.refunds.page.guide.scenarios.laundryFault.badge"),
-      refundRate: t("admin.refunds.page.guide.scenarios.laundryFault.refundRate"),
-      conditions: [
-        t("admin.refunds.page.guide.scenarios.laundryFault.conditions.c1"),
-        t("admin.refunds.page.guide.scenarios.laundryFault.conditions.c2"),
-      ],
-      evidence: [
-        t("admin.refunds.page.guide.scenarios.laundryFault.evidence.e1"),
-        t("admin.refunds.page.guide.scenarios.laundryFault.evidence.e2"),
-      ],
-      adminCheck: [
-        t("admin.refunds.page.guide.scenarios.laundryFault.adminCheck.a1"),
-      ],
-    },
   ];
 
   return (
@@ -147,15 +192,46 @@ export function RefundRulesGuide() {
       {/* Thẻ hướng dẫn nhanh */}
       <Card className="border-border/60 shadow-sm bg-gradient-to-br from-background via-muted/20 to-primary/5">
         <CardHeader className="pb-3">
-          <div className="flex items-center gap-2 text-primary">
-            <ShieldAlert className="w-5 h-5" />
-            <CardTitle className="text-base font-semibold">
-              {t("admin.refunds.page.guide.title")}
-            </CardTitle>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-primary">
+              <ShieldAlert className="w-5 h-5 shrink-0" />
+              <CardTitle className="text-base font-semibold">
+                {t("admin.refunds.page.guide.title")}
+              </CardTitle>
+            </div>
+            <Link
+              to="/admin/settings?tab=payment&group=app.payment.refund-enabled"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline shrink-0"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{t("admin.refunds.page.guide.configureSettings")}</span>
+            </Link>
           </div>
           <CardDescription className="text-xs">
             {t("admin.refunds.page.guide.description")}
           </CardDescription>
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            <Badge variant={refundEnabled ? "outline" : "destructive"} className="text-[11px] font-normal">
+              {refundEnabled
+                ? t("admin.refunds.page.guide.liveSummary.enabled")
+                : t("admin.refunds.page.guide.liveSummary.disabled")}
+            </Badge>
+            <Badge variant="secondary" className="text-[11px] font-normal">
+              {t("admin.refunds.page.guide.liveSummary.minAmount", {
+                amount: formatCurrency(refundMinAmount),
+              })}
+            </Badge>
+            <Badge variant="secondary" className="text-[11px] font-normal">
+              {t("admin.refunds.page.guide.liveSummary.maxDays", {
+                days: refundMaxDays,
+              })}
+            </Badge>
+            <Badge variant="secondary" className="text-[11px] font-normal">
+              {t("admin.refunds.page.guide.liveSummary.compRate", {
+                rate: incidentCompRate,
+              })}
+            </Badge>
+          </div>
         </CardHeader>
         <CardContent className="space-y-4 pt-1">
           {/* Quy chuẩn 4 bước thực hiện chuyển khoản */}
