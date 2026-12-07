@@ -1682,9 +1682,13 @@
       "title": "Inspection history",
       "body": "Each check: item results, technician, notes, photos and the ticket opened on failure. Drone plans also list resolved drone incidents. Click \"RPT-…\" to jump to the incidents tab and open that ticket."
     },
+    "admin-maintenance-schedule-detail-inspect": {
+      "title": "\"Record inspection\"",
+      "body": "The newest check a technician submitted and is awaiting your confirmation has a \"Ghi nhận kiểm tra\" (record inspection) button right in the \"not recorded yet\" box — click it to open the record form without going back to the list. Older checks, or a check whose incident ticket is still open, only show the reminder."
+    },
     "admin-maintenance-schedule-detail-actions": {
       "title": "Actions",
-      "body": "\"Delete Schedule\", \"Edit Schedule\", \"Record Inspection\" and \"Close\"."
+      "body": "\"Delete schedule\", \"Close\", \"Edit schedule\" (plans that have not ended) and \"Change technician for the overdue cycle\" (overdue cycles). Unavailable buttons are hidden."
     },
     "admin-maintenance-schedule-assign-open": {
       "title": "Open change technician",
@@ -7060,7 +7064,7 @@
     },
     "admin-maintenance-schedule-create-form": {
       "title": "Plan details",
-      "body": "Pick the kiosk or drone, plan name, repeat interval (days), priority, first check date, end date and assigned technician (all required); the exact locker / landing spot is optional. A drone plan keeps the drone \"under maintenance\" until its first check PASSES."
+      "body": "Pick the kiosk or drone (the kiosk list has a search box: type a name, locker code or address, accents optional), plan name, repeat interval (days), priority, first check date, end date and assigned technician (all required); the exact locker / landing spot is optional. A drone plan keeps the drone \"under maintenance\" until its first check PASSES."
     },
     "admin-maintenance-schedule-create-checklist": {
       "title": "Criteria",

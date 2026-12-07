@@ -1682,9 +1682,13 @@
       "title": "Lịch sử nghiệm thu",
       "body": "Mỗi lần kiểm tra: kết quả từng mục, KTV, ghi chú, ảnh và phiếu tự mở khi Không đạt. Lịch drone còn có sự cố drone đã xử lý. Bấm nhãn \"Phiếu sự cố RPT-…\" để nhảy sang tab sự cố và mở chi tiết phiếu."
     },
+    "admin-maintenance-schedule-detail-inspect": {
+      "title": "\"Ghi nhận kiểm tra\"",
+      "body": "Lượt kiểm tra mới nhất mà KTV đã nộp và đang chờ bạn xác nhận có nút \"Ghi nhận kiểm tra\" ngay trong khung \"Kết quả chưa được ghi nhận\" — bấm để mở biểu mẫu ghi nhận, không phải quay lại danh sách. Lượt cũ hơn, hoặc lượt còn phiếu sự cố đang mở, chỉ hiện dòng nhắc."
+    },
     "admin-maintenance-schedule-detail-actions": {
       "title": "Thao tác",
-      "body": "\"Xóa lịch\", \"Sửa lịch\", \"Nghiệm thu kiểm tra\" và \"Đóng\"."
+      "body": "\"Xoá lịch\", \"Đóng\", \"Sửa lịch\" (lịch chưa kết thúc) và \"Đổi KTV kỳ quá hạn\" (kỳ đã quá hạn). Nút không dùng được thì ẩn."
     },
     "admin-maintenance-schedule-assign-open": {
       "title": "Mở đổi KTV",
@@ -7060,7 +7064,7 @@
     },
     "admin-maintenance-schedule-create-form": {
       "title": "Thông tin kế hoạch",
-      "body": "Chọn trạm Kiosk hoặc drone, tên kế hoạch, chu kỳ lặp (ngày), mức ưu tiên, ngày bắt đầu kiểm tra, ngày kết thúc lịch và KTV phụ trách (đều bắt buộc); vị trí đặt tủ / bãi đáp tuỳ chọn. Lịch drone đưa drone vào \"Đang bảo dưỡng\" tới khi lần kiểm tra đầu ĐẠT."
+      "body": "Chọn trạm Kiosk hoặc drone (danh sách trạm Kiosk có ô tìm: gõ tên, mã tủ hoặc địa chỉ, không dấu cũng được), tên kế hoạch, chu kỳ lặp (ngày), mức ưu tiên, ngày bắt đầu kiểm tra, ngày kết thúc lịch và KTV phụ trách (đều bắt buộc); vị trí đặt tủ / bãi đáp tuỳ chọn. Lịch drone đưa drone vào \"Đang bảo dưỡng\" tới khi lần kiểm tra đầu ĐẠT."
     },
     "admin-maintenance-schedule-create-checklist": {
       "title": "Bộ tiêu chí",

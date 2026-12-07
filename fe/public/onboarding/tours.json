@@ -8040,7 +8040,7 @@
     },
     {
       "id": "admin-maintenance-schedule-create",
-      "version": 1,
+      "version": 2,
       "order": 413,
       "roles": [
         "ADMIN"
@@ -8172,7 +8172,7 @@
     },
     {
       "id": "admin-maintenance-schedule-detail",
-      "version": 4,
+      "version": 5,
       "order": 415,
       "roles": [
         "ADMIN"
@@ -8219,6 +8219,17 @@
           "placement": "top",
           "webRoute": "/admin/kiosk-maintenance",
           "via": "maintenance-sched-first-detail"
+        },
+        {
+          "id": "admin-maintenance-schedule-detail-inspect",
+          "anchor": "sched-detail-inspect",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left",
+          "webRoute": "/admin/kiosk-maintenance",
+          "via": "maintenance-sched-first-detail",
+          "optional": true
         },
         {
           "id": "admin-maintenance-schedule-detail-actions",

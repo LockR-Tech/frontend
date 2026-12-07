@@ -5233,6 +5233,8 @@
           "addressAttachNote": "* The address will be attached to the technician assignment automatically",
           "kioskDevice": "Kiosk device",
           "selectKiosk": "— Select a kiosk —",
+          "stationSearch": "Search by name, locker code or address…",
+          "stationSearchEmpty": "No matching station",
           "planName": "Inspection plan name",
           "kioskPlanPlaceholder": "E.g. Periodic check of locks, sensors & UPS power",
           "technician": "Assigned technician",
