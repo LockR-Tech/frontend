@@ -16685,7 +16685,7 @@
     },
     {
       "id": "drone-tech-home",
-      "version": 3,
+      "version": 4,
       "order": 3010,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -17649,36 +17649,6 @@
           "placement": "auto",
           "mobileRoute": "/maintenance-home",
           "via": "drone-hud-routine"
-        }
-      ]
-    },
-    {
-      "id": "drone-tech-flight-tools",
-      "version": 1,
-      "order": 3200,
-      "roles": [
-        "DRONE_TECHNICIAN"
-      ],
-      "steps": [
-        {
-          "id": "drone-tech-flight-tools-mission",
-          "anchor": "drone-tools-mission",
-          "platforms": [
-            "mobile"
-          ],
-          "placement": "bottom",
-          "mobileRoute": "/maintenance-home",
-          "via": "drone-tab-flight-tools"
-        },
-        {
-          "id": "drone-tech-flight-tools-flight",
-          "anchor": "drone-tools-flight",
-          "platforms": [
-            "mobile"
-          ],
-          "placement": "bottom",
-          "mobileRoute": "/maintenance-home",
-          "via": "drone-tab-flight-tools"
         }
       ]
     },

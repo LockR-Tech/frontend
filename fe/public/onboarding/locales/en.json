@@ -900,10 +900,6 @@
       "title": "Routine maintenance",
       "summary": "Drone maintenance schedules grouped by drone, plus cycles assigned to you as a substitute: search, filter by due date and priority, inspect with the checklist."
     },
-    "drone-tech-flight-tools": {
-      "title": "Flight tools",
-      "summary": "Open the flight planner and the drone telemetry/control screen."
-    },
     "drone-tech-profile-sheet": {
       "title": "Profile at a glance",
       "summary": "Tap your photo at the top to see performance, rating and SLA policy and open your profile."
@@ -1264,7 +1260,7 @@
     },
     "drone-tech-home-tabs": {
       "title": "Work tabs",
-      "body": "Dispatch, Fleet, Incidents, My work, Routine and Flight tools; the number in brackets is what is left to do. Swipe sideways to see them all and pull a list down to reload."
+      "body": "Dispatch, Fleet, Incidents, My work and Routine; the number in brackets is what is left to do. Swipe sideways to see them all and pull a list down to reload."
     },
     "drone-tech-home-guide": {
       "title": "Reopen the guide",
@@ -5757,14 +5753,6 @@
     "drone-tech-routine-list": {
       "title": "Schedule card",
       "body": "Name, \"Due\" tag, priority, drone, interval, next due, last done and technician; with no schedules an empty notice shows. \"Details\" shows the schedule and directions; \"Inspect\" opens the checklist (locked if it belongs to another technician or a ticket is still open)."
-    },
-    "drone-tech-flight-tools-mission": {
-      "title": "Flight planning",
-      "body": "Draw waypoints, set altitude/commands and export mission files (Mission Planner)."
-    },
-    "drone-tech-flight-tools-flight": {
-      "title": "Telemetry & control",
-      "body": "Connect via MAVLink, view live position/HUD and send flight commands — only with SITL or a dedicated control link (Flight Data)."
     },
     "drone-tech-profile-sheet-stats": {
       "title": "Your performance",

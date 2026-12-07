@@ -900,10 +900,6 @@
       "title": "Bảo trì định kỳ",
       "summary": "Lịch bảo trì drone theo từng drone, phần kỳ được giao kiểm tra thay: tìm, lọc theo hạn và ưu tiên, kiểm tra theo checklist."
     },
-    "drone-tech-flight-tools": {
-      "title": "Công cụ bay",
-      "summary": "Mở công cụ lập kế hoạch bay và màn telemetry/điều khiển drone."
-    },
     "drone-tech-profile-sheet": {
       "title": "Xem nhanh hồ sơ",
       "summary": "Chạm ảnh đại diện ở đầu trang để xem hiệu suất, đánh giá, quy chế SLA và mở hồ sơ."
@@ -1264,7 +1260,7 @@
     },
     "drone-tech-home-tabs": {
       "title": "Các tab công việc",
-      "body": "Điều phối, Đội bay, Sự cố, Việc của tôi, Định kỳ và Công cụ bay; số trong ngoặc là việc còn lại. Vuốt ngang để xem hết, kéo danh sách xuống để tải lại."
+      "body": "Điều phối, Đội bay, Sự cố, Việc của tôi và Định kỳ; số trong ngoặc là việc còn lại. Vuốt ngang để xem hết, kéo danh sách xuống để tải lại."
     },
     "drone-tech-home-guide": {
       "title": "Mở lại hướng dẫn",
@@ -5757,14 +5753,6 @@
     "drone-tech-routine-list": {
       "title": "Thẻ lịch bảo trì",
       "body": "Tên, nhãn \"Đến hạn\", ưu tiên, drone, chu kỳ, hạn tới, lần làm gần nhất và KTV; chưa có lịch thì hiện thông báo trống. \"Chi tiết\" xem lịch và chỉ đường; \"Kiểm tra\" mở checklist (khoá khi lịch của KTV khác hoặc còn phiếu chưa hoàn tất)."
-    },
-    "drone-tech-flight-tools-mission": {
-      "title": "Lập kế hoạch bay",
-      "body": "Vẽ waypoint, đặt độ cao/lệnh và xuất file mission (Mission Planner)."
-    },
-    "drone-tech-flight-tools-flight": {
-      "title": "Telemetry & điều khiển",
-      "body": "Kết nối MAVLink, xem vị trí/HUD trực tiếp, gửi lệnh bay — chỉ dùng với SITL hoặc kênh điều khiển riêng (Flight Data)."
     },
     "drone-tech-profile-sheet-stats": {
       "title": "Hiệu suất của bạn",
