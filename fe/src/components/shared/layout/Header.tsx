@@ -97,6 +97,7 @@ const pathLabelKeys: Record<string, string> = {
   "cabinet-control": "admin.sidebar.cabinetControl",
   "drone-logs": "admin.sidebar.droneLogs",
   "huong-dan": "onboarding.manual.title",
+  "quy-trinh": "processes.title",
 };
 
 const isNumeric = (str: string) => /^\d+$/.test(str);

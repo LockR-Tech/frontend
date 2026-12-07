@@ -149,6 +149,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
             setDialog(null);
             navigate(g ? `/admin/huong-dan#${g.id}` : "/admin/huong-dan");
           }}
+          onOpenProcesses={() => {
+            setDialog(null);
+            navigate("/admin/quy-trinh");
+          }}
         />
       )}
       {run && <TourOverlay groups={run} onGroupDone={onGroupDone} onClose={() => setRun(null)} />}

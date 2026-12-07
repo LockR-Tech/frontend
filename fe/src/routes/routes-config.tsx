@@ -32,6 +32,7 @@ const OrdersPage = lazy(() => import("../pages/Admin/orders"));
 const OrderDetailPage = lazy(() => import("../pages/Admin/orders/detail"));
 const StoragePage = lazy(() => import("../pages/Admin/storage"));
 const GuideManualPage = lazy(() => import("../pages/Admin/guide"));
+const ProcessesPage = lazy(() => import("../pages/Admin/processes"));
 const FeedbackPage = lazy(() => import("../pages/Admin/feedback"));
 const FeedbackDetailPage = lazy(() => import("../pages/Admin/feedback/detail"));
 const StoresPage = lazy(() => import("../pages/Admin/stores"));
@@ -492,6 +493,15 @@ const routesConfig: RouteObject[] = [
         element: (
           <LazyWrapper>
             <GuideManualPage />
+          </LazyWrapper>
+        ),
+      },
+      {
+        // Sơ đồ quy trình xử lý theo vai trò (F3-G24): cùng nguồn public/onboarding/processes.json với app
+        path: "quy-trinh",
+        element: (
+          <LazyWrapper>
+            <ProcessesPage />
           </LazyWrapper>
         ),
       },

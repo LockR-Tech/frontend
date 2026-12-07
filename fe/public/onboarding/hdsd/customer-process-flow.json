@@ -1,0 +1,24 @@
+{
+  "image": "hdsd/customer-process-flow.png",
+  "width": 412,
+  "height": 520,
+  "capturedAt": "2026-12-07",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "customer-process-flow-legend",
+      "x": 18,
+      "y": 183,
+      "w": 376,
+      "h": 22
+    },
+    {
+      "n": 2,
+      "stepId": "customer-process-flow-step",
+      "x": 18,
+      "y": 347,
+      "w": 376,
+      "h": 145
+    }
+  ]
+}

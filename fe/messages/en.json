@@ -230,7 +230,8 @@
         "system": "System"
       },
       "auditLogs": "Activity log",
-      "alertHint": "New items need checking now"
+      "alertHint": "New items need checking now",
+      "processes": "Handling procedures"
     },
     "dashboard": {
       "title": "Overview",
@@ -7775,7 +7776,8 @@
       "autoShow": "Open guides automatically after sign-in or when there is something new",
       "viewNew": "View {{count}} new",
       "viewSelected": "View {{count}} selected",
-      "openManual": "Open the manual"
+      "openManual": "Open the manual",
+      "openProcesses": "Handling procedures"
     },
     "overlay": {
       "next": "Next",
@@ -7801,5 +7803,43 @@
       "noImageState": "This screen only appears while an order is at that stage (awaiting payment, dropping off…), so there is no screenshot — follow the steps alongside.",
       "onKiosk": "At the locker (kiosk)"
     }
+  },
+  "processes": {
+    "title": "Handling procedures",
+    "subtitle": "A flowchart for each situation, by role: who does each step, on which screen, and where it branches. Click a step to open that screen or follow the step-by-step guide.",
+    "roleFilter": "Role",
+    "search": "Search situations…",
+    "listLabel": "Situations",
+    "empty": "No situation matches.",
+    "loading": "Loading flowcharts…",
+    "loadError": "Could not load the procedures. Reload the page to try again.",
+    "toManual": "User guide",
+    "print": "Print flowchart",
+    "roleOf": "Handling procedure · {{role}}",
+    "meta": {
+      "counts": "{{steps}} steps · {{decisions}} decision points",
+      "version": "Version {{version}} · {{date}}"
+    },
+    "actor": {
+      "you": "You",
+      "SYSTEM": "System",
+      "CUSTOMER": "Customer",
+      "ADMIN": "Admin",
+      "LOCKER_TECHNICIAN": "Locker technician",
+      "DRONE_TECHNICIAN": "Drone technician"
+    },
+    "legend": {
+      "decision": "Decision"
+    },
+    "tapHint": "Click a step to open its screen or follow the step-by-step guide.",
+    "recommended": "Recommended",
+    "endsHere": "Ends here",
+    "endsDone": "Done",
+    "openScreen": "Open this screen",
+    "runGuide": "Step-by-step guide",
+    "openManual": "Open user guide",
+    "onApp": "This step is done in the app.",
+    "sources": "Source: knowledge base {{files}}.",
+    "viewProcess": "View handling procedure"
   }
 }

@@ -2,47 +2,55 @@
   "image": "hdsd/locker-tech-incidents.png",
   "width": 412,
   "height": 892,
-  "capturedAt": "2026-11-21",
+  "capturedAt": "2026-12-07",
   "marks": [
     {
       "n": 1,
       "stepId": "locker-tech-incidents-tab",
-      "x": 101,
-      "y": 251,
-      "w": 96,
+      "x": 89,
+      "y": 263,
+      "w": 76,
       "h": 49
     },
     {
       "n": 2,
-      "stepId": "locker-tech-incidents-scope",
-      "x": 12,
-      "y": 312,
-      "w": 388,
-      "h": 34
+      "stepId": "locker-tech-incidents-process",
+      "x": 257,
+      "y": 324,
+      "w": 143,
+      "h": 32
     },
     {
       "n": 3,
-      "stepId": "locker-tech-incidents-status",
+      "stepId": "locker-tech-incidents-scope",
       "x": 12,
-      "y": 355,
+      "y": 356,
       "w": 388,
       "h": 34
     },
     {
       "n": 4,
+      "stepId": "locker-tech-incidents-status",
+      "x": 12,
+      "y": 399,
+      "w": 388,
+      "h": 34
+    },
+    {
+      "n": 5,
       "stepId": "locker-tech-incidents-anomalies",
       "x": 12,
-      "y": 401,
+      "y": 445,
       "w": 388,
       "h": 380
     },
     {
-      "n": 5,
-      "stepId": "locker-tech-incidents-first-fault",
+      "n": 6,
+      "stepId": "locker-tech-incidents-summary",
       "x": 12,
-      "y": 808,
+      "y": 825,
       "w": 388,
-      "h": 84
+      "h": 67
     }
   ]
 }

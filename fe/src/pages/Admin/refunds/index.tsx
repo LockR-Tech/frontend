@@ -33,6 +33,7 @@ import { RefundRulesGuide } from "./components/RefundRulesGuide";
 import { RefundUserHistoryPanel } from "./components/RefundUserHistoryPanel";
 import { UserRefundHistoryModal } from "./components/UserRefundHistoryModal";
 import { RefundDetailDialog } from "./components/RefundDetailDialog";
+import { ProcessLink } from "~/components/shared/ProcessLink";
 
 export default function RefundsPage() {
   const { t } = useTranslation();
@@ -108,24 +109,27 @@ export default function RefundsPage() {
           title={t("admin.refunds.title")}
           description={t("admin.refunds.description")}
         />
-        <div className="flex items-center gap-2" data-tour="refunds-header-actions">
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-9 text-xs gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
-            onClick={() => setIsRulesModalOpen(true)}
-          >
-            <BookOpen className="w-3.5 h-3.5 text-primary" />
-            <span>{t("admin.refunds.page.rulesButton")}</span>
-          </Button>
-
-          <Link to="/admin/payments">
-            <Button variant="outline" size="sm" className="h-9 text-xs gap-1.5">
-              <CreditCard className="w-3.5 h-3.5" />
-              {t("admin.refunds.viewPayments")}
-              <ArrowRight className="w-3.5 h-3.5" />
+        <div className="flex flex-wrap items-center gap-2">
+          <ProcessLink process="admin-refund-approval" data-tour="refunds-process" className="h-9 text-xs" />
+          <div className="flex items-center gap-2" data-tour="refunds-header-actions">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 text-xs gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
+              onClick={() => setIsRulesModalOpen(true)}
+            >
+              <BookOpen className="w-3.5 h-3.5 text-primary" />
+              <span>{t("admin.refunds.page.rulesButton")}</span>
             </Button>
-          </Link>
+
+            <Link to="/admin/payments">
+              <Button variant="outline" size="sm" className="h-9 text-xs gap-1.5">
+                <CreditCard className="w-3.5 h-3.5" />
+                {t("admin.refunds.viewPayments")}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
 

@@ -85,6 +85,7 @@ import {
 import { useConfirmDroneParcelHubHandoverMutation } from "./hubHandoverApi";
 import { distanceKm, kmLabel } from "../drone-orders/journey";
 import { RecoveryDispatchMapModal } from "./RecoveryDispatchMapModal";
+import { ProcessLink } from "~/components/shared/ProcessLink";
 
 // Giá trị là khoá i18n; dịch lúc render.
 export const statusLabel: Record<string, string> = {
@@ -385,7 +386,9 @@ export default function DroneIncidentsPage() {
       <PageHeader
         title={t("admin.droneIncidents.title")}
         description={t("admin.droneIncidents.description")}
-      />
+      >
+        <ProcessLink process="admin-drone-parcel-drop" data-tour="drone-incidents-header-process" className="h-9" />
+      </PageHeader>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-tour="drone-incidents-stats">
         <Stat
           label={t("admin.droneIncidents.stats.open")}

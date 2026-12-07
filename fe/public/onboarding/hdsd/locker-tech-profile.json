@@ -1,8 +1,8 @@
 {
   "image": "hdsd/locker-tech-profile.png",
   "width": 412,
-  "height": 1052,
-  "capturedAt": "2026-11-21",
+  "height": 1143,
+  "capturedAt": "2026-12-07",
   "marks": [
     {
       "n": 1,
@@ -18,13 +18,13 @@
       "x": 16,
       "y": 273,
       "w": 380,
-      "h": 189
+      "h": 205
     },
     {
       "n": 3,
       "stepId": "locker-tech-profile-form",
       "x": 16,
-      "y": 478,
+      "y": 494,
       "w": 380,
       "h": 391
     },
@@ -32,7 +32,7 @@
       "n": 4,
       "stepId": "locker-tech-profile-save",
       "x": 16,
-      "y": 889,
+      "y": 905,
       "w": 380,
       "h": 33
     },
@@ -40,15 +40,23 @@
       "n": 5,
       "stepId": "locker-tech-profile-language",
       "x": 16,
-      "y": 934,
+      "y": 950,
       "w": 380,
       "h": 46
     },
     {
       "n": 6,
+      "stepId": "locker-tech-profile-processes",
+      "x": 16,
+      "y": 1008,
+      "w": 380,
+      "h": 63
+    },
+    {
+      "n": 7,
       "stepId": "locker-tech-profile-logout",
       "x": 16,
-      "y": 992,
+      "y": 1083,
       "w": 380,
       "h": 32
     }

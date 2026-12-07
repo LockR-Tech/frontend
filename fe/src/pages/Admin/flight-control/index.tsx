@@ -36,6 +36,7 @@ import { FlightBlocksTable, type FlightBlocksPreset } from "./FlightBlocksTable"
 import { STATIONS_REFRESH_MS, StationsSection } from "./StationsSection";
 import { SuspensionLogTable } from "./SuspensionLogTable";
 import { BLOCK_CAUSES, causeLabel, causeTone } from "./labels";
+import { ProcessLink } from "~/components/shared/ProcessLink";
 
 const FLIGHTS_SUSPENDED_KEY = "app.order.drone-flights-suspended";
 const WEATHER_CHECK_KEY = "app.drone.weather.check-enabled";
@@ -118,7 +119,9 @@ export default function FlightControlPage() {
           title={t("admin.flightControl.title")}
           description={t("admin.flightControl.description")}
           className="mb-0"
-        />
+        >
+          <ProcessLink process="admin-flight-pause" data-tour="flight-process" className="h-9" />
+        </PageHeader>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div className="flex flex-col gap-4">

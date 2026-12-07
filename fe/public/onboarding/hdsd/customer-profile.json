@@ -1,8 +1,8 @@
 {
   "image": "hdsd/customer-profile.png",
   "width": 412,
-  "height": 766,
-  "capturedAt": "2026-11-21",
+  "height": 846,
+  "capturedAt": "2026-12-07",
   "marks": [
     {
       "n": 1,
@@ -54,9 +54,17 @@
     },
     {
       "n": 7,
-      "stepId": "customer-profile-vouchers",
+      "stepId": "customer-profile-processes",
       "x": 0,
       "y": 690,
+      "w": 412,
+      "h": 80
+    },
+    {
+      "n": 8,
+      "stepId": "customer-profile-vouchers",
+      "x": 0,
+      "y": 770,
       "w": 412,
       "h": 48
     }

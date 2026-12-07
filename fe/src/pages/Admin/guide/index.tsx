@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { PlayCircle } from "lucide-react";
+import { PlayCircle, Workflow } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import { Badge } from "~/components/ui/badge";
 import { getRoleLabel } from "~/constants/roles";
@@ -39,6 +39,7 @@ export default function GuideManualPage() {
   const { user } = useAuth();
   const { startGroups } = useTour();
   const location = useLocation();
+  const navigate = useNavigate();
   const [content, setContent] = useState<TourContent | null>(null);
   const [meta, setMeta] = useState<Record<string, HdsdMeta | null>>({});
   const seen = useGetOnboardingStateQuery(undefined, { skip: !user }).data?.seenGroups ?? {};
@@ -75,9 +76,16 @@ export default function GuideManualPage() {
 
   return (
     <div className="space-y-8">
-      <div data-tour="guide-header" className="border-b border-border/60 pb-5">
-        <h1 className="text-2xl font-bold tracking-tight">{t("onboarding.manual.title")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("onboarding.manual.subtitle")}</p>
+      <div data-tour="guide-header" className="flex flex-wrap items-start justify-between gap-3 border-b border-border/60 pb-5">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight">{t("onboarding.manual.title")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("onboarding.manual.subtitle")}</p>
+        </div>
+        {/* Sơ đồ xử lý từng tình huống theo vai trò (F3-G24) */}
+        <Button data-tour="guide-processes" variant="outline" size="sm" onClick={() => navigate("/admin/quy-trinh")}>
+          <Workflow className="mr-1.5 h-4 w-4" />
+          {t("processes.title")}
+        </Button>
       </div>
       {sections.map((s) => (
         <section key={s.role} className="space-y-6">
