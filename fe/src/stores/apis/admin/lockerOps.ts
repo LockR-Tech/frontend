@@ -363,6 +363,21 @@ export interface CompleteScheduleRequest {
   /** Ô hỏng (thuộc tủ của lịch) khi KHÔNG ĐẠT — ô chuyển FAULT. */
   faultBoxId?: number;
   faultReason?: string;
+  /** Tuỳ chọn khi QTV đánh giá KHÔNG ĐẠT: giao phiếu khắc phục / leo thang cho KTV khác. */
+  reassignTechnicianId?: number | null;
+}
+
+export interface AdminRejectionRoundEntry {
+  round: number;
+  reviewerId?: number | null;
+  reviewerName?: string | null;
+  rejectedAt?: string | null;
+  reason?: string | null;
+  failedItems?: string[];
+  reportId?: number | null;
+  reassignedTechnicianId?: number | null;
+  reassignedTechnicianName?: string | null;
+  escalated?: boolean;
 }
 
 export interface MaintenanceInspectionLogResponse {
@@ -397,6 +412,17 @@ export interface MaintenanceInspectionLogResponse {
   /** Biên bản do KTV thay thế (Admin giao riêng kỳ quá hạn) thực hiện. */
   substitutionId?: number | null;
   bySubstitute?: boolean | null;
+  /** Số lần QTV đã từ chối nghiệm thu cho lượt kiểm tra này (tối đa 2; lần 2 leo thang). */
+  adminRejectionCount?: number | null;
+  /** Mã phiếu sự cố mới do QTV mở khi từ chối nghiệm thu vòng 1 (tách khỏi createdReportId của KTV). */
+  adminCreatedReportId?: number | null;
+  adminCreatedReportStatus?: string | null;
+  /** true khi QTV từ chối lần 2 ⇒ đã leo thang thành sự cố khẩn cấp độc lập. */
+  escalated?: boolean | null;
+  escalatedReportId?: number | null;
+  escalatedReportStatus?: string | null;
+  /** Chuỗi JSON danh sách các vòng từ chối của QTV (`AdminRejectionRoundEntry[]`). */
+  adminRejectionHistory?: string | null;
 }
 
 export interface DroneMaintenanceHistoryResponse {

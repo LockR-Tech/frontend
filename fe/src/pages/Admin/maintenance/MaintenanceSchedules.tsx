@@ -86,12 +86,15 @@ import {
   useGetReportLogsQuery,
   useGetAllAdminReportsQuery,
   useGetAdminReportAttachmentsQuery,
+  useGetTechnicianPresencesQuery,
   type MaintenanceScheduleResponse,
   type CompleteScheduleRequest,
   type InspectionItemVerdict,
   type InspectionItemResult,
+  type AdminRejectionRoundEntry,
 } from "~/stores/apis/admin/lockerOps";
 import { RepairLogDialog } from "./RepairLogDialog";
+import { TechnicianCandidatePicker } from "./TechnicianCandidatePicker";
 import { useGetAllUsersQuery } from "~/stores/apis/admin/users";
 import { useGetAllLockersQuery } from "~/stores/apis/admin/lockers";
 import { useMapPointDialog } from "~/components/shared/map/MapPointView";
@@ -125,6 +128,20 @@ const isRecentSchedule = (s: {
 
 const TRUNCATED_SELECT_ITEM_CLASS =
   "text-xs [&>span:last-child]:min-w-0 [&>span:last-child]:flex-1 [&>span:last-child]:truncate";
+
+const MAX_ADMIN_REJECTIONS = 2;
+
+const parseAdminRejectionHistory = (
+  raw?: string | null,
+): AdminRejectionRoundEntry[] => {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as AdminRejectionRoundEntry[]) : [];
+  } catch {
+    return [];
+  }
+};
 
 const daysUntil = (value?: string | null): number | null => {
   const target = parseBackendDateTime(value);
@@ -1254,6 +1271,9 @@ export function MaintenanceSchedules({
   >(null);
   const [faultBoxId, setFaultBoxId] = useState<number | "">("");
   const [faultReason, setFaultReason] = useState("");
+  const [inspectReassignTechId, setInspectReassignTechId] = useState<
+    number | ""
+  >("");
 
   // Query logs cho schedule đang xem chi tiết HOẶC đang ghi nhận kiểm tra (để hiện kết quả KTV)
   const activeLogScheduleId =
@@ -1274,10 +1294,12 @@ export function MaintenanceSchedules({
     );
   }, [inspectingSchedule, inspectionLogs]);
 
-  // Phiếu sự cố & nhật ký xử lý KTV liên quan tới lần kiểm tra đang nghiệm thu (nếu trước đó KTV chấm Không đạt và đã xử lý xong phiếu)
+  // Phiếu sự cố & nhật ký xử lý KTV liên quan tới lần kiểm tra đang nghiệm thu
+  // (ưu tiên phiếu khắc phục gần nhất do QTV mở ở vòng 1 nếu có, sau đó tới phiếu KTV tạo ban đầu)
   const inspectLinkedReportId =
     inspectingSchedule != null
-      ? (latestKtvLog?.createdReportId ??
+      ? (latestKtvLog?.adminCreatedReportId ??
+        latestKtvLog?.createdReportId ??
         inspectingSchedule.pendingReportId ??
         null)
       : null;
@@ -1347,6 +1369,49 @@ export function MaintenanceSchedules({
     },
   );
   const inspectCells = inspectLayoutData?.data?.cells ?? [];
+
+  // Trạng thái ca trực & vị trí GPS KTV (phục vụ modal Đổi KTV kỳ quá hạn & giao phiếu khi QTV chấm Không đạt)
+  const needTechPresence = Boolean(
+    assigningSchedule || (inspectingSchedule && inspectOutcome === "FAILED"),
+  );
+  const {
+    data: techPresencesData,
+    isFetching: isFetchingTechPresences,
+  } = useGetTechnicianPresencesQuery(
+    { all: true },
+    {
+      skip: !needTechPresence,
+      pollingInterval: needTechPresence ? 15000 : 0,
+    },
+  );
+  const techPresences = techPresencesData?.data ?? [];
+
+  const resolveScheduleCoords = (
+    schedule?: MaintenanceScheduleResponse | null,
+  ): { lat: number; lng: number } | null => {
+    if (!schedule) return null;
+    const linkedLockerId =
+      schedule.lockerId ??
+      (schedule.droneUnitId != null
+        ? drones.find(
+            (d) => d.id === schedule.droneUnitId || d.code === schedule.droneCode,
+          )?.lockerId
+        : null);
+    const lk =
+      linkedLockerId != null ? lockerMap.get(linkedLockerId) : undefined;
+    if (typeof lk?.latitude === "number" && typeof lk?.longitude === "number") {
+      return { lat: lk.latitude, lng: lk.longitude };
+    }
+    return null;
+  };
+
+  const priorAdminRejections = latestKtvLog?.adminRejectionCount ?? 0;
+  const isFinalEscalationRound =
+    priorAdminRejections >= MAX_ADMIN_REJECTIONS - 1;
+  const priorRejectionRounds = useMemo(
+    () => parseAdminRejectionHistory(latestKtvLog?.adminRejectionHistory),
+    [latestKtvLog?.adminRejectionHistory],
+  );
 
   const isScheduleLocked = (s: MaintenanceScheduleResponse) =>
     Boolean(
@@ -1635,6 +1700,7 @@ export function MaintenanceSchedules({
     setInspectVerdict(null);
     setFaultBoxId("");
     setFaultReason("");
+    setInspectReassignTechId("");
   };
 
   // Điều hướng từ thông báo chuông Admin, Nhật ký thao tác, Lịch sử bảo trì tủ/drone (?tab=schedules&scheduleId=...&action=inspect)
@@ -1803,6 +1869,24 @@ export function MaintenanceSchedules({
       return;
     }
 
+    const failed = inspectOutcome === "FAILED";
+    if (failed) {
+      const hasFailItemNote =
+        inspectHasChecklist &&
+        inspectChecklist.some(
+          (label) =>
+            inspectItems[label]?.result === "FAIL" &&
+            Boolean(inspectItems[label]?.note?.trim()),
+        );
+      if (!hasFailItemNote && !inspectNote.trim() && !faultReason.trim()) {
+        toast.error("Vui lòng nhập lý do cụ thể khi đánh giá không đạt", {
+          description:
+            "Nhập ghi chú ở tiêu chí không đạt, mô tả lỗi hoặc nhận xét chung trước khi xác nhận.",
+        });
+        return;
+      }
+    }
+
     let uploadedUrls: string[] = [];
     if (inspectPhotoFiles.length > 0) {
       try {
@@ -1820,7 +1904,6 @@ export function MaintenanceSchedules({
       }
     }
 
-    const failed = inspectOutcome === "FAILED";
     const payload: CompleteScheduleRequest = {
       ...(inspectHasChecklist
         ? {
@@ -1835,6 +1918,10 @@ export function MaintenanceSchedules({
       photoUrls: uploadedUrls.length > 0 ? uploadedUrls : undefined,
       faultBoxId: failed && faultBoxId !== "" ? Number(faultBoxId) : undefined,
       faultReason: failed ? faultReason.trim() || undefined : undefined,
+      reassignTechnicianId:
+        failed && inspectReassignTechId !== ""
+          ? Number(inspectReassignTechId)
+          : undefined,
     };
 
     try {
@@ -1843,7 +1930,15 @@ export function MaintenanceSchedules({
         data: payload,
       }).unwrap();
       const updated = res.data;
-      if (updated?.lastResult === "FAILED" && updated.pendingReportId) {
+      if (failed && isFinalEscalationRound) {
+        toast.warning(
+          `Đã leo thang sự cố khẩn cấp (đạt giới hạn ${MAX_ADMIN_REJECTIONS}/${MAX_ADMIN_REJECTIONS} lần từ chối)`,
+          {
+            description:
+              "Thiết bị đã được đưa vào bảo trì chuyên sâu bằng phiếu sự cố khẩn cấp độc lập và tách khỏi vòng lặp lịch định kỳ.",
+          },
+        );
+      } else if (updated?.lastResult === "FAILED" && updated.pendingReportId) {
         toast.warning(
           t("admin.maintenance.schedules.toast.recordedFailed", {
             title: inspectingSchedule.title,
@@ -1862,6 +1957,7 @@ export function MaintenanceSchedules({
       }
       setInspectingSchedule(null);
       setInspectPhotoFiles([]);
+      setInspectReassignTechId("");
       resetInspectUpload();
     } catch (err: any) {
       toast.error(t("admin.maintenance.schedules.toast.saveInspectionFailed"), {
@@ -2791,9 +2887,21 @@ export function MaintenanceSchedules({
                       <span>
                         Quá hạn{" "}
                         <strong>{s.overdueDays ?? 0} ngày</strong> mà{" "}
-                        {s.substituteTechnicianId
-                          ? `KTV thay thế ${s.substituteTechnicianName ?? ""}`
-                          : "KTV phụ trách"}{" "}
+                        {s.substituteTechnicianId ? (
+                          <>
+                            KTV thay thế{" "}
+                            <Link
+                              to={`/admin/technicians/${s.substituteTechnicianId}`}
+                              className="font-semibold text-rose-800 hover:underline inline-flex items-center gap-0.5"
+                            >
+                              {s.substituteTechnicianName ??
+                                `KTV #${s.substituteTechnicianId}`}
+                              <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                            </Link>
+                          </>
+                        ) : (
+                          "KTV phụ trách"
+                        )}{" "}
                         chưa thực hiện. Nếu KTV không làm, bạn có thể bấm{" "}
                         <strong>Đổi KTV</strong> để giao riêng kỳ này cho KTV
                         khác — các kỳ sau vẫn do KTV phụ trách thiết bị thực
@@ -4168,6 +4276,78 @@ export function MaintenanceSchedules({
               </DialogHeader>
 
               <div className="space-y-4 my-2 text-xs">
+                {/* BANNER CẢNH BÁO KHI ĐANG NGHIỆM THU LẠI (ĐÃ TỪ CHỐI VÒNG 1) */}
+                {priorAdminRejections > 0 && (
+                  <div className="p-3.5 rounded-xl border border-amber-300 bg-amber-50/85 text-amber-950 space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="font-bold flex items-center gap-1.5 text-amber-900">
+                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                        Nghiệm thu lại (đã từ chối {priorAdminRejections}/
+                        {MAX_ADMIN_REJECTIONS} lần trước đó)
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className="bg-rose-50 text-rose-700 border-rose-200 text-[10px] font-semibold"
+                      >
+                        Lần từ chối tiếp theo sẽ leo thang khẩn cấp
+                      </Badge>
+                    </div>
+                    <p className="text-[11px] leading-relaxed text-amber-900/95">
+                      KTV đã hoàn tất phiếu khắc phục từ lần từ chối trước. Nếu
+                      bạn tiếp tục đánh giá <strong>Không đạt</strong> (chạm
+                      ngưỡng {MAX_ADMIN_REJECTIONS}/{MAX_ADMIN_REJECTIONS}), hệ
+                      thống sẽ <strong>leo thang sự cố khẩn cấp</strong> (khoá
+                      thiết bị bảo trì chuyên sâu, tách khỏi vòng lặp kiểm tra
+                      định kỳ để tránh lặp vô hạn).
+                    </p>
+                    {priorRejectionRounds.length > 0 && (
+                      <div className="space-y-1 pt-1 border-t border-amber-200/80">
+                        {priorRejectionRounds.map((r) => (
+                          <div
+                            key={r.round}
+                            className="text-[11px] flex items-center justify-between gap-2 flex-wrap bg-white/80 rounded-md px-2.5 py-1.5 border border-amber-200/70"
+                          >
+                            <span className="min-w-0">
+                              <strong>Vòng {r.round}:</strong>{" "}
+                              {r.reason || "Không đạt"}
+                              {r.reassignedTechnicianName && (
+                                <span className="text-blue-700">
+                                  {" "}
+                                  · Giao lại:{" "}
+                                  {r.reassignedTechnicianId ? (
+                                    <Link
+                                      to={`/admin/technicians/${r.reassignedTechnicianId}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="font-semibold hover:underline inline-flex items-center gap-0.5"
+                                    >
+                                      {r.reassignedTechnicianName}
+                                      <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                                    </Link>
+                                  ) : (
+                                    r.reassignedTechnicianName
+                                  )}
+                                </span>
+                              )}
+                            </span>
+                            {r.reportId != null && (
+                              <Link
+                                to={`${isDroneSchedule(inspectingSchedule) ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?reportId=${r.reportId}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-0.5 font-semibold text-blue-700 hover:underline shrink-0"
+                              >
+                                RPT-{r.reportId}
+                                <ExternalLink className="w-2.5 h-2.5" />
+                              </Link>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* HÀNG TRÊN: THÔNG TIN CHUNG (7/12) + TÓM TẮT KẾT QUẢ KTV (5/12) SONG SONG */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                   <div
@@ -4629,97 +4809,178 @@ export function MaintenanceSchedules({
                   </div>
                 </div>
 
-                {/* Nếu Admin kết luận KHÔNG ĐẠT và KTV chưa mở phiếu sự cố */}
-                {inspectOutcome === "FAILED" &&
-                  !latestKtvLog?.createdReportId && (
-                    <div
-                      className="p-3 rounded-lg bg-rose-50/70 border border-rose-200 space-y-2"
-                      data-tour="sched-inspect-fail"
-                    >
-                      <p className="text-rose-900 font-semibold">
-                        Hệ thống sẽ tự động mở phiếu sự cố theo tiêu chí không
-                        đạt và giao cho KTV phụ trách.
-                      </p>
-                      {inspectLockerId != null && (
-                        <div className="space-y-1.5">
-                          <label className="text-[11px] font-semibold text-rose-900 block">
-                            Chọn ô bị lỗi (
-                            <span className="text-amber-600 font-semibold">tuỳ chọn</span>
-                            {" "}— bỏ trống nếu sự cố toàn tủ):
-                          </label>
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 rounded-lg bg-background border border-border/80 max-h-40 overflow-y-auto">
+                {/* Nếu Admin kết luận KHÔNG ĐẠT: phân biệt Vòng 1 (mở phiếu mới) vs Vòng 2 (leo thang khẩn cấp) */}
+                {inspectOutcome === "FAILED" && (
+                  <div
+                    className={`p-3.5 rounded-xl border space-y-3 ${
+                      isFinalEscalationRound
+                        ? "bg-rose-50/90 border-rose-300"
+                        : "bg-amber-50/60 border-amber-300/90"
+                    }`}
+                    data-tour="sched-inspect-fail"
+                  >
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle
+                        className={`w-4 h-4 shrink-0 mt-0.5 ${
+                          isFinalEscalationRound
+                            ? "text-rose-600"
+                            : "text-amber-600"
+                        }`}
+                      />
+                      <div className="space-y-1 flex-1">
+                        <p
+                          className={`font-bold text-xs ${
+                            isFinalEscalationRound
+                              ? "text-rose-950"
+                              : "text-amber-950"
+                          }`}
+                        >
+                          {isFinalEscalationRound
+                            ? `Cảnh báo leo thang sự cố khẩn cấp (lần từ chối ${MAX_ADMIN_REJECTIONS}/${MAX_ADMIN_REJECTIONS})`
+                            : `Từ chối nghiệm thu lần ${priorAdminRejections + 1}/${MAX_ADMIN_REJECTIONS} — Mở phiếu khắc phục mới`}
+                        </p>
+                        <p
+                          className={`text-[11px] leading-relaxed ${
+                            isFinalEscalationRound
+                              ? "text-rose-900"
+                              : "text-amber-900"
+                          }`}
+                        >
+                          {isFinalEscalationRound
+                            ? "Lượt kiểm tra đã đạt giới hạn số lần từ chối. Hệ thống sẽ mở phiếu sự cố khẩn cấp độc lập ([KHẨN CẤP - LEO THANG]), khoá thiết bị sang bảo trì chuyên sâu và tách khỏi vòng lặp lịch định kỳ."
+                            : latestKtvLog?.createdReportId
+                              ? `Phiếu RPT-${latestKtvLog.createdReportId} của KTV đã đóng. Hệ thống sẽ mở một phiếu sự cố MỚI dẫn chiếu lại lỗi chưa đạt và giữ nguyên hạn kiểm tra cho đến khi khắc phục xong.`
+                              : "Hệ thống sẽ tự động mở phiếu sự cố mới theo các tiêu chí không đạt và giữ hạn kiểm tra cho đến khi KTV xử lý xong."}
+                        </p>
+                      </div>
+                    </div>
+
+                    {inspectLockerId != null && !isFinalEscalationRound && (
+                      <div className="space-y-1.5">
+                        <label className="text-[11px] font-semibold text-foreground block">
+                          Chọn ô bị lỗi (
+                          <span className="text-amber-600 font-semibold">
+                            tuỳ chọn
+                          </span>{" "}
+                          — bỏ trống nếu sự cố toàn tủ):
+                        </label>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 rounded-lg bg-background border border-border/80 max-h-40 overflow-y-auto">
+                          <button
+                            type="button"
+                            onClick={() => setFaultBoxId("")}
+                            className={`p-2 rounded-md border text-left text-xs cursor-pointer ${
+                              faultBoxId === ""
+                                ? "bg-rose-50 border-rose-400 text-rose-950 font-semibold"
+                                : "bg-muted/30 border-border text-muted-foreground"
+                            }`}
+                          >
+                            Toàn bộ tủ
+                          </button>
+                          {inspectCells.map((c) => (
                             <button
+                              key={c.id}
                               type="button"
-                              onClick={() => setFaultBoxId("")}
+                              onClick={() => setFaultBoxId(c.id)}
                               className={`p-2 rounded-md border text-left text-xs cursor-pointer ${
-                                faultBoxId === ""
-                                  ? "bg-rose-50 border-rose-400 text-rose-950 font-semibold"
-                                  : "bg-muted/30 border-border text-muted-foreground"
+                                faultBoxId === c.id
+                                  ? "bg-rose-50 border-rose-500 text-rose-950 font-bold ring-1 ring-rose-400"
+                                  : "border-border bg-card hover:bg-muted/40"
                               }`}
                             >
-                              Toàn bộ tủ
+                              <div className="flex items-center justify-between">
+                                <span className="font-bold flex items-center gap-1">
+                                  <span
+                                    className={`w-2 h-2 rounded-full ${getStatusDotColor(c.status)}`}
+                                  />
+                                  #{c.boxNumber}
+                                </span>
+                                {isDroneCell(c) && (
+                                  <Badge className="bg-indigo-600 text-white border-0 text-[8px] px-1 py-0 h-3.5">
+                                    Drone
+                                  </Badge>
+                                )}
+                                {isXlCell(c) && (
+                                  <Badge className="bg-cyan-600 text-white border-0 text-[8px] px-1 py-0 h-3.5">
+                                    XL
+                                  </Badge>
+                                )}
+                              </div>
+                              <div className="text-[9px] text-muted-foreground mt-1 flex items-center justify-between">
+                                <span>{getCellStatusLabel(c)}</span>
+                                {isDoorOpen(c) && (
+                                  <DoorOpen className="w-2.5 h-2.5 text-amber-600" />
+                                )}
+                              </div>
                             </button>
-                            {inspectCells.map((c) => (
-                              <button
-                                key={c.id}
-                                type="button"
-                                onClick={() => setFaultBoxId(c.id)}
-                                className={`p-2 rounded-md border text-left text-xs cursor-pointer ${
-                                  faultBoxId === c.id
-                                    ? "bg-rose-50 border-rose-500 text-rose-950 font-bold ring-1 ring-rose-400"
-                                    : "border-border bg-card hover:bg-muted/40"
-                                }`}
-                              >
-                                <div className="flex items-center justify-between">
-                                  <span className="font-bold flex items-center gap-1">
-                                    <span
-                                      className={`w-2 h-2 rounded-full ${getStatusDotColor(c.status)}`}
-                                    />
-                                    #{c.boxNumber}
-                                  </span>
-                                  {isDroneCell(c) && (
-                                    <Badge className="bg-indigo-600 text-white border-0 text-[8px] px-1 py-0 h-3.5">
-                                      Drone
-                                    </Badge>
-                                  )}
-                                  {isXlCell(c) && (
-                                    <Badge className="bg-cyan-600 text-white border-0 text-[8px] px-1 py-0 h-3.5">
-                                      XL
-                                    </Badge>
-                                  )}
-                                </div>
-                                <div className="text-[9px] text-muted-foreground mt-1 flex items-center justify-between">
-                                  <span>{getCellStatusLabel(c)}</span>
-                                  {isDoorOpen(c) && (
-                                    <DoorOpen className="w-2.5 h-2.5 text-amber-600" />
-                                  )}
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                          {faultBoxId !== "" &&
-                            (() => {
-                              const selectedCell = inspectCells.find(
-                                (c) => c.id === faultBoxId,
-                              );
-                              return selectedCell ? (
-                                <p className="text-[11px] text-rose-800 font-medium">
-                                  Ô #{selectedCell.boxNumber} (
-                                  {getCellTypeLabel(selectedCell)}) sẽ chuyển
-                                  sang trạng thái FAULT.
-                                </p>
-                              ) : null;
-                            })()}
+                          ))}
                         </div>
-                      )}
+                        {faultBoxId !== "" &&
+                          (() => {
+                            const selectedCell = inspectCells.find(
+                              (c) => c.id === faultBoxId,
+                            );
+                            return selectedCell ? (
+                              <p className="text-[11px] text-rose-800 font-medium">
+                                Ô #{selectedCell.boxNumber} (
+                                {getCellTypeLabel(selectedCell)}) sẽ chuyển sang
+                                trạng thái FAULT.
+                              </p>
+                            ) : null;
+                          })()}
+                      </div>
+                    )}
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-foreground block">
+                        Lý do đánh giá không đạt / yêu cầu khắc phục{" "}
+                        <span className="text-rose-500">*</span>
+                      </label>
                       <Input
                         value={faultReason}
                         onChange={(e) => setFaultReason(e.target.value)}
-                        placeholder="Mô tả chi tiết lỗi phát hiện (tuỳ chọn)..."
+                        placeholder={
+                          isFinalEscalationRound
+                            ? "Ghi rõ tình trạng hư hỏng cần bảo trì chuyên sâu (bắt buộc)..."
+                            : "Mô tả rõ điểm chưa đạt để KTV khắc phục đúng yêu cầu (bắt buộc nếu chưa ghi chú ở từng tiêu chí)..."
+                        }
                         className="h-8 text-xs bg-background"
                       />
                     </div>
-                  )}
+
+                    {/* Tuỳ chọn giao phiếu khắc phục / leo thang cho KTV khác (hiện ca trực + khoảng cách gần nhất) */}
+                    <div className="space-y-1.5 pt-2 border-t border-border/60">
+                      <label className="text-[11px] font-semibold text-foreground flex items-center gap-1.5">
+                        <Wrench className="w-3.5 h-3.5 text-orange-600" />
+                        {isFinalEscalationRound
+                          ? "Giao phiếu leo thang khẩn cấp cho KTV (tuỳ chọn đổi người)"
+                          : "Giao phiếu khắc phục mới cho KTV (tuỳ chọn đổi người)"}
+                      </label>
+                      <TechnicianCandidatePicker
+                        technicians={(isDroneSchedule(inspectingSchedule)
+                          ? droneTechnicians
+                          : technicians
+                        ).filter(
+                          (tech: any) =>
+                            tech.id !==
+                            (latestKtvLog?.technicianId ??
+                              inspectingSchedule.assignedTechnicianId),
+                        )}
+                        presences={techPresences}
+                        isLoadingPresences={isFetchingTechPresences}
+                        deviceCoords={resolveScheduleCoords(inspectingSchedule)}
+                        selectedId={inspectReassignTechId}
+                        onSelect={setInspectReassignTechId}
+                        allowKeepDefault
+                        defaultTechnicianLabel={
+                          latestKtvLog?.technicianName ??
+                          inspectingSchedule.assignedTechnicianName ??
+                          null
+                        }
+                        accent={isFinalEscalationRound ? "rose" : "blue"}
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {/* LỊCH SỬ CÁC LẦN KIỂM TRA TRƯỚC CỦA KẾ HOẠCH (GIÚP ADMIN ĐỐI CHIẾU NGAY TRONG MODAL NGHIỆM THU) */}
                 <div className="p-3.5 rounded-xl bg-muted/25 border border-border/70 space-y-2.5">
@@ -4840,12 +5101,26 @@ export function MaintenanceSchedules({
                     !inspectOutcome ||
                     (inspectHasChecklist && inspectUnanswered > 0)
                   }
-                  className="text-xs bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 cursor-pointer"
+                  className={`text-xs text-white gap-1.5 cursor-pointer ${
+                    inspectOutcome === "FAILED"
+                      ? isFinalEscalationRound
+                        ? "bg-rose-600 hover:bg-rose-700"
+                        : "bg-amber-600 hover:bg-amber-700"
+                      : "bg-emerald-600 hover:bg-emerald-700"
+                  }`}
                 >
-                  <Check className="w-3.5 h-3.5" />
+                  {inspectOutcome === "FAILED" ? (
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                  ) : (
+                    <Check className="w-3.5 h-3.5" />
+                  )}
                   {completing || isUploadingInspectPhotos
                     ? "Đang lưu..."
-                    : "Xác nhận ghi nhận kiểm tra"}
+                    : inspectOutcome === "FAILED"
+                      ? isFinalEscalationRound
+                        ? "Xác nhận leo thang sự cố khẩn cấp"
+                        : `Từ chối nghiệm thu (${priorAdminRejections + 1}/${MAX_ADMIN_REJECTIONS}) & mở phiếu`
+                      : "Xác nhận ghi nhận kiểm tra"}
                 </Button>
               </DialogFooter>
             </>
@@ -5107,88 +5382,233 @@ export function MaintenanceSchedules({
 
                                 {/* CỘT PHẢI: KẾT QUẢ ĐÁNH GIÁ CỦA QUẢN TRỊ VIÊN */}
                                 <div className="pt-3 border-t border-border/70 lg:pt-0 lg:border-t-0 lg:border-l lg:border-border/70 lg:pl-4 space-y-2">
-                                  {log.adminReviewedAt ? (
-                                    <>
-                                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                                        <div className="flex items-center gap-1.5">
-                                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                                          <span className="font-semibold text-foreground">
-                                            Quản trị viên nghiệm thu:{" "}
-                                            {log.adminReviewerName ??
-                                              (log.adminReviewerId
-                                                ? `Admin #${log.adminReviewerId}`
-                                                : "Quản trị viên")}
-                                          </span>
-                                        </div>
-                                        <span className="text-[11px] font-mono text-muted-foreground">
-                                          {formatDateTime(log.adminReviewedAt)}
-                                        </span>
-                                      </div>
+                                  {(() => {
+                                    const adminReportId =
+                                      log.escalatedReportId ??
+                                      log.adminCreatedReportId ??
+                                      null;
+                                    const adminReportStatus =
+                                      log.escalatedReportId != null
+                                        ? log.escalatedReportStatus
+                                        : log.adminCreatedReportStatus;
+                                    const rejectionRounds =
+                                      parseAdminRejectionHistory(
+                                        log.adminRejectionHistory,
+                                      );
+                                    const reportBasePath = isDroneSchedule(
+                                      selectedSchedule,
+                                    )
+                                      ? "/admin/drone-maintenance"
+                                      : "/admin/kiosk-maintenance";
 
-                                      <InspectionChecklistResults
-                                        raw={log.adminChecklistResults}
-                                        createdReportId={log.createdReportId}
-                                        createdReportStatus={
-                                          log.createdReportStatus
-                                        }
-                                        reportBasePath={
-                                          isDroneSchedule(selectedSchedule)
-                                            ? "/admin/drone-maintenance"
-                                            : "/admin/kiosk-maintenance"
-                                        }
-                                        onPhotoClick={(url) =>
-                                          setEnlargedPhoto(url)
-                                        }
-                                        onNavigateReport={() =>
-                                          setSelectedSchedule(null)
-                                        }
-                                      />
+                                    return (
+                                      <>
+                                        {log.adminReviewedAt ? (
+                                          <>
+                                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                                              <div className="flex items-center gap-1.5 flex-wrap">
+                                                <ShieldCheck
+                                                  className={`w-3.5 h-3.5 ${
+                                                    log.escalated
+                                                      ? "text-rose-600"
+                                                      : "text-emerald-600"
+                                                  }`}
+                                                />
+                                                <span className="font-semibold text-foreground">
+                                                  Quản trị viên nghiệm thu:{" "}
+                                                  {log.adminReviewerName ??
+                                                    (log.adminReviewerId
+                                                      ? `Admin #${log.adminReviewerId}`
+                                                      : "Quản trị viên")}
+                                                </span>
+                                              </div>
+                                              <span className="text-[11px] font-mono text-muted-foreground">
+                                                {formatDateTime(
+                                                  log.adminReviewedAt,
+                                                )}
+                                              </span>
+                                            </div>
 
-                                      {log.adminNote && (
-                                        <p className="text-muted-foreground bg-emerald-50/40 border border-emerald-200/70 p-2 rounded-lg text-[11px] leading-relaxed">
-                                          <strong className="text-emerald-900">
-                                            Nhận xét QTV:
-                                          </strong>{" "}
-                                          {log.adminNote}
-                                        </p>
-                                      )}
-
-                                      {log.adminPhotoUrls &&
-                                        log.adminPhotoUrls.length > 0 && (
-                                          <div className="flex items-center gap-1.5 flex-wrap">
-                                            {log.adminPhotoUrls.map(
-                                              (photo, pIdx) => (
-                                                <button
-                                                  key={pIdx}
-                                                  type="button"
-                                                  onClick={() =>
-                                                    setEnlargedPhoto(photo)
-                                                  }
-                                                  className="relative w-12 h-12 rounded-lg overflow-hidden border border-emerald-200 group cursor-pointer"
-                                                >
-                                                  <img
-                                                    src={photo}
-                                                    alt={`Ảnh QTV ${pIdx + 1}`}
-                                                    className="w-full h-full object-cover"
-                                                  />
-                                                  <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                                                    <ExternalLink className="w-3 h-3 text-white" />
-                                                  </div>
-                                                </button>
-                                              ),
+                                            {log.escalated && (
+                                              <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-300 text-rose-950 space-y-1 text-[11px]">
+                                                <div className="flex items-center justify-between gap-2 flex-wrap">
+                                                  <span className="font-bold flex items-center gap-1 text-rose-800">
+                                                    <AlertTriangle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                                                    Đã leo thang sự cố khẩn cấp
+                                                    (đạt giới hạn{" "}
+                                                    {log.adminRejectionCount ??
+                                                      MAX_ADMIN_REJECTIONS}
+                                                    /{MAX_ADMIN_REJECTIONS} lần
+                                                    từ chối)
+                                                  </span>
+                                                  {log.escalatedReportId !=
+                                                    null && (
+                                                    <Link
+                                                      to={`${reportBasePath}?reportId=${log.escalatedReportId}`}
+                                                      onClick={() =>
+                                                        setSelectedSchedule(
+                                                          null,
+                                                        )
+                                                      }
+                                                      className="inline-flex items-center gap-0.5 font-semibold text-rose-700 hover:underline"
+                                                    >
+                                                      RPT-
+                                                      {log.escalatedReportId}
+                                                      {isReportClosed(
+                                                        log.escalatedReportStatus,
+                                                      )
+                                                        ? " (Đã xử lý)"
+                                                        : " (Đang xử lý)"}
+                                                      <ExternalLink className="w-3 h-3" />
+                                                    </Link>
+                                                  )}
+                                                </div>
+                                                <p className="text-rose-900/90 leading-relaxed">
+                                                  Thiết bị đã được chuyển sang
+                                                  phiếu bảo trì chuyên sâu độc
+                                                  lập để tránh lặp vô hạn trên
+                                                  lịch định kỳ.
+                                                </p>
+                                              </div>
                                             )}
+
+                                            <InspectionChecklistResults
+                                              raw={log.adminChecklistResults}
+                                              createdReportId={adminReportId}
+                                              createdReportStatus={
+                                                adminReportStatus
+                                              }
+                                              reportBasePath={reportBasePath}
+                                              onPhotoClick={(url) =>
+                                                setEnlargedPhoto(url)
+                                              }
+                                              onNavigateReport={() =>
+                                                setSelectedSchedule(null)
+                                              }
+                                            />
+
+                                            {log.adminNote && (
+                                              <p className="text-muted-foreground bg-emerald-50/40 border border-emerald-200/70 p-2 rounded-lg text-[11px] leading-relaxed">
+                                                <strong className="text-emerald-900">
+                                                  Nhận xét QTV:
+                                                </strong>{" "}
+                                                {log.adminNote}
+                                              </p>
+                                            )}
+
+                                            {log.adminPhotoUrls &&
+                                              log.adminPhotoUrls.length > 0 && (
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                  {log.adminPhotoUrls.map(
+                                                    (photo, pIdx) => (
+                                                      <button
+                                                        key={pIdx}
+                                                        type="button"
+                                                        onClick={() =>
+                                                          setEnlargedPhoto(
+                                                            photo,
+                                                          )
+                                                        }
+                                                        className="relative w-12 h-12 rounded-lg overflow-hidden border border-emerald-200 group cursor-pointer"
+                                                      >
+                                                        <img
+                                                          src={photo}
+                                                          alt={`Ảnh QTV ${pIdx + 1}`}
+                                                          className="w-full h-full object-cover"
+                                                        />
+                                                        <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                                                          <ExternalLink className="w-3 h-3 text-white" />
+                                                        </div>
+                                                      </button>
+                                                    ),
+                                                  )}
+                                                </div>
+                                              )}
+                                          </>
+                                        ) : (
+                                          <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-amber-50/70 border border-amber-200 text-amber-800 text-[11px] font-medium">
+                                            <Hourglass className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+                                            <span>
+                                              {(log.adminRejectionCount ?? 0) >
+                                              0
+                                                ? `KTV đã khắc phục sau lần từ chối ${log.adminRejectionCount}/${MAX_ADMIN_REJECTIONS} — đang chờ QTV nghiệm thu lại.`
+                                                : "Kết quả chưa được ghi nhận từ quản trị viên."}
+                                            </span>
                                           </div>
                                         )}
-                                    </>
-                                  ) : (
-                                    <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-amber-50/70 border border-amber-200 text-amber-800 text-[11px] font-medium">
-                                      <Hourglass className="w-3.5 h-3.5 shrink-0 text-amber-600" />
-                                      <span>
-                                        Kết quả chưa được ghi nhận từ quản trị
-                                        viên.
-                                      </span>
-                                    </div>
-                                  )}
+
+                                        {/* Dòng thời gian các vòng từ chối của QTV (nếu có) */}
+                                        {rejectionRounds.length > 0 && (
+                                          <div className="p-2.5 rounded-lg bg-amber-50/50 border border-amber-200/80 space-y-1.5 text-[11px]">
+                                            <span className="font-semibold text-amber-950 block">
+                                              Lịch sử từ chối nghiệm thu (
+                                              {rejectionRounds.length}/
+                                              {MAX_ADMIN_REJECTIONS}):
+                                            </span>
+                                            <div className="space-y-1">
+                                              {rejectionRounds.map((r) => (
+                                                <div
+                                                  key={r.round}
+                                                  className="p-1.5 rounded bg-white/90 border border-amber-200/70 space-y-0.5"
+                                                >
+                                                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                                                    <span className="font-semibold text-foreground">
+                                                      Vòng {r.round}
+                                                      {r.escalated
+                                                        ? " · Leo thang khẩn cấp"
+                                                        : " · Mở phiếu khắc phục"}
+                                                    </span>
+                                                    {r.reportId != null && (
+                                                      <Link
+                                                        to={`${reportBasePath}?reportId=${r.reportId}`}
+                                                        onClick={() =>
+                                                          setSelectedSchedule(
+                                                            null,
+                                                          )
+                                                        }
+                                                        className="inline-flex items-center gap-0.5 font-semibold text-blue-700 hover:underline"
+                                                      >
+                                                        RPT-{r.reportId}
+                                                        <ExternalLink className="w-2.5 h-2.5" />
+                                                      </Link>
+                                                    )}
+                                                  </div>
+                                                  {r.reason && (
+                                                    <p className="text-muted-foreground leading-snug">
+                                                      {r.reason}
+                                                    </p>
+                                                  )}
+                                                  {r.reassignedTechnicianName && (
+                                                    <p className="text-[10px] text-blue-700 font-medium">
+                                                      Giao cho KTV:{" "}
+                                                      {r.reassignedTechnicianId ? (
+                                                        <Link
+                                                          to={`/admin/technicians/${r.reassignedTechnicianId}`}
+                                                          onClick={() =>
+                                                            setSelectedSchedule(
+                                                              null,
+                                                            )
+                                                          }
+                                                          className="font-semibold hover:underline inline-flex items-center gap-0.5"
+                                                        >
+                                                          {
+                                                            r.reassignedTechnicianName
+                                                          }
+                                                          <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                                                        </Link>
+                                                      ) : (
+                                                        r.reassignedTechnicianName
+                                                      )}
+                                                    </p>
+                                                  )}
+                                                </div>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        )}
+                                      </>
+                                    );
+                                  })()}
                                 </div>
                               </div>
 
@@ -5299,7 +5719,7 @@ export function MaintenanceSchedules({
         open={!!assigningSchedule}
         onOpenChange={(open) => !open && setAssigningSchedule(null)}
       >
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[95vw] max-w-xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-base font-semibold flex items-center gap-2">
               <UserCheck className="w-5 h-5 text-rose-600" />
@@ -5395,10 +5815,16 @@ export function MaintenanceSchedules({
                     <span className="text-muted-foreground font-medium">
                       Đang giao thay cho:
                     </span>
-                    <span className="font-semibold text-rose-700">
+                    <Link
+                      to={`/admin/technicians/${assigningSchedule.substituteTechnicianId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-rose-700 hover:underline inline-flex items-center gap-1"
+                    >
                       {assigningSchedule.substituteTechnicianName ??
                         `KTV #${assigningSchedule.substituteTechnicianId}`}
-                    </span>
+                      <ExternalLink className="w-3 h-3 shrink-0" />
+                    </Link>
                   </div>
                 )}
               </div>
@@ -5408,60 +5834,24 @@ export function MaintenanceSchedules({
                   <Wrench className="w-3.5 h-3.5 text-orange-600" />
                   KTV thực hiện kỳ này <span className="text-rose-500">*</span>
                 </label>
-                <Select
-                  value={
-                    selectedTechToAssign === ""
-                      ? undefined
-                      : String(selectedTechToAssign)
-                  }
-                  onValueChange={(val) => setSelectedTechToAssign(Number(val))}
-                >
-                  <SelectTrigger className="w-full h-9 rounded-md border-border/80 px-3 text-xs bg-background text-foreground focus:ring-rose-500">
-                    <SelectValue placeholder="Chọn KTV thực hiện kỳ quá hạn" />
-                  </SelectTrigger>
-                  <SelectContent
-                    matchTriggerWidth
-                    className="z-[60] max-h-72"
-                  >
-                    {(isDroneSchedule(assigningSchedule)
-                      ? droneTechnicians
-                      : technicians
-                    )
-                      .filter(
-                        (tech: any) =>
-                          tech.id !==
-                          (assigningSchedule.substituteTechnicianId ??
-                            assigningSchedule.assignedTechnicianId),
-                      )
-                      .map((tech: any) => {
-                        const isPrimary =
-                          tech.id === assigningSchedule.assignedTechnicianId;
-                        const label = `${tech.fullName || tech.name || `KTV #${tech.id}`}${
-                          tech.phoneNumber ? ` · ${tech.phoneNumber}` : ""
-                        }${isPrimary ? " (trả lại KTV thiết bị)" : ""}`;
-                        return (
-                          <SelectItem
-                            key={tech.id}
-                            value={String(tech.id)}
-                            title={label}
-                            className={TRUNCATED_SELECT_ITEM_CLASS}
-                          >
-                            {label}
-                          </SelectItem>
-                        );
-                      })}
-                  </SelectContent>
-                </Select>
-                {selectedTechToAssign !== "" && (
-                  <Link
-                    to={`/admin/technicians/${selectedTechToAssign}`}
-                    onClick={() => setAssigningSchedule(null)}
-                    className="inline-flex items-center gap-1 text-[11px] text-blue-700 hover:underline pt-0.5"
-                  >
-                    Xem thông tin chi tiết KTV đã chọn{" "}
-                    <ExternalLink className="w-3 h-3" />
-                  </Link>
-                )}
+                <TechnicianCandidatePicker
+                  technicians={(isDroneSchedule(assigningSchedule)
+                    ? droneTechnicians
+                    : technicians
+                  ).filter(
+                    (tech: any) =>
+                      tech.id !==
+                      (assigningSchedule.substituteTechnicianId ??
+                        assigningSchedule.assignedTechnicianId),
+                  )}
+                  presences={techPresences}
+                  isLoadingPresences={isFetchingTechPresences}
+                  deviceCoords={resolveScheduleCoords(assigningSchedule)}
+                  selectedId={selectedTechToAssign}
+                  onSelect={setSelectedTechToAssign}
+                  primaryTechnicianId={assigningSchedule.assignedTechnicianId}
+                  accent="rose"
+                />
               </div>
 
               <div className="space-y-1" data-tour="sched-assign-reason">
