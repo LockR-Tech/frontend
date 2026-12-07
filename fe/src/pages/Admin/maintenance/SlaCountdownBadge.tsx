@@ -22,13 +22,16 @@ export function SlaCountdownBadge({
   const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
 
+  // Phiếu đã đóng (hoàn tất hoặc bị từ chối) không còn tính SLA.
+  const closed = status === "RESOLVED" || status === "REJECTED";
+
   useEffect(() => {
-    if (status === "RESOLVED") return;
+    if (closed) return;
     const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(interval);
-  }, [status]);
+  }, [closed]);
 
-  if (status === "RESOLVED") return null;
+  if (closed) return null;
 
   let targetTime: number | null = null;
   if (slaDueAt) {

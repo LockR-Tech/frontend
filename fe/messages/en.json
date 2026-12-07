@@ -5896,6 +5896,7 @@
         "timelineEmpty": "No activity recorded for this technician yet.",
         "timelineResolved": "Completed incident report RPT-{{id}} · {{title}}",
         "timelineInProgress": "Working on incident report RPT-{{id}} · {{title}}",
+        "timelineRejected": "Incident report RPT-{{id}} · {{title}} not confirmed (closed, reporter informed)",
         "csat": "Satisfaction Score (CSAT)",
         "basedOnRatings": "Based on {{count}} rating(s) after completed repairs",
         "loadingRatings": "Loading ratings...",

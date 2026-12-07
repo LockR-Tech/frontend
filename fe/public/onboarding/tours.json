@@ -6933,7 +6933,7 @@
     },
     {
       "id": "admin-technicians-tickets",
-      "version": 1,
+      "version": 2,
       "order": 374,
       "roles": [
         "ADMIN"

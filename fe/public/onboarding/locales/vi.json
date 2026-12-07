@@ -3572,7 +3572,7 @@
     },
     "admin-technicians-tickets-summary": {
       "title": "Nội dung phiếu",
-      "body": "Mã, tiêu đề, trạng thái (\"Mới tiếp nhận\", \"Đang xử lý\", \"Đã hoàn tất\"), đồng hồ SLA, nhãn quá hạn / đã gia hạn, nội dung khách báo và người báo."
+      "body": "Mã, tiêu đề, trạng thái (\"Mới tiếp nhận\", \"Đang xử lý\", \"Đã hoàn tất\", \"Không xác nhận\" khi KTV kiểm tra không đúng mô tả), đồng hồ SLA (chỉ phiếu đang mở), nhãn quá hạn / đã gia hạn, nội dung khách báo và người báo."
     },
     "admin-technicians-tickets-actions": {
       "title": "Thao tác trên phiếu",

@@ -5896,6 +5896,7 @@
         "timelineEmpty": "Chưa ghi nhận sự kiện hoạt động nào từ KTV này.",
         "timelineResolved": "Đã hoàn tất phiếu sự cố RPT-{{id}} · {{title}}",
         "timelineInProgress": "Đang xử lý phiếu sự cố RPT-{{id}} · {{title}}",
+        "timelineRejected": "Không xác nhận phiếu sự cố RPT-{{id}} · {{title}} (đóng, đã phản hồi người báo)",
         "csat": "Chỉ số hài lòng (CSAT)",
         "basedOnRatings": "Dựa trên {{count}} lượt đánh giá sau khi hoàn tất sửa chữa",
         "loadingRatings": "Đang tải đánh giá...",
