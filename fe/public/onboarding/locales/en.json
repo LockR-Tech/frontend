@@ -5722,6 +5722,10 @@
       "title": "Incident queue",
       "body": "Shows how many incidents are waiting to be claimed; new tickets come first so the team can claim them quickly. A load error shows a red banner with \"Retry\"."
     },
+    "drone-tech-incidents-report": {
+      "title": "Report a drone incident",
+      "body": "Open a new incident ticket for a drone that is not flying: pick the drone, add a title and description, plus scene photos if you have them. The drone goes to Fault until it is fixed; for a drone in flight, report from the flight."
+    },
     "drone-tech-incidents-search": {
       "title": "Search tickets",
       "body": "Search by ticket ID, title, drone, reporter or order code; X clears it."

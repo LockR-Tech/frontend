@@ -5722,6 +5722,10 @@
       "title": "Hàng đợi sự cố",
       "body": "Báo số sự cố đang chờ tiếp nhận; phiếu mới hiện trước để đội bay nhận kịp thời. Lỗi tải thì hiện băng đỏ và nút \"Thử lại\"."
     },
+    "drone-tech-incidents-report": {
+      "title": "Báo sự cố drone",
+      "body": "Mở phiếu sự cố mới cho một drone không đang bay: chọn drone, ghi tiêu đề, mô tả, kèm ảnh hiện trường nếu có. Drone chuyển sang Lỗi cho tới khi xử lý xong; drone đang bay thì báo từ chuyến bay."
+    },
     "drone-tech-incidents-search": {
       "title": "Tìm phiếu",
       "body": "Tìm theo mã phiếu, tiêu đề, drone, người báo hoặc mã đơn; nút X để xoá."

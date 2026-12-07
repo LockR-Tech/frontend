@@ -17718,6 +17718,16 @@
           "via": "drone-tab-incidents"
         },
         {
+          "id": "drone-tech-incidents-report",
+          "anchor": "drone-incidents-report",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-tab-incidents"
+        },
+        {
           "id": "drone-tech-incidents-process",
           "anchor": "drone-incidents-process",
           "via": "drone-tab-incidents",
