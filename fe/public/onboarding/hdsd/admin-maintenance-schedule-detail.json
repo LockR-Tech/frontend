@@ -2,13 +2,13 @@
   "image": "hdsd/admin-maintenance-schedule-detail.png",
   "width": 1440,
   "height": 900,
-  "capturedAt": "2026-12-01",
+  "capturedAt": "2026-12-07",
   "marks": [
     {
       "n": 1,
       "stepId": "admin-maintenance-schedule-detail-open",
       "x": 1188,
-      "y": 551,
+      "y": 567,
       "w": 140,
       "h": 32
     },
@@ -16,7 +16,7 @@
       "n": 2,
       "stepId": "admin-maintenance-schedule-detail-params",
       "x": 233,
-      "y": 194,
+      "y": 196,
       "w": 562,
       "h": 203
     },
@@ -24,7 +24,7 @@
       "n": 3,
       "stepId": "admin-maintenance-schedule-detail-checklist",
       "x": 811,
-      "y": 194,
+      "y": 196,
       "w": 397,
       "h": 208
     },
@@ -32,15 +32,23 @@
       "n": 4,
       "stepId": "admin-maintenance-schedule-detail-history",
       "x": 233,
-      "y": 418,
+      "y": 420,
       "w": 974,
-      "h": 319
+      "h": 315
     },
     {
       "n": 5,
+      "stepId": "admin-maintenance-schedule-detail-inspect",
+      "x": 1030,
+      "y": 512,
+      "w": 143,
+      "h": 28
+    },
+    {
+      "n": 6,
       "stepId": "admin-maintenance-schedule-detail-actions",
       "x": 233,
-      "y": 770,
+      "y": 768,
       "w": 974,
       "h": 36
     }

@@ -2,10 +2,18 @@
   "image": "hdsd/admin-flight-control.png",
   "width": 1440,
   "height": 1298,
-  "capturedAt": "2026-11-30",
+  "capturedAt": "2026-12-07",
   "marks": [
     {
       "n": 1,
+      "stepId": "admin-flight-control-process",
+      "x": 1236,
+      "y": 97,
+      "w": 172,
+      "h": 36
+    },
+    {
+      "n": 2,
       "stepId": "admin-flight-control-global",
       "x": 292,
       "y": 162,
@@ -13,7 +21,7 @@
       "h": 130
     },
     {
-      "n": 2,
+      "n": 3,
       "stepId": "admin-flight-control-weather",
       "x": 292,
       "y": 308,
@@ -21,7 +29,7 @@
       "h": 130
     },
     {
-      "n": 3,
+      "n": 4,
       "stepId": "admin-flight-control-summary",
       "x": 748,
       "y": 162,
@@ -29,7 +37,7 @@
       "h": 276
     },
     {
-      "n": 4,
+      "n": 5,
       "stepId": "admin-flight-control-stations",
       "x": 292,
       "y": 458,
@@ -37,7 +45,7 @@
       "h": 718
     },
     {
-      "n": 5,
+      "n": 6,
       "stepId": "admin-flight-control-station",
       "x": 330,
       "y": 852,
@@ -45,7 +53,7 @@
       "h": 36
     },
     {
-      "n": 6,
+      "n": 7,
       "stepId": "admin-flight-control-tabs",
       "x": 292,
       "y": 1196,

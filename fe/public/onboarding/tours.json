@@ -622,13 +622,22 @@
     },
     {
       "id": "admin-refunds",
-      "version": 3,
+      "version": 4,
       "order": 80,
       "roles": [
         "ADMIN"
       ],
       "intro": true,
       "steps": [
+        {
+          "id": "admin-refunds-process",
+          "anchor": "refunds-process",
+          "webRoute": "/admin/refunds",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom"
+        },
         {
           "id": "admin-refunds-header",
           "anchor": "refunds-header-actions",
@@ -1284,7 +1293,7 @@
     },
     {
       "id": "admin-feedback-reports",
-      "version": 1,
+      "version": 2,
       "order": 130,
       "roles": [
         "ADMIN"
@@ -1320,6 +1329,16 @@
         {
           "id": "admin-feedback-reports-resolve",
           "anchor": "feedback-reports-resolve",
+          "webRoute": "/admin/feedback",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left",
+          "optional": true
+        },
+        {
+          "id": "admin-feedback-reports-detail",
+          "anchor": "feedback-reports-detail",
           "webRoute": "/admin/feedback",
           "platforms": [
             "web"
@@ -2428,7 +2447,7 @@
     },
     {
       "id": "admin-guide-manual",
-      "version": 1,
+      "version": 2,
       "order": 170,
       "roles": [
         "ADMIN"
@@ -2442,6 +2461,15 @@
             "web"
           ],
           "placement": "bottom"
+        },
+        {
+          "id": "admin-guide-manual-processes",
+          "anchor": "guide-processes",
+          "webRoute": "/admin/huong-dan",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left"
         },
         {
           "id": "admin-guide-manual-group",
@@ -2479,6 +2507,79 @@
           ],
           "placement": "left",
           "optional": true
+        }
+      ]
+    },
+    {
+      "id": "admin-processes",
+      "version": 1,
+      "order": 172,
+      "roles": [
+        "ADMIN"
+      ],
+      "steps": [
+        {
+          "id": "admin-processes-header",
+          "anchor": "processes-header",
+          "webRoute": "/admin/quy-trinh",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom"
+        },
+        {
+          "id": "admin-processes-roles",
+          "anchor": "processes-roles",
+          "webRoute": "/admin/quy-trinh",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom"
+        },
+        {
+          "id": "admin-processes-search",
+          "anchor": "processes-search",
+          "webRoute": "/admin/quy-trinh",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom"
+        },
+        {
+          "id": "admin-processes-list",
+          "anchor": "processes-list",
+          "webRoute": "/admin/quy-trinh",
+          "platforms": [
+            "web"
+          ],
+          "placement": "right"
+        },
+        {
+          "id": "admin-processes-legend",
+          "anchor": "processes-legend",
+          "webRoute": "/admin/quy-trinh",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left"
+        },
+        {
+          "id": "admin-processes-step",
+          "anchor": "processes-step",
+          "webRoute": "/admin/quy-trinh",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left"
+        },
+        {
+          "id": "admin-processes-print",
+          "anchor": "processes-print",
+          "webRoute": "/admin/quy-trinh",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left"
         }
       ]
     },
@@ -7149,7 +7250,7 @@
     },
     {
       "id": "admin-maintenance",
-      "version": 2,
+      "version": 3,
       "order": 400,
       "roles": [
         "ADMIN"
@@ -7163,6 +7264,15 @@
           ],
           "placement": "auto",
           "webRoute": "/admin/kiosk-maintenance"
+        },
+        {
+          "id": "admin-maintenance-process",
+          "anchor": "maintenance-process",
+          "webRoute": "/admin/kiosk-maintenance",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom"
         },
         {
           "id": "admin-maintenance-sync",
@@ -7930,7 +8040,7 @@
     },
     {
       "id": "admin-maintenance-schedule-create",
-      "version": 1,
+      "version": 2,
       "order": 413,
       "roles": [
         "ADMIN"
@@ -8062,7 +8172,7 @@
     },
     {
       "id": "admin-maintenance-schedule-detail",
-      "version": 4,
+      "version": 5,
       "order": 415,
       "roles": [
         "ADMIN"
@@ -8109,6 +8219,17 @@
           "placement": "top",
           "webRoute": "/admin/kiosk-maintenance",
           "via": "maintenance-sched-first-detail"
+        },
+        {
+          "id": "admin-maintenance-schedule-detail-inspect",
+          "anchor": "sched-detail-inspect",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left",
+          "webRoute": "/admin/kiosk-maintenance",
+          "via": "maintenance-sched-first-detail",
+          "optional": true
         },
         {
           "id": "admin-maintenance-schedule-detail-actions",
@@ -8872,12 +8993,21 @@
     },
     {
       "id": "admin-flight-control",
-      "version": 2,
+      "version": 3,
       "order": 440,
       "roles": [
         "ADMIN"
       ],
       "steps": [
+        {
+          "id": "admin-flight-control-process",
+          "anchor": "flight-process",
+          "webRoute": "/admin/flight-control",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left"
+        },
         {
           "id": "admin-flight-control-global",
           "anchor": "flight-global",
@@ -9007,12 +9137,21 @@
     },
     {
       "id": "admin-drone-incidents",
-      "version": 2,
+      "version": 3,
       "order": 450,
       "roles": [
         "ADMIN"
       ],
       "steps": [
+        {
+          "id": "admin-drone-incidents-process",
+          "anchor": "drone-incidents-header-process",
+          "webRoute": "/admin/drone-incidents",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left"
+        },
         {
           "id": "admin-drone-incidents-stats",
           "anchor": "drone-incidents-stats",
@@ -9700,7 +9839,7 @@
     },
     {
       "id": "customer-profile",
-      "version": 3,
+      "version": 4,
       "order": 1030,
       "roles": [
         "CUSTOMER"
@@ -9763,12 +9902,90 @@
           "mobileRoute": "/profile"
         },
         {
+          "id": "customer-profile-processes",
+          "anchor": "profile-processes",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/profile"
+        },
+        {
           "id": "customer-profile-vouchers",
           "anchor": "profile-vouchers",
           "platforms": [
             "mobile"
           ],
           "placement": "top",
+          "mobileRoute": "/profile"
+        }
+      ]
+    },
+    {
+      "id": "customer-processes",
+      "version": 1,
+      "order": 1032,
+      "roles": [
+        "CUSTOMER"
+      ],
+      "steps": [
+        {
+          "id": "customer-processes-search",
+          "anchor": "processes-search",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/profile",
+          "via": "profile-processes"
+        },
+        {
+          "id": "customer-processes-item",
+          "anchor": "processes-item",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/profile"
+        }
+      ]
+    },
+    {
+      "id": "customer-process-flow",
+      "version": 1,
+      "order": 1033,
+      "roles": [
+        "CUSTOMER"
+      ],
+      "steps": [
+        {
+          "id": "customer-process-flow-open",
+          "anchor": "processes-item",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/profile",
+          "via": "profile-processes",
+          "optional": true
+        },
+        {
+          "id": "customer-process-flow-legend",
+          "anchor": "processes-legend",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/profile",
+          "via": "processes-item"
+        },
+        {
+          "id": "customer-process-flow-step",
+          "anchor": "processes-step",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
           "mobileRoute": "/profile"
         }
       ]
@@ -12616,7 +12833,7 @@
     },
     {
       "id": "customer-order-detail",
-      "version": 2,
+      "version": 3,
       "order": 1330,
       "roles": [
         "CUSTOMER"
@@ -14176,7 +14393,7 @@
     },
     {
       "id": "customer-my-reports",
-      "version": 1,
+      "version": 2,
       "order": 1560,
       "roles": [
         "CUSTOMER"
@@ -14194,6 +14411,15 @@
         {
           "id": "customer-my-reports-tabs",
           "anchor": "my-reports-tabs",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance/my-reports"
+        },
+        {
+          "id": "customer-my-reports-process",
+          "anchor": "my-reports-process",
           "platforms": [
             "mobile"
           ],
@@ -15046,7 +15272,7 @@
     },
     {
       "id": "locker-tech-incidents",
-      "version": 1,
+      "version": 2,
       "order": 2200,
       "roles": [
         "LOCKER_TECHNICIAN"
@@ -15055,6 +15281,16 @@
         {
           "id": "locker-tech-incidents-tab",
           "anchor": "tech-tab-incidents",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-home"
+        },
+        {
+          "id": "locker-tech-incidents-process",
+          "anchor": "tech-incidents-process",
+          "via": "tech-tab-incidents",
           "platforms": [
             "mobile"
           ],
@@ -16610,7 +16846,7 @@
     },
     {
       "id": "locker-tech-profile",
-      "version": 2,
+      "version": 3,
       "order": 2800,
       "roles": [
         "LOCKER_TECHNICIAN"
@@ -16663,6 +16899,15 @@
           "mobileRoute": "/technician-profile"
         },
         {
+          "id": "locker-tech-profile-processes",
+          "anchor": "tech-profile-processes",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/technician-profile"
+        },
+        {
           "id": "locker-tech-profile-switch-role",
           "anchor": "tech-profile-switch-role",
           "platforms": [
@@ -16679,6 +16924,75 @@
             "mobile"
           ],
           "placement": "top",
+          "mobileRoute": "/technician-profile"
+        }
+      ]
+    },
+    {
+      "id": "locker-tech-processes",
+      "version": 1,
+      "order": 2802,
+      "roles": [
+        "LOCKER_TECHNICIAN"
+      ],
+      "steps": [
+        {
+          "id": "locker-tech-processes-search",
+          "anchor": "processes-search",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-profile",
+          "via": "tech-profile-processes"
+        },
+        {
+          "id": "locker-tech-processes-item",
+          "anchor": "processes-item",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-profile"
+        }
+      ]
+    },
+    {
+      "id": "locker-tech-process-flow",
+      "version": 1,
+      "order": 2803,
+      "roles": [
+        "LOCKER_TECHNICIAN"
+      ],
+      "steps": [
+        {
+          "id": "locker-tech-process-flow-open",
+          "anchor": "processes-item",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-profile",
+          "via": "tech-profile-processes",
+          "optional": true
+        },
+        {
+          "id": "locker-tech-process-flow-legend",
+          "anchor": "processes-legend",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-profile",
+          "via": "processes-item"
+        },
+        {
+          "id": "locker-tech-process-flow-step",
+          "anchor": "processes-step",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
           "mobileRoute": "/technician-profile"
         }
       ]
@@ -17408,7 +17722,7 @@
     },
     {
       "id": "drone-tech-incidents",
-      "version": 1,
+      "version": 2,
       "order": 3170,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -17423,6 +17737,26 @@
           "placement": "bottom",
           "mobileRoute": "/maintenance-home",
           "via": "drone-tab-incidents"
+        },
+        {
+          "id": "drone-tech-incidents-report",
+          "anchor": "drone-incidents-report",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-tab-incidents"
+        },
+        {
+          "id": "drone-tech-incidents-process",
+          "anchor": "drone-incidents-process",
+          "via": "drone-tab-incidents",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home"
         },
         {
           "id": "drone-tech-incidents-search",
@@ -17692,7 +18026,7 @@
     },
     {
       "id": "drone-tech-profile",
-      "version": 2,
+      "version": 3,
       "order": 3220,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -17747,6 +18081,16 @@
           "optional": true
         },
         {
+          "id": "drone-tech-profile-processes",
+          "anchor": "tech-profile-processes",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/technician-profile",
+          "optional": true
+        },
+        {
           "id": "drone-tech-profile-switch-role",
           "anchor": "tech-profile-switch-role",
           "platforms": [
@@ -17765,6 +18109,75 @@
           "placement": "top",
           "mobileRoute": "/technician-profile",
           "optional": true
+        }
+      ]
+    },
+    {
+      "id": "drone-tech-processes",
+      "version": 1,
+      "order": 3222,
+      "roles": [
+        "DRONE_TECHNICIAN"
+      ],
+      "steps": [
+        {
+          "id": "drone-tech-processes-search",
+          "anchor": "processes-search",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-profile",
+          "via": "tech-profile-processes"
+        },
+        {
+          "id": "drone-tech-processes-item",
+          "anchor": "processes-item",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-profile"
+        }
+      ]
+    },
+    {
+      "id": "drone-tech-process-flow",
+      "version": 1,
+      "order": 3223,
+      "roles": [
+        "DRONE_TECHNICIAN"
+      ],
+      "steps": [
+        {
+          "id": "drone-tech-process-flow-open",
+          "anchor": "processes-item",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-profile",
+          "via": "tech-profile-processes",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-process-flow-legend",
+          "anchor": "processes-legend",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-profile",
+          "via": "processes-item"
+        },
+        {
+          "id": "drone-tech-process-flow-step",
+          "anchor": "processes-step",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-profile"
         }
       ]
     }

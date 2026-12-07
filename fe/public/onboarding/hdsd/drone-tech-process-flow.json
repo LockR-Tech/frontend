@@ -1,0 +1,24 @@
+{
+  "image": "hdsd/drone-tech-process-flow.png",
+  "width": 412,
+  "height": 495,
+  "capturedAt": "2026-12-07",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "drone-tech-process-flow-legend",
+      "x": 18,
+      "y": 208,
+      "w": 376,
+      "h": 22
+    },
+    {
+      "n": 2,
+      "stepId": "drone-tech-process-flow-step",
+      "x": 18,
+      "y": 390,
+      "w": 376,
+      "h": 77
+    }
+  ]
+}

@@ -50,7 +50,7 @@
     },
     "customer-profile": {
       "title": "Tài khoản",
-      "summary": "Ảnh đại diện, thông tin cá nhân, hoàn tiền, điểm thưởng, bảo mật, hướng dẫn và ưu đãi."
+      "summary": "Ảnh đại diện, thông tin cá nhân, hoàn tiền, điểm thưởng, bảo mật, hướng dẫn, quy trình xử lý và ưu đãi."
     },
     "locker-tech-inspect": {
       "title": "Kiểm tra tủ",
@@ -538,7 +538,7 @@
     },
     "admin-feedback-reports": {
       "title": "Phản hồi: báo cáo sự cố",
-      "summary": "Báo cáo lỗi tủ do khách gửi từ app: lọc theo trạng thái và đánh dấu đã giải quyết kèm ảnh nghiệm thu."
+      "summary": "Báo cáo lỗi tủ do khách gửi từ app: lọc theo trạng thái, xem chi tiết từng phiếu và đánh dấu đã giải quyết kèm ảnh nghiệm thu."
     },
     "admin-feedback-ratings": {
       "title": "Phản hồi: đánh giá dịch vụ",
@@ -906,7 +906,7 @@
     },
     "drone-tech-profile": {
       "title": "Hồ sơ KTV",
-      "summary": "Xem chỉ số ca trực, sửa thông tin cá nhân, đổi ngôn ngữ và đăng xuất."
+      "summary": "Xem chỉ số ca trực, sửa thông tin cá nhân, đổi ngôn ngữ, xem quy trình xử lý và đăng xuất."
     },
     "kiosk-home": {
       "title": "Màn hình chờ tại tủ",
@@ -1114,7 +1114,7 @@
     },
     "locker-tech-profile": {
       "title": "Hồ sơ kỹ thuật viên",
-      "summary": "Đổi ảnh đại diện, xem chỉ số ca trực, sửa thông tin, đổi ngôn ngữ và đăng xuất."
+      "summary": "Đổi ảnh đại diện, xem chỉ số ca trực, sửa thông tin, đổi ngôn ngữ, xem quy trình xử lý và đăng xuất."
     },
     "admin-locker-maintenance-mode": {
       "title": "Chuyển tủ sang bảo trì",
@@ -1155,6 +1155,34 @@
     "drone-tech-flight-history": {
       "title": "Lịch sử chuyến bay của drone",
       "summary": "Mỗi drone bạn phụ trách có danh sách các chuyến đã bay."
+    },
+    "admin-processes": {
+      "title": "Quy trình xử lý",
+      "summary": "Sơ đồ xử lý từng tình huống của admin, KTV và khách: ai làm, ở màn hình nào, rẽ nhánh khi nào."
+    },
+    "customer-processes": {
+      "title": "Quy trình xử lý",
+      "summary": "Sơ đồ xử lý từng tình huống của vai trò bạn: mỗi bước ai làm, ở màn hình nào, rẽ nhánh khi nào."
+    },
+    "customer-process-flow": {
+      "title": "Đọc sơ đồ quy trình",
+      "summary": "Một sơ đồ xử lý: ai làm từng bước, điểm rẽ nhánh, chạm một bước để mở màn hình hoặc xem hướng dẫn."
+    },
+    "locker-tech-processes": {
+      "title": "Quy trình xử lý",
+      "summary": "Sơ đồ xử lý từng tình huống của vai trò bạn: mỗi bước ai làm, ở màn hình nào, rẽ nhánh khi nào."
+    },
+    "locker-tech-process-flow": {
+      "title": "Đọc sơ đồ quy trình",
+      "summary": "Một sơ đồ xử lý: ai làm từng bước, điểm rẽ nhánh, chạm một bước để mở màn hình hoặc xem hướng dẫn."
+    },
+    "drone-tech-processes": {
+      "title": "Quy trình xử lý",
+      "summary": "Sơ đồ xử lý từng tình huống của vai trò bạn: mỗi bước ai làm, ở màn hình nào, rẽ nhánh khi nào."
+    },
+    "drone-tech-process-flow": {
+      "title": "Đọc sơ đồ quy trình",
+      "summary": "Một sơ đồ xử lý: ai làm từng bước, điểm rẽ nhánh, chạm một bước để mở màn hình hoặc xem hướng dẫn."
     }
   },
   "steps": {
@@ -1361,6 +1389,10 @@
     "admin-maintenance-sync": {
       "title": "Đồng bộ thiết bị",
       "body": "Bấm \"Đồng bộ thiết bị\" để tải lại ngay phiếu sự cố, ô lỗi, tín hiệu tủ, đội drone và danh sách KTV."
+    },
+    "admin-maintenance-process": {
+      "title": "Xem quy trình xử lý",
+      "body": "Mở sơ đồ xử lý phiếu sự cố tủ: giao KTV, đổi người, gia hạn SLA, phiếu quá hạn SLA và đóng phiếu khi việc đã xong."
     },
     "admin-maintenance-tabs": {
       "title": "Ba khu làm việc",
@@ -1646,9 +1678,13 @@
       "title": "Lịch sử nghiệm thu",
       "body": "Mỗi lần kiểm tra: kết quả từng mục, KTV, ghi chú, ảnh và phiếu tự mở khi Không đạt. Lịch drone còn có sự cố drone đã xử lý. Bấm nhãn \"Phiếu sự cố RPT-…\" để nhảy sang tab sự cố và mở chi tiết phiếu."
     },
+    "admin-maintenance-schedule-detail-inspect": {
+      "title": "\"Ghi nhận kiểm tra\"",
+      "body": "Lượt kiểm tra mới nhất mà KTV đã nộp và đang chờ bạn xác nhận có nút \"Ghi nhận kiểm tra\" ngay trong khung \"Kết quả chưa được ghi nhận\" — bấm để mở biểu mẫu ghi nhận, không phải quay lại danh sách. Lượt cũ hơn, hoặc lượt còn phiếu sự cố đang mở, chỉ hiện dòng nhắc."
+    },
     "admin-maintenance-schedule-detail-actions": {
       "title": "Thao tác",
-      "body": "\"Xóa lịch\", \"Sửa lịch\", \"Nghiệm thu kiểm tra\" và \"Đóng\"."
+      "body": "\"Xoá lịch\", \"Đóng\", \"Sửa lịch\" (lịch chưa kết thúc) và \"Đổi KTV kỳ quá hạn\" (kỳ đã quá hạn). Nút không dùng được thì ẩn."
     },
     "admin-maintenance-schedule-assign-open": {
       "title": "Mở đổi KTV",
@@ -1886,6 +1922,10 @@
       "title": "Nhật ký hành trình",
       "body": "Từng mốc (mới nhất trước) kèm ghi chú, giờ, người thực hiện và vị trí."
     },
+    "admin-flight-control-process": {
+      "title": "Xem quy trình xử lý",
+      "body": "Mở sơ đồ tạm dừng bay: dừng toàn hệ thống hay một trạm, theo dõi đơn bị chặn và mở lại khi an toàn."
+    },
     "admin-flight-control-global": {
       "title": "Tạm dừng bay toàn hệ thống",
       "body": "Bật khi có lệnh cấm bay hoặc thời tiết xấu diện rộng: không nhận đơn drone mới, đội bay không phóng được. Có hộp xác nhận."
@@ -1925,6 +1965,10 @@
     "admin-flight-control-rules-panel": {
       "title": "Quy tắc bay",
       "body": "Sửa giá trị từng quy tắc rồi lưu — có hiệu lực ngay cho đặt đơn, phóng drone và bảng thời tiết. Có thể khôi phục mặc định và xem lịch sử thay đổi."
+    },
+    "admin-drone-incidents-process": {
+      "title": "Xem quy trình xử lý",
+      "body": "Mở sơ đồ xử lý drone rơi kiện: điều KTV đi tìm, duyệt kết quả, gửi phương án cho người gửi và chi trả bồi thường."
     },
     "admin-drone-incidents-stats": {
       "title": "Thẻ số",
@@ -2305,6 +2349,10 @@
     "admin-refunds-header": {
       "title": "Lối tắt",
       "body": "\"Quy tắc hoàn tiền\" mở nhanh bảng quy tắc trong hộp thoại; \"Quản lý thanh toán\" sang trang Thanh toán."
+    },
+    "admin-refunds-process": {
+      "title": "Xem quy trình xử lý",
+      "body": "Mở sơ đồ duyệt yêu cầu hoàn tiền: kiểm tra phiếu, tự chuyển khoản cho khách rồi xác nhận, hoặc từ chối kèm lý do."
     },
     "admin-refunds-check-rules": {
       "title": "Đối chiếu quy tắc",
@@ -3874,6 +3922,10 @@
       "title": "Danh sách báo cáo",
       "body": "Người báo, tủ và ô, mô tả, trạng thái, lúc tạo và lúc giải quyết."
     },
+    "admin-feedback-reports-detail": {
+      "title": "\"Chi tiết\"",
+      "body": "Mở hồ sơ xử lý của phiếu: nội dung và ảnh khách gửi, KTV phụ trách, các mốc SLA và nhật ký sửa chữa. Có ở mọi báo cáo, kể cả đã giải quyết."
+    },
     "admin-feedback-reports-resolve": {
       "title": "\"Giải quyết\"",
       "body": "Mở hộp ghi chú cách xử lý, đính kèm ảnh nghiệm thu rồi đánh dấu đã giải quyết. Chỉ có ở báo cáo chưa giải quyết."
@@ -5416,7 +5468,7 @@
     },
     "customer-order-detail-feedback": {
       "title": "Đánh giá & khiếu nại",
-      "body": "Đơn đã xong: “Đánh giá đơn hàng” bằng sao và nhận xét, hoặc “Gửi khiếu nại” khi có vấn đề."
+      "body": "Đơn đã xong: “Đánh giá đơn hàng” bằng sao và nhận xét, hoặc “Gửi khiếu nại” khi có vấn đề. Lock.R trả lời đánh giá thì câu trả lời hiện ngay bên dưới, trong khung “Phản hồi từ Lock.R”."
     },
     "customer-order-actions-track": {
       "title": "Theo dõi drone",
@@ -5673,6 +5725,10 @@
     "drone-tech-incidents-banner": {
       "title": "Hàng đợi sự cố",
       "body": "Báo số sự cố đang chờ tiếp nhận; phiếu mới hiện trước để đội bay nhận kịp thời. Lỗi tải thì hiện băng đỏ và nút \"Thử lại\"."
+    },
+    "drone-tech-incidents-report": {
+      "title": "Báo sự cố drone",
+      "body": "Mở phiếu sự cố mới cho một drone không đang bay: chọn drone, ghi tiêu đề, mô tả, kèm ảnh hiện trường nếu có. Drone chuyển sang Lỗi cho tới khi xử lý xong; drone đang bay thì báo từ chuyến bay."
     },
     "drone-tech-incidents-search": {
       "title": "Tìm phiếu",
@@ -6996,7 +7052,7 @@
     },
     "admin-maintenance-schedule-create-form": {
       "title": "Thông tin kế hoạch",
-      "body": "Chọn trạm Kiosk hoặc drone, tên kế hoạch, chu kỳ lặp (ngày), mức ưu tiên, ngày bắt đầu kiểm tra, ngày kết thúc lịch và KTV phụ trách (đều bắt buộc); vị trí đặt tủ / bãi đáp tuỳ chọn. Lịch drone đưa drone vào \"Đang bảo dưỡng\" tới khi lần kiểm tra đầu ĐẠT."
+      "body": "Chọn trạm Kiosk hoặc drone (danh sách trạm Kiosk có ô tìm: gõ tên, mã tủ hoặc địa chỉ, không dấu cũng được), tên kế hoạch, chu kỳ lặp (ngày), mức ưu tiên, ngày bắt đầu kiểm tra, ngày kết thúc lịch và KTV phụ trách (đều bắt buộc); vị trí đặt tủ / bãi đáp tuỳ chọn. Lịch drone đưa drone vào \"Đang bảo dưỡng\" tới khi lần kiểm tra đầu ĐẠT."
     },
     "admin-maintenance-schedule-create-checklist": {
       "title": "Bộ tiêu chí",
@@ -7133,6 +7189,122 @@
     "admin-maintenance-schedule-assign-card": {
       "title": "Mở thẻ Đến hạn hôm nay / Quá hạn",
       "body": "Bấm thẻ \"Đến hạn hôm nay / Quá hạn\". Chỉ ở thẻ này, lịch đã quá hạn mới có nút \"Đổi KTV\"."
+    },
+    "admin-guide-manual-processes": {
+      "title": "Quy trình xử lý",
+      "body": "Mở sơ đồ xử lý từng tình huống theo vai trò: mỗi bước ai làm, ở màn hình nào, rẽ nhánh khi nào."
+    },
+    "customer-profile-processes": {
+      "title": "Quy trình xử lý",
+      "body": "Gặp sự cố (không mở được ô, chuyển tiền lỗi, đơn drone bị chặn…)? Xem sơ đồ từng bước cần làm và màn hình để làm."
+    },
+    "locker-tech-profile-processes": {
+      "title": "Quy trình xử lý",
+      "body": "Sơ đồ xử lý từng tình huống của vai trò bạn: mỗi bước ai làm, ở màn hình nào, rẽ nhánh khi nào. Chạm một bước để mở đúng màn hình."
+    },
+    "drone-tech-profile-processes": {
+      "title": "Quy trình xử lý",
+      "body": "Sơ đồ xử lý từng tình huống của vai trò bạn: mỗi bước ai làm, ở màn hình nào, rẽ nhánh khi nào. Chạm một bước để mở đúng màn hình."
+    },
+    "admin-processes-header": {
+      "title": "Quy trình xử lý",
+      "body": "Sơ đồ xử lý từng tình huống theo vai trò, dựng từ tài liệu kho tri thức và đối chiếu với hệ thống đang chạy."
+    },
+    "admin-processes-roles": {
+      "title": "Chọn vai trò",
+      "body": "Admin xem được quy trình của cả KTV tủ, KTV drone và khách để giám sát và hướng dẫn họ. Số bên cạnh là số tình huống."
+    },
+    "admin-processes-search": {
+      "title": "Tìm tình huống",
+      "body": "Gõ vài chữ, có dấu hay không dấu đều được, tiếng Việt hoặc tiếng Anh."
+    },
+    "admin-processes-list": {
+      "title": "Danh sách tình huống",
+      "body": "Mỗi tình huống ghi số bước và số điểm rẽ nhánh. Bấm để xem sơ đồ; đường dẫn trên thanh địa chỉ mở thẳng đúng sơ đồ này."
+    },
+    "admin-processes-legend": {
+      "title": "Ai làm gì",
+      "body": "Màu thẻ cho biết ai làm bước đó: Bạn, Hệ thống, Khách, KTV… Thẻ vàng là điểm phải quyết định, nhánh rẽ nằm bên phải đường đứt nét."
+    },
+    "admin-processes-step": {
+      "title": "Bấm một bước",
+      "body": "Hiện nút \"Mở màn hình này\" để tới đúng trang, và \"Xem hướng dẫn từng bước\" (hoặc \"Xem HDSD\" nếu bước đó làm trên app)."
+    },
+    "admin-processes-print": {
+      "title": "In sơ đồ",
+      "body": "In riêng sơ đồ đang xem, khổ A4 dọc, để phát cho nhân sự hoặc dán tại quầy."
+    },
+    "customer-processes-search": {
+      "title": "Tìm tình huống",
+      "body": "Danh sách chỉ gồm tình huống của vai trò bạn đang dùng. Gõ vài chữ để tìm, có dấu hay không dấu đều được."
+    },
+    "customer-processes-item": {
+      "title": "Một tình huống",
+      "body": "Tên tình huống, khi nào dùng, số bước và số điểm rẽ nhánh. Chạm để mở sơ đồ."
+    },
+    "customer-process-flow-open": {
+      "title": "Mở một tình huống",
+      "body": "Chạm một tình huống trong danh sách Quy trình xử lý để mở sơ đồ của nó."
+    },
+    "customer-process-flow-legend": {
+      "title": "Ai làm gì",
+      "body": "Màu thẻ cho biết ai làm bước đó: Bạn, Hệ thống, Khách… Thẻ vàng là điểm phải quyết định, nhánh rẽ nằm bên phải đường đứt nét."
+    },
+    "customer-process-flow-step": {
+      "title": "Chạm một bước",
+      "body": "Hiện nút \"Mở màn hình này\" để tới đúng màn hình, và \"Xem hướng dẫn từng bước\" để xem khoanh từng nút."
+    },
+    "locker-tech-processes-search": {
+      "title": "Tìm tình huống",
+      "body": "Danh sách chỉ gồm tình huống của vai trò bạn đang dùng. Gõ vài chữ để tìm, có dấu hay không dấu đều được."
+    },
+    "locker-tech-processes-item": {
+      "title": "Một tình huống",
+      "body": "Tên tình huống, khi nào dùng, số bước và số điểm rẽ nhánh. Chạm để mở sơ đồ."
+    },
+    "locker-tech-process-flow-open": {
+      "title": "Mở một tình huống",
+      "body": "Chạm một tình huống trong danh sách Quy trình xử lý để mở sơ đồ của nó."
+    },
+    "locker-tech-process-flow-legend": {
+      "title": "Ai làm gì",
+      "body": "Màu thẻ cho biết ai làm bước đó: Bạn, Hệ thống, Khách… Thẻ vàng là điểm phải quyết định, nhánh rẽ nằm bên phải đường đứt nét."
+    },
+    "locker-tech-process-flow-step": {
+      "title": "Chạm một bước",
+      "body": "Hiện nút \"Mở màn hình này\" để tới đúng màn hình, và \"Xem hướng dẫn từng bước\" để xem khoanh từng nút."
+    },
+    "drone-tech-processes-search": {
+      "title": "Tìm tình huống",
+      "body": "Danh sách chỉ gồm tình huống của vai trò bạn đang dùng. Gõ vài chữ để tìm, có dấu hay không dấu đều được."
+    },
+    "drone-tech-processes-item": {
+      "title": "Một tình huống",
+      "body": "Tên tình huống, khi nào dùng, số bước và số điểm rẽ nhánh. Chạm để mở sơ đồ."
+    },
+    "drone-tech-process-flow-open": {
+      "title": "Mở một tình huống",
+      "body": "Chạm một tình huống trong danh sách Quy trình xử lý để mở sơ đồ của nó."
+    },
+    "drone-tech-process-flow-legend": {
+      "title": "Ai làm gì",
+      "body": "Màu thẻ cho biết ai làm bước đó: Bạn, Hệ thống, Khách… Thẻ vàng là điểm phải quyết định, nhánh rẽ nằm bên phải đường đứt nét."
+    },
+    "drone-tech-process-flow-step": {
+      "title": "Chạm một bước",
+      "body": "Hiện nút \"Mở màn hình này\" để tới đúng màn hình, và \"Xem hướng dẫn từng bước\" để xem khoanh từng nút."
+    },
+    "locker-tech-incidents-process": {
+      "title": "Xem quy trình xử lý",
+      "body": "Sơ đồ từng bước xử lý phiếu sự cố tại tủ: nhận việc, kiểm tra ô, lấy đồ của khách ra nếu cần, sửa và nghiệm thu."
+    },
+    "drone-tech-incidents-process": {
+      "title": "Xem quy trình xử lý",
+      "body": "Sơ đồ từng bước khi rơi kiện lúc đang bay: báo rơi kiện, đưa drone về trạm, tìm kiện nếu bạn được giao và gửi admin xác minh."
+    },
+    "customer-my-reports-process": {
+      "title": "Xem quy trình xử lý",
+      "body": "Ô hỏng khi gửi hoặc nhận đồ: báo ở đâu, đồ của bạn được chuyển sang ô khác hay bàn giao thế nào, khi nào nhận mã mới."
     }
   }
 }

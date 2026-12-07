@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Workflow } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -131,10 +131,22 @@ interface PickerProps {
   onStart: (groups: TourGroup[]) => void;
   /** Mở trang HDSD (nhóm cụ thể hoặc cả trang). Nhóm chỉ có trên app không khoanh được trên web. */
   onOpenManual: (group?: TourGroup) => void;
+  /** Mở trang "Quy trình xử lý" (F3-G24). */
+  onOpenProcesses?: () => void;
 }
 
 /** Danh sách hướng dẫn: mở từ nút "Hướng dẫn" trên thanh trên cùng và từ Tuỳ chọn, kể cả khi đã bỏ qua vĩnh viễn. */
-export function GuidePicker({ open, onOpenChange, groups, seen, autoShow, onAutoShowChange, onStart, onOpenManual }: PickerProps) {
+export function GuidePicker({
+  open,
+  onOpenChange,
+  groups,
+  seen,
+  autoShow,
+  onAutoShowChange,
+  onStart,
+  onOpenManual,
+  onOpenProcesses,
+}: PickerProps) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string[]>([]);
   const runnable = (g: TourGroup) => canRun(g, "web");
@@ -191,9 +203,17 @@ export function GuidePicker({ open, onOpenChange, groups, seen, autoShow, onAuto
           <Switch id="tour-auto-show" checked={autoShow} onCheckedChange={onAutoShowChange} />
         </div>
         <DialogFooter className="gap-2 sm:gap-2">
-          <Button variant="ghost" className="sm:mr-auto" onClick={() => onOpenManual()}>
-            {t("onboarding.picker.openManual")}
-          </Button>
+          <div className="flex flex-wrap gap-1 sm:mr-auto">
+            <Button variant="ghost" onClick={() => onOpenManual()}>
+              {t("onboarding.picker.openManual")}
+            </Button>
+            {onOpenProcesses && (
+              <Button data-testid="tour-picker-processes" variant="ghost" onClick={onOpenProcesses}>
+                <Workflow className="mr-1.5 h-4 w-4" />
+                {t("onboarding.picker.openProcesses")}
+              </Button>
+            )}
+          </div>
           {pending.length > 0 && (
             <Button variant="outline" onClick={() => start(pending)}>{t("onboarding.picker.viewNew", { count: pending.length })}</Button>
           )}

@@ -230,7 +230,8 @@
         "system": "System"
       },
       "auditLogs": "Activity log",
-      "alertHint": "New items need checking now"
+      "alertHint": "New items need checking now",
+      "processes": "Handling procedures"
     },
     "dashboard": {
       "title": "Overview",
@@ -2431,6 +2432,7 @@
         "empty": "No reports found",
         "lockerFallback": "Locker #{{id}}",
         "box": "Box {{number}}",
+        "detail": "Details",
         "resolve": "Resolve",
         "resolveTitle": "Resolve report RPT-{{id}}?",
         "resolveFailed": "Couldn't resolve the report",
@@ -5231,6 +5233,8 @@
           "addressAttachNote": "* The address will be attached to the technician assignment automatically",
           "kioskDevice": "Kiosk device",
           "selectKiosk": "— Select a kiosk —",
+          "stationSearch": "Search by name, locker code or address…",
+          "stationSearchEmpty": "No matching station",
           "planName": "Inspection plan name",
           "kioskPlanPlaceholder": "E.g. Periodic check of locks, sensors & UPS power",
           "technician": "Assigned technician",
@@ -6459,6 +6463,14 @@
         "guide": {
           "title": "Verification rules & refund review guide",
           "description": "Admins: please check the scenarios below before approving and transferring the refund to the customer.",
+          "configureSettings": "Configure refund rates",
+          "liveSummary": {
+            "enabled": "Refunds: Enabled",
+            "disabled": "Refunds: Disabled",
+            "minAmount": "Minimum: {{amount}}",
+            "maxDays": "Request window: {{days}} days",
+            "compRate": "Parcel compensation: {{rate}}%"
+          },
           "steps": {
             "title": "Standard 4-step process for administrators:",
             "step": "Step {{n}}:",
@@ -6489,7 +6501,7 @@
             "lockerFault": {
               "title": "1. Lock.R locker box fault (stuck door, broken latch, power/network loss)",
               "badge": "Hardware incident",
-              "refundRate": "100% of the order fee",
+              "refundRate": "{{rate}}% of the order fee",
               "conditions": {
                 "c1": "The customer cannot open the locker to drop off or pick up items because of a locker fault.",
                 "c2": "A technician confirms a latch fault, lost BLE/MQTT connection or a power outage lasting > 30 minutes.",
@@ -6507,10 +6519,13 @@
             "droneFault": {
               "title": "2. Drone delivery incident (dropped parcel, cancelled flight, late delivery)",
               "badge": "Drone incident",
-              "refundRate": "100% of the fee + compensation",
+              "refundRate": "{{rate}}% of the fee + {{compRate}}% declared-value compensation",
+              "refundRateWithCap": "{{rate}}% of the fee + {{compRate}}% declared-value compensation (cap {{cap}})",
+              "refundRateCompSeparate": "{{rate}}% of the order fee ({{compRate}}% compensation calculated separately)",
+              "refundRateFeeOnly": "{{rate}}% of the order fee",
               "conditions": {
                 "c1": "The drone had to make an emergency landing or cancel the flight due to bad weather/storms.",
-                "c2": "The drone dropped the parcel or the parcel was damaged by impact.",
+                "c2": "The drone dropped the parcel or the parcel was damaged by impact (recovery SLA {{sla}}h).",
                 "c3": "The delivery was later than the time committed by the drone delivery system."
               },
               "evidence": {
@@ -6519,21 +6534,21 @@
               },
               "adminCheck": {
                 "a1": "Check the drone order status (parcel dropped, canceled, timed out).",
-                "a2": "If the goods are damaged, check the compensation amount under the shipping insurance policy."
+                "a2": "If the goods are damaged or lost, verify the configured {{compRate}}% suggested compensation on declared value."
               }
             },
             "userCancel": {
               "title": "3. Valid customer cancellation before use",
               "badge": "Voluntary cancellation",
-              "refundRate": "100% (conditions apply)",
+              "refundRate": "{{rate}}% of paid amount (conditions apply)",
               "conditions": {
                 "c1": "The customer has paid but not yet placed items in the locker (no drop-off recorded yet).",
-                "c2": "Cancellation and refund are requested within {{days}} days of successful payment.",
+                "c2": "Cancellation and refund are requested within {{days}} days of successful payment (minimum {{minAmount}}).",
                 "c3": "For long-term locker rentals: not yet expired and the box has not been handed over."
               },
               "evidence": {
                 "e1": "Order status history: no locker opening to drop off items.",
-                "e2": "Valid payment time (within the configured refundMaxDays limit)."
+                "e2": "Valid payment time (within the configured {{days}}-day window)."
               },
               "adminCheck": {
                 "a1": "Confirm the box is still empty and the PIN has never been used to drop off items."
@@ -6542,7 +6557,7 @@
             "doublePay": {
               "title": "4. Payment gateway error / charged twice (Double Billing)",
               "badge": "Payment error",
-              "refundRate": "100% of the duplicate charge",
+              "refundRate": "{{rate}}% of the duplicate charge",
               "conditions": {
                 "c1": "The customer was charged twice for the same order code or add-on service.",
                 "c2": "The bank debited the money but the SePay gateway returned a timeout or network error."
@@ -6554,22 +6569,6 @@
               "adminCheck": {
                 "a1": "Compare referenceId and referenceTransactionId across the payments.",
                 "a2": "Refund only the excess/duplicate charge and keep the original payment."
-              }
-            },
-            "laundryFault": {
-              "title": "5. Laundry service incident (lost items, damaged items, shop declined)",
-              "badge": "Laundry service",
-              "refundRate": "100% of the laundry fee + compensation",
-              "conditions": {
-                "c1": "The partner laundry shop declined the order because it was overweight or the fabric was unsuitable.",
-                "c2": "Clothes were lost or seriously torn/faded by the laundry shop."
-              },
-              "evidence": {
-                "e1": "Photos of the items before and after collection from the laundry shop.",
-                "e2": "Reimbursement reconciliation record between the admin and the partner laundry shop owner."
-              },
-              "adminCheck": {
-                "a1": "Confirm the order status with the partner laundry shop before issuing the refund."
               }
             }
           }
@@ -7780,7 +7779,8 @@
       "autoShow": "Open guides automatically after sign-in or when there is something new",
       "viewNew": "View {{count}} new",
       "viewSelected": "View {{count}} selected",
-      "openManual": "Open the manual"
+      "openManual": "Open the manual",
+      "openProcesses": "Handling procedures"
     },
     "overlay": {
       "next": "Next",
@@ -7806,5 +7806,43 @@
       "noImageState": "This screen only appears while an order is at that stage (awaiting payment, dropping off…), so there is no screenshot — follow the steps alongside.",
       "onKiosk": "At the locker (kiosk)"
     }
+  },
+  "processes": {
+    "title": "Handling procedures",
+    "subtitle": "A flowchart for each situation, by role: who does each step, on which screen, and where it branches. Click a step to open that screen or follow the step-by-step guide.",
+    "roleFilter": "Role",
+    "search": "Search situations…",
+    "listLabel": "Situations",
+    "empty": "No situation matches.",
+    "loading": "Loading flowcharts…",
+    "loadError": "Could not load the procedures. Reload the page to try again.",
+    "toManual": "User guide",
+    "print": "Print flowchart",
+    "roleOf": "Handling procedure · {{role}}",
+    "meta": {
+      "counts": "{{steps}} steps · {{decisions}} decision points",
+      "version": "Version {{version}} · {{date}}"
+    },
+    "actor": {
+      "you": "You",
+      "SYSTEM": "System",
+      "CUSTOMER": "Customer",
+      "ADMIN": "Admin",
+      "LOCKER_TECHNICIAN": "Locker technician",
+      "DRONE_TECHNICIAN": "Drone technician"
+    },
+    "legend": {
+      "decision": "Decision"
+    },
+    "tapHint": "Click a step to open its screen or follow the step-by-step guide.",
+    "recommended": "Recommended",
+    "endsHere": "Ends here",
+    "endsDone": "Done",
+    "openScreen": "Open this screen",
+    "runGuide": "Step-by-step guide",
+    "openManual": "Open user guide",
+    "onApp": "This step is done in the app.",
+    "sources": "Source: knowledge base {{files}}.",
+    "viewProcess": "View handling procedure"
   }
 }

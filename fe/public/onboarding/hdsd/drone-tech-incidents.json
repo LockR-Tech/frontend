@@ -1,48 +1,64 @@
 {
   "image": "hdsd/drone-tech-incidents.png",
   "width": 412,
-  "height": 781,
-  "capturedAt": "2026-11-21",
+  "height": 767,
+  "capturedAt": "2026-12-07",
   "marks": [
     {
       "n": 1,
       "stepId": "drone-tech-incidents-banner",
       "x": 12,
-      "y": 337,
+      "y": 306,
       "w": 388,
       "h": 60
     },
     {
       "n": 2,
+      "stepId": "drone-tech-incidents-report",
+      "x": 12,
+      "y": 376,
+      "w": 237,
+      "h": 32
+    },
+    {
+      "n": 3,
+      "stepId": "drone-tech-incidents-process",
+      "x": 257,
+      "y": 376,
+      "w": 143,
+      "h": 32
+    },
+    {
+      "n": 4,
       "stepId": "drone-tech-incidents-search",
       "x": 12,
-      "y": 407,
+      "y": 418,
       "w": 388,
       "h": 40
     },
     {
-      "n": 3,
+      "n": 5,
       "stepId": "drone-tech-incidents-status",
       "x": 12,
-      "y": 457,
+      "y": 468,
       "w": 388,
       "h": 34
     },
     {
-      "n": 4,
+      "n": 6,
       "stepId": "drone-tech-incidents-filters",
       "x": 12,
-      "y": 499,
+      "y": 510,
       "w": 388,
       "h": 67
     },
     {
-      "n": 5,
+      "n": 7,
       "stepId": "drone-tech-incidents-first",
       "x": 12,
-      "y": 578,
+      "y": 589,
       "w": 388,
-      "h": 174
+      "h": 149
     }
   ]
 }

@@ -45,6 +45,8 @@ const DEMO_ACCOUNT = {
 };
 // Trang chủ + neo chắc chắn có của từng vai trò KTV — để biết đăng nhập đã thật sự vào app.
 const ROLE_HOME = {
+  // Khách: trang chủ khách vãng lai cũng mở được ⇒ kiểm bằng trang Tài khoản (chưa đăng nhập thì về màn đăng nhập).
+  CUSTOMER: { route: '/profile', anchor: 'profile-header' },
   LOCKER_TECHNICIAN: { route: '/technician-home', anchor: 'tech-home-tabs' },
   DRONE_TECHNICIAN: { route: '/maintenance-home', anchor: 'drone-home-tabs' },
 };

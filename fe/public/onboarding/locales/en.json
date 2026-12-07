@@ -50,7 +50,7 @@
     },
     "customer-profile": {
       "title": "Account",
-      "summary": "Avatar, personal details, refund account, reward points, security, the guide and vouchers."
+      "summary": "Avatar, personal details, refund account, reward points, security, the guide, handling procedures and vouchers."
     },
     "locker-tech-inspect": {
       "title": "Locker check",
@@ -538,7 +538,7 @@
     },
     "admin-feedback-reports": {
       "title": "Feedback: incident reports",
-      "summary": "Locker problems customers report from the app: filter by status and resolve them with acceptance photos."
+      "summary": "Locker problems customers report from the app: filter by status, open each report's details and resolve them with acceptance photos."
     },
     "admin-feedback-ratings": {
       "title": "Feedback: service ratings",
@@ -906,7 +906,7 @@
     },
     "drone-tech-profile": {
       "title": "Technician profile",
-      "summary": "See your shift metrics, edit personal info, change language and log out."
+      "summary": "See your shift metrics, edit personal info, change language, open handling procedures and log out."
     },
     "kiosk-home": {
       "title": "Kiosk home screen",
@@ -1114,7 +1114,7 @@
     },
     "locker-tech-profile": {
       "title": "Technician profile",
-      "summary": "Change your photo, see shift figures, edit your details, switch language and log out."
+      "summary": "Change your photo, see shift figures, edit your details, switch language, open handling procedures and log out."
     },
     "admin-locker-maintenance-mode": {
       "title": "Put a locker into maintenance",
@@ -1155,6 +1155,34 @@
     "drone-tech-flight-history": {
       "title": "Drone flight history",
       "summary": "Every drone you look after has a list of the flights it has flown."
+    },
+    "admin-processes": {
+      "title": "Handling procedures",
+      "summary": "Flowcharts for each situation for admins, technicians and customers: who does what, on which screen, where it branches."
+    },
+    "customer-processes": {
+      "title": "Handling procedures",
+      "summary": "Flowcharts for each situation in your role: who does each step, on which screen, and where it branches."
+    },
+    "customer-process-flow": {
+      "title": "Reading a flowchart",
+      "summary": "One handling flowchart: who does each step, where it branches, and tapping a step to open its screen or guide."
+    },
+    "locker-tech-processes": {
+      "title": "Handling procedures",
+      "summary": "Flowcharts for each situation in your role: who does each step, on which screen, and where it branches."
+    },
+    "locker-tech-process-flow": {
+      "title": "Reading a flowchart",
+      "summary": "One handling flowchart: who does each step, where it branches, and tapping a step to open its screen or guide."
+    },
+    "drone-tech-processes": {
+      "title": "Handling procedures",
+      "summary": "Flowcharts for each situation in your role: who does each step, on which screen, and where it branches."
+    },
+    "drone-tech-process-flow": {
+      "title": "Reading a flowchart",
+      "summary": "One handling flowchart: who does each step, where it branches, and tapping a step to open its screen or guide."
     }
   },
   "steps": {
@@ -1361,6 +1389,10 @@
     "admin-maintenance-sync": {
       "title": "Sync devices",
       "body": "Click \"Sync Devices\" to reload tickets, faulty cells, locker heartbeats, the drone fleet and the technician list right away."
+    },
+    "admin-maintenance-process": {
+      "title": "View handling procedure",
+      "body": "Open the flowchart for cabinet incident tickets: assign a technician, reassign, extend the SLA, handle overdue tickets and close them once the work is done."
     },
     "admin-maintenance-tabs": {
       "title": "Three work areas",
@@ -1646,9 +1678,13 @@
       "title": "Inspection history",
       "body": "Each check: item results, technician, notes, photos and the ticket opened on failure. Drone plans also list resolved drone incidents. Click \"RPT-…\" to jump to the incidents tab and open that ticket."
     },
+    "admin-maintenance-schedule-detail-inspect": {
+      "title": "\"Record inspection\"",
+      "body": "The newest check a technician submitted and is awaiting your confirmation has a \"Ghi nhận kiểm tra\" (record inspection) button right in the \"not recorded yet\" box — click it to open the record form without going back to the list. Older checks, or a check whose incident ticket is still open, only show the reminder."
+    },
     "admin-maintenance-schedule-detail-actions": {
       "title": "Actions",
-      "body": "\"Delete Schedule\", \"Edit Schedule\", \"Record Inspection\" and \"Close\"."
+      "body": "\"Delete schedule\", \"Close\", \"Edit schedule\" (plans that have not ended) and \"Change technician for the overdue cycle\" (overdue cycles). Unavailable buttons are hidden."
     },
     "admin-maintenance-schedule-assign-open": {
       "title": "Open change technician",
@@ -1886,6 +1922,10 @@
       "title": "Journey log",
       "body": "Each milestone (newest first) with note, time, actor and location."
     },
+    "admin-flight-control-process": {
+      "title": "View handling procedure",
+      "body": "Open the flowchart for pausing flights: pause everything or one station, watch blocked orders and resume when safe."
+    },
     "admin-flight-control-global": {
       "title": "Suspend all flights",
       "body": "Turn on for a flight ban or widespread bad weather: no new drone orders, no launches. Confirmed first."
@@ -1925,6 +1965,10 @@
     "admin-flight-control-rules-panel": {
       "title": "Flight rules",
       "body": "Edit each rule and save — applies at once to bookings, launches and the weather board. You can restore defaults and view change history."
+    },
+    "admin-drone-incidents-process": {
+      "title": "View handling procedure",
+      "body": "Open the flowchart for a dropped drone parcel: send a technician to search, approve the result, offer the sender a plan and pay compensation."
     },
     "admin-drone-incidents-stats": {
       "title": "Count cards",
@@ -2305,6 +2349,10 @@
     "admin-refunds-header": {
       "title": "Shortcuts",
       "body": "\"Refund rules\" opens the rules in a dialog; \"Payment Management\" goes to the Payments page."
+    },
+    "admin-refunds-process": {
+      "title": "View handling procedure",
+      "body": "Open the flowchart for refund requests: check the ticket, send the money yourself and confirm, or reject it with a reason."
     },
     "admin-refunds-check-rules": {
       "title": "Check the rules",
@@ -3874,6 +3922,10 @@
       "title": "Report list",
       "body": "Reporter, locker and box, description, status, created and resolved times."
     },
+    "admin-feedback-reports-detail": {
+      "title": "\"Details\"",
+      "body": "Opens the case file: what the customer reported and their photos, the assigned technician, SLA times and the repair log. On every report, resolved ones included."
+    },
     "admin-feedback-reports-resolve": {
       "title": "\"Resolve\"",
       "body": "Opens a box to note the fix and attach acceptance photos, then marks it resolved. Only on unresolved reports."
@@ -5416,7 +5468,7 @@
     },
     "customer-order-detail-feedback": {
       "title": "Rate & complain",
-      "body": "Finished orders: “Rate the order” with stars and a comment, or “File a complaint” if something went wrong."
+      "body": "Finished orders: “Rate the order” with stars and a comment, or “File a complaint” if something went wrong. When Lock.R replies to your rating, the reply shows right below it under “Reply from Lock.R”."
     },
     "customer-order-actions-track": {
       "title": "Track drone",
@@ -5673,6 +5725,10 @@
     "drone-tech-incidents-banner": {
       "title": "Incident queue",
       "body": "Shows how many incidents are waiting to be claimed; new tickets come first so the team can claim them quickly. A load error shows a red banner with \"Retry\"."
+    },
+    "drone-tech-incidents-report": {
+      "title": "Report a drone incident",
+      "body": "Open a new incident ticket for a drone that is not flying: pick the drone, add a title and description, plus scene photos if you have them. The drone goes to Fault until it is fixed; for a drone in flight, report from the flight."
     },
     "drone-tech-incidents-search": {
       "title": "Search tickets",
@@ -6996,7 +7052,7 @@
     },
     "admin-maintenance-schedule-create-form": {
       "title": "Plan details",
-      "body": "Pick the kiosk or drone, plan name, repeat interval (days), priority, first check date, end date and assigned technician (all required); the exact locker / landing spot is optional. A drone plan keeps the drone \"under maintenance\" until its first check PASSES."
+      "body": "Pick the kiosk or drone (the kiosk list has a search box: type a name, locker code or address, accents optional), plan name, repeat interval (days), priority, first check date, end date and assigned technician (all required); the exact locker / landing spot is optional. A drone plan keeps the drone \"under maintenance\" until its first check PASSES."
     },
     "admin-maintenance-schedule-create-checklist": {
       "title": "Criteria",
@@ -7133,6 +7189,122 @@
     "admin-maintenance-schedule-assign-card": {
       "title": "Open Due today / Overdue",
       "body": "Click the \"Due today / Overdue\" card. Only there do overdue plans show \"Change technician\"."
+    },
+    "admin-guide-manual-processes": {
+      "title": "Handling procedures",
+      "body": "Open the flowchart for each situation by role: who does each step, on which screen, and where it branches."
+    },
+    "customer-profile-processes": {
+      "title": "Handling procedures",
+      "body": "Something went wrong (box won't open, payment issue, drone order blocked…)? See a step-by-step flowchart and the screen for each step."
+    },
+    "locker-tech-profile-processes": {
+      "title": "Handling procedures",
+      "body": "Flowcharts for each situation in your role: who does each step, on which screen, and where it branches. Tap a step to open that screen."
+    },
+    "drone-tech-profile-processes": {
+      "title": "Handling procedures",
+      "body": "Flowcharts for each situation in your role: who does each step, on which screen, and where it branches. Tap a step to open that screen."
+    },
+    "admin-processes-header": {
+      "title": "Handling procedures",
+      "body": "A flowchart for each situation by role, built from the knowledge base and checked against the live system."
+    },
+    "admin-processes-roles": {
+      "title": "Pick a role",
+      "body": "Admins can see the procedures of locker technicians, drone technicians and customers too, to supervise and coach them. The number is the count of situations."
+    },
+    "admin-processes-search": {
+      "title": "Search situations",
+      "body": "Type a few words, with or without Vietnamese accents, in Vietnamese or English."
+    },
+    "admin-processes-list": {
+      "title": "Situations",
+      "body": "Each situation shows its number of steps and decision points. Click to see the flowchart; the address bar link opens this exact flowchart."
+    },
+    "admin-processes-legend": {
+      "title": "Who does what",
+      "body": "Chip colours show who does each step: You, System, Customer, Technician… Yellow cards are decision points; branches sit to the right of the dashed line."
+    },
+    "admin-processes-step": {
+      "title": "Click a step",
+      "body": "Shows \"Open this screen\" to jump to the page, and \"Step-by-step guide\" (or \"Open user guide\" when the step is done in the app)."
+    },
+    "admin-processes-print": {
+      "title": "Print flowchart",
+      "body": "Prints only the flowchart on screen, A4 portrait, to hand out to staff or post at the counter."
+    },
+    "customer-processes-search": {
+      "title": "Search situations",
+      "body": "The list only shows situations for the role you are using. Type a few words to search, accents optional."
+    },
+    "customer-processes-item": {
+      "title": "A situation",
+      "body": "Its name, when to use it, and the number of steps and decision points. Tap to open the flowchart."
+    },
+    "customer-process-flow-open": {
+      "title": "Open a situation",
+      "body": "Tap a situation in the Handling procedures list to open its flowchart."
+    },
+    "customer-process-flow-legend": {
+      "title": "Who does what",
+      "body": "Chip colours show who does each step: You, System, Customer… Yellow cards are decision points; branches sit to the right of the dashed line."
+    },
+    "customer-process-flow-step": {
+      "title": "Tap a step",
+      "body": "Shows \"Open this screen\" to jump to that screen, and \"Step-by-step guide\" to see each button highlighted."
+    },
+    "locker-tech-processes-search": {
+      "title": "Search situations",
+      "body": "The list only shows situations for the role you are using. Type a few words to search, accents optional."
+    },
+    "locker-tech-processes-item": {
+      "title": "A situation",
+      "body": "Its name, when to use it, and the number of steps and decision points. Tap to open the flowchart."
+    },
+    "locker-tech-process-flow-open": {
+      "title": "Open a situation",
+      "body": "Tap a situation in the Handling procedures list to open its flowchart."
+    },
+    "locker-tech-process-flow-legend": {
+      "title": "Who does what",
+      "body": "Chip colours show who does each step: You, System, Customer… Yellow cards are decision points; branches sit to the right of the dashed line."
+    },
+    "locker-tech-process-flow-step": {
+      "title": "Tap a step",
+      "body": "Shows \"Open this screen\" to jump to that screen, and \"Step-by-step guide\" to see each button highlighted."
+    },
+    "drone-tech-processes-search": {
+      "title": "Search situations",
+      "body": "The list only shows situations for the role you are using. Type a few words to search, accents optional."
+    },
+    "drone-tech-processes-item": {
+      "title": "A situation",
+      "body": "Its name, when to use it, and the number of steps and decision points. Tap to open the flowchart."
+    },
+    "drone-tech-process-flow-open": {
+      "title": "Open a situation",
+      "body": "Tap a situation in the Handling procedures list to open its flowchart."
+    },
+    "drone-tech-process-flow-legend": {
+      "title": "Who does what",
+      "body": "Chip colours show who does each step: You, System, Customer… Yellow cards are decision points; branches sit to the right of the dashed line."
+    },
+    "drone-tech-process-flow-step": {
+      "title": "Tap a step",
+      "body": "Shows \"Open this screen\" to jump to that screen, and \"Step-by-step guide\" to see each button highlighted."
+    },
+    "locker-tech-incidents-process": {
+      "title": "View handling procedure",
+      "body": "A step-by-step flowchart for a cabinet incident ticket: accept, check the box, move the customer's items out if needed, repair and sign off."
+    },
+    "drone-tech-incidents-process": {
+      "title": "View handling procedure",
+      "body": "A step-by-step flowchart for a parcel dropped in flight: report the drop, bring the drone back to its station, search for the parcel if you are assigned and send it to the admin to verify."
+    },
+    "customer-my-reports-process": {
+      "title": "View handling procedure",
+      "body": "A box fails when you drop off or pick up: where to report it, how your items are moved or handed over, and when you get a new code."
     }
   }
 }

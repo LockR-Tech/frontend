@@ -2,10 +2,18 @@
   "image": "hdsd/admin-refunds.png",
   "width": 1440,
   "height": 900,
-  "capturedAt": "2026-11-30",
+  "capturedAt": "2026-12-07",
   "marks": [
     {
       "n": 1,
+      "stepId": "admin-refunds-process",
+      "x": 918,
+      "y": 120,
+      "w": 155,
+      "h": 36
+    },
+    {
+      "n": 2,
       "stepId": "admin-refunds-header",
       "x": 1081,
       "y": 120,
@@ -13,7 +21,7 @@
       "h": 36
     },
     {
-      "n": 2,
+      "n": 3,
       "stepId": "admin-refunds-stats",
       "x": 292,
       "y": 210,
@@ -21,7 +29,7 @@
       "h": 139
     },
     {
-      "n": 3,
+      "n": 4,
       "stepId": "admin-refunds-tabs",
       "x": 292,
       "y": 373,
@@ -29,7 +37,7 @@
       "h": 40
     },
     {
-      "n": 4,
+      "n": 5,
       "stepId": "admin-refunds-check-rules",
       "x": 1245,
       "y": 462,
@@ -37,7 +45,7 @@
       "h": 36
     },
     {
-      "n": 5,
+      "n": 6,
       "stepId": "admin-refunds-status",
       "x": 316,
       "y": 542,
@@ -45,7 +53,7 @@
       "h": 52
     },
     {
-      "n": 6,
+      "n": 7,
       "stepId": "admin-refunds-dates",
       "x": 617,
       "y": 528,
@@ -53,19 +61,19 @@
       "h": 80
     },
     {
-      "n": 7,
+      "n": 8,
       "stepId": "admin-refunds-first-row",
-      "x": 341,
-      "y": 746,
-      "w": 65,
-      "h": 37
+      "x": 329,
+      "y": 725,
+      "w": 112,
+      "h": 33
     },
     {
-      "n": 8,
+      "n": 9,
       "stepId": "admin-refunds-actions",
-      "x": 1264,
-      "y": 724,
-      "w": 95,
+      "x": 1280,
+      "y": 702,
+      "w": 91,
       "h": 80
     }
   ]

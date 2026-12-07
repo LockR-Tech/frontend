@@ -113,6 +113,7 @@ import { clickableCardProps } from "~/lib/clickable-card";
 import { scrollToList } from "~/lib/scroll-to-list";
 import { StandalonePagination } from "~/components/shared/data-table/DataTablePagination";
 import { DeleteReasonDialog } from "~/components/shared/data-table";
+import { ProcessLink } from "~/components/shared/ProcessLink";
 
 // Bản cũ dựng Date từ chuỗi trần nên hiển thị giờ UTC; dùng formatDateTime
 // dùng chung (src/lib/datetime.ts) để ra đúng giờ VN.
@@ -1035,16 +1036,21 @@ export default function MaintenanceAdminPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <PageHeader title={pageTitle} description={pageDescription} />
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-9 gap-1.5 font-medium shadow-xs"
-          onClick={refetchAll}
-          data-tour="maintenance-sync"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          {t("admin.maintenance.page.syncDevices")}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {scope === "kiosk" && (
+            <ProcessLink process="admin-incident-tickets" data-tour="maintenance-process" className="h-9 shadow-xs" />
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-9 gap-1.5 font-medium shadow-xs"
+            onClick={refetchAll}
+            data-tour="maintenance-sync"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            {t("admin.maintenance.page.syncDevices")}
+          </Button>
+        </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={changeTab} className="space-y-6">

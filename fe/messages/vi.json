@@ -230,7 +230,8 @@
         "system": "Hệ thống"
       },
       "auditLogs": "Nhật ký thao tác",
-      "alertHint": "Có việc mới cần kiểm tra ngay"
+      "alertHint": "Có việc mới cần kiểm tra ngay",
+      "processes": "Quy trình xử lý"
     },
     "dashboard": {
       "title": "Tổng quan",
@@ -2431,6 +2432,7 @@
         "empty": "Không có báo cáo nào",
         "lockerFallback": "Tủ #{{id}}",
         "box": "Ô {{number}}",
+        "detail": "Chi tiết",
         "resolve": "Giải quyết",
         "resolveTitle": "Giải quyết báo cáo RPT-{{id}}?",
         "resolveFailed": "Không giải quyết được báo cáo",
@@ -5231,6 +5233,8 @@
           "addressAttachNote": "* Địa chỉ sẽ được tự động đính kèm vào phiếu phân công KTV",
           "kioskDevice": "Thiết bị Kiosk",
           "selectKiosk": "— Chọn thiết bị Kiosk —",
+          "stationSearch": "Tìm theo tên, mã tủ hoặc địa chỉ…",
+          "stationSearchEmpty": "Không có trạm nào khớp",
           "planName": "Tên kế hoạch kiểm tra",
           "kioskPlanPlaceholder": "VD: Kiểm tra định kỳ ổ khóa, cảm biến & nguồn UPS",
           "technician": "Kỹ thuật viên phụ trách",
@@ -6459,6 +6463,14 @@
         "guide": {
           "title": "Quy tắc đối chiếu & Hướng dẫn xét duyệt hoàn tiền",
           "description": "Admin vui lòng tra cứu các tình huống bên dưới trước khi duyệt và thực hiện chuyển khoản cho khách hàng.",
+          "configureSettings": "Cấu hình mức hoàn tiền",
+          "liveSummary": {
+            "enabled": "Hoàn tiền: Đang bật",
+            "disabled": "Hoàn tiền: Đang tắt",
+            "minAmount": "Tối thiểu: {{amount}}",
+            "maxDays": "Hạn yêu cầu: {{days}} ngày",
+            "compRate": "Bồi thường rơi kiện: {{rate}}%"
+          },
           "steps": {
             "title": "Quy trình 4 bước chuẩn dành cho Quản trị viên:",
             "step": "Bước {{n}}:",
@@ -6489,7 +6501,7 @@
             "lockerFault": {
               "title": "1. Sự cố ô tủ Lock.R (Kẹt cửa, hỏng chốt, mất nguồn/mạng)",
               "badge": "Sự cố phần cứng",
-              "refundRate": "100% Cước phí đơn",
+              "refundRate": "{{rate}}% Cước phí đơn",
               "conditions": {
                 "c1": "Khách không thể mở tủ để cất đồ hoặc lấy đồ do sự cố tủ.",
                 "c2": "KTV xác nhận ô tủ gặp lỗi chốt, mất kết nối BLE/MQTT hoặc cúp điện kéo dài > 30 phút.",
@@ -6507,10 +6519,13 @@
             "droneFault": {
               "title": "2. Sự cố giao hàng Drone (Rơi đồ, hủy chuyến bay, giao trễ)",
               "badge": "Sự cố Drone",
-              "refundRate": "100% Cước phí + Bồi thường",
+              "refundRate": "{{rate}}% Cước phí + Bồi thường {{compRate}}% giá trị khai báo",
+              "refundRateWithCap": "{{rate}}% Cước phí + Bồi thường {{compRate}}% giá trị khai báo (trần {{cap}})",
+              "refundRateCompSeparate": "{{rate}}% Cước phí đơn (bồi thường {{compRate}}% tính riêng)",
+              "refundRateFeeOnly": "{{rate}}% Cước phí đơn",
               "conditions": {
                 "c1": "Drone phải hạ cánh khẩn cấp hoặc hủy bay do thời tiết xấu/mưa bão.",
-                "c2": "Drone gặp sự cố rơi kiện hàng hoặc kiện hàng bị va đập hư hỏng.",
+                "c2": "Drone gặp sự cố rơi kiện hàng hoặc kiện hàng bị va đập hư hỏng (SLA thu hồi {{sla}} giờ).",
                 "c3": "Giao trễ vượt quá thời gian cam kết của dịch vụ giao hàng bằng drone."
               },
               "evidence": {
@@ -6519,21 +6534,21 @@
               },
               "adminCheck": {
                 "a1": "Kiểm tra trạng thái đơn drone (rơi kiện, đã huỷ, quá thời gian chờ).",
-                "a2": "Nếu hàng hóa bị hỏng, kiểm tra mức đền bù theo quy định bảo hiểm vận chuyển."
+                "a2": "Nếu hàng hóa bị hỏng/thất lạc, đối chiếu mức bồi thường đề xuất {{compRate}}% giá trị khai báo theo cấu hình."
               }
             },
             "userCancel": {
               "title": "3. Khách hàng huỷ đơn hợp lệ trước khi sử dụng",
               "badge": "Huỷ đơn tự nguyện",
-              "refundRate": "100% (theo điều kiện)",
+              "refundRate": "{{rate}}% Số tiền đã thanh toán (theo điều kiện)",
               "conditions": {
                 "c1": "Khách đã thanh toán nhưng chưa đặt đồ vào tủ (chưa ghi nhận lượt bỏ đồ vào ô).",
-                "c2": "Yêu cầu huỷ và hoàn tiền trong vòng {{days}} ngày kể từ khi thanh toán thành công.",
+                "c2": "Yêu cầu huỷ và hoàn tiền trong vòng {{days}} ngày kể từ khi thanh toán thành công (tối thiểu {{minAmount}}).",
                 "c3": "Với đơn thuê tủ dài ngày: chưa hết hạn và chưa nhận bàn giao ô."
               },
               "evidence": {
                 "e1": "Lịch sử trạng thái đơn hàng: không có lượt mở tủ cất đồ.",
-                "e2": "Thời gian thanh toán hợp lệ (không vượt quá thời hạn cấu hình refundMaxDays)."
+                "e2": "Thời gian thanh toán hợp lệ (trong vòng {{days}} ngày theo cấu hình)."
               },
               "adminCheck": {
                 "a1": "Xác nhận ô tủ vẫn đang trống và mã PIN chưa từng được sử dụng để cất đồ."
@@ -6542,7 +6557,7 @@
             "doublePay": {
               "title": "4. Lỗi cổng thanh toán / Trừ tiền 2 lần (Double Billing)",
               "badge": "Lỗi thanh toán",
-              "refundRate": "100% Số tiền trừ trùng",
+              "refundRate": "{{rate}}% Số tiền trừ trùng",
               "conditions": {
                 "c1": "Khách hàng bị trừ tiền 2 lần cho cùng một mã đơn hoặc dịch vụ phát sinh.",
                 "c2": "Ngân hàng đã trừ tiền nhưng cổng SePay phản hồi timeout hoặc lỗi mạng."
@@ -6554,22 +6569,6 @@
               "adminCheck": {
                 "a1": "So sánh referenceId và referenceTransactionId giữa các lượt thanh toán.",
                 "a2": "Chỉ hoàn khoản tiền bị trừ thừa/trùng lặp, giữ lại khoản thanh toán chính thức."
-              }
-            },
-            "laundryFault": {
-              "title": "5. Sự cố dịch vụ Giặt ủi (Mất đồ, hỏng đồ, tiệm từ chối)",
-              "badge": "Dịch vụ giặt ủi",
-              "refundRate": "100% Tiền giặt + Đền bù",
-              "conditions": {
-                "c1": "Tiệm giặt đối tác từ chối nhận giặt do vượt quá tải trọng hoặc chất liệu không phù hợp.",
-                "c2": "Quần áo bị thất lạc hoặc hư hỏng rách/phai màu nghiêm trọng do tiệm giặt."
-              },
-              "evidence": {
-                "e1": "Ảnh chụp tình trạng đồ trước và sau khi nhận từ tiệm giặt.",
-                "e2": "Biên bản đối soát bồi hoàn giữa Admin và Chủ tiệm giặt đối tác."
-              },
-              "adminCheck": {
-                "a1": "Xác nhận với bên đối tác tiệm giặt về tình trạng đơn hàng trước khi bấm hoàn tiền."
               }
             }
           }
@@ -7777,7 +7776,8 @@
       "autoShow": "Tự mở hướng dẫn khi đăng nhập hoặc khi có nội dung mới",
       "viewNew": "Xem {{count}} nhóm mới",
       "viewSelected": "Xem {{count}} nhóm đã chọn",
-      "openManual": "Mở trang HDSD"
+      "openManual": "Mở trang HDSD",
+      "openProcesses": "Quy trình xử lý"
     },
     "overlay": {
       "next": "Tiếp",
@@ -7803,5 +7803,43 @@
       "noImageState": "Màn hình này chỉ hiện khi đơn đang ở đúng bước (chờ thanh toán, đang bỏ hàng…) nên không có ảnh — làm theo các bước bên cạnh.",
       "onKiosk": "Tại tủ (kiosk)"
     }
+  },
+  "processes": {
+    "title": "Quy trình xử lý",
+    "subtitle": "Sơ đồ xử lý từng tình huống theo vai trò: mỗi bước ai làm, ở màn hình nào, rẽ nhánh khi nào. Bấm một bước để mở đúng màn hình hoặc xem hướng dẫn từng bước.",
+    "roleFilter": "Vai trò",
+    "search": "Tìm tình huống…",
+    "listLabel": "Danh sách tình huống",
+    "empty": "Không có tình huống nào khớp.",
+    "loading": "Đang tải sơ đồ…",
+    "loadError": "Không tải được sơ đồ quy trình. Tải lại trang để thử lại.",
+    "toManual": "Hướng dẫn sử dụng",
+    "print": "In sơ đồ",
+    "roleOf": "Quy trình xử lý · {{role}}",
+    "meta": {
+      "counts": "{{steps}} bước · {{decisions}} điểm rẽ nhánh",
+      "version": "Phiên bản {{version}} · {{date}}"
+    },
+    "actor": {
+      "you": "Bạn",
+      "SYSTEM": "Hệ thống",
+      "CUSTOMER": "Khách",
+      "ADMIN": "Admin",
+      "LOCKER_TECHNICIAN": "KTV tủ",
+      "DRONE_TECHNICIAN": "KTV drone"
+    },
+    "legend": {
+      "decision": "Quyết định"
+    },
+    "tapHint": "Bấm vào một bước để mở màn hình hoặc xem hướng dẫn từng bước.",
+    "recommended": "Khuyến nghị",
+    "endsHere": "Kết thúc",
+    "endsDone": "Xong việc",
+    "openScreen": "Mở màn hình này",
+    "runGuide": "Xem hướng dẫn từng bước",
+    "openManual": "Xem HDSD",
+    "onApp": "Bước này làm trên app.",
+    "sources": "Nguồn: tài liệu kho tri thức {{files}}.",
+    "viewProcess": "Xem quy trình xử lý"
   }
 }

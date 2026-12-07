@@ -107,6 +107,7 @@ import {
   normalizeViCriteria,
 } from "./maintenancePhotos";
 import { InspectionChecklistResults } from "./InspectionChecklistResults";
+import { KioskStationPicker, type KioskStationOption } from "./KioskStationPicker";
 import { DeleteReasonDialog } from "~/components/shared/data-table";
 import { StandalonePagination } from "~/components/shared/data-table/DataTablePagination";
 import { PhotoPicker } from "~/components/shared/media";
@@ -3134,23 +3135,25 @@ export function MaintenanceSchedules({
                           <label className="font-semibold text-foreground block">
                             Trạm Kiosk <span className="text-rose-500">*</span>
                           </label>
-                          <Select
-                            value={
-                              planModal.lockerId === ""
-                                ? undefined
-                                : String(planModal.lockerId)
-                            }
-                            onValueChange={(val) => {
+                          <KioskStationPicker
+                            value={planModal.lockerId}
+                            invalid={!!planErrors.device}
+                            placeholder="-- Chọn trạm Kiosk --"
+                            stations={(allLockers.length > 0 ? allLockers : lockers)
+                              .map((l: any) => ({
+                                id: l.id ?? l.lockerId,
+                                name: l.name,
+                                code: l.code,
+                                address: l.address,
+                              }))
+                              .filter((l: KioskStationOption) => l.id != null)}
+                            onChange={(nextLockerId) => {
                               clearPlanError("device");
                               clearPlanError("assignedTechnicianId");
-                              const nextLockerId = val ? Number(val) : "";
                               const pickedLocker =
-                                nextLockerId !== ""
-                                  ? (allLockers.find(
-                                      (l: any) =>
-                                        (l.id ?? l.lockerId) === nextLockerId,
-                                    ) ?? lockerMap.get(nextLockerId))
-                                  : null;
+                                allLockers.find(
+                                  (l: any) => (l.id ?? l.lockerId) === nextLockerId,
+                                ) ?? lockerMap.get(nextLockerId);
                               const deviceTechId =
                                 pickedLocker?.assignedTechnicianId ?? "";
                               setPlanModal((p) =>
@@ -3163,42 +3166,7 @@ export function MaintenanceSchedules({
                                   : p,
                               );
                             }}
-                          >
-                            <SelectTrigger
-                              className={`w-full h-9 rounded-md px-2.5 text-xs bg-background font-medium ${
-                                planErrors.device
-                                  ? "border-rose-500 ring-1 ring-rose-500/40"
-                                  : "border-border/80"
-                              }`}
-                            >
-                              <SelectValue placeholder="-- Chọn trạm Kiosk --" />
-                            </SelectTrigger>
-                            <SelectContent
-                              matchTriggerWidth
-                              className="z-[60] max-h-72"
-                            >
-                              {(allLockers.length > 0
-                                ? allLockers
-                                : lockers
-                              ).map((l: any) => {
-                                const id = l.id ?? l.lockerId;
-                                if (id == null) return null;
-                                const label = `${l.name} (${l.code})${
-                                  l.address ? ` — ${l.address}` : ""
-                                }`;
-                                return (
-                                  <SelectItem
-                                    key={id}
-                                    value={String(id)}
-                                    title={label}
-                                    className={TRUNCATED_SELECT_ITEM_CLASS}
-                                  >
-                                    {label}
-                                  </SelectItem>
-                                );
-                              })}
-                            </SelectContent>
-                          </Select>
+                          />
                           {planModal.lockerId &&
                             lockerMap.get(Number(planModal.lockerId)) && (
                               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
@@ -5526,14 +5494,32 @@ export function MaintenanceSchedules({
                                               )}
                                           </>
                                         ) : (
-                                          <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg bg-amber-50/70 border border-amber-200 text-amber-800 text-[11px] font-medium">
-                                            <Hourglass className="w-3.5 h-3.5 shrink-0 text-amber-600" />
-                                            <span>
+                                          <div className="flex items-center justify-between gap-2 flex-wrap px-3 py-2.5 rounded-lg bg-amber-50/70 border border-amber-200 text-amber-800 text-[11px] font-medium">
+                                            <span className="flex items-center gap-2">
+                                              <Hourglass className="w-3.5 h-3.5 shrink-0 text-amber-600" />
                                               {(log.adminRejectionCount ?? 0) >
                                               0
                                                 ? `KTV đã khắc phục sau lần từ chối ${log.adminRejectionCount}/${MAX_ADMIN_REJECTIONS} — đang chờ QTV nghiệm thu lại.`
                                                 : "Kết quả chưa được ghi nhận từ quản trị viên."}
                                             </span>
+                                            {/* Ghi nhận ngay trong chi tiết: chỉ lượt mới nhất và chỉ khi lịch đang chờ QTV
+                                                (cùng điều kiện nút "Ghi nhận kiểm tra" ở danh sách). */}
+                                            {idx === 0 &&
+                                              selectedSchedule.awaitingAdminReview && (
+                                                <Button
+                                                  size="sm"
+                                                  className="bg-emerald-600 hover:bg-emerald-700 text-white h-7 text-xs gap-1.5 cursor-pointer font-semibold shadow-2xs"
+                                                  data-tour="sched-detail-inspect"
+                                                  onClick={() => {
+                                                    const target = selectedSchedule;
+                                                    setSelectedSchedule(null);
+                                                    openInspectionModal(target);
+                                                  }}
+                                                >
+                                                  <Check className="w-3.5 h-3.5" /> Ghi nhận
+                                                  kiểm tra
+                                                </Button>
+                                              )}
                                           </div>
                                         )}
 
