@@ -1,8 +1,8 @@
 {
   "image": "hdsd/admin-feedback-reports.png",
   "width": 1440,
-  "height": 1018,
-  "capturedAt": "2026-11-30",
+  "height": 1014,
+  "capturedAt": "2026-12-07",
   "marks": [
     {
       "n": 1,
@@ -26,14 +26,22 @@
       "x": 292,
       "y": 302,
       "w": 1116,
-      "h": 676
+      "h": 672
     },
     {
       "n": 4,
       "stepId": "admin-feedback-reports-resolve",
-      "x": 1294,
+      "x": 1201,
       "y": 370,
       "w": 101,
+      "h": 28
+    },
+    {
+      "n": 5,
+      "stepId": "admin-feedback-reports-detail",
+      "x": 1310,
+      "y": 370,
+      "w": 85,
       "h": 28
     }
   ]

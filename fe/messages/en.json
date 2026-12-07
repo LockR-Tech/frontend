@@ -2431,6 +2431,7 @@
         "empty": "No reports found",
         "lockerFallback": "Locker #{{id}}",
         "box": "Box {{number}}",
+        "detail": "Details",
         "resolve": "Resolve",
         "resolveTitle": "Resolve report RPT-{{id}}?",
         "resolveFailed": "Couldn't resolve the report",

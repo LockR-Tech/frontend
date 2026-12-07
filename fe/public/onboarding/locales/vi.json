@@ -538,7 +538,7 @@
     },
     "admin-feedback-reports": {
       "title": "Phản hồi: báo cáo sự cố",
-      "summary": "Báo cáo lỗi tủ do khách gửi từ app: lọc theo trạng thái và đánh dấu đã giải quyết kèm ảnh nghiệm thu."
+      "summary": "Báo cáo lỗi tủ do khách gửi từ app: lọc theo trạng thái, xem chi tiết từng phiếu và đánh dấu đã giải quyết kèm ảnh nghiệm thu."
     },
     "admin-feedback-ratings": {
       "title": "Phản hồi: đánh giá dịch vụ",
@@ -3878,6 +3878,10 @@
       "title": "Danh sách báo cáo",
       "body": "Người báo, tủ và ô, mô tả, trạng thái, lúc tạo và lúc giải quyết."
     },
+    "admin-feedback-reports-detail": {
+      "title": "\"Chi tiết\"",
+      "body": "Mở hồ sơ xử lý của phiếu: nội dung và ảnh khách gửi, KTV phụ trách, các mốc SLA và nhật ký sửa chữa. Có ở mọi báo cáo, kể cả đã giải quyết."
+    },
     "admin-feedback-reports-resolve": {
       "title": "\"Giải quyết\"",
       "body": "Mở hộp ghi chú cách xử lý, đính kèm ảnh nghiệm thu rồi đánh dấu đã giải quyết. Chỉ có ở báo cáo chưa giải quyết."
@@ -5420,7 +5424,7 @@
     },
     "customer-order-detail-feedback": {
       "title": "Đánh giá & khiếu nại",
-      "body": "Đơn đã xong: “Đánh giá đơn hàng” bằng sao và nhận xét, hoặc “Gửi khiếu nại” khi có vấn đề."
+      "body": "Đơn đã xong: “Đánh giá đơn hàng” bằng sao và nhận xét, hoặc “Gửi khiếu nại” khi có vấn đề. Lock.R trả lời đánh giá thì câu trả lời hiện ngay bên dưới, trong khung “Phản hồi từ Lock.R”."
     },
     "customer-order-actions-track": {
       "title": "Theo dõi drone",

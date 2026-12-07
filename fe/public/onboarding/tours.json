@@ -1284,7 +1284,7 @@
     },
     {
       "id": "admin-feedback-reports",
-      "version": 1,
+      "version": 2,
       "order": 130,
       "roles": [
         "ADMIN"
@@ -1320,6 +1320,16 @@
         {
           "id": "admin-feedback-reports-resolve",
           "anchor": "feedback-reports-resolve",
+          "webRoute": "/admin/feedback",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left",
+          "optional": true
+        },
+        {
+          "id": "admin-feedback-reports-detail",
+          "anchor": "feedback-reports-detail",
           "webRoute": "/admin/feedback",
           "platforms": [
             "web"
@@ -12616,7 +12626,7 @@
     },
     {
       "id": "customer-order-detail",
-      "version": 2,
+      "version": 3,
       "order": 1330,
       "roles": [
         "CUSTOMER"
