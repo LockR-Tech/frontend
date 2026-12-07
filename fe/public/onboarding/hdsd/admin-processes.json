@@ -1,0 +1,64 @@
+{
+  "image": "hdsd/admin-processes.png",
+  "width": 1440,
+  "height": 2802,
+  "capturedAt": "2026-12-07",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "admin-processes-header",
+      "x": 292,
+      "y": 89,
+      "w": 1116,
+      "h": 97
+    },
+    {
+      "n": 2,
+      "stepId": "admin-processes-roles",
+      "x": 292,
+      "y": 215,
+      "w": 366,
+      "h": 30
+    },
+    {
+      "n": 3,
+      "stepId": "admin-processes-search",
+      "x": 670,
+      "y": 210,
+      "w": 288,
+      "h": 40
+    },
+    {
+      "n": 4,
+      "stepId": "admin-processes-list",
+      "x": 292,
+      "y": 274,
+      "w": 320,
+      "h": 2504
+    },
+    {
+      "n": 5,
+      "stepId": "admin-processes-legend",
+      "x": 687,
+      "y": 434,
+      "w": 670,
+      "h": 62
+    },
+    {
+      "n": 6,
+      "stepId": "admin-processes-step",
+      "x": 707,
+      "y": 624,
+      "w": 630,
+      "h": 129
+    },
+    {
+      "n": 7,
+      "stepId": "admin-processes-print",
+      "x": 1301,
+      "y": 89,
+      "w": 107,
+      "h": 36
+    }
+  ]
+}

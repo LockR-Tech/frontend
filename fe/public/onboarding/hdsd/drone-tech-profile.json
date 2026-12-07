@@ -1,8 +1,8 @@
 {
   "image": "hdsd/drone-tech-profile.png",
   "width": 412,
-  "height": 1052,
-  "capturedAt": "2026-11-21",
+  "height": 1127,
+  "capturedAt": "2026-12-07",
   "marks": [
     {
       "n": 1,
@@ -46,9 +46,17 @@
     },
     {
       "n": 6,
-      "stepId": "drone-tech-profile-logout",
+      "stepId": "drone-tech-profile-processes",
       "x": 16,
       "y": 992,
+      "w": 380,
+      "h": 63
+    },
+    {
+      "n": 7,
+      "stepId": "drone-tech-profile-logout",
+      "x": 16,
+      "y": 1067,
       "w": 380,
       "h": 32
     }

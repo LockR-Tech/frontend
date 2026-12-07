@@ -230,7 +230,8 @@
         "system": "Hệ thống"
       },
       "auditLogs": "Nhật ký thao tác",
-      "alertHint": "Có việc mới cần kiểm tra ngay"
+      "alertHint": "Có việc mới cần kiểm tra ngay",
+      "processes": "Quy trình xử lý"
     },
     "dashboard": {
       "title": "Tổng quan",
@@ -7772,7 +7773,8 @@
       "autoShow": "Tự mở hướng dẫn khi đăng nhập hoặc khi có nội dung mới",
       "viewNew": "Xem {{count}} nhóm mới",
       "viewSelected": "Xem {{count}} nhóm đã chọn",
-      "openManual": "Mở trang HDSD"
+      "openManual": "Mở trang HDSD",
+      "openProcesses": "Quy trình xử lý"
     },
     "overlay": {
       "next": "Tiếp",
@@ -7798,5 +7800,43 @@
       "noImageState": "Màn hình này chỉ hiện khi đơn đang ở đúng bước (chờ thanh toán, đang bỏ hàng…) nên không có ảnh — làm theo các bước bên cạnh.",
       "onKiosk": "Tại tủ (kiosk)"
     }
+  },
+  "processes": {
+    "title": "Quy trình xử lý",
+    "subtitle": "Sơ đồ xử lý từng tình huống theo vai trò: mỗi bước ai làm, ở màn hình nào, rẽ nhánh khi nào. Bấm một bước để mở đúng màn hình hoặc xem hướng dẫn từng bước.",
+    "roleFilter": "Vai trò",
+    "search": "Tìm tình huống…",
+    "listLabel": "Danh sách tình huống",
+    "empty": "Không có tình huống nào khớp.",
+    "loading": "Đang tải sơ đồ…",
+    "loadError": "Không tải được sơ đồ quy trình. Tải lại trang để thử lại.",
+    "toManual": "Hướng dẫn sử dụng",
+    "print": "In sơ đồ",
+    "roleOf": "Quy trình xử lý · {{role}}",
+    "meta": {
+      "counts": "{{steps}} bước · {{decisions}} điểm rẽ nhánh",
+      "version": "Phiên bản {{version}} · {{date}}"
+    },
+    "actor": {
+      "you": "Bạn",
+      "SYSTEM": "Hệ thống",
+      "CUSTOMER": "Khách",
+      "ADMIN": "Admin",
+      "LOCKER_TECHNICIAN": "KTV tủ",
+      "DRONE_TECHNICIAN": "KTV drone"
+    },
+    "legend": {
+      "decision": "Quyết định"
+    },
+    "tapHint": "Bấm vào một bước để mở màn hình hoặc xem hướng dẫn từng bước.",
+    "recommended": "Khuyến nghị",
+    "endsHere": "Kết thúc",
+    "endsDone": "Xong việc",
+    "openScreen": "Mở màn hình này",
+    "runGuide": "Xem hướng dẫn từng bước",
+    "openManual": "Xem HDSD",
+    "onApp": "Bước này làm trên app.",
+    "sources": "Nguồn: tài liệu kho tri thức {{files}}.",
+    "viewProcess": "Xem quy trình xử lý"
   }
 }

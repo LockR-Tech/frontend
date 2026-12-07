@@ -28,6 +28,7 @@ import {
   Settings,
   Warehouse,
   ScrollText,
+  Workflow,
 } from "lucide-react";
 import type { NavGroup, NavItem } from "@/types";
 
@@ -236,6 +237,12 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         icon: BookOpen,
         path: "/admin/knowledge",
         label: "admin.sidebar.knowledge",
+        permission: "admin_access",
+      },
+      {
+        icon: Workflow,
+        path: "/admin/quy-trinh",
+        label: "admin.sidebar.processes",
         permission: "admin_access",
       },
     ],

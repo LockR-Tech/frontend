@@ -325,3 +325,25 @@ body {
 .toaster[data-y-position='top'] {
   top: 24px !important;
 }
+
+/* In sơ đồ quy trình xử lý (F3-G24, /admin/quy-trinh › "In sơ đồ"): chỉ in phần [data-print-root], khổ A4 dọc. */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  body.print-process * {
+    visibility: hidden;
+  }
+  body.print-process [data-print-root],
+  body.print-process [data-print-root] * {
+    visibility: visible;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body.print-process [data-print-root] {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+  }
+}

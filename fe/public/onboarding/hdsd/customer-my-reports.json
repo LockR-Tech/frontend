@@ -1,8 +1,8 @@
 {
   "image": "hdsd/customer-my-reports.png",
   "width": 412,
-  "height": 543,
-  "capturedAt": "2026-11-21",
+  "height": 598,
+  "capturedAt": "2026-12-07",
   "marks": [
     {
       "n": 1,
@@ -22,19 +22,27 @@
     },
     {
       "n": 3,
+      "stepId": "customer-my-reports-process",
+      "x": 259,
+      "y": 230,
+      "w": 143,
+      "h": 32
+    },
+    {
+      "n": 4,
       "stepId": "customer-my-reports-filters",
       "x": 0,
-      "y": 230,
+      "y": 262,
       "w": 412,
       "h": 51
     },
     {
-      "n": 4,
+      "n": 5,
       "stepId": "customer-my-reports-first",
       "x": 16,
-      "y": 320,
+      "y": 352,
       "w": 380,
-      "h": 195
+      "h": 218
     }
   ]
 }

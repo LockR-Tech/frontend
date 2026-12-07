@@ -1,0 +1,24 @@
+{
+  "image": "hdsd/locker-tech-process-flow.png",
+  "width": 412,
+  "height": 529,
+  "capturedAt": "2026-12-07",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "locker-tech-process-flow-legend",
+      "x": 18,
+      "y": 183,
+      "w": 376,
+      "h": 22
+    },
+    {
+      "n": 2,
+      "stepId": "locker-tech-process-flow-step",
+      "x": 18,
+      "y": 365,
+      "w": 376,
+      "h": 136
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import type { i18n as I18n } from "i18next";
 import type { TourContent } from "./engine";
+import type { ProcessContent } from "./processes";
 
 // Nội dung hướng dẫn (F3-G13) là file tĩnh trong public/onboarding — cùng nguồn cho app mobile và trang HDSD.
 export const TOUR_LANGUAGES = ["vi", "en"] as const;
@@ -20,6 +21,17 @@ export function loadTourContent(): Promise<TourContent> {
     throw err;
   });
   return contentPromise;
+}
+
+let processesPromise: Promise<ProcessContent> | null = null;
+
+/** Sơ đồ quy trình xử lý (F3-G24) — chữ song ngữ nằm ngay trong file. */
+export function loadProcesses(): Promise<ProcessContent> {
+  processesPromise ??= getJson<ProcessContent>("/onboarding/processes.json").catch((err) => {
+    processesPromise = null;
+    throw err;
+  });
+  return processesPromise;
 }
 
 /** Nạp chữ của mọi ngôn ngữ vào namespace "tour" của i18next: t("tour:steps.<id>.title"). */
