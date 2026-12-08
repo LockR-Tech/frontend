@@ -38,7 +38,7 @@
     },
     "admin-storage": {
       "title": "Đồ lưu kho",
-      "summary": "Đơn quá hạn lấy hàng được dời vào kho; KTV tủ mở khẩn cấp ô mang đồ về quầy (hệ thống không giao việc này); khách nhận lại sau khi trả đủ tiền còn thiếu."
+      "summary": "Đơn quá hạn lấy hàng chuyển sang lưu kho; KTV phụ trách tủ nhận phiếu kèm mã OTP (12 giờ, trễ hạn tính chế tài), lấy hàng và cho vào kho; admin xác nhận đã lưu kho rồi trao trả khi khách trả đủ tiền."
     },
     "admin-refunds": {
       "title": "Hoàn tiền",
@@ -1324,11 +1324,11 @@
     },
     "admin-storage-stats": {
       "title": "Tổng quan kho",
-      "body": "Số kiện đang lưu kho, còn nợ tiền (tiền đơn chưa trả hoặc phí quá hạn) và đã trả đủ. Bấm thẻ để lọc danh sách."
+      "body": "Tổng số kiện lưu kho và theo giai đoạn: chờ KTV lấy hàng, đang mang về kho, chờ xác nhận lưu kho, đã lưu kho; thêm thẻ còn nợ tiền. Bấm thẻ để lọc."
     },
     "admin-storage-list": {
       "title": "Kiện đang lưu kho",
-      "body": "Mỗi dòng: đơn, khách gửi → người nhận, lúc vào kho, ai chuyển và cột Tiền: tiền đơn + phí quá hạn − đã trả = còn thiếu."
+      "body": "Mỗi dòng: đơn, khách gửi → người nhận, giai đoạn lưu kho (ai lấy đồ, ai nhận vào kho), lúc vào kho và cột Tiền: tiền đơn + phí quá hạn − đã trả = còn thiếu."
     },
     "admin-refunds-stats": {
       "title": "Số yêu cầu hoàn tiền",
@@ -3240,7 +3240,7 @@
     },
     "admin-storage-handover": {
       "title": "Trao trả",
-      "body": "Bấm \"Trao trả\" khi khách tới quầy nhận đồ."
+      "body": "Bấm \"Trao trả\" khi khách tới quầy nhận đồ (chỉ với đồ đã ở quầy)."
     },
     "admin-storage-handover-open": {
       "title": "Mở trao trả",
@@ -5496,7 +5496,7 @@
     },
     "customer-order-actions-storage": {
       "title": "Đồ ở kho",
-      "body": "Đơn quá hạn đã về kho: “Thanh toán phí lưu kho” trong app rồi tới quầy, hoặc “Nhận đồ tại quầy” nếu đã trả đủ."
+      "body": "Đơn quá hạn đã chuyển về quầy: bấm “Nhận đồ tại quầy” xem tình trạng (chờ KTV mang về, đang mang về, đã ở quầy), bản đồ, chỉ đường và gọi quầy; còn nợ thì thanh toán ngay trong trang. Chỉ tới khi có thông báo đồ đã ở quầy."
     },
     "customer-order-actions-reorder": {
       "title": "Đặt lại đơn",
@@ -7305,6 +7305,14 @@
     "customer-my-reports-process": {
       "title": "Xem quy trình xử lý",
       "body": "Ô hỏng khi gửi hoặc nhận đồ: báo ở đâu, đồ của bạn được chuyển sang ô khác hay bàn giao thế nào, khi nào nhận mã mới."
+    },
+    "admin-storage-receive": {
+      "title": "Xác nhận đã lưu kho",
+      "body": "Khi đồ đã nằm trong kho, bấm \"Xác nhận đã lưu kho\" (ảnh, ghi chú tuỳ chọn). Khách được báo tới nhận và nút \"Trao trả\" mới hiện."
+    },
+    "admin-storage-transfer": {
+      "title": "Phiếu của KTV và chuyển giao",
+      "body": "Đơn chờ lấy hàng hiện phiếu, KTV đang giữ việc và hạn. KTV xin chuyển giao thì có lý do; bấm \"Chuyển giao\" chọn KTV khác — người mới nhận hạn và mã OTP mới."
     }
   }
 }

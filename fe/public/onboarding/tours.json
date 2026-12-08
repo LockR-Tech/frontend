@@ -574,7 +574,7 @@
     },
     {
       "id": "admin-storage",
-      "version": 3,
+      "version": 5,
       "order": 70,
       "roles": [
         "ADMIN"
@@ -607,6 +607,26 @@
             "web"
           ],
           "placement": "top"
+        },
+        {
+          "id": "admin-storage-transfer",
+          "anchor": "storage-first-ticket",
+          "webRoute": "/admin/storage",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left",
+          "optional": true
+        },
+        {
+          "id": "admin-storage-receive",
+          "anchor": "storage-first-receive",
+          "webRoute": "/admin/storage",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left",
+          "optional": true
         },
         {
           "id": "admin-storage-handover",
@@ -12931,7 +12951,7 @@
     },
     {
       "id": "customer-order-actions",
-      "version": 1,
+      "version": 2,
       "order": 1340,
       "roles": [
         "CUSTOMER"

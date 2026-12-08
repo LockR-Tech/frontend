@@ -169,7 +169,7 @@ export function formatDayShort(day: string | null | undefined): string {
  * Tiếng Việt không dùng hàm này (giữ kiểu `T3` / `Tháng 3` qua khoá i18n).
  */
 export function monthName(month: number, lang: string, style: "short" | "long" = "short"): string {
-  const locale = lang === "ja" ? "ja-JP" : lang === "vi" ? "vi-VN" : "en-US";
+  const locale = lang === "vi" ? "vi-VN" : "en-US";
   return new Intl.DateTimeFormat(locale, { month: style, timeZone: "UTC" }).format(
     new Date(Date.UTC(2000, month - 1, 1)),
   );

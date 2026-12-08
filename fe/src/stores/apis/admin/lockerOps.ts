@@ -142,6 +142,16 @@ export interface LockerReportResponse {
   orderId?: number | null;
   incidentCode?: string | null;
   ticketType?: string | null;
+  /** Họ tên KTV đang giữ phiếu. */
+  assignedToTechnicianName?: string | null;
+  /** Phiếu STORAGE_RETRIEVAL: mã OTP mở ô (null khi đã lấy hàng), hạn mã, mốc đã lấy hàng. */
+  retrievalCode?: string | null;
+  retrievalCodeExpiresAt?: string | null;
+  retrievedAt?: string | null;
+  /** KTV xin chuyển giao, chờ admin giao KTV khác. */
+  transferRequestedAt?: string | null;
+  transferRequestedByUserId?: number | null;
+  transferReason?: string | null;
 }
 
 /** Tủ ở góc nhìn nhân sự (`/api/admin/lockers/**`) — kèm KTV phụ trách. */

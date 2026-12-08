@@ -62,6 +62,7 @@ import {
 } from "./components/OrderDetailSections";
 import { useOrderExtras } from "./hooks/useOrderExtras";
 import { StorageHandoverRecord } from "../storage/components/StorageHandoverRecord";
+import { StorageStageBadge } from "../storage/components/StorageStageBadge";
 import { adminOrderNextStatuses } from "~/types/admin/reporting";
 import type { AdminOrder, AdminOrderFees, CustomerOrderView } from "~/types/admin/reporting";
 import { CANCEL_REASON_LABELS } from "../drone-orders/format";
@@ -503,8 +504,11 @@ function LockerCard({
         )}
         {order.status === "EXPIRED" && (
           <div className="space-y-1">
+            <StorageStageBadge order={order} />
             <p className="text-[11px] text-muted-foreground">
-              {t("admin.orders.detail.locker.expiredNoBox")}
+              {order.storage?.stage === "AWAITING_RETRIEVAL"
+                ? t("admin.storage.detail.awaitingRetrieval")
+                : t("admin.orders.detail.locker.expiredNoBox")}
             </p>
             {order.storage?.storedAt && (
               <p className="text-[11px] text-amber-700 dark:text-amber-400">

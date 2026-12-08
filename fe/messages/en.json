@@ -1071,17 +1071,25 @@
     },
     "storage": {
       "title": "Stored items",
-      "description": "Orders not picked up in time are moved to storage and their locker cells released. Customers collect them at the counter: collect what is still owed (unpaid order price and overtime fee), then hand over and close the order.",
-      "descriptionWithHours": "Orders more than {{hours}} hours past their pickup deadline are moved to storage automatically and their locker cells released. Customers collect them at the counter: collect what is still owed (unpaid order price and overtime fee), then hand over and close the order.",
+      "description": "Orders not picked up in time are moved to storage: they can no longer be collected at the locker and the locker technician in charge brings the items to the counter. The counter receives them, then hands them over once what is owed is collected.",
+      "descriptionWithHours": "Orders more than {{hours}} hours past their pickup deadline are moved to storage: they can no longer be collected at the locker and the locker technician in charge brings the items to the counter. The counter receives them, then hands them over once what is owed is collected.",
       "searchPlaceholder": "Order code, receiver name/phone, sender phone",
       "matchCount": "{{total}} stored parcels match the filters",
       "stats": {
         "total": "In storage",
-        "totalHint": "All overdue orders nobody collected",
+        "totalHint": "All overdue orders moved to storage",
         "unpaid": "Money still owed",
         "unpaidHint": "Order price or overtime fee not fully paid",
         "paid": "Fully paid",
-        "paidHint": "Ready to hand over"
+        "paidHint": "Ready to hand over",
+        "awaiting": "Waiting for technician",
+        "awaitingHint": "Items still in the cell, ticket given",
+        "inTransit": "On the way to storage",
+        "inTransitHint": "Taken out, not yet stored",
+        "atCounter": "Stored",
+        "atCounterHint": "Ready to hand over",
+        "delivered": "Waiting for confirmation",
+        "deliveredHint": "Technician says it is stored"
       },
       "sort": {
         "oldestFirst": "Longest in storage first",
@@ -1103,7 +1111,18 @@
         "movedByStaff": "Moved by {{name}}",
         "overtimeFee": "Overtime fee",
         "empty": "No parcels in storage",
-        "payment": "Money"
+        "payment": "Money",
+        "waitingTechnician": "Waiting for the locker technician to take the items out",
+        "waitingTechnicianTicket": "Waiting for technician (ticket RPT-{{id}})",
+        "receive": "Confirm stored",
+        "retrievedBy": "Taken out by {{name}} at {{time}}",
+        "receivedBy": "Confirmed by {{name}} at {{time}}",
+        "deliveredBy": "Put into storage by {{name}} at {{time}}",
+        "ticketTechnician": "Ticket RPT-{{id}} · {{name}}",
+        "ticketUnassigned": "not taken yet",
+        "ticketDue": "Due {{time}}",
+        "transferRequested": "Transfer requested: {{reason}}",
+        "reassign": "Reassign"
       },
       "handOver": {
         "action": "Hand over & close",
@@ -1173,7 +1192,8 @@
             "DELEGATE": "delegate",
             "OTHER": "someone else"
           }
-        }
+        },
+        "awaitingRetrieval": "Items are still in the cell and the customer can no longer open it; the locker technician in charge has a ticket and an OTP to take them to storage."
       },
       "money": {
         "orderPrice": "Order price",
@@ -1182,7 +1202,27 @@
         "owed": "{{amount}} still owed",
         "settled": "Fully paid"
       },
-      "retrievalNote": "The system does not assign anyone to take the items out of the cell: when an order moves to storage, the admin tells the locker technician in charge (outside the system) to use \"Emergency open\" in the technician app, take the items out and bring them to the counter storage. The cell is already free for new orders, so do it right away."
+      "retrievalNote": "When an order moves to storage, the system gives the locker technician in charge a \"Bring overdue items to storage\" ticket with an OTP to open the cell (12 hours by default; late tickets count towards penalties like incident tickets). The technician enters the code at the locker, takes a photo and taps \"Taken out\" (the cell is freed), brings the items to storage, takes a photo and taps \"Put into storage\"; the admin taps \"Confirm stored\" before handing over.",
+      "stage": {
+        "AWAITING_RETRIEVAL": "Waiting for technician",
+        "IN_TRANSIT": "On the way to storage",
+        "IN_STORAGE": "Stored",
+        "DELIVERED": "Waiting for confirmation"
+      },
+      "receive": {
+        "title": "Confirm stored",
+        "description": "Are the items of order {{code}} in the counter storage? After confirming, the customer is told to come and \"Hand over\" becomes available.",
+        "retrievedBy": "Taken out of the cell by {{name}} at {{time}}.",
+        "confirm": "Confirm stored",
+        "done": "Order {{code}} confirmed as stored",
+        "failed": "Could not confirm storage",
+        "deliveredBy": "{{name}} reported them stored at {{time}}.",
+        "notDeliveredYet": "The technician has not tapped \"Put into storage\" yet — confirm only when the items are really in storage.",
+        "photo": "Photo (optional)",
+        "photoHint": "Take a photo of the items in storage if you want proof.",
+        "note": "Note (optional)"
+      },
+      "transferBanner": "{{count}} technician transfer request(s) for bringing items to storage — click \"Reassign\" on the order row to give it to another technician."
     },
     "stores": {
       "area": {
@@ -5665,7 +5705,9 @@
         "changeTech": "Change Technician",
         "complete": "Complete",
         "techDone": "Technician finished",
-        "createDrone": "Create Drone Incident Report"
+        "createDrone": "Create Drone Incident Report",
+        "storageRetrievalBadge": "Bring overdue items to storage",
+        "storageRetrievalHint": "The technician completes it in the app: \"Taken out\", then \"Put into storage\" (with photos)"
       },
       "filters": {
         "resetFilters": "Reset Filters",

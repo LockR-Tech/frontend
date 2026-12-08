@@ -2,26 +2,30 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useSearchAdminOrdersQuery } from "@/stores/apis/admin/orders";
 import { useGetBusinessSettingsQuery } from "@/stores/apis/admin/businessSettings";
+import { useGetAllAdminReportsQuery, type LockerReportResponse } from "@/stores/apis/admin/lockerOps";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { OrderSettingsKeys } from "~/constants/order-settings-keys";
 import { toReportError } from "~/lib/report-error";
-import type { AdminOrder } from "~/types/admin/reporting";
+import type { AdminOrder, StorageStage } from "~/types/admin/reporting";
 
-// Đơn quá hạn lấy hàng bị hệ thống (hoặc admin) dời đồ vào kho đều ở trạng thái EXPIRED
-// (OrderService.moveToStorage): ô đã nhả, PIN đã huỷ, khách phải tới quầy nhận lại.
+// Đơn quá hạn lấy hàng bị hệ thống (hoặc admin) chuyển sang lưu kho đều ở trạng thái EXPIRED, kèm giai đoạn:
+// chờ KTV phụ trách tủ lấy đồ ra (ô còn giữ) → KTV đang mang về quầy → quầy đã nhận (mới trao trả).
 export const STORED_STATUS = "EXPIRED";
 
 const DEFAULT_PAGE_SIZE = 20;
 /** Hạn lấy cũ nhất trước ≈ nằm kho lâu nhất trước. */
 export const DEFAULT_STORAGE_SORT = "pickupDeadline,asc";
 
-/** Bộ lọc thanh toán dựng sẵn cho các thẻ thống kê. */
-export type StoragePaymentFilter = "ALL" | "UNPAID" | "PAID";
+/** Bộ lọc dựng sẵn của các thẻ thống kê: theo giai đoạn lưu kho hoặc còn nợ tiền. */
+export type StorageView = "ALL" | StorageStage | "UNPAID";
+
+const VIEWS: StorageView[] = ["AWAITING_RETRIEVAL", "IN_TRANSIT", "DELIVERED", "IN_STORAGE", "UNPAID"];
+const OPEN_TICKET = new Set(["OPEN", "IN_PROGRESS"]);
 
 export interface StorageFilterState {
   q: string;
   type: string[];
-  payment: StoragePaymentFilter;
+  view: StorageView;
   sort: string;
 }
 
@@ -34,8 +38,8 @@ function readList(params: URLSearchParams, key: string): string[] {
     .filter(Boolean);
 }
 
-function readPayment(value: string | null): StoragePaymentFilter {
-  return value === "UNPAID" || value === "PAID" ? value : "ALL";
+function readView(value: string | null): StorageView {
+  return VIEWS.includes(value as StorageView) ? (value as StorageView) : "ALL";
 }
 
 export function useStorageOrders() {
@@ -48,7 +52,7 @@ export function useStorageOrders() {
     () => ({
       q: urlParams.get("q") ?? "",
       type: readList(urlParams, "type"),
-      payment: readPayment(urlParams.get("payment")),
+      view: readView(urlParams.get("view")),
       sort: urlParams.get("sort") ?? DEFAULT_STORAGE_SORT,
     }),
     [urlParams],
@@ -61,7 +65,7 @@ export function useStorageOrders() {
           const next = new URLSearchParams(prev);
           for (const [key, value] of Object.entries(patch)) {
             const text = Array.isArray(value) ? value.join(",") : value?.toString() ?? "";
-            if (text === "" || (key === "payment" && text === "ALL")) next.delete(key);
+            if (text === "" || (key === "view" && text === "ALL")) next.delete(key);
             else next.set(key, text);
           }
           if (resetPage) next.set("page", "0");
@@ -98,7 +102,9 @@ export function useStorageOrders() {
     size: pageSize,
     status: [STORED_STATUS],
     type: filters.type.length > 0 ? filters.type : undefined,
-    paymentStatus: filters.payment === "ALL" ? undefined : [filters.payment],
+    paymentStatus: filters.view === "UNPAID" ? ["UNPAID"] : undefined,
+    storageStage:
+      filters.view === "ALL" || filters.view === "UNPAID" ? undefined : [filters.view],
     q: filters.q || undefined,
     sort: effectiveSort,
   });
@@ -115,11 +121,29 @@ export function useStorageOrders() {
     status: [STORED_STATUS],
     paymentStatus: ["UNPAID"],
   });
-  const paid = useSearchAdminOrdersQuery({
+  const awaiting = useSearchAdminOrdersQuery({
     page: 0,
     size: 1,
     status: [STORED_STATUS],
-    paymentStatus: ["PAID"],
+    storageStage: ["AWAITING_RETRIEVAL"],
+  });
+  const inTransit = useSearchAdminOrdersQuery({
+    page: 0,
+    size: 1,
+    status: [STORED_STATUS],
+    storageStage: ["IN_TRANSIT"],
+  });
+  const delivered = useSearchAdminOrdersQuery({
+    page: 0,
+    size: 1,
+    status: [STORED_STATUS],
+    storageStage: ["DELIVERED"],
+  });
+  const atCounter = useSearchAdminOrdersQuery({
+    page: 0,
+    size: 1,
+    status: [STORED_STATUS],
+    storageStage: ["IN_STORAGE"],
   });
 
   // Quy tắc "quá hạn bao nhiêu giờ thì dời vào kho" để giải thích trên đầu trang.
@@ -133,13 +157,46 @@ export function useStorageOrders() {
   const { refetch: refetchList } = list;
   const { refetch: refetchTotal } = total;
   const { refetch: refetchUnpaid } = unpaid;
-  const { refetch: refetchPaid } = paid;
+  const { refetch: refetchAwaiting } = awaiting;
+  const { refetch: refetchInTransit } = inTransit;
+  const { refetch: refetchAtCounter } = atCounter;
+  const { refetch: refetchDelivered } = delivered;
+
+  // Phiếu "mang đồ quá hạn về kho" đang mở (KTV giữ việc, hạn, yêu cầu chuyển giao) theo mã đơn.
+  const reports = useGetAllAdminReportsQuery(undefined, { pollingInterval: 30000 });
+  const { refetch: refetchReports } = reports;
+  const retrievalTickets = useMemo(() => {
+    const map = new Map<number, LockerReportResponse>();
+    for (const report of reports.data?.data ?? []) {
+      if (report.ticketType === "STORAGE_RETRIEVAL" && report.orderId != null && OPEN_TICKET.has(report.status)) {
+        map.set(report.orderId, report);
+      }
+    }
+    return map;
+  }, [reports.data]);
+  const transferRequests = useMemo(
+    () => [...retrievalTickets.values()].filter((report) => report.transferRequestedAt).length,
+    [retrievalTickets],
+  );
   const refetchAll = useCallback(() => {
     refetchList();
     refetchTotal();
     refetchUnpaid();
-    refetchPaid();
-  }, [refetchList, refetchTotal, refetchUnpaid, refetchPaid]);
+    refetchAwaiting();
+    refetchInTransit();
+    refetchAtCounter();
+    refetchDelivered();
+    refetchReports();
+  }, [
+    refetchList,
+    refetchTotal,
+    refetchUnpaid,
+    refetchAwaiting,
+    refetchInTransit,
+    refetchAtCounter,
+    refetchDelivered,
+    refetchReports,
+  ]);
 
   // Job quá hạn chạy mỗi giờ: đơn mới vào kho hoặc vừa trao trả thì làm mới ngay.
   const { subscribe } = useWebSocket({ autoConnect: true });
@@ -170,15 +227,26 @@ export function useStorageOrders() {
     hasActiveFilters:
       filters.q !== "" ||
       filters.type.length > 0 ||
-      filters.payment !== "ALL" ||
+      filters.view !== "ALL" ||
       filters.sort !== DEFAULT_STORAGE_SORT,
     clearFilters,
     stats: {
-      isLoading: total.isLoading || unpaid.isLoading || paid.isLoading,
+      isLoading:
+        total.isLoading ||
+        unpaid.isLoading ||
+        awaiting.isLoading ||
+        inTransit.isLoading ||
+        delivered.isLoading ||
+        atCounter.isLoading,
       total: total.data?.data?.totalElements ?? 0,
       unpaid: unpaid.data?.data?.totalElements ?? 0,
-      paid: paid.data?.data?.totalElements ?? 0,
+      awaiting: awaiting.data?.data?.totalElements ?? 0,
+      inTransit: inTransit.data?.data?.totalElements ?? 0,
+      atCounter: atCounter.data?.data?.totalElements ?? 0,
+      delivered: delivered.data?.data?.totalElements ?? 0,
+      transferRequests,
     },
+    retrievalTickets,
     releaseHours,
   };
 }

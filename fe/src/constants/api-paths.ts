@@ -86,6 +86,7 @@ export const ADMIN_ENDPOINTS = {
   ORDER_BY_ID: (id: number) => `${ROOT_URI.ADMIN}/orders/${id}`,
   ORDER_STATUS: (id: number) => `${ROOT_URI.ADMIN}/orders/${id}/status`,
   ORDER_STORAGE_HANDOVER: (id: number) => `${ROOT_URI.ADMIN}/orders/${id}/storage-handover`,
+  ORDER_STORAGE_RECEIVED: (id: number) => `${ROOT_URI.ADMIN}/orders/${id}/storage-received`,
   ORDER_BOX_INCIDENT_RESOLVED: (id: number) => `${ROOT_URI.ADMIN}/orders/${id}/box-incident-resolved`,
   ORDER_STATISTICS: `${ROOT_URI.ADMIN}/orders/statistics`,
   ORDER_REVENUE: `${ROOT_URI.ADMIN}/orders/revenue`,

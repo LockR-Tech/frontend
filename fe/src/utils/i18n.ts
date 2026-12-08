@@ -6,7 +6,7 @@ import en from '../../messages/en.json';
 import vi from '../../messages/vi.json';
 
 // Ngôn ngữ giao diện hỗ trợ; nhãn hiển thị dùng chung cho Header và LanguageSwitcher.
-// ja.json mới dịch khoảng 1/10 số khoá nên chưa đưa vào menu (nửa Nhật nửa Anh).
+// Hệ thống chỉ có tiếng Việt và tiếng Anh.
 export const SUPPORTED_LANGUAGES = [
   { code: 'vi', flag: '🇻🇳', label: 'Tiếng Việt' },
   { code: 'en', flag: '🇬🇧', label: 'English' },

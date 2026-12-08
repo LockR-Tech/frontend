@@ -15,6 +15,7 @@ import type {
   ReportPage,
   UpdateAdminOrderStatusRequest,
   StorageHandoverRequest,
+  StorageReceivedRequest,
 } from "../../../types";
 import {
   UpdateOrderStatusRequestSchema,
@@ -136,6 +137,16 @@ export const orderManagementApi = baseApi.injectEndpoints({
       ],
     }),
 
+    /** Admin xác nhận đã lưu kho đồ KTV mang về (ảnh, ghi chú tuỳ chọn); sau đó mới báo khách và trao trả. */
+    storageReceived: builder.mutation<ReportEnvelope<OrderResponse>, StorageReceivedRequest>({
+      query: ({ id, ...body }) => ({
+        url: ADMIN_ENDPOINTS.ORDER_STORAGE_RECEIVED(id),
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (_result, _error, { id }) => [{ type: TAGS.ORDERS, id }, TAGS.ORDERS],
+    }),
+
     resolveBoxIncident: builder.mutation<ReportEnvelope<OrderResponse>, number>({
       query: (id) => ({
         url: ADMIN_ENDPOINTS.ORDER_BOX_INCIDENT_RESOLVED(id),
@@ -175,5 +186,6 @@ export const {
   useGetAdminOrderDetailQuery,
   useUpdateAdminOrderStatusMutation,
   useStorageHandoverMutation,
+  useStorageReceivedMutation,
   useResolveBoxIncidentMutation,
 } = orderManagementApi;

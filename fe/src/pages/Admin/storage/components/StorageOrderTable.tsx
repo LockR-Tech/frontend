@@ -1,7 +1,7 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Bot, HandHelping, MapPin, UserRound } from "lucide-react";
+import { ArrowRight, Bot, HandHelping, MapPin, PackageCheck, UserRound, UserRoundCog } from "lucide-react";
 import { DataTable } from "~/components/shared/data-table";
 import { Button } from "~/components/ui/button";
 import { MetaBadge, orderTypeMeta } from "~/components/shared/reporting";
@@ -9,8 +9,10 @@ import { formatDateTime } from "~/lib/datetime";
 import { EMPTY_VALUE } from "~/lib/report-format";
 import { cn } from "~/lib/utils";
 import type { AdminOrder } from "~/types/admin/reporting";
-import { storedAtOf, storedDurationLabel, storedHours } from "../storage-utils";
+import type { LockerReportResponse } from "~/stores/apis/admin/lockerOps";
+import { storageStageOf, storedAtOf, storedDurationLabel, storedHours } from "../storage-utils";
 import { StorageMoneySummary } from "./StorageMoneySummary";
+import { StorageStageBadge } from "./StorageStageBadge";
 
 interface StorageOrderTableProps {
   orders: AdminOrder[];
@@ -22,6 +24,10 @@ interface StorageOrderTableProps {
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
   onHandOver: (order: AdminOrder) => void;
+  onReceive: (order: AdminOrder) => void;
+  /** Phiếu "mang đồ quá hạn về kho" đang mở theo mã đơn. */
+  retrievalTickets: Map<number, LockerReportResponse>;
+  onReassign: (ticket: LockerReportResponse) => void;
 }
 
 /** Từ mốc này hiện màu cảnh báo / màu đỏ cho thời gian nằm kho. */
@@ -42,6 +48,9 @@ export function StorageOrderTable({
   onPageChange,
   onPageSizeChange,
   onHandOver,
+  onReceive,
+  retrievalTickets,
+  onReassign,
 }: StorageOrderTableProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -115,6 +124,7 @@ export function StorageOrderTable({
         const days = hours === null ? 0 : hours / 24;
         return (
           <div className="min-w-[170px] space-y-1">
+            <StorageStageBadge order={order} />
             {hours !== null && (
               <span
                 className={cn(
@@ -160,18 +170,76 @@ export function StorageOrderTable({
     columnHelper.display({
       id: "actions",
       header: "",
-      cell: ({ row }) => (
-        <Button
-          size="sm"
-          variant="outline"
-          className="gap-1.5 whitespace-nowrap"
-          onClick={() => onHandOver(row.original)}
-          data-tour={row.index === 0 ? "storage-first-handover" : undefined}
-        >
-          <HandHelping className="h-4 w-4" />
-          {t("admin.storage.table.handOver")}
-        </Button>
-      ),
+      cell: ({ row }) => {
+        const order = row.original;
+        const stage = storageStageOf(order);
+        if (stage === "AWAITING_RETRIEVAL") {
+          const ticket = retrievalTickets.get(order.id);
+          if (!ticket) {
+            return (
+              <p className="max-w-[170px] text-[11px] text-muted-foreground">
+                {order.storage?.retrievalTicketId
+                  ? t("admin.storage.table.waitingTechnicianTicket", { id: order.storage.retrievalTicketId })
+                  : t("admin.storage.table.waitingTechnician")}
+              </p>
+            );
+          }
+          return (
+            <div className="max-w-[200px] space-y-1.5" data-tour={row.index === 0 ? "storage-first-ticket" : undefined}>
+              <p className="text-[11px] text-foreground">
+                {t("admin.storage.table.ticketTechnician", {
+                  id: ticket.id,
+                  name: ticket.assignedToTechnicianName || t("admin.storage.table.ticketUnassigned"),
+                })}
+              </p>
+              {ticket.slaDueAt && (
+                <p className="text-[11px] text-muted-foreground">
+                  {t("admin.storage.table.ticketDue", { time: formatDateTime(ticket.slaDueAt) })}
+                </p>
+              )}
+              {ticket.transferRequestedAt && (
+                <p className="rounded-md bg-amber-500/10 px-2 py-1 text-[11px] text-amber-800 dark:text-amber-300">
+                  {t("admin.storage.table.transferRequested", { reason: ticket.transferReason ?? "" })}
+                </p>
+              )}
+              <Button
+                size="sm"
+                variant={ticket.transferRequestedAt ? "default" : "outline"}
+                className="gap-1.5 whitespace-nowrap"
+                onClick={() => onReassign(ticket)}
+              >
+                <UserRoundCog className="h-4 w-4" />
+                {t("admin.storage.table.reassign")}
+              </Button>
+            </div>
+          );
+        }
+        if (stage === "IN_TRANSIT" || stage === "DELIVERED") {
+          return (
+            <Button
+              size="sm"
+              className="gap-1.5 whitespace-nowrap"
+              onClick={() => onReceive(order)}
+              data-tour={row.index === 0 ? "storage-first-receive" : undefined}
+            >
+              <PackageCheck className="h-4 w-4" />
+              {t("admin.storage.table.receive")}
+            </Button>
+          );
+        }
+        return (
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1.5 whitespace-nowrap"
+            onClick={() => onHandOver(order)}
+            data-tour={row.index === 0 ? "storage-first-handover" : undefined}
+          >
+            <HandHelping className="h-4 w-4" />
+            {t("admin.storage.table.handOver")}
+          </Button>
+        );
+      },
     }),
   ];
 

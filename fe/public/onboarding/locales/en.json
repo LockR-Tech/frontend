@@ -38,7 +38,7 @@
     },
     "admin-storage": {
       "title": "Stored items",
-      "summary": "Orders left past their pickup deadline are moved to storage; a locker technician opens the cell with an emergency open and brings the items to the counter (the system does not assign this); customers collect them after paying what is owed."
+      "summary": "Overdue orders move to storage; the locker technician in charge gets a ticket with an OTP (12 hours, late tickets count towards penalties), takes the items out and stores them; the admin confirms, then hands over once paid."
     },
     "admin-refunds": {
       "title": "Refunds",
@@ -1324,11 +1324,11 @@
     },
     "admin-storage-stats": {
       "title": "Storage overview",
-      "body": "Items in storage, still owing money (unpaid order price or overtime fee) and fully paid. Click a card to filter the list."
+      "body": "Items in storage in total and by stage: waiting for the technician, on the way to storage, waiting for confirmation, stored; plus money still owed. Click a card to filter."
     },
     "admin-storage-list": {
       "title": "Items in storage",
-      "body": "Each row: order, sender → receiver, when stored, who moved it and the Money column: order price + overtime fee − paid = still owed."
+      "body": "Each row: order, sender → receiver, storage stage (who took the items out, who received them), when stored and the Money column: order price + overtime fee − paid = still owed."
     },
     "admin-refunds-stats": {
       "title": "Refund requests",
@@ -3240,7 +3240,7 @@
     },
     "admin-storage-handover": {
       "title": "Hand over",
-      "body": "Press \"Hand over\" when the customer comes to the counter."
+      "body": "Click \"Hand over\" when the customer comes to the counter (only for items already at the counter)."
     },
     "admin-storage-handover-open": {
       "title": "Open hand-over",
@@ -5496,7 +5496,7 @@
     },
     "customer-order-actions-storage": {
       "title": "Items in storage",
-      "body": "Overdue items moved to storage: “Pay storage fee” in the app then visit the counter, or “Collect at the counter” when paid."
+      "body": "Overdue items go to the counter: tap “Collect at the counter” to see the status (waiting for the technician, on the way, at the counter), the map, directions and the counter phone; pay what is owed right there. Go only after the at-the-counter notice."
     },
     "customer-order-actions-reorder": {
       "title": "Reorder",
@@ -7305,6 +7305,14 @@
     "customer-my-reports-process": {
       "title": "View handling procedure",
       "body": "A box fails when you drop off or pick up: where to report it, how your items are moved or handed over, and when you get a new code."
+    },
+    "admin-storage-receive": {
+      "title": "Confirm stored",
+      "body": "When the items are in storage, click \"Confirm stored\" (photo and note optional). The customer is told to come and \"Hand over\" becomes available."
+    },
+    "admin-storage-transfer": {
+      "title": "Technician ticket and reassignment",
+      "body": "Orders waiting for pickup show the ticket, the technician holding it and the deadline. A transfer request shows its reason; click \"Reassign\" to pick another technician — they get a new deadline and OTP."
     }
   }
 }

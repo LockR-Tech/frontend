@@ -1578,6 +1578,11 @@ export default function MaintenanceAdminPage({
                           />
                           <h3 className="flex-1 min-w-[14rem] font-semibold text-[15px] leading-6 text-foreground">
                             {r.reportCode || `RPT-${r.id}`} · {r.title}
+                            {r.ticketType === "STORAGE_RETRIEVAL" && (
+                              <span className="ml-2 inline-flex items-center rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 align-middle text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                                {t("admin.maintenance.reports.storageRetrievalBadge")}
+                              </span>
+                            )}
                           </h3>
                           <div className="flex flex-wrap gap-2 items-center">
                             <RepairLogDialog
@@ -1616,7 +1621,13 @@ export default function MaintenanceAdminPage({
                               </Button>
                             )}
 
-                            {(r.status === "OPEN" || r.status === "IN_PROGRESS") && (
+                            {(r.status === "OPEN" || r.status === "IN_PROGRESS") && r.ticketType === "STORAGE_RETRIEVAL" && (
+                              <span className="inline-flex items-center h-8 px-2.5 text-[11px] text-muted-foreground">
+                                {t("admin.maintenance.reports.storageRetrievalHint")}
+                              </span>
+                            )}
+
+                            {(r.status === "OPEN" || r.status === "IN_PROGRESS") && r.ticketType !== "STORAGE_RETRIEVAL" && (
                               <Button
                                 size="sm"
                                 variant="outline"

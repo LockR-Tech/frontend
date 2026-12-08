@@ -2757,7 +2757,7 @@
     {
       "id": "admin-storage-handover",
       "role": "ADMIN",
-      "version": 2,
+      "version": 4,
       "order": 100,
       "updated": "2026-12-08",
       "sources": [
@@ -2769,8 +2769,8 @@
         "en": "Hand over stored items at the counter"
       },
       "summary": {
-        "vi": "Khi khách tới nhận đồ đã bị dời về kho do quá hạn: xác minh người nhận, thu phí còn nợ, chụp ảnh và chốt trao trả.",
-        "en": "When a customer comes for items moved to storage after expiry: verify the collector, collect any fee owed, take a photo and close the handover."
+        "vi": "Quá hạn chuyển lưu kho: KTV lấy hàng bằng mã OTP và cho vào kho, admin xác nhận đã lưu kho, rồi xác minh, thu tiền còn thiếu, trao trả.",
+        "en": "Overdue items: the technician takes them out with an OTP and stores them, the admin confirms, then verifies, collects what is owed and hands over."
       },
       "start": {
         "title": {
@@ -2778,8 +2778,8 @@
           "en": "A customer comes to collect stored items"
         },
         "body": {
-          "vi": "Đơn quá hạn lấy hơn 72 giờ (mặc định) được dời về kho mỗi giờ: ô giải phóng, mã PIN huỷ, phí quá giờ được chốt. Đơn thuê tủ chỉ dời khi bật quy tắc.",
-          "en": "Orders more than 72 hours (default) past pickup are moved to storage hourly: box freed, PIN canceled, overtime fee finalized. Rentals move only if that rule is on."
+          "vi": "Đơn quá hạn lấy hơn 72 giờ (mặc định) chuyển sang lưu kho mỗi giờ: mã PIN huỷ, phí quá giờ được chốt, ô vẫn giữ đồ. Đơn thuê tủ chỉ chuyển khi bật quy tắc.",
+          "en": "Orders more than 72 hours (default) past pickup move to storage hourly: PIN canceled, overtime fee finalized, the cell still holds the items. Rentals move only if that rule is on."
         }
       },
       "nodes": [
@@ -2788,12 +2788,12 @@
           "kind": "step",
           "actor": "LOCKER_TECHNICIAN",
           "title": {
-            "vi": "KTV tủ mở khẩn cấp ô, mang đồ về quầy",
-            "en": "Locker technician empties the box"
+            "vi": "KTV lấy hàng bằng mã OTP, cho vào kho",
+            "en": "Technician takes the items out with the OTP"
           },
           "body": {
-            "vi": "Hệ thống không giao việc này: quản trị viên báo KTV phụ trách tủ (ngoài hệ thống). KTV dùng Mở tủ khẩn cấp, lấy đồ ra và mang về kho tại quầy.",
-            "en": "The system assigns no one: the admin tells the technician in charge (outside the system), who uses Emergency open, takes the items out and brings them to the counter storage."
+            "vi": "Phiếu kèm mã OTP (12 giờ). KTV nhập mã trên tủ, chụp ảnh, bấm Đã lấy hàng; về kho chụp ảnh, bấm Đã cho vào kho. Nghỉ thì Xin chuyển giao.",
+            "en": "The ticket has an OTP (12 hours). Enter it at the locker, photo, Taken out; at storage, photo, Put into storage. Unavailable: request a transfer."
           }
         },
         {
@@ -2807,6 +2807,29 @@
           "body": {
             "vi": "Danh sách chỉ gồm đơn Quá hạn. Tìm theo mã đơn, tên / SĐT người nhận hoặc SĐT khách gửi.",
             "en": "The list holds Expired orders only. Search by order code, receiver name / phone, or sender phone."
+          },
+          "screens": [
+            {
+              "label": {
+                "vi": "Đồ lưu kho",
+                "en": "Stored items"
+              },
+              "web": "/admin/storage"
+            }
+          ],
+          "tour": "admin-storage"
+        },
+        {
+          "id": "receive",
+          "kind": "step",
+          "actor": "ADMIN",
+          "title": {
+            "vi": "Bấm Xác nhận đã lưu kho",
+            "en": "Tap Confirm stored"
+          },
+          "body": {
+            "vi": "Đồ đã nằm trong kho thì bấm Xác nhận đã lưu kho (ảnh, ghi chú tuỳ chọn). KTV xin chuyển giao thì bấm Chuyển giao chọn KTV khác.",
+            "en": "When the items are in storage, tap Confirm stored (photo, note optional). On a transfer request, tap Reassign and pick another technician."
           },
           "screens": [
             {
