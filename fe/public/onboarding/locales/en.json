@@ -5496,7 +5496,7 @@
     },
     "customer-order-actions-storage": {
       "title": "Items in storage",
-      "body": "Overdue items moved to storage: “Pay storage fee” in the app then visit the counter, or “Collect at the counter” when paid."
+      "body": "Overdue items go to the counter: tap “Collect at the counter” to see the status (waiting for the technician, on the way, at the counter), the map, directions and the counter phone; pay what is owed right there. Go only after the at-the-counter notice."
     },
     "customer-order-actions-reorder": {
       "title": "Reorder",

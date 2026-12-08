@@ -12941,7 +12941,7 @@
     },
     {
       "id": "customer-order-actions",
-      "version": 1,
+      "version": 2,
       "order": 1340,
       "roles": [
         "CUSTOMER"

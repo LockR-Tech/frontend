@@ -5496,7 +5496,7 @@
     },
     "customer-order-actions-storage": {
       "title": "Đồ ở kho",
-      "body": "Đơn quá hạn đã về kho: “Thanh toán phí lưu kho” trong app rồi tới quầy, hoặc “Nhận đồ tại quầy” nếu đã trả đủ."
+      "body": "Đơn quá hạn đã chuyển về quầy: bấm “Nhận đồ tại quầy” xem tình trạng (chờ KTV mang về, đang mang về, đã ở quầy), bản đồ, chỉ đường và gọi quầy; còn nợ thì thanh toán ngay trong trang. Chỉ tới khi có thông báo đồ đã ở quầy."
     },
     "customer-order-actions-reorder": {
       "title": "Đặt lại đơn",
