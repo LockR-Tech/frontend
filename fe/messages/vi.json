@@ -1071,15 +1071,15 @@
     },
     "storage": {
       "title": "Đồ lưu kho",
-      "description": "Đơn quá hạn lấy hàng bị hệ thống dời đồ vào kho, ô tủ đã giải phóng. Khách tới quầy nhận lại: thu phí quá hạn rồi trao trả và chốt đơn.",
-      "descriptionWithHours": "Đơn quá hạn lấy hàng hơn {{hours}} giờ được hệ thống tự dời đồ vào kho, ô tủ đã giải phóng. Khách tới quầy nhận lại: thu phí quá hạn rồi trao trả và chốt đơn.",
+      "description": "Đơn quá hạn lấy hàng bị hệ thống dời đồ vào kho, ô tủ đã giải phóng. Khách tới quầy nhận lại: thu đủ số tiền còn thiếu (tiền đơn chưa trả và phí quá hạn) rồi trao trả và chốt đơn.",
+      "descriptionWithHours": "Đơn quá hạn lấy hàng hơn {{hours}} giờ được hệ thống tự dời đồ vào kho, ô tủ đã giải phóng. Khách tới quầy nhận lại: thu đủ số tiền còn thiếu (tiền đơn chưa trả và phí quá hạn) rồi trao trả và chốt đơn.",
       "searchPlaceholder": "Mã đơn, tên/SĐT người nhận, SĐT khách gửi",
       "matchCount": "{{total}} kiện đang lưu kho khớp bộ lọc",
       "stats": {
         "total": "Đang lưu kho",
         "totalHint": "Mọi đơn quá hạn chưa ai nhận",
-        "unpaid": "Còn nợ phí quá hạn",
-        "unpaidHint": "Thu đủ phí trước khi trao trả",
+        "unpaid": "Còn nợ tiền",
+        "unpaidHint": "Chưa trả đủ tiền đơn hoặc phí quá hạn",
         "paid": "Đã thanh toán đủ",
         "paidHint": "Sẵn sàng trao trả cho khách"
       },
@@ -1102,7 +1102,8 @@
         "movedBySystem": "Hệ thống tự chuyển",
         "movedByStaff": "Do {{name}} chuyển",
         "overtimeFee": "Phí quá hạn",
-        "empty": "Không có kiện nào đang lưu kho"
+        "empty": "Không có kiện nào đang lưu kho",
+        "payment": "Tiền"
       },
       "handOver": {
         "action": "Trao trả & chốt đơn",
@@ -1134,7 +1135,7 @@
           "capture": "Chụp",
           "cameraError": "Không mở được camera — kiểm tra quyền camera của trình duyệt hoặc chọn ảnh có sẵn."
         },
-        "owed": "Khách còn nợ {{amount}}. Thu đủ trước khi trao đồ.",
+        "owed": "Khách còn thiếu {{amount}} (tiền đơn {{base}} + phí quá hạn {{overtime}} − đã trả {{paid}}). Thu đủ trước khi trao đồ.",
         "method": {
           "cash": "Tiền mặt",
           "transfer": "Chuyển khoản"
@@ -1173,7 +1174,15 @@
             "OTHER": "người khác"
           }
         }
-      }
+      },
+      "money": {
+        "orderPrice": "Tiền đơn",
+        "overtimeFee": "Phí quá hạn",
+        "paid": "Đã trả",
+        "owed": "Còn thiếu {{amount}}",
+        "settled": "Đã trả đủ"
+      },
+      "retrievalNote": "Hệ thống không giao việc lấy đồ ra khỏi ô: khi một đơn vào kho, quản trị viên báo KTV tủ phụ trách (ngoài hệ thống) dùng \"Mở tủ khẩn cấp\" trên app KTV, lấy đồ ra và mang về kho tại quầy. Ô đã được giải phóng cho đơn mới nên cần lấy đồ ngay."
     },
     "stores": {
       "area": {

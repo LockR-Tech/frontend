@@ -32,11 +32,13 @@ import {
   digitsOf,
   knownPhonesOf,
   maskPhone,
+  moneyOf,
   outstandingOf,
   storedAtOf,
   storedDurationLabel,
   storedHours,
 } from "../storage-utils";
+import { StorageMoneySummary } from "./StorageMoneySummary";
 import { WebcamCapture } from "./WebcamCapture";
 
 interface HandOverDialogProps {
@@ -84,6 +86,7 @@ function HandOverForm({
   const [collected, setCollected] = useState(false);
 
   const owed = outstandingOf(order);
+  const money = moneyOf(order);
   // Đã trả đủ (thường là khách trả trong app): hiện cho nhân viên biết không cần thu thêm.
   const paidAmount = order.payment?.paidAmount ?? 0;
   const lastPaidMethod = order.payment?.lastPaidMethod;
@@ -191,8 +194,8 @@ function HandOverForm({
                 </span>
               )}
             </LabelValue>
-            <LabelValue label={t("admin.storage.table.overtimeFee")}>
-              {formatCurrency(order.fees?.overtimeFee ?? order.extraFee ?? 0)}
+            <LabelValue label={t("admin.storage.table.payment")}>
+              <StorageMoneySummary order={order} className="mt-1" />
             </LabelValue>
           </div>
 
@@ -276,7 +279,14 @@ function HandOverForm({
                 <section className="space-y-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3" data-tour="storage-handover-payment">
                   <div className="flex gap-2 text-sm text-amber-800 dark:text-amber-300">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                    <p>{t("admin.storage.handOver.owed", { amount: formatCurrency(owed) })}</p>
+                    <p>
+                      {t("admin.storage.handOver.owed", {
+                        amount: formatCurrency(owed),
+                        base: formatCurrency(money.base),
+                        overtime: formatCurrency(money.overtime),
+                        paid: formatCurrency(money.paid),
+                      })}
+                    </p>
                   </div>
                   <div className="grid grid-cols-2 gap-1.5">
                     {(["CASH", "TRANSFER"] as const).map((value) => (

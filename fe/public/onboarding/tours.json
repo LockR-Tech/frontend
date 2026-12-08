@@ -574,7 +574,7 @@
     },
     {
       "id": "admin-storage",
-      "version": 2,
+      "version": 3,
       "order": 70,
       "roles": [
         "ADMIN"
@@ -6011,7 +6011,7 @@
     },
     {
       "id": "admin-storage-handover",
-      "version": 1,
+      "version": 2,
       "order": 325,
       "roles": [
         "ADMIN"

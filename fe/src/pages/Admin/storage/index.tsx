@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDownUp, CircleDollarSign, PackageCheck, Search, Warehouse } from "lucide-react";
+import { ArrowDownUp, CircleDollarSign, Info, PackageCheck, Search, Warehouse } from "lucide-react";
 import { PageHeader } from "~/components/shared/page-header";
 import { Card, CardContent } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -112,6 +112,11 @@ export default function StoragePage() {
             : t("admin.storage.description")
         }
       />
+
+      <div className="flex gap-2 rounded-md border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-900 dark:text-sky-200">
+        <Info className="mt-0.5 h-4 w-4 shrink-0" />
+        <p>{t("admin.storage.retrievalNote")}</p>
+      </div>
 
       {error && <ReportErrorState error={error} onRetry={refetch} />}
 

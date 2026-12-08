@@ -4,12 +4,13 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight, Bot, HandHelping, MapPin, UserRound } from "lucide-react";
 import { DataTable } from "~/components/shared/data-table";
 import { Button } from "~/components/ui/button";
-import { MetaBadge, orderPaymentStatusMeta, orderTypeMeta } from "~/components/shared/reporting";
+import { MetaBadge, orderTypeMeta } from "~/components/shared/reporting";
 import { formatDateTime } from "~/lib/datetime";
-import { EMPTY_VALUE, formatCurrency } from "~/lib/report-format";
+import { EMPTY_VALUE } from "~/lib/report-format";
 import { cn } from "~/lib/utils";
 import type { AdminOrder } from "~/types/admin/reporting";
-import { outstandingOf, storedAtOf, storedDurationLabel, storedHours } from "../storage-utils";
+import { storedAtOf, storedDurationLabel, storedHours } from "../storage-utils";
+import { StorageMoneySummary } from "./StorageMoneySummary";
 
 interface StorageOrderTableProps {
   orders: AdminOrder[];
@@ -28,7 +29,7 @@ const WARN_DAYS = 3;
 const ALERT_DAYS = 7;
 
 /**
- * 5 cột gộp (đơn + tủ gốc, khách gửi → người nhận, lưu kho, phí, trao trả) để vừa màn hình laptop
+ * 5 cột gộp (đơn + tủ gốc, khách gửi → người nhận, lưu kho, tiền: đơn + quá hạn − đã trả, trao trả) để vừa màn hình laptop
  * mà không phải kéo ngang; chữ dài thì xuống dòng thay vì đẩy bảng rộng ra.
  */
 export function StorageOrderTable({
@@ -152,24 +153,8 @@ export function StorageOrderTable({
     }),
 
     columnHelper.accessor("paymentStatus", {
-      header: t("admin.storage.table.overtimeFee"),
-      cell: ({ row }) => {
-        const order = row.original;
-        const owed = outstandingOf(order);
-        return (
-          <div className="min-w-[110px] space-y-1">
-            <p className="text-sm font-semibold text-foreground">
-              {formatCurrency(order.fees?.overtimeFee ?? order.extraFee ?? 0)}
-            </p>
-            <MetaBadge meta={orderPaymentStatusMeta(order.paymentStatus)} hideIcon />
-            {owed > 0 && (
-              <p className="text-[11px] text-amber-600 dark:text-amber-400">
-                {t("admin.orders.table.outstanding", { amount: formatCurrency(owed) })}
-              </p>
-            )}
-          </div>
-        );
-      },
+      header: t("admin.storage.table.payment"),
+      cell: ({ row }) => <StorageMoneySummary order={row.original} />,
     }),
 
     columnHelper.display({

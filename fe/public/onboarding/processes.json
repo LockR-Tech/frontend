@@ -2757,9 +2757,9 @@
     {
       "id": "admin-storage-handover",
       "role": "ADMIN",
-      "version": 1,
+      "version": 2,
       "order": 100,
-      "updated": "2026-12-07",
+      "updated": "2026-12-08",
       "sources": [
         "van-hanh-hang-ngay-admin.md",
         "hoi-dap-nhanh-quan-tri-vien.md"
@@ -2783,6 +2783,19 @@
         }
       },
       "nodes": [
+        {
+          "id": "fetch",
+          "kind": "step",
+          "actor": "LOCKER_TECHNICIAN",
+          "title": {
+            "vi": "KTV tủ mở khẩn cấp ô, mang đồ về quầy",
+            "en": "Locker technician empties the box"
+          },
+          "body": {
+            "vi": "Hệ thống không giao việc này: quản trị viên báo KTV phụ trách tủ (ngoài hệ thống). KTV dùng Mở tủ khẩn cấp, lấy đồ ra và mang về kho tại quầy.",
+            "en": "The system assigns no one: the admin tells the technician in charge (outside the system), who uses Emergency open, takes the items out and brings them to the counter storage."
+          }
+        },
         {
           "id": "open",
           "kind": "step",
@@ -2880,14 +2893,14 @@
           "id": "owes",
           "kind": "decision",
           "title": {
-            "vi": "Còn nợ phí quá hạn không?",
-            "en": "Is an overdue fee owed?"
+            "vi": "Khách còn thiếu tiền không?",
+            "en": "Is any money still owed?"
           },
           "branches": [
             {
               "label": {
-                "vi": "CÒN NỢ",
-                "en": "FEE OWED"
+                "vi": "CÒN THIẾU",
+                "en": "MONEY OWED"
               },
               "options": [
                 {
@@ -2918,6 +2931,10 @@
           "next": {
             "vi": "KHÔNG NỢ / ĐÃ THU",
             "en": "NOTHING OWED / PAID"
+          },
+          "body": {
+            "vi": "Còn thiếu = tiền đơn chưa trả + phí quá hạn − đã trả (cột Tiền).",
+            "en": "Still owed = unpaid order price + overtime fee − paid (Money column)."
           }
         },
         {

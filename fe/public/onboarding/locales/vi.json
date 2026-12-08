@@ -38,7 +38,7 @@
     },
     "admin-storage": {
       "title": "Đồ lưu kho",
-      "summary": "Đơn quá hạn lấy hàng được dời vào kho; khách tới quầy nhận lại sau khi trả đủ phí quá hạn."
+      "summary": "Đơn quá hạn lấy hàng được dời vào kho; KTV tủ mở khẩn cấp ô mang đồ về quầy (hệ thống không giao việc này); khách nhận lại sau khi trả đủ tiền còn thiếu."
     },
     "admin-refunds": {
       "title": "Hoàn tiền",
@@ -402,7 +402,7 @@
     },
     "admin-storage-handover": {
       "title": "Trao trả đồ lưu kho",
-      "summary": "Xác minh người nhận, thu phí còn thiếu, chụp ảnh rồi chốt đơn."
+      "summary": "Xác minh người nhận, thu số tiền còn thiếu, chụp ảnh rồi chốt đơn."
     },
     "admin-stores": {
       "title": "Địa điểm",
@@ -1324,11 +1324,11 @@
     },
     "admin-storage-stats": {
       "title": "Tổng quan kho",
-      "body": "Số kiện đang lưu kho, còn nợ phí quá hạn và đã trả đủ. Bấm thẻ để lọc danh sách."
+      "body": "Số kiện đang lưu kho, còn nợ tiền (tiền đơn chưa trả hoặc phí quá hạn) và đã trả đủ. Bấm thẻ để lọc danh sách."
     },
     "admin-storage-list": {
       "title": "Kiện đang lưu kho",
-      "body": "Mỗi dòng: đơn, khách gửi → người nhận, lúc vào kho, ai chuyển, phí quá hạn và số còn thiếu."
+      "body": "Mỗi dòng: đơn, khách gửi → người nhận, lúc vào kho, ai chuyển và cột Tiền: tiền đơn + phí quá hạn − đã trả = còn thiếu."
     },
     "admin-refunds-stats": {
       "title": "Số yêu cầu hoàn tiền",
@@ -3248,15 +3248,15 @@
     },
     "admin-storage-handover-summary": {
       "title": "Thông tin đơn",
-      "body": "Khách gửi, người nhận, lúc vào kho và phí quá hạn."
+      "body": "Khách gửi, người nhận, lúc vào kho và số tiền: tiền đơn, phí quá hạn, đã trả, còn thiếu."
     },
     "admin-storage-handover-recipient": {
       "title": "Ai tới nhận",
       "body": "Chọn \"Người nhận\", \"Khách gửi\" hoặc \"Người khác\" (ghi họ tên, SĐT); hỏi 4 số cuối điện thoại để đối chiếu."
     },
     "admin-storage-handover-payment": {
-      "title": "Phí quá hạn",
-      "body": "Còn nợ: thu đủ rồi tích \"Tôi đã thu đủ\"; khách vừa trả trong app thì bấm kiểm tra lại. Đã trả đủ thì không cần thu."
+      "title": "Thu tiền còn thiếu",
+      "body": "Còn thiếu (tiền đơn chưa trả và phí quá hạn): thu đủ rồi tích \"Tôi đã thu đủ\"; khách vừa trả trong app thì bấm kiểm tra lại. Đã trả đủ thì không cần thu."
     },
     "admin-storage-handover-note": {
       "title": "Ghi chú",

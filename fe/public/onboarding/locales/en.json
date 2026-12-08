@@ -38,7 +38,7 @@
     },
     "admin-storage": {
       "title": "Stored items",
-      "summary": "Orders left past their pickup deadline are moved to storage; customers collect at the counter after paying overtime fees."
+      "summary": "Orders left past their pickup deadline are moved to storage; a locker technician opens the cell with an emergency open and brings the items to the counter (the system does not assign this); customers collect them after paying what is owed."
     },
     "admin-refunds": {
       "title": "Refunds",
@@ -402,7 +402,7 @@
     },
     "admin-storage-handover": {
       "title": "Hand over a stored item",
-      "summary": "Verify the receiver, collect any fee due, take a photo, then close the order."
+      "summary": "Verify the receiver, collect what is still owed, take a photo, then close the order."
     },
     "admin-stores": {
       "title": "Stores",
@@ -1324,11 +1324,11 @@
     },
     "admin-storage-stats": {
       "title": "Storage overview",
-      "body": "Items in storage, still owing overtime fees and fully paid. Click a card to filter the list."
+      "body": "Items in storage, still owing money (unpaid order price or overtime fee) and fully paid. Click a card to filter the list."
     },
     "admin-storage-list": {
       "title": "Items in storage",
-      "body": "Each row: order, sender → receiver, when stored, who moved it, overtime fee and amount due."
+      "body": "Each row: order, sender → receiver, when stored, who moved it and the Money column: order price + overtime fee − paid = still owed."
     },
     "admin-refunds-stats": {
       "title": "Refund requests",
@@ -3248,15 +3248,15 @@
     },
     "admin-storage-handover-summary": {
       "title": "Order details",
-      "body": "Sender, receiver, when stored and the overtime fee."
+      "body": "Sender, receiver, when stored and the money: order price, overtime fee, paid and still owed."
     },
     "admin-storage-handover-recipient": {
       "title": "Who collects",
       "body": "Choose \"Receiver\", \"Sender\" or \"Someone else\" (name, phone); ask for the last 4 phone digits to check."
     },
     "admin-storage-handover-payment": {
-      "title": "Overtime fee",
-      "body": "Owing: collect and tick \"I collected it\"; if the customer just paid in the app, re-check. Paid: nothing to collect."
+      "title": "Collect what is owed",
+      "body": "Still owed (unpaid order price and overtime fee): collect it and tick \"I collected it\"; if the customer just paid in the app, re-check. Fully paid: nothing to collect."
     },
     "admin-storage-handover-note": {
       "title": "Note",

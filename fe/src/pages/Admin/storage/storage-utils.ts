@@ -22,6 +22,25 @@ export function outstandingOf(order: AdminOrder): number {
   return order.paymentStatus === "UNPAID" ? order.extraFee ?? order.fees?.overtimeFee ?? 0 : 0;
 }
 
+/** Tiền của một đơn lưu kho, để giải thích số "Còn thiếu": tổng = tiền đơn + phí quá hạn; còn thiếu = tổng − đã trả. */
+export interface StorageMoney {
+  /** Tiền đơn (giá gửi / thuê / giao, đã trừ giảm giá), chưa gồm phí quá hạn. */
+  base: number;
+  overtime: number;
+  total: number;
+  paid: number;
+  owed: number;
+}
+
+export function moneyOf(order: AdminOrder): StorageMoney {
+  const total = Math.max(0, order.fees?.totalPrice ?? order.totalPrice ?? 0);
+  const overtime = Math.min(total, Math.max(0, order.fees?.overtimeFee ?? order.extraFee ?? 0));
+  const base = Math.max(0, order.fees?.basePrice ?? total - overtime);
+  const owed = outstandingOf(order);
+  const paid = Math.max(0, order.payment?.paidAmount ?? total - owed);
+  return { base, overtime, total, paid, owed };
+}
+
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 /** "5 giờ" / "3 ngày" / "3 ngày 5 giờ". */
