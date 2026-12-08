@@ -8,6 +8,7 @@
 //   unlockFails — lệnh mở ô sau khi trả tiền không thành công (màn "Mở ô tủ #…" để thử lại)
 //   checkoutFails — tạo mã VietQR lỗi (màn thanh toán dự phòng)
 //   unpaired    — Pi chưa được gán vào tủ nào (màn chờ gán của KTV)
+//   maintenanceBox — ô 6 đang ngưng dùng (màn "Báo ô tủ hư" hiện ô "Đang bảo trì" không chọn được)
 import { helpers as h } from './admin-fixtures.mjs';
 
 export const LOCKER_ID = 800001;
@@ -71,7 +72,12 @@ export function kioskFixture({ path, method, body }, scenario = {}) {
     return ok({ id: LOCKER_ID, code: LOCKER_CODE, name: h.LOCKERS[0][1], storeId: STORE_ID, storeName: STORE_NAME,
       address: STORE_ADDRESS, status: 'ACTIVE', totalBoxes: CELLS.length, availableBoxes: AVAILABLE });
   }
-  if (method === 'GET' && path === `/api/lockers/${LOCKER_ID}/layout`) return ok({ lockerId: LOCKER_ID, cells: CELLS });
+  if (method === 'GET' && path === `/api/lockers/${LOCKER_ID}/layout`) {
+    const cells = scenario.maintenanceBox
+      ? CELLS.map((c) => (c.boxNumber === 6 ? { ...c, status: 'OUT_OF_SERVICE' } : c))
+      : CELLS;
+    return ok({ lockerId: LOCKER_ID, cells });
+  }
   if (method === 'GET' && path === `/api/lockers/${LOCKER_ID}/boxes`) {
     return ok(CELLS.map(({ boxId, boxNumber, status, cellType }) => ({ boxId, boxNumber, status, type: cellType })));
   }
