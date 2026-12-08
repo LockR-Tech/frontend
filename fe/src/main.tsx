@@ -13,9 +13,13 @@ import { MockDataProvider } from "./context/mock/mock-data-context.tsx";
 import { ErrorBoundary } from "~/components/shared/error-boundary/ErrorBoundary";
 import { PerformanceMonitor } from "~/components/shared/performance/PerformanceMonitor";
 import { registerMapTileCache } from "~/lib/map-tile-cache";
+import { registerChunkReload } from "~/lib/chunk-reload";
 
 // Ô bản đồ giữ 30 ngày (F3-G16) — mở lại trang không phải tải lại bản đồ.
 registerMapTileCache();
+
+// Tab cũ sau khi deploy mới: chunk cũ đã bị xóa -> tự tải lại trang thay vì báo lỗi.
+registerChunkReload();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
