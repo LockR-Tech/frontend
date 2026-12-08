@@ -64,6 +64,7 @@ const KIOSK_FLOW = {
   'kiosk-drop-confirm': { scenario: { paid: true } },
   'kiosk-report': {
     after: 'kiosk-report-login',
+    scenario: { maintenanceBox: true },
     before: [{ click: 'kiosk-login-tab-email' }, ...LOGIN_EMAIL, { click: 'kiosk-login-email-send' }, ...OTP],
     then: [{ click: 'kiosk-report-first-box' }, { click: 'kiosk-report-first-reason' }],
   },

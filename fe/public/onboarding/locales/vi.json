@@ -6192,7 +6192,7 @@
     },
     "kiosk-report-map": {
       "title": "Chạm vào ô bị hư",
-      "body": "Bước 1: chọn ô có vấn đề trên sơ đồ. Ô ghi \"Đã có báo lỗi\" đang chờ kỹ thuật viên kiểm tra."
+      "body": "Bước 1: chọn ô có vấn đề trên sơ đồ. Mỗi ô ghi trạng thái hiện tại (Trống, Đang dùng, Đã đặt…). Ô \"Đã có báo lỗi\" đang chờ kỹ thuật viên kiểm tra. Ô \"Đang bảo trì\" kỹ thuật viên đã nắm nên không cần báo và không chọn được."
     },
     "kiosk-report-whole": {
       "title": "\"Sự cố cả tủ\"",

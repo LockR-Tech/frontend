@@ -103,7 +103,7 @@
 
   "kiosk-report-back": ".screen-boxes > .header .back-btn",
   "kiosk-report-map": ".screen-boxes .boxes-main :is(.cabinet, .box-grid.auto)",
-  "kiosk-report-first-box": ".screen-boxes .boxes-main button.report-box:not(.reported)",
+  "kiosk-report-first-box": ".screen-boxes .boxes-main button.report-box:not(.reported):not(.offline)",
   "kiosk-report-whole": ".screen-boxes .report-locker button.report-whole",
   "kiosk-report-reasons": ".screen-boxes .report-reasons",
   "kiosk-report-first-reason": ".screen-boxes .report-reasons button.report-reason",

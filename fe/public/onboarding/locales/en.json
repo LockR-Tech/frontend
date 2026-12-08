@@ -6192,7 +6192,7 @@
     },
     "kiosk-report-map": {
       "title": "Tap the faulty box",
-      "body": "Step 1: pick the problem box on the map. Boxes marked \"Đã có báo lỗi\" are already waiting for a technician."
+      "body": "Step 1: pick the problem box on the map. Each box shows its current state (Free, In use, Reserved…). Boxes marked \"Already reported\" are waiting for a technician. Boxes \"Under maintenance\" are already known to the technician, so they can't be picked and don't need a report."
     },
     "kiosk-report-whole": {
       "title": "\"Sự cố cả tủ\" (Whole locker)",
