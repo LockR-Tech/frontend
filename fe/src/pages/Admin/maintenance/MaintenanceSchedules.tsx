@@ -4571,7 +4571,7 @@ export function MaintenanceSchedules({
                           Chưa có ghi chú xử lý chi tiết.
                         </p>
                       ) : (
-                        <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                        <div className="space-y-1.5">
                           {inspectRepairLogs.map((rLog) => (
                             <div
                               key={rLog.id}
@@ -5005,7 +5005,7 @@ export function MaintenanceSchedules({
                       Đây là lần kiểm tra định kỳ đầu tiên của kế hoạch này.
                     </p>
                   ) : (
-                    <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    <div className="space-y-2">
                       {previousInspectLogs.map((pLog) => (
                         <div
                           key={pLog.id}
@@ -5211,7 +5211,7 @@ export function MaintenanceSchedules({
                         Bộ tiêu chí kiểm tra (
                         {selectedSchedule.checklistItems!.length})
                       </span>
-                      <div className="space-y-1.5 max-h-[210px] overflow-y-auto pr-0.5">
+                      <div className="space-y-1.5">
                         {selectedSchedule.checklistItems!.map((chk, idx) => (
                           <div
                             key={idx}
@@ -5256,7 +5256,7 @@ export function MaintenanceSchedules({
                       Chưa có biên bản kiểm tra nào cho kế hoạch này.
                     </div>
                   ) : (
-                    <div className="space-y-3 max-h-[480px] overflow-y-auto pr-1">
+                    <div className="space-y-3">
                       {inspectionLogs.map((log, idx) => {
                         const reportClosed = isReportClosed(
                           log.createdReportStatus,
