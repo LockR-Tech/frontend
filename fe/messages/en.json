@@ -1084,10 +1084,12 @@
         "paidHint": "Ready to hand over",
         "awaiting": "Waiting for technician",
         "awaitingHint": "Items still in the cell, ticket given",
-        "inTransit": "On the way to the counter",
-        "inTransitHint": "Taken out, waiting for the counter",
-        "atCounter": "At the counter",
-        "atCounterHint": "Ready to hand over"
+        "inTransit": "On the way to storage",
+        "inTransitHint": "Taken out, not yet stored",
+        "atCounter": "Stored",
+        "atCounterHint": "Ready to hand over",
+        "delivered": "Waiting for confirmation",
+        "deliveredHint": "Technician says it is stored"
       },
       "sort": {
         "oldestFirst": "Longest in storage first",
@@ -1112,9 +1114,15 @@
         "payment": "Money",
         "waitingTechnician": "Waiting for the locker technician to take the items out",
         "waitingTechnicianTicket": "Waiting for technician (ticket RPT-{{id}})",
-        "receive": "Received into storage",
+        "receive": "Confirm stored",
         "retrievedBy": "Taken out by {{name}} at {{time}}",
-        "receivedBy": "Received by {{name}} at {{time}}"
+        "receivedBy": "Confirmed by {{name}} at {{time}}",
+        "deliveredBy": "Put into storage by {{name}} at {{time}}",
+        "ticketTechnician": "Ticket RPT-{{id}} · {{name}}",
+        "ticketUnassigned": "not taken yet",
+        "ticketDue": "Due {{time}}",
+        "transferRequested": "Transfer requested: {{reason}}",
+        "reassign": "Reassign"
       },
       "handOver": {
         "action": "Hand over & close",
@@ -1185,7 +1193,7 @@
             "OTHER": "someone else"
           }
         },
-        "awaitingRetrieval": "Items are still in the cell and the customer can no longer open it; the locker technician in charge has a ticket to bring them to the counter."
+        "awaitingRetrieval": "Items are still in the cell and the customer can no longer open it; the locker technician in charge has a ticket and an OTP to take them to storage."
       },
       "money": {
         "orderPrice": "Order price",
@@ -1194,20 +1202,27 @@
         "owed": "{{amount}} still owed",
         "settled": "Fully paid"
       },
-      "retrievalNote": "When an order moves to storage, the system gives the locker technician in charge a \"Bring overdue items to storage\" ticket (12 hours by default; a late ticket counts towards the technician penalties like an incident ticket). The technician takes the items out of the cell (only then is the cell freed) and brings them to the counter; the counter taps \"Received into storage\" before handing over.",
+      "retrievalNote": "When an order moves to storage, the system gives the locker technician in charge a \"Bring overdue items to storage\" ticket with an OTP to open the cell (12 hours by default; late tickets count towards penalties like incident tickets). The technician enters the code at the locker, takes a photo and taps \"Taken out\" (the cell is freed), brings the items to storage, takes a photo and taps \"Put into storage\"; the admin taps \"Confirm stored\" before handing over.",
       "stage": {
         "AWAITING_RETRIEVAL": "Waiting for technician",
-        "IN_TRANSIT": "On the way to the counter",
-        "IN_STORAGE": "At the counter"
+        "IN_TRANSIT": "On the way to storage",
+        "IN_STORAGE": "Stored",
+        "DELIVERED": "Waiting for confirmation"
       },
       "receive": {
-        "title": "Confirm received into storage",
-        "description": "Has the technician brought the items of order {{code}} to the counter? After confirming, the customer is told to come and \"Hand over\" becomes available.",
+        "title": "Confirm stored",
+        "description": "Are the items of order {{code}} in the counter storage? After confirming, the customer is told to come and \"Hand over\" becomes available.",
         "retrievedBy": "Taken out of the cell by {{name}} at {{time}}.",
-        "confirm": "Received into storage",
-        "done": "Items of order {{code}} received into storage",
-        "failed": "Could not record the receipt"
-      }
+        "confirm": "Confirm stored",
+        "done": "Order {{code}} confirmed as stored",
+        "failed": "Could not confirm storage",
+        "deliveredBy": "{{name}} reported them stored at {{time}}.",
+        "notDeliveredYet": "The technician has not tapped \"Put into storage\" yet — confirm only when the items are really in storage.",
+        "photo": "Photo (optional)",
+        "photoHint": "Take a photo of the items in storage if you want proof.",
+        "note": "Note (optional)"
+      },
+      "transferBanner": "{{count}} technician transfer request(s) for bringing items to storage — click \"Reassign\" on the order row to give it to another technician."
     },
     "stores": {
       "area": {
@@ -5692,7 +5707,7 @@
         "techDone": "Technician finished",
         "createDrone": "Create Drone Incident Report",
         "storageRetrievalBadge": "Bring overdue items to storage",
-        "storageRetrievalHint": "The technician completes it in the app with a \"Taken out\" photo"
+        "storageRetrievalHint": "The technician completes it in the app: \"Taken out\", then \"Put into storage\" (with photos)"
       },
       "filters": {
         "resetFilters": "Reset Filters",

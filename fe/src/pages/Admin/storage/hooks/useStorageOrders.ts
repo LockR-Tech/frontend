@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useSearchAdminOrdersQuery } from "@/stores/apis/admin/orders";
 import { useGetBusinessSettingsQuery } from "@/stores/apis/admin/businessSettings";
+import { useGetAllAdminReportsQuery, type LockerReportResponse } from "@/stores/apis/admin/lockerOps";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { OrderSettingsKeys } from "~/constants/order-settings-keys";
 import { toReportError } from "~/lib/report-error";
@@ -18,7 +19,8 @@ export const DEFAULT_STORAGE_SORT = "pickupDeadline,asc";
 /** Bộ lọc dựng sẵn của các thẻ thống kê: theo giai đoạn lưu kho hoặc còn nợ tiền. */
 export type StorageView = "ALL" | StorageStage | "UNPAID";
 
-const VIEWS: StorageView[] = ["AWAITING_RETRIEVAL", "IN_TRANSIT", "IN_STORAGE", "UNPAID"];
+const VIEWS: StorageView[] = ["AWAITING_RETRIEVAL", "IN_TRANSIT", "DELIVERED", "IN_STORAGE", "UNPAID"];
+const OPEN_TICKET = new Set(["OPEN", "IN_PROGRESS"]);
 
 export interface StorageFilterState {
   q: string;
@@ -131,6 +133,12 @@ export function useStorageOrders() {
     status: [STORED_STATUS],
     storageStage: ["IN_TRANSIT"],
   });
+  const delivered = useSearchAdminOrdersQuery({
+    page: 0,
+    size: 1,
+    status: [STORED_STATUS],
+    storageStage: ["DELIVERED"],
+  });
   const atCounter = useSearchAdminOrdersQuery({
     page: 0,
     size: 1,
@@ -152,6 +160,24 @@ export function useStorageOrders() {
   const { refetch: refetchAwaiting } = awaiting;
   const { refetch: refetchInTransit } = inTransit;
   const { refetch: refetchAtCounter } = atCounter;
+  const { refetch: refetchDelivered } = delivered;
+
+  // Phiếu "mang đồ quá hạn về kho" đang mở (KTV giữ việc, hạn, yêu cầu chuyển giao) theo mã đơn.
+  const reports = useGetAllAdminReportsQuery(undefined, { pollingInterval: 30000 });
+  const { refetch: refetchReports } = reports;
+  const retrievalTickets = useMemo(() => {
+    const map = new Map<number, LockerReportResponse>();
+    for (const report of reports.data?.data ?? []) {
+      if (report.ticketType === "STORAGE_RETRIEVAL" && report.orderId != null && OPEN_TICKET.has(report.status)) {
+        map.set(report.orderId, report);
+      }
+    }
+    return map;
+  }, [reports.data]);
+  const transferRequests = useMemo(
+    () => [...retrievalTickets.values()].filter((report) => report.transferRequestedAt).length,
+    [retrievalTickets],
+  );
   const refetchAll = useCallback(() => {
     refetchList();
     refetchTotal();
@@ -159,7 +185,18 @@ export function useStorageOrders() {
     refetchAwaiting();
     refetchInTransit();
     refetchAtCounter();
-  }, [refetchList, refetchTotal, refetchUnpaid, refetchAwaiting, refetchInTransit, refetchAtCounter]);
+    refetchDelivered();
+    refetchReports();
+  }, [
+    refetchList,
+    refetchTotal,
+    refetchUnpaid,
+    refetchAwaiting,
+    refetchInTransit,
+    refetchAtCounter,
+    refetchDelivered,
+    refetchReports,
+  ]);
 
   // Job quá hạn chạy mỗi giờ: đơn mới vào kho hoặc vừa trao trả thì làm mới ngay.
   const { subscribe } = useWebSocket({ autoConnect: true });
@@ -195,13 +232,21 @@ export function useStorageOrders() {
     clearFilters,
     stats: {
       isLoading:
-        total.isLoading || unpaid.isLoading || awaiting.isLoading || inTransit.isLoading || atCounter.isLoading,
+        total.isLoading ||
+        unpaid.isLoading ||
+        awaiting.isLoading ||
+        inTransit.isLoading ||
+        delivered.isLoading ||
+        atCounter.isLoading,
       total: total.data?.data?.totalElements ?? 0,
       unpaid: unpaid.data?.data?.totalElements ?? 0,
       awaiting: awaiting.data?.data?.totalElements ?? 0,
       inTransit: inTransit.data?.data?.totalElements ?? 0,
       atCounter: atCounter.data?.data?.totalElements ?? 0,
+      delivered: delivered.data?.data?.totalElements ?? 0,
+      transferRequests,
     },
+    retrievalTickets,
     releaseHours,
   };
 }

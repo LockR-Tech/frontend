@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDownUp, CircleDollarSign, Info, PackageCheck, Search, Truck, Warehouse, Wrench } from "lucide-react";
+import {
+  ArrowDownUp,
+  CircleDollarSign,
+  ClipboardCheck,
+  Info,
+  PackageCheck,
+  Search,
+  Truck,
+  UserRoundCog,
+  Warehouse,
+  Wrench,
+} from "lucide-react";
 import { PageHeader } from "~/components/shared/page-header";
 import { Card, CardContent } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -25,6 +36,8 @@ import type { AdminOrder } from "~/types/admin/reporting";
 import { StorageOrderTable } from "./components/StorageOrderTable";
 import { HandOverDialog } from "./components/HandOverDialog";
 import { ReceiveIntoStorageDialog } from "./components/ReceiveIntoStorageDialog";
+import { StorageReassignDialog } from "./components/StorageReassignDialog";
+import type { LockerReportResponse } from "~/stores/apis/admin/lockerOps";
 import { useStorageOrders, type StorageView } from "./hooks/useStorageOrders";
 
 const SORT_OPTIONS = [
@@ -57,9 +70,11 @@ export default function StoragePage() {
     clearFilters,
     stats,
     releaseHours,
+    retrievalTickets,
   } = useStorageOrders();
   const [handingOver, setHandingOver] = useState<AdminOrder | null>(null);
   const [receiving, setReceiving] = useState<AdminOrder | null>(null);
+  const [reassigning, setReassigning] = useState<LockerReportResponse | null>(null);
 
   const [searchDraft, setSearchDraft] = useState(filters.q);
   useEffect(() => setSearchDraft(filters.q), [filters.q]);
@@ -103,6 +118,13 @@ export default function StoragePage() {
       icon: Truck,
     },
     {
+      key: "DELIVERED",
+      label: t("admin.storage.stats.delivered"),
+      value: stats.delivered,
+      hint: t("admin.storage.stats.deliveredHint"),
+      icon: ClipboardCheck,
+    },
+    {
       key: "IN_STORAGE",
       label: t("admin.storage.stats.atCounter"),
       value: stats.atCounter,
@@ -134,9 +156,16 @@ export default function StoragePage() {
         <p>{t("admin.storage.retrievalNote")}</p>
       </div>
 
+      {stats.transferRequests > 0 && (
+        <div className="flex gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
+          <UserRoundCog className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>{t("admin.storage.transferBanner", { count: stats.transferRequests })}</p>
+        </div>
+      )}
+
       {error && <ReportErrorState error={error} onRetry={refetch} />}
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4" data-tour="storage-stats">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4" data-tour="storage-stats">
         {statCards.map((card) => (
           <ReportStatCard
             key={card.key}
@@ -212,11 +241,14 @@ export default function StoragePage() {
             onPageSizeChange={setPageSize}
             onHandOver={setHandingOver}
             onReceive={setReceiving}
+            retrievalTickets={retrievalTickets}
+            onReassign={setReassigning}
           />
         </CardContent>
       </Card>
 
       <ReceiveIntoStorageDialog order={receiving} onClose={() => setReceiving(null)} onDone={refetch} />
+      <StorageReassignDialog ticket={reassigning} onClose={() => setReassigning(null)} onDone={refetch} />
 
       <HandOverDialog
         order={handingOver}

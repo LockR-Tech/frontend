@@ -442,10 +442,10 @@ export interface AdminOrderHandover {
 
 /** Đồ đã dời vào kho: lúc vào kho và ai chuyển (`movedByUserId` null ⇒ hệ thống tự chuyển khi quá hạn). */
 /**
- * Giai đoạn lưu kho của đơn EXPIRED: KTV chưa lấy đồ ra khỏi ô → đang mang về quầy → quầy đã nhận
- * (mới trao trả được). `null` = đơn của luồng cũ, coi như đã ở quầy.
+ * Giai đoạn lưu kho của đơn EXPIRED: KTV chưa lấy hàng ra khỏi ô → đang mang về kho → KTV báo đã cho vào kho
+ * → admin xác nhận đã lưu kho (mới trao trả được). `null` = đơn của luồng cũ, coi như đã ở kho.
  */
-export type StorageStage = "AWAITING_RETRIEVAL" | "IN_TRANSIT" | "IN_STORAGE";
+export type StorageStage = "AWAITING_RETRIEVAL" | "IN_TRANSIT" | "DELIVERED" | "IN_STORAGE";
 
 export interface AdminOrderStorage {
   /** LocalDateTime UTC, không offset. */
@@ -463,6 +463,19 @@ export interface AdminOrderStorage {
   receivedAt?: string | null;
   receivedByUserId?: number | null;
   receivedByName?: string | null;
+  /** KTV báo đã cho đồ vào kho; ảnh và ghi chú admin chụp khi xác nhận (tuỳ chọn). */
+  deliveredAt?: string | null;
+  deliveredByUserId?: number | null;
+  deliveredByName?: string | null;
+  receivedPhotoUrl?: string | null;
+  receivedNote?: string | null;
+}
+
+/** Admin xác nhận đã lưu kho: ảnh (purpose STORAGE_HANDOVER) và ghi chú đều tuỳ chọn. */
+export interface StorageReceivedRequest {
+  id: number;
+  photo?: MediaUpload;
+  note?: string;
 }
 
 export interface AdminOrderSearchParams {

@@ -7,6 +7,7 @@ import { storageStageOf } from "../storage-utils";
 const TONE: Record<StorageStage, string> = {
   AWAITING_RETRIEVAL: "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400",
   IN_TRANSIT: "border-sky-500/20 bg-sky-500/10 text-sky-700 dark:text-sky-400",
+  DELIVERED: "border-violet-500/20 bg-violet-500/10 text-violet-700 dark:text-violet-400",
   IN_STORAGE: "border-emerald-500/20 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
 };
 
@@ -25,6 +26,14 @@ export function StorageStageBadge({ order }: { order: AdminOrder }) {
           {t("admin.storage.table.retrievedBy", {
             name: storage.retrievedByName || (storage.retrievedByUserId ? `#${storage.retrievedByUserId}` : "—"),
             time: formatDateTime(storage.retrievedAt),
+          })}
+        </p>
+      )}
+      {(stage === "DELIVERED" || stage === "IN_STORAGE") && storage?.deliveredAt && (
+        <p className="text-[11px] text-muted-foreground">
+          {t("admin.storage.table.deliveredBy", {
+            name: storage.deliveredByName || (storage.deliveredByUserId ? `#${storage.deliveredByUserId}` : "—"),
+            time: formatDateTime(storage.deliveredAt),
           })}
         </p>
       )}

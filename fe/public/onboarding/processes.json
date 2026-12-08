@@ -2757,7 +2757,7 @@
     {
       "id": "admin-storage-handover",
       "role": "ADMIN",
-      "version": 3,
+      "version": 4,
       "order": 100,
       "updated": "2026-12-08",
       "sources": [
@@ -2769,8 +2769,8 @@
         "en": "Hand over stored items at the counter"
       },
       "summary": {
-        "vi": "Quá hạn chuyển lưu kho: KTV mang đồ về quầy theo phiếu, quầy xác nhận đã nhận, rồi xác minh, thu tiền còn thiếu, chụp ảnh, trao trả.",
-        "en": "Overdue items: the technician brings them to the counter on a ticket, the counter confirms receipt, then verifies, collects what is owed and hands over."
+        "vi": "Quá hạn chuyển lưu kho: KTV lấy hàng bằng mã OTP và cho vào kho, admin xác nhận đã lưu kho, rồi xác minh, thu tiền còn thiếu, trao trả.",
+        "en": "Overdue items: the technician takes them out with an OTP and stores them, the admin confirms, then verifies, collects what is owed and hands over."
       },
       "start": {
         "title": {
@@ -2788,12 +2788,12 @@
           "kind": "step",
           "actor": "LOCKER_TECHNICIAN",
           "title": {
-            "vi": "KTV tủ nhận phiếu, lấy đồ ra khỏi ô",
-            "en": "Locker technician takes the items out"
+            "vi": "KTV lấy hàng bằng mã OTP, cho vào kho",
+            "en": "Technician takes the items out with the OTP"
           },
           "body": {
-            "vi": "Hệ thống giao phiếu Mang đồ quá hạn về kho cho KTV phụ trách tủ (hạn 12 giờ, trễ hạn tính chế tài). KTV mở ô theo phiếu, chụp ảnh, bấm Đã lấy đồ ra (ô được nhả) rồi mang về quầy.",
-            "en": "The system gives the locker technician in charge a ticket (12 hours, late ones count towards penalties). The technician opens the cell from the ticket, takes a photo, taps Taken out (cell freed) and brings the items to the counter."
+            "vi": "Phiếu kèm mã OTP (12 giờ). KTV nhập mã trên tủ, chụp ảnh, bấm Đã lấy hàng; về kho chụp ảnh, bấm Đã cho vào kho. Nghỉ thì Xin chuyển giao.",
+            "en": "The ticket has an OTP (12 hours). Enter it at the locker, photo, Taken out; at storage, photo, Put into storage. Unavailable: request a transfer."
           }
         },
         {
@@ -2824,12 +2824,12 @@
           "kind": "step",
           "actor": "ADMIN",
           "title": {
-            "vi": "Bấm Đã nhận vào kho",
-            "en": "Tap Received into storage"
+            "vi": "Bấm Xác nhận đã lưu kho",
+            "en": "Tap Confirm stored"
           },
           "body": {
-            "vi": "Khi KTV mang đồ tới, ở dòng Đang mang về quầy bấm Đã nhận vào kho. Khách được báo tới nhận; chỉ đồ Đã ở quầy mới trao trả được.",
-            "en": "When the technician arrives, tap Received into storage on the On the way row. The customer is told to come; only items At the counter can be handed over."
+            "vi": "Đồ đã nằm trong kho thì bấm Xác nhận đã lưu kho (ảnh, ghi chú tuỳ chọn). KTV xin chuyển giao thì bấm Chuyển giao chọn KTV khác.",
+            "en": "When the items are in storage, tap Confirm stored (photo, note optional). On a transfer request, tap Reassign and pick another technician."
           },
           "screens": [
             {

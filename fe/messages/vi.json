@@ -1084,10 +1084,12 @@
         "paidHint": "Sẵn sàng trao trả cho khách",
         "awaiting": "Chờ KTV lấy đồ",
         "awaitingHint": "Đồ còn trong ô, đã giao phiếu cho KTV",
-        "inTransit": "Đang mang về quầy",
-        "inTransitHint": "KTV đã lấy ra, chờ quầy nhận",
-        "atCounter": "Đã ở quầy",
-        "atCounterHint": "Trao trả được cho khách"
+        "inTransit": "Đang mang về kho",
+        "inTransitHint": "KTV đã lấy hàng, chưa cho vào kho",
+        "atCounter": "Đã lưu kho",
+        "atCounterHint": "Trao trả được cho khách",
+        "delivered": "Chờ xác nhận lưu kho",
+        "deliveredHint": "KTV báo đã cho vào kho"
       },
       "sort": {
         "oldestFirst": "Nằm kho lâu nhất trước",
@@ -1112,9 +1114,15 @@
         "payment": "Tiền",
         "waitingTechnician": "Chờ KTV phụ trách tủ lấy đồ ra",
         "waitingTechnicianTicket": "Chờ KTV lấy đồ (phiếu RPT-{{id}})",
-        "receive": "Đã nhận vào kho",
-        "retrievedBy": "KTV {{name}} lấy ra lúc {{time}}",
-        "receivedBy": "{{name}} nhận vào kho lúc {{time}}"
+        "receive": "Xác nhận đã lưu kho",
+        "retrievedBy": "KTV {{name}} lấy hàng lúc {{time}}",
+        "receivedBy": "{{name}} xác nhận lưu kho lúc {{time}}",
+        "deliveredBy": "KTV {{name}} cho vào kho lúc {{time}}",
+        "ticketTechnician": "Phiếu RPT-{{id}} · KTV {{name}}",
+        "ticketUnassigned": "chưa có người nhận",
+        "ticketDue": "Hạn {{time}}",
+        "transferRequested": "KTV xin chuyển giao: {{reason}}",
+        "reassign": "Chuyển giao"
       },
       "handOver": {
         "action": "Trao trả & chốt đơn",
@@ -1185,7 +1193,7 @@
             "OTHER": "người khác"
           }
         },
-        "awaitingRetrieval": "Đồ còn trong ô, khách không mở được nữa; đã giao phiếu cho KTV phụ trách tủ mang về quầy."
+        "awaitingRetrieval": "Đồ còn trong ô, khách không mở được nữa; KTV phụ trách tủ có phiếu và mã OTP để lấy hàng mang về kho."
       },
       "money": {
         "orderPrice": "Tiền đơn",
@@ -1194,20 +1202,27 @@
         "owed": "Còn thiếu {{amount}}",
         "settled": "Đã trả đủ"
       },
-      "retrievalNote": "Khi đơn chuyển sang lưu kho, hệ thống giao phiếu \"Mang đồ quá hạn về kho\" cho KTV phụ trách tủ (hạn mặc định 12 giờ, trễ hạn bị tính chế tài như phiếu sự cố). KTV lấy đồ ra khỏi ô (ô mới được nhả) rồi mang về quầy; quầy bấm \"Đã nhận vào kho\" trước khi trao trả.",
+      "retrievalNote": "Khi đơn chuyển sang lưu kho, hệ thống giao phiếu \"Mang đồ quá hạn về kho\" kèm mã OTP mở ô cho KTV phụ trách tủ (hạn mặc định 12 giờ, trễ hạn bị tính chế tài như phiếu sự cố). KTV nhập mã trên tủ, chụp ảnh và bấm \"Đã lấy hàng\" (ô trống lại), mang về kho, chụp ảnh và bấm \"Đã cho vào kho\"; admin bấm \"Xác nhận đã lưu kho\" rồi mới trao trả.",
       "stage": {
         "AWAITING_RETRIEVAL": "Chờ KTV lấy đồ",
-        "IN_TRANSIT": "Đang mang về quầy",
-        "IN_STORAGE": "Đã ở quầy"
+        "IN_TRANSIT": "Đang mang về kho",
+        "IN_STORAGE": "Đã lưu kho",
+        "DELIVERED": "Chờ xác nhận lưu kho"
       },
       "receive": {
-        "title": "Xác nhận đã nhận vào kho",
-        "description": "KTV đã mang đồ của đơn {{code}} tới quầy? Sau khi xác nhận, khách được báo tới nhận và nút \"Trao trả\" mới hiện.",
-        "retrievedBy": "KTV {{name}} lấy đồ ra khỏi ô lúc {{time}}.",
-        "confirm": "Đã nhận vào kho",
-        "done": "Đã nhận đồ của đơn {{code}} vào kho",
-        "failed": "Không ghi nhận được việc nhận đồ"
-      }
+        "title": "Xác nhận đã lưu kho",
+        "description": "Đồ của đơn {{code}} đã nằm trong kho tại quầy? Sau khi xác nhận, khách được báo tới nhận và nút \"Trao trả\" mới hiện.",
+        "retrievedBy": "KTV {{name}} lấy hàng ra khỏi ô lúc {{time}}.",
+        "confirm": "Xác nhận đã lưu kho",
+        "done": "Đã xác nhận lưu kho đơn {{code}}",
+        "failed": "Không xác nhận được việc lưu kho",
+        "deliveredBy": "KTV {{name}} báo đã cho vào kho lúc {{time}}.",
+        "notDeliveredYet": "KTV chưa bấm \"Đã cho vào kho\" — chỉ xác nhận khi đồ đã thực sự ở kho.",
+        "photo": "Ảnh (tuỳ chọn)",
+        "photoHint": "Chụp đồ trong kho nếu cần lưu bằng chứng.",
+        "note": "Ghi chú (tuỳ chọn)"
+      },
+      "transferBanner": "Có {{count}} yêu cầu KTV xin chuyển giao việc mang đồ về kho — bấm \"Chuyển giao\" ở dòng đơn để giao KTV khác."
     },
     "stores": {
       "area": {
@@ -5692,7 +5707,7 @@
         "techDone": "KTV đã xử lý xong",
         "createDrone": "Tạo báo cáo sự cố Drone",
         "storageRetrievalBadge": "Mang đồ quá hạn về kho",
-        "storageRetrievalHint": "KTV hoàn tất trên app bằng ảnh \"Đã lấy đồ ra\""
+        "storageRetrievalHint": "KTV hoàn tất trên app: \"Đã lấy hàng\" rồi \"Đã cho vào kho\" (kèm ảnh)"
       },
       "filters": {
         "resetFilters": "Đặt lại bộ lọc",

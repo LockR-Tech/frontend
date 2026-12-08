@@ -38,7 +38,7 @@
     },
     "admin-storage": {
       "title": "Đồ lưu kho",
-      "summary": "Đơn quá hạn lấy hàng chuyển sang lưu kho; hệ thống giao phiếu cho KTV phụ trách tủ mang đồ về quầy (hạn 12 giờ, trễ hạn tính chế tài); quầy xác nhận đã nhận rồi trao trả khi khách trả đủ tiền còn thiếu."
+      "summary": "Đơn quá hạn lấy hàng chuyển sang lưu kho; KTV phụ trách tủ nhận phiếu kèm mã OTP (12 giờ, trễ hạn tính chế tài), lấy hàng và cho vào kho; admin xác nhận đã lưu kho rồi trao trả khi khách trả đủ tiền."
     },
     "admin-refunds": {
       "title": "Hoàn tiền",
@@ -1324,7 +1324,7 @@
     },
     "admin-storage-stats": {
       "title": "Tổng quan kho",
-      "body": "Tổng số kiện lưu kho và theo giai đoạn: chờ KTV lấy đồ, đang mang về quầy, đã ở quầy; thêm thẻ còn nợ tiền. Bấm thẻ để lọc danh sách."
+      "body": "Tổng số kiện lưu kho và theo giai đoạn: chờ KTV lấy hàng, đang mang về kho, chờ xác nhận lưu kho, đã lưu kho; thêm thẻ còn nợ tiền. Bấm thẻ để lọc."
     },
     "admin-storage-list": {
       "title": "Kiện đang lưu kho",
@@ -7307,8 +7307,12 @@
       "body": "Ô hỏng khi gửi hoặc nhận đồ: báo ở đâu, đồ của bạn được chuyển sang ô khác hay bàn giao thế nào, khi nào nhận mã mới."
     },
     "admin-storage-receive": {
-      "title": "Đã nhận vào kho",
-      "body": "KTV mang đồ tới quầy thì bấm \"Đã nhận vào kho\" ở dòng \"Đang mang về quầy\". Khách được báo tới nhận và nút \"Trao trả\" mới hiện."
+      "title": "Xác nhận đã lưu kho",
+      "body": "Khi đồ đã nằm trong kho, bấm \"Xác nhận đã lưu kho\" (ảnh, ghi chú tuỳ chọn). Khách được báo tới nhận và nút \"Trao trả\" mới hiện."
+    },
+    "admin-storage-transfer": {
+      "title": "Phiếu của KTV và chuyển giao",
+      "body": "Đơn chờ lấy hàng hiện phiếu, KTV đang giữ việc và hạn. KTV xin chuyển giao thì có lý do; bấm \"Chuyển giao\" chọn KTV khác — người mới nhận hạn và mã OTP mới."
     }
   }
 }
