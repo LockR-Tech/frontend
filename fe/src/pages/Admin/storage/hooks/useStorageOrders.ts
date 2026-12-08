@@ -13,8 +13,8 @@ import type { AdminOrder, StorageStage } from "~/types/admin/reporting";
 export const STORED_STATUS = "EXPIRED";
 
 const DEFAULT_PAGE_SIZE = 20;
-/** Hạn lấy cũ nhất trước ≈ nằm kho lâu nhất trước. */
-export const DEFAULT_STORAGE_SORT = "pickupDeadline,asc";
+/** Hạn lấy mới nhất trước ≈ mới vào kho đầu tiên. */
+export const DEFAULT_STORAGE_SORT = "pickupDeadline,desc";
 
 /** Bộ lọc dựng sẵn của các thẻ thống kê: theo giai đoạn lưu kho hoặc còn nợ tiền. */
 export type StorageView = "ALL" | StorageStage | "UNPAID";

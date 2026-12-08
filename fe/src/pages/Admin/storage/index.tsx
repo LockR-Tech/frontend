@@ -41,8 +41,8 @@ import type { LockerReportResponse } from "~/stores/apis/admin/lockerOps";
 import { useStorageOrders, type StorageView } from "./hooks/useStorageOrders";
 
 const SORT_OPTIONS = [
-  { value: "pickupDeadline,asc", labelKey: "admin.storage.sort.oldestFirst" },
   { value: "pickupDeadline,desc", labelKey: "admin.storage.sort.newestFirst" },
+  { value: "pickupDeadline,asc", labelKey: "admin.storage.sort.oldestFirst" },
   { value: "totalPrice,desc", labelKey: "admin.orders.sort.amountDesc" },
 ];
 
