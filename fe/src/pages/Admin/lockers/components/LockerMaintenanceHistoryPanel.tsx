@@ -657,6 +657,9 @@ export function LockerMaintenanceHistoryPanel({
                         </Badge>
                       </div>
                       <p className="text-sm font-semibold text-foreground break-words">
+                        <span className="font-mono text-xs text-muted-foreground mr-1.5">
+                          SCH-{s.id}
+                        </span>
                         {s.title}
                       </p>
                     </div>

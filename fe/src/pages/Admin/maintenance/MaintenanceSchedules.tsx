@@ -249,13 +249,16 @@ function ScheduleGeneralInfoCard({
       data-tour="sched-inspect-place"
     >
       <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-border/60">
-        <span className="font-semibold text-foreground flex items-center gap-1.5">
+        <span className="font-semibold text-foreground flex items-center gap-1.5 flex-wrap">
           {isDrone ? (
             <DroneIcon className="w-3.5 h-3.5 text-blue-600" />
           ) : (
             <Boxes className="w-3.5 h-3.5 text-emerald-600" />
           )}
           Thông tin chung kế hoạch
+          <span className="font-mono font-bold text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">
+            SCH-{schedule.id}
+          </span>
         </span>
         {getLifecycleBadge(schedule.lifecycleStatus)}
       </div>
@@ -2337,8 +2340,8 @@ export function MaintenanceSchedules({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={
                   subTab === "kiosk"
-                    ? "Tìm theo tên kế hoạch, mã tủ, địa chỉ, KTV..."
-                    : "Tìm theo tên kế hoạch, mã Drone, trạm đáp, KTV..."
+                    ? "Tìm mã phiếu (SCH-1), tên kế hoạch, mã tủ, địa chỉ, KTV..."
+                    : "Tìm mã phiếu (SCH-1), tên kế hoạch, mã Drone, trạm đáp, KTV..."
                 }
                 className="h-8 pl-8 text-xs bg-background"
               />
@@ -2716,8 +2719,11 @@ export function MaintenanceSchedules({
                   {/* HÀNG TRÊN: TIÊU ĐỀ + THIẾT BỊ/ĐỊA CHỈ + NHÓM NÚT HÀNH ĐỘNG */}
                   <div className="px-4 py-3 flex items-start justify-between gap-4 flex-wrap">
                     <div className="space-y-1.5 min-w-[260px] flex-1">
-                      {/* Dòng 1: Tên kế hoạch + trạng thái hiệu lực + ưu tiên (chỉ nổi bật khi Cao/Khẩn cấp) */}
+                      {/* Dòng 1: Mã phiếu + Tên kế hoạch + trạng thái hiệu lực + ưu tiên (chỉ nổi bật khi Cao/Khẩn cấp) */}
                       <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono font-bold text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 shrink-0">
+                          SCH-{s.id}
+                        </span>
                         <button
                           type="button"
                           onClick={() => setSelectedSchedule(s)}
@@ -2918,6 +2924,27 @@ export function MaintenanceSchedules({
                       </span>
                     </div>
                   )}
+                  {filterStatus === "DUE_OVERDUE" &&
+                    s.overdue &&
+                    s.pendingReportId != null &&
+                    !pendingClosed && (
+                      <div className="px-4 py-2 border-t border-amber-200 bg-amber-50/80 text-[11px] text-amber-900 flex items-start gap-1.5">
+                        <FileWarning className="w-3.5 h-3.5 shrink-0 mt-px text-amber-600" />
+                        <span>
+                          Kỳ kiểm tra đã quá hạn{" "}
+                          <strong>{s.overdueDays ?? 0} ngày</strong> và đang chờ
+                          xử lý phiếu sự cố{" "}
+                          <Link
+                            to={`${isDrone ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?reportId=${s.pendingReportId}`}
+                            className="font-semibold text-amber-900 underline hover:text-amber-700 inline-flex items-center gap-0.5"
+                          >
+                            RPT-{s.pendingReportId}
+                            <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                          </Link>
+                          .
+                        </span>
+                      </div>
+                    )}
 
                   {/* HÀNG DƯỚI: 4 CỘT THÔNG SỐ CÂN ĐỐI (12-COL GRID) */}
                   <div
@@ -4229,13 +4256,20 @@ export function MaintenanceSchedules({
           {inspectingSchedule && (
             <>
               <DialogHeader>
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
+                  <Badge
+                    variant="outline"
+                    className="font-mono font-bold text-xs bg-slate-100 text-slate-700 border-slate-300"
+                  >
+                    SCH-{inspectingSchedule.id}
+                  </Badge>
                   <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs">
                     Nghiệm thu kiểm tra định kỳ
                   </Badge>
                 </div>
                 <DialogTitle className="text-lg font-bold text-foreground">
-                  Ghi nhận kiểm tra: {inspectingSchedule.title}
+                  Ghi nhận kiểm tra: SCH-{inspectingSchedule.id} ·{" "}
+                  {inspectingSchedule.title}
                 </DialogTitle>
                 <DialogDescription className="text-xs">
                   Đối chiếu kết quả kỹ thuật viên đã thực hiện và xác nhận lại
@@ -5112,6 +5146,12 @@ export function MaintenanceSchedules({
             <>
               <DialogHeader>
                 <div className="flex items-center gap-2 flex-wrap mb-1">
+                  <Badge
+                    variant="outline"
+                    className="font-mono font-bold text-xs bg-slate-100 text-slate-700 border-slate-300"
+                  >
+                    SCH-{selectedSchedule.id}
+                  </Badge>
                   {getLifecycleBadge(selectedSchedule.lifecycleStatus)}
                   {selectedSchedule.priority &&
                     getPriorityBadge(selectedSchedule.priority)}
@@ -5129,7 +5169,7 @@ export function MaintenanceSchedules({
                   )}
                 </div>
                 <DialogTitle className="text-lg font-bold text-foreground">
-                  {selectedSchedule.title}
+                  SCH-{selectedSchedule.id} · {selectedSchedule.title}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
                   Thông tin tổng quan kế hoạch và lịch sử nghiệm thu kiểm tra

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { AppLoading } from "~/components/ui/app-loading";
 import { useTranslation } from "react-i18next";
 import {
@@ -14,6 +15,7 @@ import {
   AlertTriangle,
   Shield,
   ShieldCheck,
+  ExternalLink,
 } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import {
@@ -38,6 +40,7 @@ import {
   ATTACHMENT_STAGES,
   STAGE_LABELS,
   calculateDurationText as calcDuration,
+  isDroneReport,
 } from "./maintenancePhotos";
 import { ReportPhotoGroups } from "./ReportPhotoGroups";
 import { DroneOrdersByTicket } from "../drone-orders/HomePickupPanels";
@@ -86,6 +89,7 @@ export function RepairLogDialog({
   report,
   open: controlledOpen,
   onOpenChange,
+  onNavigateAway,
   hideTrigger = false,
   "data-tour": tourId,
 }: {
@@ -97,12 +101,15 @@ export function RepairLogDialog({
   /** Trang tự điều khiển việc mở (vào bằng link `?reportId=`); bỏ trống thì nút tự mở. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Đóng dialog mà không reset query params (khi bấm link điều hướng sang phiếu bảo trì). */
+  onNavigateAway?: () => void;
   /** Chỉ hiện hộp thoại, không vẽ nút. */
   hideTrigger?: boolean;
   /** Neo hướng dẫn trên màn hình (data-tour) cho nút mở — chỉ gắn ở dòng đầu danh sách. */
   "data-tour"?: string;
 }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [innerOpen, setInnerOpen] = useState(false);
   const open = controlledOpen ?? innerOpen;
   const setOpen = onOpenChange ?? setInnerOpen;
@@ -372,9 +379,23 @@ export function RepairLogDialog({
                           </Badge>
                         )}
                         {eff?.scheduleId != null && (
-                          <Badge variant="outline" className="bg-sky-50 text-sky-800 border-sky-300 font-medium text-[10px]">
-                            {t("admin.maintenance.reports.fromSchedule")}
-                          </Badge>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const targetPath = `${isDroneReport(eff) ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?tab=schedules&scheduleId=${eff.scheduleId}`;
+                              if (onNavigateAway) {
+                                onNavigateAway();
+                              } else {
+                                setInnerOpen(false);
+                              }
+                              navigate(targetPath);
+                            }}
+                            title={t("admin.maintenance.reports.fromScheduleHint", { id: eff.scheduleId })}
+                            className="inline-flex items-center gap-1 rounded-full border border-sky-300 bg-sky-50 px-2 py-0.5 text-[10px] font-semibold text-sky-800 hover:bg-sky-100 hover:border-sky-400 transition-colors cursor-pointer"
+                          >
+                            <span>{t("admin.maintenance.reports.fromScheduleCode", { id: eff.scheduleId })}</span>
+                            <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                          </button>
                         )}
                         {eff?.overdue && (
                           <Badge variant="outline" className="bg-rose-100 text-rose-800 border-rose-300 font-semibold text-[10px]">

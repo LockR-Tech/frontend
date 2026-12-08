@@ -1695,13 +1695,14 @@ export default function MaintenanceAdminPage({
                               </Badge>
                             )}
                             {r.scheduleId != null && (
-                              <Badge
-                                variant="outline"
-                                className="h-6 bg-sky-50 text-sky-800 border-sky-300 font-medium text-xs"
+                              <Link
+                                to={`/admin/kiosk-maintenance?tab=schedules&scheduleId=${r.scheduleId}`}
                                 title={t("admin.maintenance.reports.fromScheduleHint", { id: r.scheduleId })}
+                                className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full border border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100 hover:border-sky-400 font-semibold text-xs transition-colors"
                               >
-                                {t("admin.maintenance.reports.fromSchedule")}
-                              </Badge>
+                                <span>{t("admin.maintenance.reports.fromScheduleCode", { id: r.scheduleId })}</span>
+                                <ExternalLink className="w-3 h-3 shrink-0" />
+                              </Link>
                             )}
                             {r.overdue && (
                               <Badge variant="outline" className="h-6 bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs">
@@ -2402,6 +2403,16 @@ export default function MaintenanceAdminPage({
                                 {t("admin.maintenance.status.justCreated")}
                               </Badge>
                             )}
+                            {report.scheduleId != null && (
+                              <Link
+                                to={`/admin/drone-maintenance?tab=schedules&scheduleId=${report.scheduleId}`}
+                                title={t("admin.maintenance.reports.fromScheduleHint", { id: report.scheduleId })}
+                                className="inline-flex items-center gap-1 h-6 px-2.5 rounded-full border border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100 hover:border-sky-400 font-semibold text-xs transition-colors"
+                              >
+                                <span>{t("admin.maintenance.reports.fromScheduleCode", { id: report.scheduleId })}</span>
+                                <ExternalLink className="w-3 h-3 shrink-0" />
+                              </Link>
+                            )}
                             {report.overdue && <Badge variant="outline" className="h-6 bg-rose-100 text-rose-800 border-rose-300 font-semibold text-xs">{t("admin.maintenance.status.overdueSla")}</Badge>}
                             <SlaCountdownBadge className="h-6" slaDueAt={report.slaDueAt} createdAt={report.createdAt} slaHours={report.slaHours ?? 4} status={report.status} />
                             {report.assignedToUserId ? (
@@ -2684,6 +2695,7 @@ export default function MaintenanceAdminPage({
           hideTrigger
           open
           onOpenChange={(open) => !open && closeFocusedReport()}
+          onNavigateAway={() => setOpenReportId(null)}
         />
       )}
 

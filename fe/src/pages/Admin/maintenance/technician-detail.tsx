@@ -1738,6 +1738,18 @@ export default function TechnicianDetailPage() {
                                           )}
                                   </Badge>
                                 )}
+                                {report.scheduleId != null && (
+                                  <Link
+                                    to={`${report.droneUnitId != null || report.category === "DRONE" ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?tab=schedules&scheduleId=${report.scheduleId}`}
+                                    title={t("admin.maintenance.reports.fromScheduleHint", { id: report.scheduleId })}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100 hover:border-sky-400 font-semibold text-[11px] transition-colors"
+                                  >
+                                    <span>
+                                      {t("admin.maintenance.reports.fromScheduleCode", { id: report.scheduleId })}
+                                    </span>
+                                    <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                                  </Link>
+                                )}
                                 <SlaCountdownBadge
                                   slaDueAt={report.slaDueAt}
                                   createdAt={report.createdAt}
@@ -2137,8 +2149,11 @@ export default function TechnicianDetailPage() {
                               <div className="flex items-center gap-2 flex-wrap">
                                 <Link
                                   to={`${s.droneUnitId != null ? "/admin/drone-maintenance" : "/admin/kiosk-maintenance"}?tab=schedules&scheduleId=${s.id}`}
-                                  className="font-semibold text-sm text-foreground hover:text-primary hover:underline inline-flex items-center gap-1"
+                                  className="font-semibold text-sm text-foreground hover:text-primary hover:underline inline-flex items-center gap-1.5"
                                 >
+                                  <span className="font-mono font-bold text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700">
+                                    SCH-{s.id}
+                                  </span>
                                   {s.title}
                                   <ExternalLink className="w-3 h-3 text-muted-foreground" />
                                 </Link>
