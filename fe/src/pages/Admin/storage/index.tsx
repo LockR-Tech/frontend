@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowDownUp, CircleDollarSign, Info, PackageCheck, Search, Warehouse } from "lucide-react";
+import { ArrowDownUp, CircleDollarSign, Info, PackageCheck, Search, Truck, Warehouse, Wrench } from "lucide-react";
 import { PageHeader } from "~/components/shared/page-header";
 import { Card, CardContent } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -24,7 +24,8 @@ import { ADMIN_ORDER_TYPES } from "~/types/admin/reporting";
 import type { AdminOrder } from "~/types/admin/reporting";
 import { StorageOrderTable } from "./components/StorageOrderTable";
 import { HandOverDialog } from "./components/HandOverDialog";
-import { useStorageOrders, type StoragePaymentFilter } from "./hooks/useStorageOrders";
+import { ReceiveIntoStorageDialog } from "./components/ReceiveIntoStorageDialog";
+import { useStorageOrders, type StorageView } from "./hooks/useStorageOrders";
 
 const SORT_OPTIONS = [
   { value: "pickupDeadline,asc", labelKey: "admin.storage.sort.oldestFirst" },
@@ -58,6 +59,7 @@ export default function StoragePage() {
     releaseHours,
   } = useStorageOrders();
   const [handingOver, setHandingOver] = useState<AdminOrder | null>(null);
+  const [receiving, setReceiving] = useState<AdminOrder | null>(null);
 
   const [searchDraft, setSearchDraft] = useState(filters.q);
   useEffect(() => setSearchDraft(filters.q), [filters.q]);
@@ -73,7 +75,7 @@ export default function StoragePage() {
   }));
 
   const statCards: {
-    key: StoragePaymentFilter;
+    key: StorageView;
     label: string;
     value: number;
     hint: string;
@@ -87,18 +89,32 @@ export default function StoragePage() {
       icon: Warehouse,
     },
     {
+      key: "AWAITING_RETRIEVAL",
+      label: t("admin.storage.stats.awaiting"),
+      value: stats.awaiting,
+      hint: t("admin.storage.stats.awaitingHint"),
+      icon: Wrench,
+    },
+    {
+      key: "IN_TRANSIT",
+      label: t("admin.storage.stats.inTransit"),
+      value: stats.inTransit,
+      hint: t("admin.storage.stats.inTransitHint"),
+      icon: Truck,
+    },
+    {
+      key: "IN_STORAGE",
+      label: t("admin.storage.stats.atCounter"),
+      value: stats.atCounter,
+      hint: t("admin.storage.stats.atCounterHint"),
+      icon: PackageCheck,
+    },
+    {
       key: "UNPAID",
       label: t("admin.storage.stats.unpaid"),
       value: stats.unpaid,
       hint: t("admin.storage.stats.unpaidHint"),
       icon: CircleDollarSign,
-    },
-    {
-      key: "PAID",
-      label: t("admin.storage.stats.paid"),
-      value: stats.paid,
-      hint: t("admin.storage.stats.paidHint"),
-      icon: PackageCheck,
     },
   ];
 
@@ -120,7 +136,7 @@ export default function StoragePage() {
 
       {error && <ReportErrorState error={error} onRetry={refetch} />}
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" data-tour="storage-stats">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4" data-tour="storage-stats">
         {statCards.map((card) => (
           <ReportStatCard
             key={card.key}
@@ -129,8 +145,8 @@ export default function StoragePage() {
             hint={card.hint}
             icon={card.icon}
             isLoading={stats.isLoading}
-            onClick={() => setFilter("payment", card.key)}
-            className={cn(filters.payment === card.key && "ring-2 ring-primary border-primary/50")}
+            onClick={() => setFilter("view", card.key)}
+            className={cn(filters.view === card.key && "ring-2 ring-primary border-primary/50")}
           />
         ))}
       </div>
@@ -195,9 +211,12 @@ export default function StoragePage() {
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
             onHandOver={setHandingOver}
+            onReceive={setReceiving}
           />
         </CardContent>
       </Card>
+
+      <ReceiveIntoStorageDialog order={receiving} onClose={() => setReceiving(null)} onDone={refetch} />
 
       <HandOverDialog
         order={handingOver}

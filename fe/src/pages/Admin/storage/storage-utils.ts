@@ -1,5 +1,5 @@
 import { parseBackendDateTime } from "~/lib/datetime";
-import type { AdminOrder } from "~/types/admin/reporting";
+import type { AdminOrder, StorageStage } from "~/types/admin/reporting";
 
 const HOUR_MS = 3_600_000;
 
@@ -68,4 +68,9 @@ export function knownPhonesOf(order: AdminOrder, party: "SENDER" | "RECEIVER"): 
       ? [order.customer?.phoneNumber]
       : [order.receiver?.phone, order.receiver?.accountPhoneNumber, order.receiverPhone];
   return [...new Set(raw.map(digitsOf).filter((p) => p.length >= 4))];
+}
+
+/** Giai đoạn lưu kho; đơn luồng cũ (chưa có giai đoạn) coi như đã ở quầy. */
+export function storageStageOf(order: AdminOrder): StorageStage {
+  return order.storage?.stage ?? "IN_STORAGE";
 }

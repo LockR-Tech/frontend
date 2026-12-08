@@ -136,6 +136,15 @@ export const orderManagementApi = baseApi.injectEndpoints({
       ],
     }),
 
+    /** Quầy xác nhận đã nhận đồ quá hạn KTV mang về (IN_TRANSIT → IN_STORAGE); sau đó mới trao trả. */
+    storageReceived: builder.mutation<ReportEnvelope<OrderResponse>, number>({
+      query: (id) => ({
+        url: ADMIN_ENDPOINTS.ORDER_STORAGE_RECEIVED(id),
+        method: "POST",
+      }),
+      invalidatesTags: (_result, _error, id) => [{ type: TAGS.ORDERS, id }, TAGS.ORDERS],
+    }),
+
     resolveBoxIncident: builder.mutation<ReportEnvelope<OrderResponse>, number>({
       query: (id) => ({
         url: ADMIN_ENDPOINTS.ORDER_BOX_INCIDENT_RESOLVED(id),
@@ -175,5 +184,6 @@ export const {
   useGetAdminOrderDetailQuery,
   useUpdateAdminOrderStatusMutation,
   useStorageHandoverMutation,
+  useStorageReceivedMutation,
   useResolveBoxIncidentMutation,
 } = orderManagementApi;

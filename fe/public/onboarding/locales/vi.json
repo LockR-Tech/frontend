@@ -38,7 +38,7 @@
     },
     "admin-storage": {
       "title": "Đồ lưu kho",
-      "summary": "Đơn quá hạn lấy hàng được dời vào kho; KTV tủ mở khẩn cấp ô mang đồ về quầy (hệ thống không giao việc này); khách nhận lại sau khi trả đủ tiền còn thiếu."
+      "summary": "Đơn quá hạn lấy hàng chuyển sang lưu kho; hệ thống giao phiếu cho KTV phụ trách tủ mang đồ về quầy (hạn 12 giờ, trễ hạn tính chế tài); quầy xác nhận đã nhận rồi trao trả khi khách trả đủ tiền còn thiếu."
     },
     "admin-refunds": {
       "title": "Hoàn tiền",
@@ -1324,11 +1324,11 @@
     },
     "admin-storage-stats": {
       "title": "Tổng quan kho",
-      "body": "Số kiện đang lưu kho, còn nợ tiền (tiền đơn chưa trả hoặc phí quá hạn) và đã trả đủ. Bấm thẻ để lọc danh sách."
+      "body": "Tổng số kiện lưu kho và theo giai đoạn: chờ KTV lấy đồ, đang mang về quầy, đã ở quầy; thêm thẻ còn nợ tiền. Bấm thẻ để lọc danh sách."
     },
     "admin-storage-list": {
       "title": "Kiện đang lưu kho",
-      "body": "Mỗi dòng: đơn, khách gửi → người nhận, lúc vào kho, ai chuyển và cột Tiền: tiền đơn + phí quá hạn − đã trả = còn thiếu."
+      "body": "Mỗi dòng: đơn, khách gửi → người nhận, giai đoạn lưu kho (ai lấy đồ, ai nhận vào kho), lúc vào kho và cột Tiền: tiền đơn + phí quá hạn − đã trả = còn thiếu."
     },
     "admin-refunds-stats": {
       "title": "Số yêu cầu hoàn tiền",
@@ -3240,7 +3240,7 @@
     },
     "admin-storage-handover": {
       "title": "Trao trả",
-      "body": "Bấm \"Trao trả\" khi khách tới quầy nhận đồ."
+      "body": "Bấm \"Trao trả\" khi khách tới quầy nhận đồ (chỉ với đồ đã ở quầy)."
     },
     "admin-storage-handover-open": {
       "title": "Mở trao trả",
@@ -7305,6 +7305,10 @@
     "customer-my-reports-process": {
       "title": "Xem quy trình xử lý",
       "body": "Ô hỏng khi gửi hoặc nhận đồ: báo ở đâu, đồ của bạn được chuyển sang ô khác hay bàn giao thế nào, khi nào nhận mã mới."
+    },
+    "admin-storage-receive": {
+      "title": "Đã nhận vào kho",
+      "body": "KTV mang đồ tới quầy thì bấm \"Đã nhận vào kho\" ở dòng \"Đang mang về quầy\". Khách được báo tới nhận và nút \"Trao trả\" mới hiện."
     }
   }
 }
