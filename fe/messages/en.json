@@ -770,7 +770,7 @@
           "no": "No"
         },
         "feedback": {
-          "title": "Customer rating & complaints",
+          "title": "Customer rating",
           "rating": "Rating",
           "stars": "{{stars}}/5 stars",
           "noComment": "No comment left by customer.",

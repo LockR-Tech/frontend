@@ -770,7 +770,7 @@
           "no": "Không"
         },
         "feedback": {
-          "title": "Đánh giá & khiếu nại của khách",
+          "title": "Đánh giá của khách",
           "rating": "Đánh giá",
           "stars": "{{stars}}/5 sao",
           "noComment": "Khách không để lại nhận xét.",
