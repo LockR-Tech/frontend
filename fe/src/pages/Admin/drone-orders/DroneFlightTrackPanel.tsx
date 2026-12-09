@@ -56,7 +56,8 @@ export function DroneFlightTrackPanel({
     column.display({
       id: "coordinates",
       header: t("admin.droneOrders.flightTrack.coordinates"),
-      cell: ({ row }) => <Coordinates lat={row.original.latitude} lng={row.original.longitude} />,
+      // F1-G22 — mỗi điểm đường bay là vị trí drone ⇒ bản đồ hiện icon drone.
+      cell: ({ row }) => <Coordinates lat={row.original.latitude} lng={row.original.longitude} marker="drone" />,
     }),
     column.accessor("altitudeM", {
       header: t("admin.droneOrders.flightTrack.altitude"),

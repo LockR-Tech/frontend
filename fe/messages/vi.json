@@ -2917,6 +2917,7 @@
         "refundRejected": "Từ chối hoàn tiền",
         "droneOrderCreated": "Đơn drone mới",
         "droneDeliveryStatusChanged": "Trạng thái giao drone",
+        "droneReturnFlight": "Drone bay về trạm",
         "droneIncident": "Sự cố drone",
         "droneIncidentResolutionProposed": "Đề xuất xử lý sự cố",
         "droneParcelDropReported": "Báo rơi kiện hàng",
@@ -3548,7 +3549,12 @@
         "stationTooltip": "Trạm về · {{name}}",
         "remainingToStation": "Còn lại tới trạm",
         "backAtStation": "Đã về trạm",
-        "returnDeadline": "Hạn phải về"
+        "returnDeadline": "Hạn phải về",
+        "reportedPosition": "vị trí hệ thống báo (telemetry hoặc mô phỏng)",
+        "coordsReported": "theo hệ thống (telemetry hoặc mô phỏng)",
+        "overdueStage": "Quá hạn chưa về trạm",
+        "overdueEstimated": "quá hạn chưa về — vị trí chỉ là ước tính, drone đã chuyển \"Gặp sự cố\"",
+        "coordsOverdue": "ước tính — drone quá hạn chưa về trạm"
       },
       "camera": {
         "state": {

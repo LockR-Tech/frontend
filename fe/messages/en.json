@@ -2917,6 +2917,7 @@
         "refundRejected": "Refund Rejected",
         "droneOrderCreated": "New Drone Order",
         "droneDeliveryStatusChanged": "Drone Delivery Status",
+        "droneReturnFlight": "Drone return flight",
         "droneIncident": "Drone Incident",
         "droneIncidentResolutionProposed": "Incident Resolution Proposed",
         "droneParcelDropReported": "Parcel Drop Reported",
@@ -3548,7 +3549,12 @@
         "stationTooltip": "Return station · {{name}}",
         "remainingToStation": "Remaining to station",
         "backAtStation": "Back at station",
-        "returnDeadline": "Return deadline"
+        "returnDeadline": "Return deadline",
+        "reportedPosition": "position reported by the system (telemetry or simulation)",
+        "coordsReported": "reported by the system (telemetry or simulation)",
+        "overdueStage": "Overdue — not back at station",
+        "overdueEstimated": "overdue — position is only an estimate, the drone was set to \"Faulty\"",
+        "coordsOverdue": "estimate — drone overdue returning to station"
       },
       "camera": {
         "state": {
