@@ -14,7 +14,7 @@ import {
   grams,
   parcelSize,
 } from "../../drone-orders/format";
-import { isDroneInFlight, useLivePosition } from "../../drone-orders/livePosition";
+import { hasLivePositionFeed, useLivePosition } from "../../drone-orders/livePosition";
 import { DronePositionValue } from "../../drone-orders/DronePosition";
 import {
   FailurePanel,
@@ -297,7 +297,7 @@ export function DronePaymentCodes({ drone }: { drone: DroneOrderTracking }) {
 /** Vị trí drone hiện tại trên trang chi tiết đơn — nghe cùng luồng STOMP với trang hành trình drone. */
 export function DroneCurrentPosition({ drone }: { drone: DroneOrderTracking }) {
   const { t } = useTranslation();
-  const live = useLivePosition(drone.orderId, isDroneInFlight(drone));
+  const live = useLivePosition(drone.orderId, hasLivePositionFeed(drone));
   return (
     <LabelValue label={t("admin.droneOrders.fields.currentPosition")} className="col-span-2">
       <DronePositionValue order={drone} live={live} />

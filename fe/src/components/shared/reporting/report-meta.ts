@@ -154,6 +154,9 @@ const DELIVERY_STAGE_META: Record<string, MetaDef> = {
   EXPIRED: { labelKey: "shared.reportMeta.deliveryStage.expired", style: AMBER, icon: Timer },
   // Kiện bị báo rơi giữa chặng bay — máy trạng thái giao hàng dừng, chờ xử lý sự cố.
   DROP_REPORTED: { labelKey: "shared.reportMeta.deliveryStage.dropReported", style: RED, icon: AlertTriangle },
+  // F1-G21 — điểm đường bay ghi khi drone thả hàng xong bay về trạm (RETURNING) và mốc nhật ký chặng về.
+  RETURNING: { labelKey: "shared.reportMeta.deliveryStage.returning", style: AMBER, icon: DroneIcon },
+  DRONE_RETURN: { labelKey: "shared.reportMeta.deliveryStage.returning", style: AMBER, icon: DroneIcon },
 };
 
 export function deliveryStageMeta(

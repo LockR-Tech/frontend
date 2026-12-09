@@ -20,15 +20,24 @@ export function DronePositionValue({
   const lng = live?.lng ?? order.currentLongitude;
   const hasPosition = typeof lat === "number" && typeof lng === "number";
 
-  const source = live
-    ? t("admin.droneOrders.fields.positionLive", {
-        time: formatTime(live.ts ? new Date(live.ts) : new Date()),
-      })
-    : order.missionStatus === "DEPOSITED"
-      ? t("admin.droneOrders.fields.positionAtLocker")
-      : order.fulfillmentMode === "DEMO"
-        ? t("admin.droneOrders.fields.positionSimulated")
-        : t("admin.droneOrders.fields.positionTelemetry");
+  const returnStatus = order.returnFlight?.status;
+  let source: string;
+  if (live) {
+    source = t("admin.droneOrders.fields.positionLive", {
+      time: formatTime(live.ts ? new Date(live.ts) : new Date()),
+    });
+  } else if (returnStatus === "RETURNED") {
+    // F1-G21 — drone đã về và đậu ở trạm.
+    source = t("admin.droneOrders.fields.positionParked");
+  } else if (returnStatus === "RETURNING" || returnStatus === "OVERDUE") {
+    source = t("admin.droneOrders.fields.positionReturning");
+  } else if (order.missionStatus === "DEPOSITED") {
+    source = t("admin.droneOrders.fields.positionAtLocker");
+  } else if (order.fulfillmentMode === "DEMO") {
+    source = t("admin.droneOrders.fields.positionSimulated");
+  } else {
+    source = t("admin.droneOrders.fields.positionTelemetry");
+  }
 
   if (!hasPosition) {
     return <span className="text-xs text-muted-foreground">{t("admin.droneOrders.fields.positionNone")}</span>;

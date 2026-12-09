@@ -163,6 +163,9 @@ export interface DroneReturnView {
   confirmable: boolean;
   stationLockerId: number | null;
   stationName: string | null;
+  /** Toạ độ trạm về — điểm cuối chặng bay về trên bản đồ (thường là tủ gửi). */
+  stationLatitude?: number | null;
+  stationLongitude?: number | null;
   startedAt: string | null;
   /** Hạn phải về (bắt đầu + cấu hình "Hạn drone bay về trạm"); null khi admin tắt hạn. */
   deadlineAt: string | null;

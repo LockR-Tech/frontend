@@ -3361,6 +3361,7 @@
       "journey": {
         "loaded": "Đã nạp hàng lên drone",
         "pickupCodeSent": "Gửi mã nhận hàng cho người nhận",
+        "droneReturn": "Drone bay về trạm",
         "created": "Đơn drone được tạo"
       },
       "list": {
@@ -3463,6 +3464,8 @@
         "positionLive": "Drone gửi về lúc {{time}}",
         "positionSimulated": "Mô phỏng theo chặng bay (đơn DEMO)",
         "positionAtLocker": "Tại tủ nhận — kiện đã vào ô",
+        "positionReturning": "Đang bay về trạm — ước theo thời gian bay",
+        "positionParked": "Đã về trạm — drone đang đậu",
         "positionTelemetry": "Theo telemetry của drone",
         "positionNone": "Chưa có vị trí — drone chưa cất cánh hoặc mất tín hiệu",
         "currentLatitude": "Vĩ độ hiện tại",
@@ -3535,7 +3538,17 @@
         "etaApprox": "khoảng {{minutes}} phút",
         "coordinates": "Vĩ độ, kinh độ: {{lat}}, {{lon}}",
         "coordsLive": "trực tiếp",
-        "coordsEstimated": "ước theo chặng (chưa có tín hiệu vị trí)"
+        "coordsEstimated": "ước theo chặng (chưa có tín hiệu vị trí)",
+        "coordsReturnEstimated": "ước theo thời gian bay về (chưa có tín hiệu vị trí)",
+        "coordsParked": "drone đang đậu ở trạm",
+        "returningStage": "Đang bay về trạm",
+        "returnedStage": "Đã về trạm",
+        "returnEstimated": "đang bay về, vị trí ước theo thời gian",
+        "parkedAtStation": "đang đậu ở trạm {{name}}",
+        "stationTooltip": "Trạm về · {{name}}",
+        "remainingToStation": "Còn lại tới trạm",
+        "backAtStation": "Đã về trạm",
+        "returnDeadline": "Hạn phải về"
       },
       "camera": {
         "state": {
@@ -7553,6 +7566,7 @@
         "completed": "Đã nhận hàng",
         "expired": "Quá hạn nhận",
         "dropReported": "Báo rơi kiện",
+        "returning": "Drone bay về trạm",
         "pickupAssigned": "KTV đang đi lấy hàng",
         "pickedUp": "Đã lấy hàng tại nhà"
       },

@@ -3361,6 +3361,7 @@
       "journey": {
         "loaded": "Parcel loaded onto drone",
         "pickupCodeSent": "Pickup code sent to receiver",
+        "droneReturn": "Drone return to station",
         "created": "Drone order created"
       },
       "list": {
@@ -3463,6 +3464,8 @@
         "positionLive": "Reported by the drone at {{time}}",
         "positionSimulated": "Simulated from the flight stage (DEMO order)",
         "positionAtLocker": "At the destination locker — parcel deposited",
+        "positionReturning": "Flying back to the station — estimated from flight time",
+        "positionParked": "Back at the station — drone parked",
         "positionTelemetry": "From drone telemetry",
         "positionNone": "No position yet — not launched or signal lost",
         "currentLatitude": "Current latitude",
@@ -3535,7 +3538,17 @@
         "etaApprox": "about {{minutes}} min",
         "coordinates": "Latitude, longitude: {{lat}}, {{lon}}",
         "coordsLive": "live",
-        "coordsEstimated": "estimated from stage (no position signal yet)"
+        "coordsEstimated": "estimated from stage (no position signal yet)",
+        "coordsReturnEstimated": "estimated from return flight time (no position signal yet)",
+        "coordsParked": "drone parked at the station",
+        "returningStage": "Flying back to station",
+        "returnedStage": "Back at station",
+        "returnEstimated": "flying back, position estimated from time",
+        "parkedAtStation": "parked at station {{name}}",
+        "stationTooltip": "Return station · {{name}}",
+        "remainingToStation": "Remaining to station",
+        "backAtStation": "Back at station",
+        "returnDeadline": "Return deadline"
       },
       "camera": {
         "state": {
@@ -7556,6 +7569,7 @@
         "completed": "Picked up",
         "expired": "Pickup overdue",
         "dropReported": "Parcel drop reported",
+        "returning": "Drone returning to station",
         "pickupAssigned": "Technician assigned for pickup",
         "pickedUp": "Parcel collected at home"
       },
