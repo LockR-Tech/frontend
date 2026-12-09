@@ -2,38 +2,46 @@
   "image": "hdsd/kiosk-success.png",
   "width": 1024,
   "height": 600,
-  "capturedAt": "2026-11-30",
+  "capturedAt": "2026-12-09",
   "marks": [
     {
       "n": 1,
       "stepId": "kiosk-success-title",
       "x": 209,
-      "y": 294,
+      "y": 242,
       "w": 154,
       "h": 31
     },
     {
       "n": 2,
-      "stepId": "kiosk-success-card",
-      "x": 518,
-      "y": 170,
-      "w": 420,
-      "h": 313
+      "stepId": "kiosk-success-door",
+      "x": 86,
+      "y": 335,
+      "w": 400,
+      "h": 91
     },
     {
       "n": 3,
+      "stepId": "kiosk-success-card",
+      "x": 518,
+      "y": 160,
+      "w": 420,
+      "h": 333
+    },
+    {
+      "n": 4,
       "stepId": "kiosk-success-home",
       "x": 136,
-      "y": 394,
+      "y": 446,
       "w": 300,
       "h": 52
     },
     {
-      "n": 4,
+      "n": 5,
       "stepId": "kiosk-success-countdown",
-      "x": 205,
-      "y": 456,
-      "w": 162,
+      "x": 214,
+      "y": 508,
+      "w": 143,
       "h": 16
     }
   ]

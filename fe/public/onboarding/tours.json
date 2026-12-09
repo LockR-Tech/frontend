@@ -10392,7 +10392,7 @@
     },
     {
       "id": "kiosk-boxes",
-      "version": 2,
+      "version": 3,
       "order": 1049,
       "roles": [
         "CUSTOMER"
@@ -10958,7 +10958,7 @@
     },
     {
       "id": "kiosk-success",
-      "version": 1,
+      "version": 2,
       "order": 1060,
       "roles": [
         "CUSTOMER"
@@ -10973,6 +10973,16 @@
           ],
           "placement": "auto",
           "via": "kiosk-drop-done"
+        },
+        {
+          "id": "kiosk-success-door",
+          "anchor": "kiosk-success-door",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-drop-done",
+          "optional": true
         },
         {
           "id": "kiosk-success-card",
@@ -15292,7 +15302,7 @@
     },
     {
       "id": "locker-tech-incidents",
-      "version": 2,
+      "version": 3,
       "order": 2200,
       "roles": [
         "LOCKER_TECHNICIAN"

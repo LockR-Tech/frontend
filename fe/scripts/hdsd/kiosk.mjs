@@ -62,6 +62,8 @@ const KIOSK_FLOW = {
   'kiosk-payment-retry': { scenario: { checkoutFails: true }, then: [{ wait: 1500 }, { scrollEnd: '.screen' }] },
   'kiosk-payment-paid': { scenario: { paid: true, unlockFails: true } },
   'kiosk-drop-confirm': { scenario: { paid: true } },
+  // Khách bấm "Đã bỏ hàng xong" mà chưa đóng cửa ⇒ đợi một lượt tải sơ đồ tủ (3 giây) để hiện lời nhắc đóng cửa.
+  'kiosk-success': { scenario: { doorLeftOpen: true }, then: [{ wait: 4000 }] },
   'kiosk-report': {
     after: 'kiosk-report-login',
     scenario: { maintenanceBox: true },

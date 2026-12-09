@@ -5984,7 +5984,7 @@
     },
     "kiosk-boxes-map": {
       "title": "Sơ đồ tủ",
-      "body": "Ô xếp đúng vị trí trên tủ thật, trạng thái tự cập nhật vài giây một lần; ô bạn đang chọn mà vừa bị đặt thì kiosk bỏ chọn và báo chọn ô khác. Chạm một ô \"Trống\" để chọn; ô \"Ô của bạn\" là ô bạn đang thuê — chạm để mở hộp quản lý. Ô \"Đang dùng\", \"Đã đặt\", \"Chờ kiểm tra\" không chọn được."
+      "body": "Ô xếp đúng vị trí trên tủ thật, trạng thái tự cập nhật vài giây một lần; ô bạn đang chọn mà vừa bị đặt thì kiosk bỏ chọn và báo chọn ô khác. Chạm một ô \"Trống\" để chọn; ô \"Ô của bạn\" là ô bạn đang thuê — chạm để mở hộp quản lý. Ô \"Đang dùng\", \"Đã đặt\", \"Chờ kiểm tra\" và ô trống mà \"Cửa đang mở\" (người trước chưa đóng cửa) không chọn được."
     },
     "kiosk-boxes-picked": {
       "title": "Ô đã chọn",
@@ -6170,6 +6170,10 @@
       "title": "Kết quả",
       "body": "Tiêu đề và lời nhắn cho biết việc vừa xong, vd \"Đã bỏ hàng!\", \"Đã mở khóa!\", \"Đã gửi báo cáo!\"."
     },
+    "kiosk-success-door": {
+      "title": "Nhắc đóng cửa ô",
+      "body": "Ô vừa mở mà cảm biến báo cửa còn mở thì kiosk dừng đếm ngược, hiện \"Vui lòng đóng cửa ô #…\" và kêu bíp cho tới khi cửa đóng. Cửa mở quá thời gian quản trị viên đặt (mặc định 2 phút) thì kỹ thuật viên phụ trách tủ được báo, người đang thuê ô cũng nhận thông báo."
+    },
     "kiosk-success-card": {
       "title": "Thông tin cần giữ",
       "body": "Mã đơn hàng (hoặc mã phiếu sự cố), số ô và mã mở ô nếu có — nên chụp lại."
@@ -6180,7 +6184,7 @@
     },
     "kiosk-success-countdown": {
       "title": "Tự động đóng",
-      "body": "Không bấm gì thì kiosk tự về màn hình chờ khi đếm ngược hết."
+      "body": "Không bấm gì thì kiosk tự về màn hình chờ khi đếm ngược hết. Cửa ô vừa mở còn đang mở thì đếm ngược tạm dừng, hiện \"Đang chờ đóng cửa ô…\"; đóng cửa xong kiosk về màn chờ sau vài giây."
     },
     "kiosk-report-login-purpose": {
       "title": "Vì sao cần đăng nhập",
@@ -6424,7 +6428,7 @@
     },
     "locker-tech-incidents-anomalies": {
       "title": "Cảnh báo cửa mở",
-      "body": "Ô có cửa đang mở mà không có đồ trên mọi tủ; bấm \"Chỉ đường\" để tới kiểm tra."
+      "body": "Ô có cửa mở bất thường trên mọi tủ: cửa mở khi ô không có đồ, hoặc cửa mở quá thời gian cho phép kể cả ô đang có đồ (dòng \"Cửa MỞ quá lâu · mở từ …\"). Lúc cửa mở quá hạn bạn cũng nhận thông báo \"Cửa ô chưa đóng\"; bấm \"Chỉ đường\" để tới kiểm tra."
     },
     "locker-tech-incidents-first-fault": {
       "title": "Ô đang lỗi vật lý",
