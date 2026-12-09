@@ -39,7 +39,7 @@ import { DroneJourneyTimeline } from "./DroneJourneyTimeline";
 import { useGetAdminDroneOrderListQuery } from "./droneOrderListApi";
 import { DroneTrackingMap } from "./DroneTrackingMap";
 import { DroneFlightTrackPanel } from "./DroneFlightTrackPanel";
-import { isDroneInFlight, useLivePosition } from "./livePosition";
+import { hasLivePositionFeed, useLivePosition } from "./livePosition";
 import { DronePositionValue } from "./DronePosition";
 import { Coordinates } from "~/components/shared/Coordinates";
 import { LiveCameraPanel } from "./LiveCameraPanel";
@@ -212,6 +212,8 @@ function journeyTitle(event: DroneJourneyEvent, t: TFunction): string {
   if (event.fromStage === "ACCEPTED" && event.toStage === "ACCEPTED") {
     return t("admin.droneOrders.journey.loaded");
   }
+  // F1-G21 — mốc chặng drone bay về trạm (bắt đầu về / đã về / quá hạn / đóng).
+  if (event.toStage === "DRONE_RETURN") return t("admin.droneOrders.journey.droneReturn");
   if (isPickupCodeEvent(event)) return t("admin.droneOrders.journey.pickupCodeSent");
   if (!event.fromStage && event.toStage === "AWAITING_DISPATCH") {
     return t("admin.droneOrders.journey.created");
@@ -525,10 +527,11 @@ export function DroneOrderDetailContent({ orderId }: { orderId: number }) {
   const order = data?.data;
   const incidents = incidentResp?.data ?? [];
   // Một kết nối STOMP cho cả bản đồ và ô "Vị trí drone hiện tại".
-  const live = useLivePosition(orderId, Boolean(order && isDroneInFlight(order)));
-  // Đơn đang bay thì đường bay còn dài thêm: hỏi lại mỗi 5 giây.
+  const flying = Boolean(order && hasLivePositionFeed(order));
+  const live = useLivePosition(orderId, flying);
+  // Đơn đang bay (đi hoặc về trạm) thì đường bay còn dài thêm: hỏi lại mỗi 5 giây.
   const flightTrackQuery = useGetDroneFlightTrackQuery(orderId, {
-    pollingInterval: order && isDroneInFlight(order) ? 5000 : 0,
+    pollingInterval: flying ? 5000 : 0,
   });
   const flightTrack = useMemo(() => flightTrackQuery.data?.data ?? [], [flightTrackQuery.data]);
   const flightPath = useMemo(
@@ -903,22 +906,27 @@ export function DroneOrderDetailContent({ orderId }: { orderId: number }) {
                 <p className="text-sm text-muted-foreground">{t("admin.droneOrders.log.empty")}</p>
               ) : (
                 <ol className="space-y-3">
-                  {order.journeyEvents.map((event, index) => (
+                  {order.journeyEvents.map((event, index) => {
+                    // F1-G21 — ghi chú nói rõ việc gì đã xảy ra nên làm tiêu đề; nhãn chặng xuống dòng dưới.
+                    // Mốc không có ghi chú thì nhãn chặng vẫn là tiêu đề.
+                    const stageLabel = journeyTitle(event, t);
+                    const note = event.note ? localizeServerNote(event.note) : "";
+                    return (
                     <li
                       key={event.id}
                       className="flex gap-3 border-l-2 border-border pl-3"
                     >
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold">
-                          {journeyTitle(event, t)}
+                          {note || stageLabel}
                           {index === 0 && (
                             <span className="ml-2 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
                               {t("admin.droneOrders.log.latest")}
                             </span>
                           )}
                         </p>
-                        {event.note && (
-                          <p className="text-xs text-muted-foreground">{localizeServerNote(event.note)}</p>
+                        {note && (
+                          <p className="text-xs text-muted-foreground">{stageLabel}</p>
                         )}
                         <p className="font-mono text-[11px] text-muted-foreground">
                           {formatDateTime(event.occurredAt)} ·{" "}
@@ -932,7 +940,8 @@ export function DroneOrderDetailContent({ orderId }: { orderId: number }) {
                         />
                       </div>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ol>
               )}
             </Section>

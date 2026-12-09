@@ -19,7 +19,18 @@ export function isDroneInFlight(order: DroneOrderTracking): boolean {
     && IN_FLIGHT.has(order.deliveryStage ?? "");
 }
 
-/** Vị trí trực tiếp của một đơn qua STOMP; chỉ kết nối khi drone đang bay. */
+/** F1-G21 — drone đã thả hàng và đang bay về trạm (kể cả quá hạn, chưa ai xác nhận về). */
+export function isDroneReturning(order: DroneOrderTracking): boolean {
+  const status = order.returnFlight?.status;
+  return status === "RETURNING" || status === "OVERDUE";
+}
+
+/** Có luồng vị trí trực tiếp để nghe: đang bay đi, hoặc đang bay về trạm. */
+export function hasLivePositionFeed(order: DroneOrderTracking): boolean {
+  return isDroneInFlight(order) || isDroneReturning(order);
+}
+
+/** Vị trí trực tiếp của một đơn qua STOMP; chỉ kết nối khi drone đang bay (đi hoặc về). */
 export function useLivePosition(orderId: number, enabled: boolean): PositionSnapshot | null {
   const { connected, connect, disconnect, subscribe } = useWebSocket();
   // Gắn snapshot với đơn của nó để đổi sang đơn khác không hiện nhầm vị trí cũ.

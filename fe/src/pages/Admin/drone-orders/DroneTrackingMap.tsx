@@ -9,9 +9,7 @@ import { deliveryStageMeta } from "~/components/shared/reporting";
 import { formatTime } from "~/lib/datetime";
 import type { DroneOrderTracking } from "~/stores/apis/admin/droneOrders";
 import { bearing, distanceKm, durationLabel, kmLabel, stageProgress } from "./journey";
-import { isDroneInFlight, type PositionSnapshot } from "./livePosition";
-
-const IN_FLIGHT = new Set(["LAUNCHING", "DEPARTED", "EN_ROUTE", "APPROACHING", "ARRIVED"]);
+import { isDroneInFlight, isDroneReturning, type PositionSnapshot } from "./livePosition";
 
 function pointIcon(label: string, color: string) {
   return L.divIcon({
@@ -26,8 +24,9 @@ function pointIcon(label: string, color: string) {
 const headingNose = (color: string) =>
   `<svg width="14" height="9" viewBox="0 0 14 9" style="position:absolute;top:-9px;left:50%;margin-left:-7px;overflow:visible"><path d="M7 0 14 9H0Z" fill="${color}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`;
 
-function droneIcon(heading: number, live: boolean) {
-  const color = live ? "#0a2342" : "#64748b";
+/** Drone đang bay: xanh đậm khi có vị trí trực tiếp, xám khi ước tính; chặng bay về trạm tô cam. */
+function droneIcon(heading: number, live: boolean, returning = false) {
+  const color = returning ? (live ? "#d97706" : "#f59e0b") : live ? "#0a2342" : "#64748b";
   return L.divIcon({
     className: "",
     iconSize: [36, 36],
@@ -36,8 +35,17 @@ function droneIcon(heading: number, live: boolean) {
   });
 }
 
+/** F1-G21 — drone đã về trạm: đậu cạnh tủ gửi, không có mũi hướng bay. */
+const PARKED_ICON = L.divIcon({
+  className: "",
+  iconSize: [30, 30],
+  iconAnchor: [-2, 30],
+  html: `<div style="width:30px;height:30px;border-radius:9999px;background:#475569;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center">${droneIconSvg(16, "#fff")}</div>`,
+});
+
 const SOURCE_ICON = pointIcon("A", "#0f766e");
 const DESTINATION_ICON = pointIcon("B", "#0a2342");
+const STATION_ICON = pointIcon("T", "#b45309");
 
 function crashIcon() {
   return L.divIcon({
@@ -53,6 +61,8 @@ const CRASH_ICON = crashIcon();
  * Bản đồ hành trình trong dialog admin: tủ gửi A, tủ nhận B, lộ trình dự kiến, đoạn
  * đã bay và vị trí drone. Đơn đang bay thì nghe vị trí trực tiếp qua STOMP; chưa có
  * snapshot nào (vd drone thật chưa có telemetry) thì đặt drone theo chặng hiện tại.
+ * F1-G21 — thả hàng xong drone bay về trạm (nét cam B → trạm, vị trí trực tiếp hoặc ước
+ * theo thời gian từ API); KTV/admin xác nhận về thì drone đậu ở trạm.
  */
 export function DroneTrackingMap({
   order,
@@ -84,10 +94,20 @@ export function DroneTrackingMap({
   const b = destination?.latitude != null && destination.longitude != null
     ? ([destination.latitude, destination.longitude] as [number, number])
     : null;
+  // F1-G21 — chặng bay về: điểm cuối là trạm về (thường chính là tủ gửi A).
+  const returnFlight = order.returnFlight ?? null;
+  const returning = isDroneReturning(order);
+  const returned = returnFlight?.status === "RETURNED";
+  const station = returnFlight?.stationLatitude != null && returnFlight.stationLongitude != null
+    ? ([returnFlight.stationLatitude, returnFlight.stationLongitude] as [number, number])
+    : a;
+  const separateStation = Boolean(
+    station && a && (Math.abs(station[0] - a[0]) > 1e-6 || Math.abs(station[1] - a[1]) > 1e-6),
+  );
 
   const bounds = useMemo(
-    () => (a && b ? L.latLngBounds([a, b]).pad(0.3) : null),
-    [a?.[0], a?.[1], b?.[0], b?.[1]],
+    () => (a && b ? L.latLngBounds(station ? [a, b, station] : [a, b]).pad(0.3) : null),
+    [a?.[0], a?.[1], b?.[0], b?.[1], station?.[0], station?.[1]],
   );
 
   if (!a || !b || !bounds) {
@@ -110,12 +130,43 @@ export function DroneTrackingMap({
   const estimated = progress === null
     ? null
     : ([a[0] + (b[0] - a[0]) * progress, a[1] + (b[1] - a[1]) * progress] as [number, number]);
-  const drone = live ? ([live.lat, live.lng] as [number, number]) : isDrop ? dropPoint : estimated;
-  const heading = live?.heading ?? bearing(a[0], a[1], b[0], b[1]);
+  // Vị trí theo API chi tiết (telemetry, hoặc ước theo thời gian khi drone đang bay về / đậu ở trạm).
+  const reported = order.currentLatitude != null && order.currentLongitude != null
+    ? ([order.currentLatitude, order.currentLongitude] as [number, number])
+    : null;
+  const backLeg = (returning || returned) && station !== null;
+  const drone = live
+    ? ([live.lat, live.lng] as [number, number])
+    : isDrop
+      ? dropPoint
+      : returned && station
+        ? station
+        : returning
+          ? (reported ?? b)
+          : estimated;
+  // Đích của chặng hiện tại: đang bay về thì là trạm, còn lại là tủ nhận.
+  const target = backLeg && station ? station : b;
+  const heading = live?.heading ?? (backLeg && station
+    ? bearing(b[0], b[1], station[0], station[1])
+    : bearing(a[0], a[1], b[0], b[1]));
   const totalKm = distanceKm(a[0], a[1], b[0], b[1]);
-  const remainingKm = isDrop ? null : drone ? distanceKm(drone[0], drone[1], b[0], b[1]) : null;
+  const remainingKm = isDrop || returned ? null : drone ? distanceKm(drone[0], drone[1], target[0], target[1]) : null;
   const eta = live ? arrival(live, remainingKm) : null;
   const stage = deliveryStageMeta(order.deliveryStage);
+  const stageLabel = isDrop
+    ? t("shared.reportMeta.deliveryStage.dropReported")
+    : returning
+      ? t("admin.droneOrders.map.returningStage")
+      : returned
+        ? t("admin.droneOrders.map.returnedStage")
+        : stage.label;
+  const droneTooltip = returned
+    ? t("admin.droneOrders.map.parkedAtStation", { name: returnFlight?.stationName ?? source?.name ?? "" })
+    : live
+      ? t("admin.droneOrders.map.livePosition")
+      : returning
+        ? t("admin.droneOrders.map.returnEstimated")
+        : t("admin.droneOrders.map.estimatedPosition");
 
   return (
     <div className="space-y-3">
@@ -130,9 +181,19 @@ export function DroneTrackingMap({
           <Polyline positions={[a, b]} pathOptions={{ color: "#94a3b8", weight: 3, dashArray: "8 6" }} />
           {isDrop && dropPoint ? (
             <Polyline positions={[a, dropPoint]} pathOptions={{ color: "#dc2626", weight: 4 }} />
+          ) : backLeg ? (
+            <Polyline positions={[a, b]} pathOptions={{ color: "#1e5a8a", weight: 4 }} />
           ) : (drone || delivered) ? (
             <Polyline positions={[a, drone ?? b]} pathOptions={{ color: "#1e5a8a", weight: 4 }} />
           ) : null}
+          {backLeg && station && (
+            <>
+              <Polyline positions={[b, station]} pathOptions={{ color: "#f59e0b", weight: 3, dashArray: "6 6" }} />
+              {drone && (
+                <Polyline positions={[b, drone]} pathOptions={{ color: "#d97706", weight: 4 }} />
+              )}
+            </>
+          )}
           {track.length >= 2 && (
             <Polyline positions={track} pathOptions={{ color: "#16a34a", weight: 3 }} />
           )}
@@ -148,6 +209,13 @@ export function DroneTrackingMap({
               })}
             </Tooltip>
           </Marker>
+          {separateStation && station && (
+            <Marker position={station} icon={STATION_ICON}>
+              <Tooltip direction="top">
+                {t("admin.droneOrders.map.stationTooltip", { name: returnFlight?.stationName ?? "" })}
+              </Tooltip>
+            </Marker>
+          )}
           {isDrop && dropPoint ? (
             <Marker position={dropPoint} icon={CRASH_ICON}>
               <Tooltip direction="top">
@@ -159,10 +227,13 @@ export function DroneTrackingMap({
               </Tooltip>
             </Marker>
           ) : drone ? (
-            <Marker position={drone} icon={droneIcon(heading, Boolean(live))}>
+            <Marker
+              position={drone}
+              icon={returned ? PARKED_ICON : droneIcon(heading, Boolean(live), returning)}
+              zIndexOffset={1000}
+            >
               <Tooltip direction="top">
-                {order.droneCode ?? "Drone"} ·{" "}
-                {live ? t("admin.droneOrders.map.livePosition") : t("admin.droneOrders.map.estimatedPosition")}
+                {order.droneCode ?? "Drone"} · {droneTooltip}
               </Tooltip>
             </Marker>
           ) : null}
@@ -170,23 +241,27 @@ export function DroneTrackingMap({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Metric label={t("admin.droneOrders.map.currentStage")} value={isDrop ? t("shared.reportMeta.deliveryStage.dropReported") : stage.label} />
+        <Metric label={t("admin.droneOrders.map.currentStage")} value={stageLabel} />
         <Metric label={t("admin.droneOrders.map.distanceAB")} value={kmLabel(totalKm)} />
         <Metric
-          label={t("admin.droneOrders.map.remaining")}
+          label={returning ? t("admin.droneOrders.map.remainingToStation") : t("admin.droneOrders.map.remaining")}
           value={
             isDrop
               ? t("admin.droneOrders.page.map.stoppedByIncident")
-              : remainingKm === null
-                ? (delivered ? t("admin.droneOrders.map.arrived") : "—")
-                : kmLabel(remainingKm)
+              : returned
+                ? t("admin.droneOrders.map.backAtStation")
+                : remainingKm === null
+                  ? (delivered ? t("admin.droneOrders.map.arrived") : "—")
+                  : kmLabel(remainingKm)
           }
         />
         <Metric
-          label={t("admin.droneOrders.map.eta")}
+          label={returning ? t("admin.droneOrders.map.returnDeadline") : t("admin.droneOrders.map.eta")}
           value={
             isDrop
               ? "—"
+              : returning
+                ? (returnFlight?.deadlineAt ? formatTime(returnFlight.deadlineAt) : "—")
               : eta
                 ? t("admin.droneOrders.map.etaRemaining", {
                     time: formatTime(eta),
@@ -208,7 +283,13 @@ export function DroneTrackingMap({
             : `${t("admin.droneOrders.map.coordinates", {
                 lat: drone[0].toFixed(6),
                 lon: drone[1].toFixed(6),
-              })}${live ? ` · ${t("admin.droneOrders.map.coordsLive")}` : ` · ${t("admin.droneOrders.map.coordsEstimated")}`}`}
+              })} · ${live
+                ? t("admin.droneOrders.map.coordsLive")
+                : returned
+                  ? t("admin.droneOrders.map.coordsParked")
+                  : returning
+                    ? t("admin.droneOrders.map.coordsReturnEstimated")
+                    : t("admin.droneOrders.map.coordsEstimated")}`}
         </p>
       )}
     </div>

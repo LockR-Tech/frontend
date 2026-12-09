@@ -8794,7 +8794,7 @@
     },
     {
       "id": "admin-drone-order-detail",
-      "version": 3,
+      "version": 4,
       "order": 431,
       "roles": [
         "ADMIN"
@@ -8932,7 +8932,7 @@
     },
     {
       "id": "admin-drone-order-records",
-      "version": 1,
+      "version": 2,
       "order": 432,
       "roles": [
         "ADMIN"
@@ -12807,7 +12807,7 @@
     },
     {
       "id": "customer-drone-live-map",
-      "version": 1,
+      "version": 2,
       "order": 1320,
       "roles": [
         "CUSTOMER"
@@ -13323,7 +13323,7 @@
     },
     {
       "id": "customer-receiver-detail",
-      "version": 1,
+      "version": 2,
       "order": 1410,
       "roles": [
         "CUSTOMER"
