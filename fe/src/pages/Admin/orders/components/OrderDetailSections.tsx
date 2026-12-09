@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
-import { ClipboardList, CreditCard, ExternalLink, KeyRound, MessageSquareWarning, Package, ShieldCheck, Star, Undo2 } from "lucide-react";
+import { ClipboardList, CreditCard, ExternalLink, KeyRound, Package, ShieldCheck, Star, Undo2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
 import {
@@ -807,12 +807,11 @@ export function IncidentPolicyCard({ order }: { order: AdminOrder }) {
   );
 }
 
-/** Đánh giá và khiếu nại của khách gắn với đơn này (Admin xem tổng hợp ngay trên chi tiết đơn). */
+/** Đánh giá của khách gắn với đơn này (Admin xem tổng hợp ngay trên chi tiết đơn). */
 export function FeedbackComplaintsCard({ order }: { order: AdminOrder }) {
   const { t } = useTranslation();
   const rating = order.rating;
-  const complaints = order.complaints ?? [];
-  if (!rating && complaints.length === 0) return null;
+  if (!rating) return null;
 
   return (
     <Card>
@@ -823,60 +822,35 @@ export function FeedbackComplaintsCard({ order }: { order: AdminOrder }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
-        {rating && (
-          <div className="space-y-1.5 rounded-lg border p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-medium">
-                {t("admin.orders.detail.feedback.rating")}:{" "}
-                {t("admin.orders.detail.feedback.stars", { stars: rating.rating })}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {rating.resolved
-                  ? t("admin.orders.detail.feedback.resolved")
-                  : t("admin.orders.detail.feedback.pending")}
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {rating.comment || t("admin.orders.detail.feedback.noComment")}
+        <div className="space-y-1.5 rounded-lg border p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-medium">
+              {t("admin.orders.detail.feedback.rating")}:{" "}
+              {t("admin.orders.detail.feedback.stars", { stars: rating.rating })}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {rating.resolved
+                ? t("admin.orders.detail.feedback.resolved")
+                : t("admin.orders.detail.feedback.pending")}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {rating.comment || t("admin.orders.detail.feedback.noComment")}
+          </p>
+          {rating.adminReply && (
+            <p className="rounded bg-muted/50 px-2.5 py-1.5 text-xs">
+              <span className="font-medium">{t("admin.orders.detail.feedback.adminReply")}:</span>{" "}
+              {rating.adminReply}
             </p>
-            {rating.adminReply && (
-              <p className="rounded bg-muted/50 px-2.5 py-1.5 text-xs">
-                <span className="font-medium">{t("admin.orders.detail.feedback.adminReply")}:</span>{" "}
-                {rating.adminReply}
-              </p>
-            )}
-            <Link
-              to={`/admin/feedback/${rating.id}`}
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-            >
-              {t("admin.orders.detail.feedback.viewDetail")}
-              <ExternalLink className="h-3 w-3" />
-            </Link>
-          </div>
-        )}
-
-        {complaints.length > 0 && (
-          <div className="space-y-2">
-            <SectionLabel>
-              {t("admin.orders.detail.feedback.complaints", { count: complaints.length })}
-            </SectionLabel>
-            {complaints.map((c) => (
-              <div key={c.id} className="space-y-1 rounded-lg border border-amber-300/60 bg-amber-50/40 p-2.5 text-xs dark:border-amber-500/30 dark:bg-amber-500/10">
-                <div className="flex items-center justify-between gap-2 font-medium">
-                  <span className="inline-flex items-center gap-1">
-                    <MessageSquareWarning className="h-3.5 w-3.5 text-amber-600" />
-                    {c.type}
-                  </span>
-                  <span>{c.status}</span>
-                </div>
-                <p className="text-foreground/90">{c.description}</p>
-                {c.createdAt && (
-                  <p className="font-mono text-[11px] text-muted-foreground">{at(c.createdAt)}</p>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+          )}
+          <Link
+            to={`/admin/feedback/${rating.id}`}
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            {t("admin.orders.detail.feedback.viewDetail")}
+            <ExternalLink className="h-3 w-3" />
+          </Link>
+        </div>
       </CardContent>
     </Card>
   );

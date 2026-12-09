@@ -30,19 +30,6 @@ const PERIOD_BUTTON_KEY: Record<Period, string> = {
   month: "admin.feedback.analytics.period.month",
 };
 
-// Loại khiếu nại do khách nhập tự do — chỉ dịch các giá trị đã biết.
-// Loại khiếu nại khách chọn trên app (`order_feedback_section.dart`); dữ liệu cũ có thêm vài mã riêng.
-const COMPLAINT_LABEL_KEY: Record<string, string> = {
-  DAMAGED: "admin.feedback.analytics.complaint.damaged",
-  MISSING: "admin.feedback.analytics.complaint.missing",
-  LOCKER: "admin.feedback.analytics.complaint.locker",
-  LOCKER_ISSUE: "admin.feedback.analytics.complaint.locker",
-  DIRTY_BOX: "admin.feedback.analytics.complaint.dirtyBox",
-  PAYMENT: "admin.feedback.analytics.complaint.payment",
-  SERVICE: "admin.feedback.analytics.complaint.service",
-  OTHER: "admin.feedback.analytics.complaint.other",
-};
-
 /** `date` là ngày (yyyy-MM-dd) theo giờ Việt Nam do backend gom sẵn. */
 function trendLabel(date: string, period: Period, t: TFunction) {
   const [y, m, d] = date.split("-");
@@ -361,21 +348,6 @@ export function AnalyticsTab({ onOpenFeedback }: { onOpenFeedback: (preset: Feed
                     </p>
                   </button>
                 </div>
-
-                {satisfaction?.mostCommonComplaint && (
-                  <div className="p-3 bg-secondary/40 border border-border/60 rounded-lg">
-                    <p className="text-xs text-muted-foreground font-medium">
-                      {t("admin.feedback.analytics.topComplaint")}
-                    </p>
-                    <p className="text-xs font-semibold text-foreground mt-1">
-                      {t(COMPLAINT_LABEL_KEY[satisfaction.mostCommonComplaint] ?? COMPLAINT_LABEL_KEY.OTHER)}
-                      <span className="font-normal text-muted-foreground">
-                        {" · "}
-                        {t("admin.feedback.analytics.last90Days")}
-                      </span>
-                    </p>
-                  </div>
-                )}
 
                 {satisfaction?.topServiceQuality && (
                   <div className="p-3 bg-secondary/40 border border-border/60 rounded-lg">
