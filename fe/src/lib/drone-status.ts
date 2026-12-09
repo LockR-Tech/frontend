@@ -1,11 +1,12 @@
 import i18n from "~/utils/i18n";
 
-// Khớp DroneStatus của backend: IDLE, RESERVED, CHARGING, IN_FLIGHT, MAINTENANCE, FAULT.
+// Khớp DroneStatus của backend: IDLE, RESERVED, CHARGING, IN_FLIGHT, RETURNING, MAINTENANCE, FAULT.
 const DRONE_STATUS_LABEL_KEYS: Record<string, string> = {
   IDLE: "admin.maintenance.droneStatus.idle",
   RESERVED: "admin.maintenance.droneStatus.reserved",
   CHARGING: "admin.maintenance.droneStatus.charging",
   IN_FLIGHT: "admin.maintenance.droneStatus.inFlight",
+  RETURNING: "admin.maintenance.droneStatus.returning",
   MAINTENANCE: "admin.maintenance.droneStatus.maintenance",
   FAULT: "admin.maintenance.droneStatus.fault",
 };

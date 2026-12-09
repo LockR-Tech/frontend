@@ -53,6 +53,7 @@ const STATUS_LABELS: Record<string, string> = {
   RESERVED: "admin.drones.status.reserved",
   CHARGING: "admin.drones.status.charging",
   IN_FLIGHT: "admin.drones.status.inFlight",
+  RETURNING: "admin.drones.status.returning",
   MAINTENANCE: "admin.drones.status.maintenance",
   FAULT: "admin.drones.status.fault",
 };
@@ -63,6 +64,7 @@ const STATUS_FILTERS: { value: string | null; labelKey: string }[] = [
   { value: "CHARGING", labelKey: "admin.drones.status.charging" },
   { value: "RESERVED", labelKey: "admin.drones.filter.reserved" },
   { value: "IN_FLIGHT", labelKey: "admin.drones.status.inFlight" },
+  { value: "RETURNING", labelKey: "admin.drones.status.returning" },
   { value: "MAINTENANCE", labelKey: "admin.drones.status.maintenance" },
   { value: "FAULT", labelKey: "admin.drones.filter.fault" },
 ];
@@ -72,13 +74,14 @@ const STATUS_BADGE: Record<string, string> = {
   RESERVED: "bg-cyan-100 text-cyan-800 border-cyan-300",
   CHARGING: "bg-amber-100 text-amber-800 border-amber-300",
   IN_FLIGHT: "bg-blue-100 text-blue-800 border-blue-300",
+  RETURNING: "bg-sky-100 text-sky-800 border-sky-300",
   IN_USE: "bg-blue-100 text-blue-800 border-blue-300",
   MAINTENANCE: "bg-slate-100 text-slate-700 border-slate-300",
   FAULT: "bg-red-100 text-red-800 border-red-300",
 };
 
-// Backend từ chối xoá drone đang có nhiệm vụ bay.
-const ACTIVE_MISSION_STATUSES = ["RESERVED", "IN_FLIGHT"];
+// Backend từ chối xoá drone đang có nhiệm vụ bay (kể cả đang bay về trạm — F1-G19).
+const ACTIVE_MISSION_STATUSES = ["RESERVED", "IN_FLIGHT", "RETURNING"];
 
 function apiErrorMessage(error: unknown, fallback: string): string {
   const candidate = error as
@@ -216,7 +219,7 @@ export default function DronesPage() {
   };
 
   const askToggleMaintenance = (drone: (typeof drones)[number]) => {
-    if (["RESERVED", "IN_FLIGHT"].includes(drone.status)) {
+    if (ACTIVE_MISSION_STATUSES.includes(drone.status)) {
       toast.warning(t("admin.drones.toast.busyTitle"), {
         description: t("admin.drones.toast.busyDescription"),
       });

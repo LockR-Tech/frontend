@@ -3403,7 +3403,8 @@
         "pickup": "Lấy hàng tận nhà",
         "closeAsFailed": "Xác nhận giao không hoàn tất",
         "flightTrack": "Nhật ký vị trí bay · mới nhất trước",
-        "loadingCheck": "Kiểm hàng ở trạm trước khi gắn lên drone"
+        "loadingCheck": "Kiểm hàng ở trạm trước khi gắn lên drone",
+        "returnFlight": "Drone bay về trạm"
       },
       "lockerBlock": {
         "source": "Tủ gửi",
@@ -3757,6 +3758,30 @@
         "operatorNote": "Lưu ý cho người vận hành",
         "photo": "Ảnh lúc gắn kiện lên drone",
         "photoTitle": "Ảnh nạp kiện · Đơn {{code}}"
+      },
+      "returnFlight": {
+        "homeStation": "trạm nhà",
+        "inProgress": "Drone {{drone}} đã thả hàng lúc {{time}}, đang bay về {{station}}.",
+        "deadline": "Hạn về: {{time}}.",
+        "overdue": "Drone {{drone}} chưa về {{station}} — quá hạn lúc {{time}}. Drone đã chuyển \"Gặp sự cố\" kèm phiếu sự cố.",
+        "hint": "KTV đã phóng chuyến sẽ xác nhận trên app khi drone đáp. Xác nhận thay khi KTV hết ca hoặc không liên lạc được. Pin ≤ ngưỡng nhận đơn thì drone chuyển sạc, còn lại sẵn sàng.",
+        "overdueHint": "Khi drone đã về, xác nhận để ghi nhận; drone giữ trạng thái lỗi tới khi phiếu sự cố được hoàn tất.",
+        "batteryLabel": "Mức pin hiện tại (%)",
+        "batteryPlaceholder": "Pin %",
+        "noteLabel": "Ghi chú xác nhận drone về trạm",
+        "confirmButton": "Xác nhận drone đã về trạm",
+        "confirm": "Xác nhận drone {{drone}} của đơn {{code}} đã đáp ở trạm?",
+        "success": "Đã ghi nhận drone {{drone}} về trạm",
+        "failed": "Chưa xác nhận được drone về trạm",
+        "returned": "Drone đã về {{station}} lúc {{time}}",
+        "battery": "pin {{value}}%",
+        "wasOverdue": "về trễ hạn",
+        "source": {
+          "technician": "KTV xác nhận",
+          "admin": "admin xác nhận",
+          "telemetry": "telemetry tự xác nhận",
+          "simulator": "mô phỏng"
+        }
       }
     },
     "drones": {
@@ -3772,7 +3797,8 @@
         "inFlight": "Đang bay",
         "maintenance": "Bảo trì",
         "underMaintenance": "Đang bảo trì",
-        "fault": "Đang sửa lỗi"
+        "fault": "Đang sửa lỗi",
+        "returning": "Đang bay về trạm"
       },
       "filter": {
         "reserved": "Đã giữ",
@@ -5617,7 +5643,8 @@
         "charging": "Đang sạc",
         "inFlight": "Đang bay",
         "maintenance": "Đang bảo dưỡng",
-        "fault": "Gặp sự cố"
+        "fault": "Gặp sự cố",
+        "returning": "Đang bay về trạm"
       },
       "relativeTime": {
         "justNow": "Vừa xong",

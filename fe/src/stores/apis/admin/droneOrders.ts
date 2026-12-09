@@ -149,8 +149,31 @@ export interface DroneOrderTracking {
   depositedByName?: string | null;
   missionEndedAt?: string | null;
   failedStage?: string | null;
+  /** Chặng drone bay về trạm sau khi thả hàng (F1-G19); null khi chưa thả hàng / đơn trước khi có bước này. */
+  returnFlight?: DroneReturnView | null;
   /** Mới nhất trước. */
   journeyEvents: DroneJourneyEvent[];
+}
+
+/** F1-G19 — drone bay về trạm nhà sau khi thả hàng và được xác nhận đã về. */
+export interface DroneReturnView {
+  /** RETURNING | OVERDUE | RETURNED | CLOSED (drone bị đổi trạng thái ở nơi khác khi đang bay về). */
+  status: "RETURNING" | "OVERDUE" | "RETURNED" | "CLOSED" | string;
+  /** Còn chờ xác nhận đã về (RETURNING / OVERDUE). */
+  confirmable: boolean;
+  stationLockerId: number | null;
+  stationName: string | null;
+  startedAt: string | null;
+  /** Hạn phải về (bắt đầu + cấu hình "Hạn drone bay về trạm"); null khi admin tắt hạn. */
+  deadlineAt: string | null;
+  overdueAt: string | null;
+  returnedAt: string | null;
+  confirmedByUserId: number | null;
+  confirmedByName: string | null;
+  /** TECHNICIAN | ADMIN | TELEMETRY | SIMULATOR */
+  confirmSource: string | null;
+  batteryPercent: number | null;
+  note: string | null;
 }
 
 export interface DroneIncidentLink {
@@ -409,6 +432,19 @@ export const droneOrderApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: (_result, _error, { orderId }) => [TAG, { type: TAG, id: orderId }],
     }),
+
+    // F1-G19 — admin xác nhận thay KTV: drone đã đáp ở trạm, kèm mức pin (pin thấp ⇒ drone chuyển sạc).
+    confirmDroneReturn: builder.mutation<
+      ApiResponse<DroneOrderTracking>,
+      { orderId: number; batteryPercent: number; note?: string }
+    >({
+      query: ({ orderId, batteryPercent, note }) => ({
+        url: `/api/admin/drone-orders/${orderId}/return-confirmation`,
+        method: "POST",
+        body: { batteryPercent, ...(note ? { note } : {}) },
+      }),
+      invalidatesTags: (_result, _error, { orderId }) => [TAG, { type: TAG, id: orderId }, "Drones"],
+    }),
   }),
 });
 
@@ -426,4 +462,5 @@ export const {
   useReportDroppedParcelMutation,
   useFailDroneOrderMutation,
   useConfirmDroneParcelReturnMutation,
+  useConfirmDroneReturnMutation,
 } = droneOrderApi;

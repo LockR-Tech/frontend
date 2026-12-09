@@ -48,6 +48,8 @@ const RULE_KEYS = [
   "app.order.drone-flight-end-hour",
   "app.order.drone-min-preflight-battery-percent",
   "app.order.drone-return-min-battery-percent",
+  // F1-G19: quá hạn này sau khi thả hàng mà chưa xác nhận drone về trạm ⇒ drone chuyển lỗi + phiếu sự cố.
+  "app.order.drone-return-timeout-minutes",
 ];
 
 /** Số lần chặn bay trên thẻ tính trong bấy nhiêu giờ gần nhất. */

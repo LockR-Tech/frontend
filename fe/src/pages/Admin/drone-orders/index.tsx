@@ -51,6 +51,8 @@ import {
   FailurePanel,
   LoadingCheckPanel,
   ParcelReturnPanel,
+  ReturnFlightPanel,
+  returnFlightPending,
 } from "./HomePickupPanels";
 import { canCloseAsFailed } from "./homePickupRules";
 import { CANCEL_REASON_LABELS, PARCEL_CATEGORY_LABELS, grams, parcelSize, routeDistance } from "./format";
@@ -166,9 +168,12 @@ function isFinished(order: DroneOrderTracking): boolean {
  * Đơn đã kết thúc thì trạng thái đơn quyết định nhãn: backend giữ
  * `deliveryStage = READY_FOR_PICKUP` sau khi khách lấy hàng.
  */
-/** Đơn đã đóng nhưng kiện còn chờ trả cho người gửi vẫn là việc đang phải làm. */
+/**
+ * Đơn đã đóng nhưng kiện còn chờ trả cho người gửi, hoặc drone chưa được xác nhận đã bay về trạm (F1-G19),
+ * vẫn là việc đang phải làm.
+ */
 function needsAction(order: DroneOrderTracking): boolean {
-  return !isFinished(order) || order.parcelReturnPending === true;
+  return !isFinished(order) || order.parcelReturnPending === true || returnFlightPending(order);
 }
 
 function isFlightFailure(order: DroneOrderTracking): boolean {
@@ -695,6 +700,8 @@ export function DroneOrderDetailContent({ orderId }: { orderId: number }) {
             {(order.parcelReturnPending || order.parcelReturnedAt) && !isDropReported(order) && !latestIncident && (
               <ParcelReturnPanel order={order} />
             )}
+
+            <ReturnFlightPanel order={order} />
 
             {canCloseAsFailed(order) && <CloseAsFailedForm key={`${order.orderId}-${order.block?.reason ?? "manual"}`} order={order} />}
 
