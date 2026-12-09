@@ -5790,7 +5790,7 @@
     {
       "id": "dtech-return-to-station",
       "role": "DRONE_TECHNICIAN",
-      "version": 1,
+      "version": 2,
       "order": 15,
       "updated": "2026-12-09",
       "sources": [
@@ -5917,8 +5917,8 @@
             "en": "Tap Drone is back, enter the battery %"
           },
           "body": {
-            "vi": "Nút ở thẻ đơn, chỉ hiện cho KTV đã phóng chuyến; % pin điền sẵn theo pin drone, sửa nếu cần. Bạn hết ca hoặc không liên lạc được thì admin xác nhận thay trên web.",
-            "en": "The button is on the order card and only shows for the technician who launched; the battery % is prefilled from the drone, edit it if needed. If you are off shift or unreachable, an admin confirms on the web."
+            "vi": "Nút ở thẻ đơn, chỉ hiện cho KTV đã phóng chuyến; đọc % pin trên drone rồi nhập (ô để trống, không điền sẵn). Bạn hết ca hoặc không liên lạc được thì admin xác nhận thay trên web.",
+            "en": "The button is on the order card and only shows for the technician who launched; read the battery % on the drone and type it in (the field starts empty). If you are off shift or unreachable, an admin confirms on the web."
           },
           "screens": [
             {
