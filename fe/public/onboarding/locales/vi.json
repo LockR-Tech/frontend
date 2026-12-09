@@ -6440,7 +6440,7 @@
     },
     "locker-tech-incidents-anomalies": {
       "title": "Cảnh báo cửa mở",
-      "body": "Ô có cửa mở bất thường trên mọi tủ: cửa mở khi ô không có đồ, hoặc cửa mở quá thời gian cho phép kể cả ô đang có đồ (dòng \"Cửa MỞ quá lâu · mở từ …\"). Lúc cửa mở quá hạn bạn cũng nhận thông báo \"Cửa ô chưa đóng\"; bấm \"Chỉ đường\" để tới kiểm tra."
+      "body": "Ô có cửa mở bất thường trên mọi tủ: cửa mở khi ô không có đồ, hoặc cửa mở quá thời gian cho phép kể cả ô đang có đồ (dòng \"Cửa MỞ quá lâu · mở từ …\"). Lúc cửa mở quá hạn, hệ thống tự tạo phiếu \"Cửa ô #… quên đóng\" giao cho KTV phụ trách tủ (thông báo \"Cửa ô chưa đóng\"); bấm \"Chỉ đường\" để tới đóng cửa, kiểm tra rồi hoàn tất phiếu."
     },
     "locker-tech-incidents-first-fault": {
       "title": "Ô đang lỗi vật lý",
@@ -6564,7 +6564,7 @@
     },
     "locker-tech-resolve-after": {
       "title": "Sau khi xong",
-      "body": "Ảnh nghiệm thu sau khi sửa — bắt buộc ít nhất 1 ảnh khi quản trị yêu cầu."
+      "body": "Ảnh nghiệm thu sau khi sửa — bắt buộc ít nhất 1 ảnh khi quản trị yêu cầu; phiếu \"Cửa ô quên đóng\" thì không bắt buộc ảnh."
     },
     "locker-tech-resolve-notes": {
       "title": "Ghi chú kỹ thuật",

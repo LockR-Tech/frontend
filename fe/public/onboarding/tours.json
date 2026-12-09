@@ -15324,7 +15324,7 @@
     },
     {
       "id": "locker-tech-incidents",
-      "version": 3,
+      "version": 4,
       "order": 2200,
       "roles": [
         "LOCKER_TECHNICIAN"
@@ -15728,7 +15728,7 @@
     },
     {
       "id": "locker-tech-resolve",
-      "version": 1,
+      "version": 2,
       "order": 2330,
       "roles": [
         "LOCKER_TECHNICIAN"
