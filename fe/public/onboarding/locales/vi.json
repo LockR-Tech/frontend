@@ -1876,7 +1876,7 @@
     },
     "admin-drone-order-detail-map": {
       "title": "Bản đồ theo dõi",
-      "body": "Tủ gửi, tủ nhận, vị trí drone trực tiếp và đường đã bay."
+      "body": "Tủ gửi, tủ nhận, vị trí drone trực tiếp và đường đã bay. Thả hàng xong drone bay về trạm theo nét cam; khi đã xác nhận về, drone đậu ở trạm."
     },
     "admin-drone-order-detail-track": {
       "title": "Nhật ký vị trí bay",
@@ -1924,7 +1924,7 @@
     },
     "admin-drone-order-records-log": {
       "title": "Nhật ký hành trình",
-      "body": "Từng mốc (mới nhất trước) kèm ghi chú, giờ, người thực hiện và vị trí."
+      "body": "Từng mốc (mới nhất trước): dòng đậm là việc đã xảy ra, dòng dưới là chặng, kèm giờ, người thực hiện và vị trí."
     },
     "admin-flight-control-process": {
       "title": "Xem quy trình xử lý",
@@ -5388,7 +5388,7 @@
     },
     "customer-drone-live-map-status": {
       "title": "Trạng thái bay",
-      "body": "Chặng hiện tại, “Dự kiến đến”, “Còn lại”, “Tốc độ” và toạ độ drone."
+      "body": "Chặng hiện tại, “Dự kiến đến”, “Còn lại”, “Tốc độ” và toạ độ drone. Giao xong, drone đổi màu cam và bay về trạm."
     },
     "customer-drone-live-map-signal": {
       "title": "Mất tín hiệu",
@@ -5424,7 +5424,7 @@
     },
     "customer-receiver-detail-header": {
       "title": "Đầu trang",
-      "body": "Loại đơn, mã đơn (chạm biểu tượng để sao chép), vai trò của bạn và cảnh báo quá hạn. Nút xoay góc trên tải lại."
+      "body": "Loại đơn, mã đơn (chạm biểu tượng để sao chép), vai trò của bạn và cảnh báo quá hạn. Trang tự cập nhật khi đơn đổi trạng thái; nút xoay góc trên để tải lại ngay."
     },
     "customer-receiver-detail-code": {
       "title": "Mã lấy hàng",

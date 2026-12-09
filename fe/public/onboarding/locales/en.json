@@ -1876,7 +1876,7 @@
     },
     "admin-drone-order-detail-map": {
       "title": "Tracking map",
-      "body": "Sending and receiving lockers, live drone position and the path flown."
+      "body": "Sending and receiving lockers, live drone position and the path flown. After drop-off the drone flies back to the station along the orange line; once its return is confirmed it is shown parked there."
     },
     "admin-drone-order-detail-track": {
       "title": "Flight position log",
@@ -1924,7 +1924,7 @@
     },
     "admin-drone-order-records-log": {
       "title": "Journey log",
-      "body": "Each milestone (newest first) with note, time, actor and location."
+      "body": "Each milestone (newest first): the bold line says what happened, the line below names the stage, with time, actor and location."
     },
     "admin-flight-control-process": {
       "title": "View handling procedure",
@@ -5388,7 +5388,7 @@
     },
     "customer-drone-live-map-status": {
       "title": "Flight status",
-      "body": "Current stage, “Expected arrival”, “Time left”, “Speed” and the drone’s coordinates."
+      "body": "Current stage, “Expected arrival”, “Time left”, “Speed” and the drone’s coordinates. After delivery the drone turns orange and flies back to the station."
     },
     "customer-drone-live-map-signal": {
       "title": "Signal lost",
@@ -5424,7 +5424,7 @@
     },
     "customer-receiver-detail-header": {
       "title": "Header",
-      "body": "Order type, code (tap the icon to copy), your role and an overdue warning. The top-right arrow reloads."
+      "body": "Order type, code (tap the icon to copy), your role and an overdue warning. The page updates itself when the order changes; the top-right arrow reloads right away."
     },
     "customer-receiver-detail-code": {
       "title": "Pickup code",
