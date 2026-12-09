@@ -5088,7 +5088,7 @@
     },
     "customer-send-form-recipient": {
       "title": "Recipient",
-      "body": "Enter the recipient’s phone number (required) and name (optional) just below."
+      "body": "Enter the recipient’s phone number (required) and name (optional) just below. The recipient must be someone else: your own phone / email is refused — to keep items for yourself, rent a box."
     },
     "customer-send-form-email": {
       "title": "Recipient email",
@@ -5448,11 +5448,11 @@
     },
     "customer-order-detail-pin": {
       "title": "PIN / QR",
-      "body": "Enter the PIN or show the QR at the kiosk to open the box; tap the PIN to copy."
+      "body": "Enter the PIN or show the QR at the kiosk to open the box; tap the PIN to copy. Send orders no longer show the code after drop-off: the pickup code goes only to the recipient."
     },
     "customer-order-detail-share": {
       "title": "Share the code",
-      "body": "Send orders after drop-off: pass the code via the share sheet, SMS or a copied message."
+      "body": "Drone deliveries to someone else: pass the code via the share sheet, SMS or a copied message. For send orders Lock.R sends the code to the recipient itself."
     },
     "customer-order-detail-drone": {
       "title": "Drone pickup code",
