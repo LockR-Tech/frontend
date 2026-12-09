@@ -6440,7 +6440,7 @@
     },
     "locker-tech-incidents-anomalies": {
       "title": "Open-door alerts",
-      "body": "Boxes with an abnormal open door across all lockers: open while empty, or open longer than allowed even when the box holds items (line \"Door OPEN too long · open since …\"). When a door stays open too long you also get a \"Cửa ô chưa đóng\" (box door not closed) notification; tap \"Directions\" to go and check."
+      "body": "Boxes with an abnormal open door across all lockers: open while empty, or open longer than allowed even when the box holds items (line \"Door OPEN too long · open since …\"). When a door stays open too long, the system opens a \"Box #… door left open\" ticket for the locker's technician (\"Cửa ô chưa đóng\" / box door not closed notification); tap \"Directions\" to go close the door, check the box and complete the ticket."
     },
     "locker-tech-incidents-first-fault": {
       "title": "Physically faulty cells",
@@ -6564,7 +6564,7 @@
     },
     "locker-tech-resolve-after": {
       "title": "After repair",
-      "body": "Acceptance photos after the repair — at least 1 is required when admins demand it."
+      "body": "Acceptance photos after the repair — at least 1 is required when admins demand it; \"door left open\" tickets never require a photo."
     },
     "locker-tech-resolve-notes": {
       "title": "Technical notes",
