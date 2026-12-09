@@ -1876,7 +1876,7 @@
     },
     "admin-drone-order-detail-map": {
       "title": "Tracking map",
-      "body": "Sending and receiving lockers, live drone position and the path flown. After drop-off the drone flies back to the station along the orange line; once its return is confirmed it is shown parked there."
+      "body": "Sending and receiving lockers, the drone icon at its live position (the system estimate when there is no signal) and the path flown. After drop-off the drone flies back to the station (the sending locker) along the orange line; if it is overdue the stage box reads \"Overdue — not back at station\"; once its return is confirmed it is shown parked there."
     },
     "admin-drone-order-detail-track": {
       "title": "Flight position log",
@@ -1920,11 +1920,11 @@
     },
     "admin-drone-order-records-mission": {
       "title": "Mission & loading",
-      "body": "Mission ID, drone, current position, actual weight, seal, loading checklist, launch battery, landing and deposit times."
+      "body": "Mission ID, drone, current position (click the coordinates to see the drone icon on a map), actual weight, seal, loading checklist, launch battery, landing and deposit times."
     },
     "admin-drone-order-records-log": {
       "title": "Journey log",
-      "body": "Each milestone (newest first): the bold line says what happened, the line below names the stage, with time, actor and location."
+      "body": "Each milestone (newest first): the bold line says what happened, the line below names the stage, with time, actor and location. Steps done by the drone (launch, flight, drop-off, return to station) start with a drone icon."
     },
     "admin-flight-control-process": {
       "title": "View handling procedure",
@@ -2100,7 +2100,7 @@
     },
     "admin-order-detail-history": {
       "title": "Status history",
-      "body": "Every status change: from → to, time, who did it, note and location (drone orders). Only what actually happened is listed."
+      "body": "Every status change: the bold line is the note (what happened), the line below is from → to, with time, who did it and location (drone orders); without a note, from → to comes first. Steps done by the drone have a drone icon. Only what actually happened is listed."
     },
     "admin-order-detail-side-customer": {
       "title": "Customer",
@@ -5288,7 +5288,7 @@
     },
     "customer-drone-tracking-header": {
       "title": "Current stage",
-      "body": "Stage name and description, with order code, drone code, time left while flying and when the stage began."
+      "body": "Stage name and description, with order code, drone code, time left while flying and when the stage began. Only the recipient is asked to come to the locker; a sender shipping to someone else sees “Parcel in the receiving locker” and that the code went to the recipient."
     },
     "customer-drone-tracking-status": {
       "title": "Delayed / not delivered",
@@ -5324,7 +5324,7 @@
     },
     "customer-drone-tracking-route-map": {
       "title": "Track on map",
-      "body": "Open the live map of the drone while it flies."
+      "body": "Open the live map of the drone from launch until it flies back to the station."
     },
     "customer-drone-tracking-route-deadline": {
       "title": "Pickup deadline",
@@ -5380,7 +5380,7 @@
     },
     "customer-drone-live-map-view": {
       "title": "Map",
-      "body": "A is the launch locker, B the receiving one, the blue line is the flown path and the drone icon turns with its heading."
+      "body": "A is the launch locker, B the receiving one, the blue line is the flown path and the drone icon turns with its heading. After delivery the orange line is the return leg to the station (point T when the station is not the launch locker)."
     },
     "customer-drone-live-map-follow": {
       "title": "Follow the drone",
@@ -5388,7 +5388,7 @@
     },
     "customer-drone-live-map-status": {
       "title": "Flight status",
-      "body": "Current stage, “Expected arrival”, “Time left”, “Speed” and the drone’s coordinates. After delivery the drone turns orange and flies back to the station."
+      "body": "Current stage, “Expected arrival”, “Time left”, “Speed” and the drone’s coordinates. After delivery the drone turns orange and flies back to the station; once there the card reads “Drone back at station” and the drone is shown parked."
     },
     "customer-drone-live-map-signal": {
       "title": "Signal lost",
@@ -5452,7 +5452,7 @@
     },
     "customer-order-detail-status": {
       "title": "Order status",
-      "body": "Service, code and status. Below may come warnings: overdue, fees paused by a box fault, items moved to storage or unpaid."
+      "body": "Service type, code and status. Below it there may be a warning: overdue, fee paused for a box incident, items moved to storage or an unpaid order. When the code has been handed to the recipient, the overdue warning only says the recipient has not collected yet."
     },
     "customer-order-detail-pin": {
       "title": "PIN / QR",
@@ -5628,7 +5628,7 @@
     },
     "drone-tech-orders-return-flight": {
       "title": "Drone is back",
-      "body": "After the parcel is in the box the drone is \"Returning to station\" and the card shows the return deadline. Once it lands, tap \"Drone is back\" and enter the current battery % (only the technician who launched sees the button). A drone that reports landing on the station pad is confirmed automatically. At or below the battery threshold it goes to Charging, otherwise Ready; past the deadline it goes to Fault with an incident ticket."
+      "body": "After the parcel is in the box the drone is \"Returning to station\" and the card shows the return deadline, even if the recipient has already collected the parcel. Once it lands, tap \"Drone is back\" and enter the current battery % (only the technician who launched sees the button). A drone that reports landing on the station pad is confirmed automatically. At or below the battery threshold it goes to Charging, otherwise Ready; if it is not back by the deadline (30 minutes by default) it goes to Fault with an incident ticket."
     },
     "drone-tech-orders-blocked": {
       "title": "Change drone, not completed",

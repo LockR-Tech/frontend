@@ -2605,7 +2605,7 @@
     },
     {
       "id": "admin-order-detail",
-      "version": 2,
+      "version": 3,
       "order": 200,
       "roles": [
         "ADMIN"
@@ -8794,7 +8794,7 @@
     },
     {
       "id": "admin-drone-order-detail",
-      "version": 4,
+      "version": 5,
       "order": 431,
       "roles": [
         "ADMIN"
@@ -8932,7 +8932,7 @@
     },
     {
       "id": "admin-drone-order-records",
-      "version": 2,
+      "version": 3,
       "order": 432,
       "roles": [
         "ADMIN"
@@ -12523,7 +12523,7 @@
     },
     {
       "id": "customer-drone-tracking",
-      "version": 1,
+      "version": 2,
       "order": 1300,
       "roles": [
         "CUSTOMER"
@@ -12620,7 +12620,7 @@
     },
     {
       "id": "customer-drone-tracking-route",
-      "version": 2,
+      "version": 3,
       "order": 1305,
       "roles": [
         "CUSTOMER"
@@ -12807,7 +12807,7 @@
     },
     {
       "id": "customer-drone-live-map",
-      "version": 2,
+      "version": 3,
       "order": 1320,
       "roles": [
         "CUSTOMER"
@@ -12885,7 +12885,7 @@
     },
     {
       "id": "customer-order-detail",
-      "version": 4,
+      "version": 5,
       "order": 1330,
       "roles": [
         "CUSTOMER"
@@ -17341,7 +17341,7 @@
     },
     {
       "id": "drone-tech-orders",
-      "version": 2,
+      "version": 3,
       "order": 3110,
       "roles": [
         "DRONE_TECHNICIAN"

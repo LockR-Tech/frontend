@@ -6,6 +6,8 @@ const IN_FLIGHT = new Set(["LAUNCHING", "DEPARTED", "EN_ROUTE", "APPROACHING", "
 
 /** Snapshot `/topic/deliveries/{orderId}/position` của notification-service. */
 export interface PositionSnapshot {
+  /** Chặng của bản tin (`launching` … `arrived`, hoặc `returning` khi drone đã thả hàng bay về trạm). */
+  status?: string | null;
   lat: number;
   lng: number;
   heading?: number | null;
@@ -13,6 +15,9 @@ export interface PositionSnapshot {
   speed?: number | null;
   ts?: number | null;
 }
+
+/** F1-G22 — không nghe được bản tin mới quá chừng này thì thôi tin vị trí trực tiếp, dùng số của API. */
+export const LIVE_POSITION_STALE_MS = 15_000;
 
 export function isDroneInFlight(order: DroneOrderTracking): boolean {
   return !["COMPLETED", "CANCELED", "EXPIRED"].includes(order.status)
@@ -38,6 +43,17 @@ export function useLivePosition(orderId: number, enabled: boolean): PositionSnap
     null,
   );
 
+  // F1-G22 — drone mất tín hiệu (hoặc bộ giả lập đã ngừng phát vì chặng xong): bỏ bản tin cũ sau
+  // LIVE_POSITION_STALE_MS, nếu không drone đứng im ở điểm cuối dù API vẫn ước vị trí mới.
+  useEffect(() => {
+    if (!latest) return;
+    const id = window.setTimeout(
+      () => setLatest((current) => (current === latest ? null : current)),
+      LIVE_POSITION_STALE_MS,
+    );
+    return () => window.clearTimeout(id);
+  }, [latest]);
+
   useEffect(() => {
     if (!enabled) return;
     connect();
@@ -58,4 +74,20 @@ export function useLivePosition(orderId: number, enabled: boolean): PositionSnap
   }, [orderId, enabled, connected, subscribe]);
 
   return enabled && latest?.orderId === orderId ? latest.snapshot : null;
+}
+
+/**
+ * F1-G22 — bản tin trực tiếp còn khớp chặng đang vẽ không. Drone đã thả hàng (đang bay về) thì chỉ nhận bản tin
+ * `returning`: bản tin cuối của chặng đi (tại tủ nhận) không được giữ drone đứng ở tủ nhận. Drone đã về trạm thì
+ * drone đậu ở trạm, bỏ mọi bản tin.
+ */
+export function usableLivePosition(
+  order: DroneOrderTracking,
+  live: PositionSnapshot | null,
+): PositionSnapshot | null {
+  if (!live) return null;
+  if (order.returnFlight?.status === "RETURNED") return null;
+  const returningFix = (live.status ?? "").toLowerCase() === "returning";
+  if (isDroneReturning(order)) return returningFix ? live : null;
+  return returningFix ? null : live;
 }

@@ -1876,7 +1876,7 @@
     },
     "admin-drone-order-detail-map": {
       "title": "Bản đồ theo dõi",
-      "body": "Tủ gửi, tủ nhận, vị trí drone trực tiếp và đường đã bay. Thả hàng xong drone bay về trạm theo nét cam; khi đã xác nhận về, drone đậu ở trạm."
+      "body": "Tủ gửi, tủ nhận, icon drone theo vị trí trực tiếp (không có tín hiệu thì vị trí hệ thống ước) và đường đã bay. Thả hàng xong drone bay về trạm (tủ gửi) theo nét cam; quá hạn chưa về thì ô chặng ghi \"Quá hạn chưa về trạm\"; khi đã xác nhận về, drone đậu ở trạm."
     },
     "admin-drone-order-detail-track": {
       "title": "Nhật ký vị trí bay",
@@ -1920,11 +1920,11 @@
     },
     "admin-drone-order-records-mission": {
       "title": "Nhiệm vụ bay & nạp hàng",
-      "body": "Mã nhiệm vụ, drone, vị trí hiện tại, khối lượng thực, niêm phong, checklist nạp hàng, pin lúc phóng, giờ hạ cánh và thả kiện."
+      "body": "Mã nhiệm vụ, drone, vị trí hiện tại (bấm toạ độ để xem icon drone trên bản đồ), khối lượng thực, niêm phong, checklist nạp hàng, pin lúc phóng, giờ hạ cánh và thả kiện."
     },
     "admin-drone-order-records-log": {
       "title": "Nhật ký hành trình",
-      "body": "Từng mốc (mới nhất trước): dòng đậm là việc đã xảy ra, dòng dưới là chặng, kèm giờ, người thực hiện và vị trí."
+      "body": "Từng mốc (mới nhất trước): dòng đậm là việc đã xảy ra, dòng dưới là chặng, kèm giờ, người thực hiện và vị trí. Việc do drone làm (phóng, bay, thả hàng, bay về trạm) có icon drone ở đầu dòng."
     },
     "admin-flight-control-process": {
       "title": "Xem quy trình xử lý",
@@ -2100,7 +2100,7 @@
     },
     "admin-order-detail-history": {
       "title": "Lịch sử trạng thái",
-      "body": "Mỗi lần đổi trạng thái: từ → sang, giờ, người thao tác, ghi chú và vị trí (đơn drone). Chỉ ghi những gì đã xảy ra."
+      "body": "Mỗi lần đổi trạng thái: dòng đậm là ghi chú (việc đã xảy ra), dòng dưới là từ → sang, kèm giờ, người thao tác và vị trí (đơn drone); dòng không có ghi chú thì từ → sang ở trên cùng. Việc do drone làm có icon drone. Chỉ ghi những gì đã xảy ra."
     },
     "admin-order-detail-side-customer": {
       "title": "Khách hàng",
@@ -5288,7 +5288,7 @@
     },
     "customer-drone-tracking-header": {
       "title": "Chặng hiện tại",
-      "body": "Tên chặng và mô tả, kèm mã đơn, mã drone, thời gian còn lại khi đang bay và mốc bắt đầu chặng."
+      "body": "Tên chặng và mô tả, kèm mã đơn, mã drone, thời gian còn lại khi đang bay và mốc bắt đầu chặng. Lời mời ra tủ lấy hàng chỉ hiện cho người nhận; người gửi cho người khác thấy “Kiện đã vào tủ nhận”, mã đã gửi cho người nhận."
     },
     "customer-drone-tracking-status": {
       "title": "Chậm / giao không xong",
@@ -5324,7 +5324,7 @@
     },
     "customer-drone-tracking-route-map": {
       "title": "Theo dõi trên bản đồ",
-      "body": "Mở bản đồ trực tiếp vị trí drone khi đang bay."
+      "body": "Mở bản đồ trực tiếp vị trí drone từ lúc khởi phóng tới khi drone bay về trạm."
     },
     "customer-drone-tracking-route-deadline": {
       "title": "Hạn lấy hàng",
@@ -5380,7 +5380,7 @@
     },
     "customer-drone-live-map-view": {
       "title": "Bản đồ",
-      "body": "A là tủ gửi, B là tủ nhận, đường xanh là quãng drone đã bay, biểu tượng drone xoay theo hướng bay."
+      "body": "A là tủ gửi, B là tủ nhận, đường xanh là quãng drone đã bay, biểu tượng drone xoay theo hướng bay. Giao xong, nét cam là chặng drone bay về trạm (điểm T khi trạm khác tủ gửi)."
     },
     "customer-drone-live-map-follow": {
       "title": "Bám theo drone",
@@ -5388,7 +5388,7 @@
     },
     "customer-drone-live-map-status": {
       "title": "Trạng thái bay",
-      "body": "Chặng hiện tại, “Dự kiến đến”, “Còn lại”, “Tốc độ” và toạ độ drone. Giao xong, drone đổi màu cam và bay về trạm."
+      "body": "Chặng hiện tại, “Dự kiến đến”, “Còn lại”, “Tốc độ” và toạ độ drone. Giao xong, drone đổi màu cam và bay về trạm; về tới nơi thì thẻ ghi “Drone đã về trạm” và drone đậu ở trạm."
     },
     "customer-drone-live-map-signal": {
       "title": "Mất tín hiệu",
@@ -5452,7 +5452,7 @@
     },
     "customer-order-detail-status": {
       "title": "Trạng thái đơn",
-      "body": "Loại dịch vụ, mã và trạng thái. Bên dưới có thể có cảnh báo: quá hạn, phí tạm dừng vì sự cố ô, đồ đã về kho hoặc đơn chưa thanh toán."
+      "body": "Loại dịch vụ, mã và trạng thái. Bên dưới có thể có cảnh báo: quá hạn, phí tạm dừng vì sự cố ô, đồ đã về kho hoặc đơn chưa thanh toán. Đơn đã giao mã cho người nhận thì cảnh báo quá hạn chỉ báo người nhận chưa lấy."
     },
     "customer-order-detail-pin": {
       "title": "PIN / QR mở ô",
@@ -5628,7 +5628,7 @@
     },
     "drone-tech-orders-return-flight": {
       "title": "Drone đã về trạm",
-      "body": "Hàng vào ô xong, drone \"Đang bay về trạm\" và thẻ đơn hiện hạn về. Drone đáp rồi thì bấm \"Drone đã về trạm\", nhập % pin hiện tại (nút chỉ hiện cho KTV đã phóng chuyến). Drone gửi tín hiệu đáp trong bãi trạm thì tự xác nhận. Pin bằng hoặc dưới ngưỡng thì drone chuyển Đang sạc, còn lại Sẵn sàng; quá hạn thì drone chuyển Lỗi kèm phiếu sự cố."
+      "body": "Hàng vào ô xong, drone \"Đang bay về trạm\" và thẻ đơn hiện hạn về, kể cả khi người nhận đã lấy hàng. Drone đáp rồi thì bấm \"Drone đã về trạm\", nhập % pin hiện tại (nút chỉ hiện cho KTV đã phóng chuyến). Drone gửi tín hiệu đáp trong bãi trạm thì tự xác nhận. Pin bằng hoặc dưới ngưỡng thì drone chuyển Đang sạc, còn lại Sẵn sàng; quá hạn về (mặc định 30 phút) mà chưa về thì drone chuyển Lỗi kèm phiếu sự cố."
     },
     "drone-tech-orders-blocked": {
       "title": "Đổi drone, giao không hoàn tất",

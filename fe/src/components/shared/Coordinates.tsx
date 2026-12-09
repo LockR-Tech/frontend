@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Copy, MapPin } from "lucide-react";
 import { toast } from "sonner";
-import { MapPointDialog } from "~/components/shared/map/MapPointView";
+import { MapPointDialog, type MapPointMarker } from "~/components/shared/map/MapPointView";
 
 /**
  * Toạ độ ghi gộp một dòng `vĩ độ, kinh độ` — đúng dạng dán thẳng vào ô tìm kiếm bản đồ.
@@ -12,9 +12,12 @@ import { MapPointDialog } from "~/components/shared/map/MapPointView";
 export function Coordinates({
   lat,
   lng,
+  marker,
 }: {
   lat: number | null | undefined;
   lng: number | null | undefined;
+  /** F1-G22 — toạ độ là vị trí drone ⇒ bản đồ hiện icon drone thay cho ghim đỏ. */
+  marker?: MapPointMarker;
 }) {
   const { t } = useTranslation();
   const [mapOpen, setMapOpen] = useState(false);
@@ -41,7 +44,7 @@ export function Coordinates({
         {text}
         <MapPin className="h-3 w-3" />
       </button>
-      <MapPointDialog lat={lat} lng={lng} open={mapOpen} onOpenChange={setMapOpen} />
+      <MapPointDialog lat={lat} lng={lng} marker={marker} open={mapOpen} onOpenChange={setMapOpen} />
       <button
         type="button"
         onClick={copy}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMapPointDialog } from "~/components/shared/map/MapPointView";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { CheckCircle2, Loader2, Scale, TriangleAlert, UserCheck } from "lucide-react";
+import { CheckCircle2, Drone as DroneIcon, Loader2, Scale, TriangleAlert, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "~/components/ui/button";
 import { LabelValue } from "~/components/shared/reporting";
@@ -602,6 +602,8 @@ export function ReturnFlightPanel({ order }: { order: DroneOrderTracking }) {
   if (ret.status === "RETURNED") {
     return (
       <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-700" data-tour="drone-order-return-flight">
+        {/* F1-G22 — icon drone đã đậu ở trạm (tủ gửi). */}
+        <DroneIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" aria-hidden />
         {t("admin.droneOrders.returnFlight.returned", { station, time: formatDateTime(ret.returnedAt) })}
         {" · "}
         {RETURN_SOURCE_KEYS[ret.confirmSource ?? ""] ? t(RETURN_SOURCE_KEYS[ret.confirmSource ?? ""]) : ret.confirmSource}
@@ -640,6 +642,8 @@ export function ReturnFlightPanel({ order }: { order: DroneOrderTracking }) {
         }
       >
         <p className={overdue ? "text-sm text-rose-800" : "text-sm text-sky-800"}>
+          {/* F1-G22 — icon drone đang bay về trạm (tủ gửi). */}
+          <DroneIcon className="mr-1.5 inline h-4 w-4 align-[-3px]" aria-hidden />
           {overdue
             ? t("admin.droneOrders.returnFlight.overdue", { drone: order.droneCode ?? `#${order.droneUnitId}`, station, time: formatDateTime(ret.overdueAt) })
             : t("admin.droneOrders.returnFlight.inProgress", { drone: order.droneCode ?? `#${order.droneUnitId}`, station, time: formatDateTime(ret.startedAt) })}

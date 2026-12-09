@@ -43,7 +43,7 @@ import { hasLivePositionFeed, useLivePosition } from "./livePosition";
 import { DronePositionValue } from "./DronePosition";
 import { Coordinates } from "~/components/shared/Coordinates";
 import { LiveCameraPanel } from "./LiveCameraPanel";
-import { isPickupCodeEvent, pickupCodeEvent, sentAt, stageTimes } from "./journey";
+import { isDroneLogEntry, isPickupCodeEvent, pickupCodeEvent, sentAt, stageTimes } from "./journey";
 import {
   PickupPanel,
   IncidentBlockBanner,
@@ -220,6 +220,12 @@ function journeyTitle(event: DroneJourneyEvent, t: TFunction): string {
   }
   if (FINISHED_STATUSES.has(event.toStage)) return orderStatusMeta(event.toStage).label;
   return deliveryStageMeta(event.toStage).label;
+}
+
+/** Icon của mốc không do drone làm: theo trạng thái đơn khi đơn đã đóng, còn lại theo chặng. */
+function journeyIcon(event: DroneJourneyEvent): React.ElementType {
+  if (FINISHED_STATUSES.has(event.toStage)) return orderStatusMeta(event.toStage).icon;
+  return deliveryStageMeta(event.toStage).icon;
 }
 
 export default function DroneOrdersPage() {
@@ -911,11 +917,22 @@ export function DroneOrderDetailContent({ orderId }: { orderId: number }) {
                     // Mốc không có ghi chú thì nhãn chặng vẫn là tiêu đề.
                     const stageLabel = journeyTitle(event, t);
                     const note = event.note ? localizeServerNote(event.note) : "";
+                    // F1-G22 — việc do drone làm (bay, thả hàng, bay về) có icon drone; mốc khác dùng icon của chặng.
+                    const byDrone = isDroneLogEntry(event.fromStage, event.toStage, event.locationSource);
+                    const EventIcon = byDrone ? DroneIcon : journeyIcon(event);
                     return (
                     <li
                       key={event.id}
                       className="flex gap-3 border-l-2 border-border pl-3"
                     >
+                      <span
+                        data-testid={byDrone ? "journey-log-drone-icon" : undefined}
+                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                          byDrone ? "bg-amber-500/15 text-amber-700" : "bg-secondary text-muted-foreground"
+                        }`}
+                      >
+                        <EventIcon className="h-3.5 w-3.5" />
+                      </span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold">
                           {note || stageLabel}

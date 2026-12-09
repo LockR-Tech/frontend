@@ -20,6 +20,7 @@ const TYPE_LABEL_KEYS: Record<string, string> = {
   [NotificationType.REFUND_REJECTED]: "admin.notifications.type.refundRejected",
   [NotificationType.DRONE_ORDER_CREATED]: "admin.notifications.type.droneOrderCreated",
   [NotificationType.DRONE_DELIVERY_STATUS_CHANGED]: "admin.notifications.type.droneDeliveryStatusChanged",
+  [NotificationType.DRONE_RETURN_FLIGHT]: "admin.notifications.type.droneReturnFlight",
   [NotificationType.DRONE_INCIDENT]: "admin.notifications.type.droneIncident",
   [NotificationType.DRONE_INCIDENT_RESOLUTION_PROPOSED]:
     "admin.notifications.type.droneIncidentResolutionProposed",

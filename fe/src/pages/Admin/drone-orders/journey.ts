@@ -20,6 +20,32 @@ export const TIMELINE_STAGES = [
 
 export type TimelineStage = (typeof TIMELINE_STAGES)[number];
 
+/** Chặng do chính drone làm: phóng, bay, tới tủ nhận, bay về trạm (F1-G22). */
+const DRONE_LOG_STAGES = new Set([
+  "LAUNCHING",
+  "DEPARTED",
+  "EN_ROUTE",
+  "APPROACHING",
+  "ARRIVED",
+  "RETURNING",
+  "DRONE_RETURN",
+]);
+
+/**
+ * F1-G22 — dòng nhật ký nói về việc drone làm thì nhật ký admin gắn icon drone: chặng bay, chặng bay về, mốc có
+ * vị trí lấy từ drone (telemetry / giả lập), và mốc hàng vào ô do drone thả (khác dòng gửi mã
+ * READY_FOR_PICKUP → READY_FOR_PICKUP).
+ */
+export function isDroneLogEntry(
+  fromStage: string | null | undefined,
+  toStage: string | null | undefined,
+  locationSource?: string | null,
+): boolean {
+  if (toStage && DRONE_LOG_STAGES.has(toStage)) return true;
+  if (locationSource === "DRONE" || locationSource === "DRONE_SIMULATED") return true;
+  return toStage === "READY_FOR_PICKUP" && !!fromStage && DRONE_LOG_STAGES.has(fromStage);
+}
+
 /** Backend ghi việc gửi mã nhận hàng thành dòng READY_FOR_PICKUP → READY_FOR_PICKUP. */
 export function isPickupCodeEvent(event: DroneJourneyEvent): boolean {
   return event.fromStage === "READY_FOR_PICKUP" && event.toStage === "READY_FOR_PICKUP";

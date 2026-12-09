@@ -1,8 +1,8 @@
 {
   "image": "hdsd/admin-order-detail.png",
   "width": 1440,
-  "height": 1893,
-  "capturedAt": "2026-11-30",
+  "height": 1904,
+  "capturedAt": "2026-12-09",
   "marks": [
     {
       "n": 1,
@@ -58,7 +58,7 @@
       "x": 292,
       "y": 1619,
       "w": 736,
-      "h": 218
+      "h": 229
     }
   ]
 }

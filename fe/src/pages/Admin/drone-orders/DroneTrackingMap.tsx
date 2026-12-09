@@ -9,7 +9,7 @@ import { deliveryStageMeta } from "~/components/shared/reporting";
 import { formatTime } from "~/lib/datetime";
 import type { DroneOrderTracking } from "~/stores/apis/admin/droneOrders";
 import { bearing, distanceKm, durationLabel, kmLabel, stageProgress } from "./journey";
-import { isDroneInFlight, isDroneReturning, type PositionSnapshot } from "./livePosition";
+import { isDroneInFlight, isDroneReturning, usableLivePosition, type PositionSnapshot } from "./livePosition";
 
 function pointIcon(label: string, color: string) {
   return L.divIcon({
@@ -76,6 +76,8 @@ export function DroneTrackingMap({
   live: PositionSnapshot | null;
 }) {
   const { t } = useTranslation();
+  // F1-G22 — bản tin cũ / sai chặng (vd bản tin cuối của chặng đi khi drone đã bay về) không được giữ drone đứng im.
+  live = usableLivePosition(order, live);
   const source = order.sourceLocker;
   const destination = order.destinationLocker;
   const inFlight = isDroneInFlight(order);
@@ -98,6 +100,8 @@ export function DroneTrackingMap({
   const returnFlight = order.returnFlight ?? null;
   const returning = isDroneReturning(order);
   const returned = returnFlight?.status === "RETURNED";
+  // F1-G22 — quá hạn chưa ai xác nhận về: drone đã chuyển "Gặp sự cố", vị trí chỉ là ước tính.
+  const overdue = returnFlight?.status === "OVERDUE";
   const station = returnFlight?.stationLatitude != null && returnFlight.stationLongitude != null
     ? ([returnFlight.stationLatitude, returnFlight.stationLongitude] as [number, number])
     : a;
@@ -143,7 +147,11 @@ export function DroneTrackingMap({
         ? station
         : returning
           ? (reported ?? b)
-          : estimated;
+          // F1-G22 — đang bay đi: số API (telemetry / điểm nội suy DEMO) trước, ước theo chặng sau, khớp ô
+          // "Vị trí drone hiện tại".
+          : inFlight
+            ? (reported ?? estimated)
+            : estimated;
   // Đích của chặng hiện tại: đang bay về thì là trạm, còn lại là tủ nhận.
   const target = backLeg && station ? station : b;
   const heading = live?.heading ?? (backLeg && station
@@ -155,7 +163,9 @@ export function DroneTrackingMap({
   const stage = deliveryStageMeta(order.deliveryStage);
   const stageLabel = isDrop
     ? t("shared.reportMeta.deliveryStage.dropReported")
-    : returning
+    : overdue
+      ? t("admin.droneOrders.map.overdueStage")
+      : returning
       ? t("admin.droneOrders.map.returningStage")
       : returned
         ? t("admin.droneOrders.map.returnedStage")
@@ -164,9 +174,13 @@ export function DroneTrackingMap({
     ? t("admin.droneOrders.map.parkedAtStation", { name: returnFlight?.stationName ?? source?.name ?? "" })
     : live
       ? t("admin.droneOrders.map.livePosition")
-      : returning
-        ? t("admin.droneOrders.map.returnEstimated")
-        : t("admin.droneOrders.map.estimatedPosition");
+      : overdue
+        ? t("admin.droneOrders.map.overdueEstimated")
+        : returning
+          ? t("admin.droneOrders.map.returnEstimated")
+          : inFlight && reported
+            ? t("admin.droneOrders.map.reportedPosition")
+            : t("admin.droneOrders.map.estimatedPosition");
 
   return (
     <div className="space-y-3">
@@ -287,9 +301,13 @@ export function DroneTrackingMap({
                 ? t("admin.droneOrders.map.coordsLive")
                 : returned
                   ? t("admin.droneOrders.map.coordsParked")
-                  : returning
-                    ? t("admin.droneOrders.map.coordsReturnEstimated")
-                    : t("admin.droneOrders.map.coordsEstimated")}`}
+                  : overdue
+                    ? t("admin.droneOrders.map.coordsOverdue")
+                    : returning
+                      ? t("admin.droneOrders.map.coordsReturnEstimated")
+                      : inFlight && reported
+                        ? t("admin.droneOrders.map.coordsReported")
+                        : t("admin.droneOrders.map.coordsEstimated")}`}
         </p>
       )}
     </div>
