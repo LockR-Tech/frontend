@@ -97,6 +97,7 @@
   "kiosk-drop-later": ".screen button.btn-secondary:has-text(\"Để sau\")",
 
   "kiosk-success-title": ".success-screen .success-title",
+  "kiosk-success-door": ".success-screen .door-alert",
   "kiosk-success-card": ".success-screen .success-card",
   "kiosk-success-home": ".success-screen .success-actions button",
   "kiosk-success-countdown": ".success-screen .success-actions .countdown",

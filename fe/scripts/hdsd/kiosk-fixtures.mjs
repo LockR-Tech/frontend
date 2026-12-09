@@ -9,6 +9,8 @@
 //   checkoutFails — tạo mã VietQR lỗi (màn thanh toán dự phòng)
 //   unpaired    — Pi chưa được gán vào tủ nào (màn chờ gán của KTV)
 //   maintenanceBox — ô 6 đang ngưng dùng (màn "Báo ô tủ hư" hiện ô "Đang bảo trì" không chọn được)
+//   doorLeftOpen — bấm "Đã bỏ hàng xong" mà chưa đóng cửa: sau đó sơ đồ tủ báo cửa các ô trống đang mở
+//                  (màn hoàn tất hiện "Vui lòng đóng cửa ô #…", F3-G26)
 import { helpers as h } from './admin-fixtures.mjs';
 
 export const LOCKER_ID = 800001;
@@ -58,6 +60,8 @@ const denied = (message, reasonCode = null) => ok({ accepted: false, message, re
 
 let lastHours = 4;
 let lastCell = 'STANDARD';
+// Lượt chụp (mỗi nhóm một `scenario` riêng) đã bấm "Đã bỏ hàng xong" ⇒ cửa ô vừa dùng vẫn mở (doorLeftOpen).
+const droppedWithDoorOpen = new WeakSet();
 
 export function kioskFixture({ path, method, body }, scenario = {}) {
   // API cục bộ của Pi (FastAPI :8000): trạng thái gán tủ.
@@ -73,9 +77,13 @@ export function kioskFixture({ path, method, body }, scenario = {}) {
       address: STORE_ADDRESS, status: 'ACTIVE', totalBoxes: CELLS.length, availableBoxes: AVAILABLE });
   }
   if (method === 'GET' && path === `/api/lockers/${LOCKER_ID}/layout`) {
-    const cells = scenario.maintenanceBox
+    let cells = scenario.maintenanceBox
       ? CELLS.map((c) => (c.boxNumber === 6 ? { ...c, status: 'OUT_OF_SERVICE' } : c))
       : CELLS;
+    if (droppedWithDoorOpen.has(scenario)) {
+      cells = cells.map((c) => (c.status === 'AVAILABLE' && c.cellType === 'STANDARD'
+        ? { ...c, doorOpen: true, hwState: 'OPEN' } : c));
+    }
     return ok({ lockerId: LOCKER_ID, cells });
   }
   if (method === 'GET' && path === `/api/lockers/${LOCKER_ID}/boxes`) {
@@ -102,6 +110,8 @@ export function kioskFixture({ path, method, body }, scenario = {}) {
   }
   // Nút "Giả lập thanh toán (test)" chỉ dành cho môi trường thử ⇒ tắt trong ảnh HDSD.
   if (method === 'GET' && path === '/api/settings/payment/public') return ok({ 'app.payment.simulation-enabled': false });
+  // Kiosk giữ màn "Vui lòng đóng cửa ô" tối đa bằng mốc báo KTV này (F3-G26).
+  if (method === 'GET' && path === '/api/settings/iot/public') return ok({ 'app.iot.door-left-open-alert-seconds': 120 });
   if (method === 'GET' && path.startsWith('/api/promotions/validate/')) {
     const code = decodeURIComponent(path.split('/').pop());
     if (code !== DEMO.promo) return ok({ code, valid: false, reason: 'Mã không tồn tại hoặc đã hết hạn', promotion: null });
@@ -148,6 +158,7 @@ export function kioskFixture({ path, method, body }, scenario = {}) {
     return ok({ accepted: true, nextStep: null, boxId: box(2), orderId: 902050 });
   }
   if (method === 'POST' && ['/api/iot/confirm-drop-with-code', '/api/iot/end-rental-with-code'].includes(path)) {
+    if (scenario.doorLeftOpen) droppedWithDoorOpen.add(scenario);
     return ok({ accepted: true, message: 'Đã ghi nhận.' });
   }
   if (method === 'POST' && /^\/api\/orders\/\d+\/pickup-storage$/.test(path)) return ok({ id: MY_RENTAL.id, status: 'COMPLETED' });

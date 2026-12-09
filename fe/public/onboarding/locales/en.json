@@ -5984,7 +5984,7 @@
     },
     "kiosk-boxes-map": {
       "title": "Locker map",
-      "body": "Boxes sit where they are on the real locker and their status refreshes every few seconds; if the box you picked gets taken, the kiosk clears it and asks you to pick another. Tap a \"Trống\" box to select it; \"Ô của bạn\" is a box you rent — tap it to manage it. Boxes marked \"Đang dùng\", \"Đã đặt\" or \"Chờ kiểm tra\" can't be picked."
+      "body": "Boxes sit where they are on the real locker and their status refreshes every few seconds; if the box you picked gets taken, the kiosk clears it and asks you to pick another. Tap a \"Trống\" box to select it; \"Ô của bạn\" is a box you rent — tap it to manage it. Boxes marked \"Đang dùng\", \"Đã đặt\" or \"Chờ kiểm tra\", and free boxes marked \"Cửa đang mở\" (the last person left the door open), can't be picked."
     },
     "kiosk-boxes-picked": {
       "title": "Selected box",
@@ -6170,6 +6170,10 @@
       "title": "Result",
       "body": "The title and message tell you what just happened, e.g. \"Đã bỏ hàng!\" (dropped off), \"Đã mở khóa!\" (unlocked), \"Đã gửi báo cáo!\" (report sent)."
     },
+    "kiosk-success-door": {
+      "title": "Close-the-door reminder",
+      "body": "If the sensor says the box you just opened is still open, the kiosk pauses the countdown, shows \"Vui lòng đóng cửa ô #…\" (please close box #…) and beeps until the door is shut. If the door stays open longer than the time the admin set (2 minutes by default), the locker's technician is notified, and so is the customer renting the box."
+    },
     "kiosk-success-card": {
       "title": "Keep this",
       "body": "Order code (or report ticket code), box number and box code if any — take a photo."
@@ -6180,7 +6184,7 @@
     },
     "kiosk-success-countdown": {
       "title": "Auto close",
-      "body": "If you don't tap anything, the kiosk returns home when the countdown ends."
+      "body": "If you don't tap anything, the kiosk returns home when the countdown ends. While the box you just opened is still open the countdown pauses and shows \"Đang chờ đóng cửa ô…\" (waiting for the door to close); once it is closed the kiosk returns home after a few seconds."
     },
     "kiosk-report-login-purpose": {
       "title": "Why sign in",
@@ -6424,7 +6428,7 @@
     },
     "locker-tech-incidents-anomalies": {
       "title": "Open-door alerts",
-      "body": "Cells whose door is open while empty, across all lockers; tap \"Directions\" to go and check."
+      "body": "Boxes with an abnormal open door across all lockers: open while empty, or open longer than allowed even when the box holds items (line \"Door OPEN too long · open since …\"). When a door stays open too long you also get a \"Cửa ô chưa đóng\" (box door not closed) notification; tap \"Directions\" to go and check."
     },
     "locker-tech-incidents-first-fault": {
       "title": "Physically faulty cells",
