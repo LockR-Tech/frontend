@@ -5440,9 +5440,9 @@
     {
       "id": "dtech-pickup-to-launch",
       "role": "DRONE_TECHNICIAN",
-      "version": 1,
+      "version": 2,
       "order": 10,
-      "updated": "2026-12-07",
+      "updated": "2026-12-09",
       "sources": [
         "huong-dan-ktv-drone.md",
         "hoi-dap-nhanh-ktv-drone.md",
@@ -5777,14 +5777,178 @@
             "en": "The parcel is in the receiving box"
           },
           "body": {
-            "vi": "Nắp trượt đóng xong: người nhận được mã PIN, drone về Sẵn sàng.",
-            "en": "Once the sliding lid closes, the receiver gets a PIN and the drone returns to Ready."
+            "vi": "Nắp trượt đóng xong: người nhận được mã PIN. Drone bay về trạm nhà — làm tiếp theo quy trình Drone bay về trạm sau khi giao.",
+            "en": "Once the sliding lid closes, the receiver gets a PIN. The drone flies back to its home station — continue with the Drone return to station after delivery process."
           }
         }
       ],
       "note": {
         "vi": "Sự cố giữa chừng: xem các quy trình Không lấy được hàng, Drone lỗi trước khi phóng, Thời tiết xấu, Rơi kiện và Nắp trượt / bãi đáp lỗi.",
         "en": "If something goes wrong on the way, see the processes for failed pickup, drone fault before launch, bad weather, parcel drop and lid / landing pad faults."
+      }
+    },
+    {
+      "id": "dtech-return-to-station",
+      "role": "DRONE_TECHNICIAN",
+      "version": 1,
+      "order": 15,
+      "updated": "2026-12-09",
+      "sources": [
+        "huong-dan-ktv-drone.md",
+        "quan-ly-drone-thoi-tiet-va-su-co-admin.md"
+      ],
+      "title": {
+        "vi": "Drone bay về trạm sau khi giao",
+        "en": "Drone return to station after delivery"
+      },
+      "summary": {
+        "vi": "Hàng vào ô xong, drone bay về trạm nhà: theo dõi hạn về, xác nhận đã về kèm % pin để drone nhận đơn tiếp.",
+        "en": "Once the parcel is in the box the drone flies back to its home station: watch the deadline and confirm it is back with the battery % so it can take orders again."
+      },
+      "start": {
+        "title": {
+          "vi": "Hàng đã vào ô tủ nhận",
+          "en": "The parcel is in the receiving box"
+        },
+        "body": {
+          "vi": "Đơn của khách không bị ảnh hưởng: người nhận đã có mã PIN và lấy hàng như bình thường.",
+          "en": "The customer's order is unaffected: the receiver already has a PIN and collects as usual."
+        }
+      },
+      "nodes": [
+        {
+          "id": "returning",
+          "kind": "step",
+          "actor": "SYSTEM",
+          "title": {
+            "vi": "Drone chuyển Đang bay về trạm",
+            "en": "The drone switches to Returning to station"
+          },
+          "body": {
+            "vi": "Drone chưa nhận đơn mới, chưa chuyển bảo trì hay xoá được, đổi tay chỉ sang Lỗi. Thẻ đơn ở tab Điều phối vẫn hiện, kèm hạn về: mặc định 30 phút từ lúc thả hàng (admin chỉnh được).",
+            "en": "The drone takes no new orders, can't be put into maintenance or deleted, and can only be set to Fault by hand. The order card stays in the Dispatch tab with the return deadline: 30 minutes after the drop by default (admins can change it)."
+          },
+          "screens": [
+            {
+              "label": {
+                "vi": "Tab Điều phối › Thẻ đơn",
+                "en": "Dispatch tab › Order card"
+              },
+              "mobile": "/maintenance-home"
+            }
+          ],
+          "tour": "drone-tech-orders"
+        },
+        {
+          "id": "in-time",
+          "kind": "decision",
+          "title": {
+            "vi": "Drone đáp ở trạm nhà trong hạn?",
+            "en": "Did the drone land at its home station in time?"
+          },
+          "branches": [
+            {
+              "label": {
+                "vi": "KHÔNG — quá hạn",
+                "en": "NO — overdue"
+              },
+              "options": [
+                {
+                  "title": {
+                    "vi": "Drone chuyển Lỗi kèm phiếu sự cố",
+                    "en": "The drone goes to Fault with an incident ticket"
+                  },
+                  "body": {
+                    "vi": "Bạn và admin được báo. Tìm và đưa drone về; về rồi vẫn bấm Drone đã về trạm để ghi nhận. Drone giữ Lỗi tới khi phiếu sự cố hoàn tất (quy trình Bảo trì drone).",
+                    "en": "You and the admins are notified. Find and bring the drone back; once it is back, still tap Drone is back to record it. The drone stays in Fault until the incident ticket is completed (Drone maintenance process)."
+                  },
+                  "actor": "SYSTEM",
+                  "tour": "drone-tech-orders",
+                  "outcome": "stopped"
+                }
+              ]
+            }
+          ],
+          "next": {
+            "vi": "CÓ",
+            "en": "YES"
+          }
+        },
+        {
+          "id": "telemetry",
+          "kind": "decision",
+          "title": {
+            "vi": "Drone gửi tín hiệu đáp trong bãi trạm?",
+            "en": "Does the drone report landing on the station pad?"
+          },
+          "branches": [
+            {
+              "label": {
+                "vi": "CÓ",
+                "en": "YES"
+              },
+              "options": [
+                {
+                  "title": {
+                    "vi": "Hệ thống tự xác nhận",
+                    "en": "The system confirms by itself"
+                  },
+                  "body": {
+                    "vi": "Không cần bấm gì; thẻ đơn ghi drone đã về trạm kèm % pin. Đơn thử nghiệm (DEMO) cũng tự xác nhận.",
+                    "en": "Nothing to tap; the order card shows the drone is back with its battery %. Test (DEMO) orders also confirm by themselves."
+                  },
+                  "actor": "SYSTEM",
+                  "outcome": "done"
+                }
+              ]
+            }
+          ],
+          "next": {
+            "vi": "KHÔNG",
+            "en": "NO"
+          }
+        },
+        {
+          "id": "confirm-return",
+          "kind": "step",
+          "actor": "DRONE_TECHNICIAN",
+          "title": {
+            "vi": "Bấm Drone đã về trạm, nhập % pin",
+            "en": "Tap Drone is back, enter the battery %"
+          },
+          "body": {
+            "vi": "Nút ở thẻ đơn, chỉ hiện cho KTV đã phóng chuyến; % pin điền sẵn theo pin drone, sửa nếu cần. Bạn hết ca hoặc không liên lạc được thì admin xác nhận thay trên web.",
+            "en": "The button is on the order card and only shows for the technician who launched; the battery % is prefilled from the drone, edit it if needed. If you are off shift or unreachable, an admin confirms on the web."
+          },
+          "screens": [
+            {
+              "label": {
+                "vi": "Thẻ đơn › Drone đã về trạm",
+                "en": "Order card › Drone is back"
+              },
+              "mobile": "/maintenance-home"
+            }
+          ],
+          "tour": "drone-tech-orders"
+        },
+        {
+          "id": "back-home",
+          "kind": "end",
+          "actor": "SYSTEM",
+          "outcome": "done",
+          "title": {
+            "vi": "Drone đã về trạm",
+            "en": "The drone is back at the station"
+          },
+          "body": {
+            "vi": "Pin bằng hoặc dưới ngưỡng nhận đơn (mặc định 20%) thì drone chuyển Đang sạc, còn lại về Sẵn sàng và nhận đơn tiếp.",
+            "en": "At or below the order battery threshold (default 20%) the drone goes to Charging; otherwise it returns to Ready and takes orders again."
+          }
+        }
+      ],
+      "note": {
+        "vi": "Drone hỏng hoặc rơi trên đường về: đổi trạng thái drone sang Lỗi kèm lý do, rồi làm theo quy trình Bảo trì drone.",
+        "en": "If the drone breaks down or crashes on the way back, set it to Fault with a reason, then follow the Drone maintenance process."
       }
     },
     {
@@ -6636,9 +6800,9 @@
     {
       "id": "dtech-lid-pad-fault",
       "role": "DRONE_TECHNICIAN",
-      "version": 1,
+      "version": 2,
       "order": 60,
-      "updated": "2026-12-07",
+      "updated": "2026-12-09",
       "sources": [
         "huong-dan-ktv-drone.md",
         "xu-ly-su-co-hien-truong.md",
@@ -6827,8 +6991,8 @@
             "en": "The parcel is in the receiving box"
           },
           "body": {
-            "vi": "Nắp đóng xong: người nhận được mã PIN, drone về Sẵn sàng.",
-            "en": "Once the lid closes, the receiver gets a PIN and the drone returns to Ready."
+            "vi": "Nắp đóng xong: người nhận được mã PIN. Drone bay về trạm nhà — làm tiếp theo quy trình Drone bay về trạm sau khi giao.",
+            "en": "Once the lid closes, the receiver gets a PIN. The drone flies back to its home station — continue with the Drone return to station after delivery process."
           }
         }
       ],

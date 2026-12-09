@@ -1572,7 +1572,7 @@
     },
     "admin-maintenance-fleet-status": {
       "title": "Filter by status",
-      "body": "\"Needs attention\" groups faulty, maintenance and low-battery drones; other chips filter Ready, Reserved, In flight, Charging, Maintenance, Fault."
+      "body": "\"Needs attention\" groups faulty, maintenance and low-battery drones; other chips filter Ready, Reserved, In flight, Returning to station, Charging, Maintenance, Fault."
     },
     "admin-maintenance-fleet-card": {
       "title": "Drone card",
@@ -1720,7 +1720,7 @@
     },
     "admin-drones-filters": {
       "title": "Status chips",
-      "body": "Filter All, Ready, Charging, Reserved, In flight, Maintenance, Fault; kept in the URL so coming back from details keeps it."
+      "body": "Filter All, Ready, Charging, Reserved, In flight, Returning to station, Maintenance, Fault; kept in the URL so coming back from details keeps it."
     },
     "admin-drones-refresh": {
       "title": "Refresh",
@@ -1885,6 +1885,10 @@
     "admin-drone-order-detail-camera": {
       "title": "Live camera",
       "body": "The drone's real camera stream in flight; with reconnect and \"Report Parcel Drop\" with a snapshot."
+    },
+    "admin-drone-order-detail-return-flight": {
+      "title": "Drone return flight",
+      "body": "Once the parcel is in the box the drone flies back to its home station: this block shows the drop time, station and return deadline. The technician who launched confirms in the app, or the system confirms when the drone lands on the station pad. If the technician is off shift, enter the battery %, a note and press \"Confirm drone is back at station\". Past the deadline the drone goes to \"Fault\" with an incident ticket."
     },
     "admin-drone-order-detail-close": {
       "title": "Confirm failed delivery",
@@ -5268,7 +5272,11 @@
     },
     "customer-drone-pickup-map-address": {
       "title": "Pickup address",
-      "body": "Filled from the pin; edit it for clarity (house, building, floor) if needed."
+      "body": "Filled from the pin; edit it for clarity (house, building, floor) if needed. If it can't be looked up the app says so below the field and you type it yourself."
+    },
+    "customer-drone-pickup-map-retry": {
+      "title": "Try again",
+      "body": "The address for the pin could not be looked up (weak connection): tap \"Try again\", or type the address in the field above."
     },
     "customer-drone-pickup-map-confirm": {
       "title": "Pick up here",
@@ -5618,6 +5626,10 @@
       "title": "Confirm stage",
       "body": "If the drone sends no signal you confirm each stage by hand (left station, en route, approaching, arrived, parcel in box). If it is sending signal, stages update automatically."
     },
+    "drone-tech-orders-return-flight": {
+      "title": "Drone is back",
+      "body": "After the parcel is in the box the drone is \"Returning to station\" and the card shows the return deadline. Once it lands, tap \"Drone is back\" and enter the current battery % (only the technician who launched sees the button). A drone that reports landing on the station pad is confirmed automatically. At or below the battery threshold it goes to Charging, otherwise Ready; past the deadline it goes to Fault with an incident ticket."
+    },
     "drone-tech-orders-blocked": {
       "title": "Change drone, not completed",
       "body": "When an assigned order is blocked by an incident: \"Change drone\" to another idle drone at the sending locker, or \"Delivery not completed\" with a reason."
@@ -5668,7 +5680,7 @@
     },
     "drone-tech-fleet-first": {
       "title": "Drone card",
-      "body": "Code, status (Ready, Reserved for mission, Charging, In flight, Under maintenance, Fault), locker, battery % and technician; fault reasons show in red. Tap to open actions."
+      "body": "Code, status (Ready, Reserved for mission, Charging, In flight, Returning to station, Under maintenance, Fault), locker, battery % and technician; fault reasons show in red. Tap to open actions."
     },
     "drone-tech-fleet-empty": {
       "title": "No drones yet",
@@ -5688,7 +5700,7 @@
     },
     "drone-tech-drone-actions-status": {
       "title": "Change status",
-      "body": "Choose Ready, Charging, Under maintenance or Fault (reason required). A drone with open incident tickets can't go back to Ready/Charging; for a drone in flight you're led to report a flight failure."
+      "body": "Choose Ready, Charging, Under maintenance or Fault (reason required). A drone with open incident tickets can't go back to Ready/Charging; for a drone in flight you're led to report a flight failure; a drone returning to station can only be set to Fault — once it lands, tap \"Drone is back\" on the order card."
     },
     "drone-tech-drone-actions-battery": {
       "title": "Update battery %",
