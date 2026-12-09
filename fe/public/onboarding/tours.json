@@ -499,7 +499,7 @@
     },
     {
       "id": "admin-drones",
-      "version": 2,
+      "version": 3,
       "order": 60,
       "roles": [
         "ADMIN"
@@ -7825,7 +7825,7 @@
     },
     {
       "id": "admin-maintenance-fleet",
-      "version": 1,
+      "version": 2,
       "order": 409,
       "roles": [
         "ADMIN"
@@ -8794,7 +8794,7 @@
     },
     {
       "id": "admin-drone-order-detail",
-      "version": 2,
+      "version": 3,
       "order": 431,
       "roles": [
         "ADMIN"
@@ -8898,6 +8898,17 @@
         {
           "id": "admin-drone-order-detail-camera",
           "anchor": "drone-order-camera",
+          "platforms": [
+            "web"
+          ],
+          "placement": "top",
+          "webRoute": "/admin/drone-orders",
+          "via": "drone-orders-first-row",
+          "optional": true
+        },
+        {
+          "id": "admin-drone-order-detail-return-flight",
+          "anchor": "drone-order-return-flight",
           "platforms": [
             "web"
           ],
@@ -12441,7 +12452,7 @@
     },
     {
       "id": "customer-drone-pickup-map",
-      "version": 1,
+      "version": 2,
       "order": 1290,
       "roles": [
         "CUSTOMER"
@@ -12486,6 +12497,17 @@
           "placement": "top",
           "mobileRoute": "/drone-delivery/book",
           "via": "drone-book-pickup-tile"
+        },
+        {
+          "id": "customer-drone-pickup-map-retry",
+          "anchor": "pickup-address-retry",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/drone-delivery/book",
+          "via": "drone-book-pickup-tile",
+          "optional": true
         },
         {
           "id": "customer-drone-pickup-map-confirm",
@@ -17319,7 +17341,7 @@
     },
     {
       "id": "drone-tech-orders",
-      "version": 1,
+      "version": 2,
       "order": 3110,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -17372,6 +17394,17 @@
         {
           "id": "drone-tech-orders-advance",
           "anchor": "drone-dispatch-order-advance",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "auto",
+          "mobileRoute": "/maintenance-home",
+          "via": "drone-tab-dispatch",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-orders-return-flight",
+          "anchor": "drone-dispatch-order-return-flight",
           "platforms": [
             "mobile"
           ],
@@ -17521,7 +17554,7 @@
     },
     {
       "id": "drone-tech-fleet",
-      "version": 1,
+      "version": 2,
       "order": 3140,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -17574,7 +17607,7 @@
     },
     {
       "id": "drone-tech-drone-actions",
-      "version": 3,
+      "version": 4,
       "order": 3150,
       "roles": [
         "DRONE_TECHNICIAN"

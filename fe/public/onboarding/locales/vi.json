@@ -1572,7 +1572,7 @@
     },
     "admin-maintenance-fleet-status": {
       "title": "Lọc theo trạng thái",
-      "body": "\"Cần can thiệp\" gom drone lỗi, đang bảo dưỡng hoặc pin yếu; các chip còn lại lọc Sẵn sàng, Đã giữ, Đang bay, Đang sạc, Bảo dưỡng, Sự cố."
+      "body": "\"Cần can thiệp\" gom drone lỗi, đang bảo dưỡng hoặc pin yếu; các chip còn lại lọc Sẵn sàng, Đã giữ, Đang bay, Đang bay về trạm, Đang sạc, Bảo dưỡng, Sự cố."
     },
     "admin-maintenance-fleet-card": {
       "title": "Thẻ drone",
@@ -1720,7 +1720,7 @@
     },
     "admin-drones-filters": {
       "title": "Chip trạng thái",
-      "body": "Lọc Tất cả, Sẵn sàng, Đang sạc, Đã giữ, Đang bay, Bảo trì, Lỗi; bộ lọc giữ trên địa chỉ trang nên quay lại từ chi tiết vẫn đúng."
+      "body": "Lọc Tất cả, Sẵn sàng, Đang sạc, Đã giữ, Đang bay, Đang bay về trạm, Bảo trì, Lỗi; bộ lọc giữ trên địa chỉ trang nên quay lại từ chi tiết vẫn đúng."
     },
     "admin-drones-refresh": {
       "title": "Làm mới",
@@ -1885,6 +1885,10 @@
     "admin-drone-order-detail-camera": {
       "title": "Giám sát camera trực tiếp",
       "body": "Luồng camera thật của drone khi đang bay; có nút thử kết nối lại và \"Báo rơi kiện\" kèm ảnh."
+    },
+    "admin-drone-order-detail-return-flight": {
+      "title": "Drone bay về trạm",
+      "body": "Hàng vào ô xong, drone bay về trạm nhà: khối này hiện giờ thả hàng, trạm và hạn về. KTV đã phóng chuyến xác nhận trên app, hoặc hệ thống tự xác nhận khi drone đáp trong bãi trạm. KTV hết ca thì nhập % pin, ghi chú rồi bấm \"Xác nhận drone đã về trạm\". Quá hạn thì drone chuyển \"Gặp sự cố\" kèm phiếu sự cố."
     },
     "admin-drone-order-detail-close": {
       "title": "Xác nhận giao không hoàn tất",
@@ -5268,7 +5272,11 @@
     },
     "customer-drone-pickup-map-address": {
       "title": "Địa chỉ lấy hàng",
-      "body": "Địa chỉ tự điền theo ghim; sửa lại cho rõ (số nhà, toà, tầng) nếu cần."
+      "body": "Địa chỉ tự điền theo ghim; sửa lại cho rõ (số nhà, toà, tầng) nếu cần. Chưa tra được thì app báo ngay dưới ô và bạn tự nhập."
+    },
+    "customer-drone-pickup-map-retry": {
+      "title": "Thử lại",
+      "body": "Mạng chập chờn nên chưa tra được địa chỉ của ghim: bấm \"Thử lại\", hoặc tự gõ địa chỉ vào ô phía trên."
     },
     "customer-drone-pickup-map-confirm": {
       "title": "Lấy hàng tại đây",
@@ -5618,6 +5626,10 @@
       "title": "Xác nhận chặng",
       "body": "Drone không gửi tín hiệu thì bạn xác nhận tay từng chặng (rời trạm, đang bay, sắp tới, đã tới, hàng vào ô). Drone đang gửi tín hiệu thì chặng tự cập nhật."
     },
+    "drone-tech-orders-return-flight": {
+      "title": "Drone đã về trạm",
+      "body": "Hàng vào ô xong, drone \"Đang bay về trạm\" và thẻ đơn hiện hạn về. Drone đáp rồi thì bấm \"Drone đã về trạm\", nhập % pin hiện tại (nút chỉ hiện cho KTV đã phóng chuyến). Drone gửi tín hiệu đáp trong bãi trạm thì tự xác nhận. Pin bằng hoặc dưới ngưỡng thì drone chuyển Đang sạc, còn lại Sẵn sàng; quá hạn thì drone chuyển Lỗi kèm phiếu sự cố."
+    },
     "drone-tech-orders-blocked": {
       "title": "Đổi drone, giao không hoàn tất",
       "body": "Đơn đã gán drone mà bị sự cố chặn: \"Đổi drone\" sang drone rảnh khác ở tủ gửi, hoặc \"Giao không hoàn tất\" kèm lý do."
@@ -5668,7 +5680,7 @@
     },
     "drone-tech-fleet-first": {
       "title": "Thẻ drone",
-      "body": "Mã, trạng thái (Sẵn sàng, Đã giữ cho nhiệm vụ, Đang sạc, Đang bay, Đang bảo trì, Lỗi), tủ, % pin và KTV phụ trách; lý do lỗi hiện màu đỏ. Chạm để mở thao tác."
+      "body": "Mã, trạng thái (Sẵn sàng, Đã giữ cho nhiệm vụ, Đang sạc, Đang bay, Đang bay về trạm, Đang bảo trì, Lỗi), tủ, % pin và KTV phụ trách; lý do lỗi hiện màu đỏ. Chạm để mở thao tác."
     },
     "drone-tech-fleet-empty": {
       "title": "Chưa phụ trách drone nào",
@@ -5688,7 +5700,7 @@
     },
     "drone-tech-drone-actions-status": {
       "title": "Đổi trạng thái",
-      "body": "Chọn Sẵn sàng, Đang sạc, Đang bảo trì hoặc Lỗi (phải ghi lý do). Drone còn phiếu sự cố chưa xong thì chưa về Sẵn sàng/Đang sạc; drone đang bay thì dẫn sang báo chuyến bay thất bại."
+      "body": "Chọn Sẵn sàng, Đang sạc, Đang bảo trì hoặc Lỗi (phải ghi lý do). Drone còn phiếu sự cố chưa xong thì chưa về Sẵn sàng/Đang sạc; drone đang bay thì dẫn sang báo chuyến bay thất bại; drone đang bay về trạm chỉ chuyển được sang Lỗi — đáp rồi thì bấm \"Drone đã về trạm\" ở thẻ đơn."
     },
     "drone-tech-drone-actions-battery": {
       "title": "Cập nhật pin %",
