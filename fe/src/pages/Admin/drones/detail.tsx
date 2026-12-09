@@ -72,6 +72,7 @@ const STATUS_LABELS: Record<string, string> = {
   RESERVED: "admin.drones.status.reserved",
   CHARGING: "admin.drones.status.charging",
   IN_FLIGHT: "admin.drones.status.inFlight",
+  RETURNING: "admin.drones.status.returning",
   MAINTENANCE: "admin.drones.status.underMaintenance",
   FAULT: "admin.drones.status.fault",
 };
@@ -80,6 +81,7 @@ const STATUS_BADGE: Record<string, string> = {
   RESERVED: "bg-cyan-100 text-cyan-800 border-cyan-300 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-700",
   CHARGING: "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700",
   IN_FLIGHT: "bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-700",
+  RETURNING: "bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-700",
   MAINTENANCE: "bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-700",
   FAULT: "bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700",
 };
@@ -287,7 +289,7 @@ export default function DroneDetailPage() {
   const currentLockerValue =
     drone.lockerId == null ? "" : String(drone.lockerId);
   const selectedLockerValue = lockerChoice ?? currentLockerValue;
-  const activeMission = ["RESERVED", "IN_FLIGHT"].includes(drone.status);
+  const activeMission = ["RESERVED", "IN_FLIGHT", "RETURNING"].includes(drone.status);
 
   const saveTechnician = async () => {
     const technicianId =

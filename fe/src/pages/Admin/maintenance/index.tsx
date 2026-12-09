@@ -126,12 +126,13 @@ const REPORT_BADGE: Record<string, string> = {
   REJECTED: "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200 font-semibold",
 };
 
-// Khớp DroneStatus của backend: IDLE, RESERVED, CHARGING, IN_FLIGHT, MAINTENANCE, FAULT
+// Khớp DroneStatus của backend: IDLE, RESERVED, CHARGING, IN_FLIGHT, RETURNING, MAINTENANCE, FAULT
 const DRONE_STATUS_BADGE: Record<string, string> = {
   IDLE: "bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200 font-semibold",
   RESERVED: "bg-cyan-100 text-cyan-800 border-cyan-300 hover:bg-cyan-200 font-semibold",
   CHARGING: "bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200 font-semibold",
   IN_FLIGHT: "bg-blue-100 text-blue-800 border-blue-300 hover:bg-blue-200 font-semibold",
+  RETURNING: "bg-sky-100 text-sky-800 border-sky-300 hover:bg-sky-200 font-semibold",
   MAINTENANCE: "bg-purple-100 text-purple-800 border-purple-300 hover:bg-purple-200 font-semibold",
   FAULT: "bg-rose-100 text-rose-800 border-rose-300 hover:bg-rose-200 font-semibold",
 };
@@ -142,6 +143,7 @@ const DRONE_STATUS_LABEL_KEYS: Record<string, string> = {
   RESERVED: "admin.maintenance.droneStatus.reserved",
   CHARGING: "admin.maintenance.droneStatus.charging",
   IN_FLIGHT: "admin.maintenance.droneStatus.inFlight",
+  RETURNING: "admin.maintenance.droneStatus.returning",
   MAINTENANCE: "admin.maintenance.droneStatus.maintenance",
   FAULT: "admin.maintenance.droneStatus.fault",
 };
@@ -554,7 +556,7 @@ export default function MaintenanceAdminPage({
     d.status === "FAULT" ||
     d.status === "MAINTENANCE" ||
     (d.batteryPercent != null && d.batteryPercent < droneLowBatteryPercent);
-  const droneActive = droneList.filter((d) => d.status === "IN_FLIGHT" || d.status === "RESERVED").length;
+  const droneActive = droneList.filter((d) => d.status === "IN_FLIGHT" || d.status === "RESERVED" || d.status === "RETURNING").length;
   const droneReady = droneList.filter((d) => d.status === "IDLE" || d.status === "CHARGING").length;
   const countDrone = (filter: string) => droneReportList.filter((r) => matchesReportFilter(r, filter)).length;
   const droneActiveReports = countDrone("ACTIVE");
@@ -2556,6 +2558,7 @@ export default function MaintenanceAdminPage({
                     { id: "IDLE", label: `${droneStatusLabel(t, "IDLE")} (${droneList.filter((d) => d.status === "IDLE").length})` },
                     { id: "RESERVED", label: `${droneStatusLabel(t, "RESERVED")} (${droneList.filter((d) => d.status === "RESERVED").length})` },
                     { id: "IN_FLIGHT", label: `${droneStatusLabel(t, "IN_FLIGHT")} (${droneList.filter((d) => d.status === "IN_FLIGHT").length})` },
+                    { id: "RETURNING", label: `${droneStatusLabel(t, "RETURNING")} (${droneList.filter((d) => d.status === "RETURNING").length})` },
                     { id: "CHARGING", label: `${droneStatusLabel(t, "CHARGING")} (${droneList.filter((d) => d.status === "CHARGING").length})` },
                     { id: "MAINTENANCE", label: `${droneStatusLabel(t, "MAINTENANCE")} (${droneList.filter((d) => d.status === "MAINTENANCE").length})` },
                     { id: "FAULT", label: t("admin.maintenance.fleet.faultCount", { count: droneList.filter((d) => d.status === "FAULT").length }) },

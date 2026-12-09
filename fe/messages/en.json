@@ -3403,7 +3403,8 @@
         "pickup": "Home pickup",
         "closeAsFailed": "Confirm unsuccessful delivery",
         "flightTrack": "Flight position log · newest first",
-        "loadingCheck": "Station check before attaching to the drone"
+        "loadingCheck": "Station check before attaching to the drone",
+        "returnFlight": "Drone return flight"
       },
       "lockerBlock": {
         "source": "Sending locker",
@@ -3757,6 +3758,30 @@
         "operatorNote": "Notes for the operator",
         "photo": "Photo of the parcel on the drone",
         "photoTitle": "Loading photo · Order {{code}}"
+      },
+      "returnFlight": {
+        "homeStation": "home station",
+        "inProgress": "Drone {{drone}} dropped the parcel at {{time}} and is flying back to {{station}}.",
+        "deadline": "Due back: {{time}}.",
+        "overdue": "Drone {{drone}} is not back at {{station}} — overdue since {{time}}. The drone was set to \"Faulty\" with an incident ticket.",
+        "hint": "The technician who launched the flight confirms in the app when the drone lands. Confirm on their behalf if they are off shift or unreachable. Battery at or below the order threshold sends the drone to charging; otherwise it is ready.",
+        "overdueHint": "Once the drone is back, confirm to record it; the drone stays faulty until its incident ticket is completed.",
+        "batteryLabel": "Current battery (%)",
+        "batteryPlaceholder": "Battery %",
+        "noteLabel": "Return confirmation note",
+        "confirmButton": "Confirm drone is back",
+        "confirm": "Confirm drone {{drone}} of order {{code}} has landed at the station?",
+        "success": "Drone {{drone}} return recorded",
+        "failed": "Could not confirm the drone return",
+        "returned": "Drone back at {{station}} at {{time}}",
+        "battery": "battery {{value}}%",
+        "wasOverdue": "returned late",
+        "source": {
+          "technician": "confirmed by technician",
+          "admin": "confirmed by admin",
+          "telemetry": "auto-confirmed by telemetry",
+          "simulator": "simulated"
+        }
       }
     },
     "drones": {
@@ -3772,7 +3797,8 @@
         "inFlight": "In Flight",
         "maintenance": "Maintenance",
         "underMaintenance": "Under maintenance",
-        "fault": "Fault repair"
+        "fault": "Fault repair",
+        "returning": "Returning to station"
       },
       "filter": {
         "reserved": "Reserved",
@@ -5617,7 +5643,8 @@
         "charging": "Charging",
         "inFlight": "In flight",
         "maintenance": "Under maintenance",
-        "fault": "Faulty"
+        "fault": "Faulty",
+        "returning": "Returning to station"
       },
       "relativeTime": {
         "justNow": "Just now",

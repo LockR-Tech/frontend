@@ -19,6 +19,7 @@ import {
   useApproveDroneWeightMismatchMutation,
   useAssignDronePickupMutation,
   useConfirmDroneParcelReturnMutation,
+  useConfirmDroneReturnMutation,
   useFailDroneOrderMutation,
   useGetDroneOrdersByTicketQuery,
   useGetDronePickupCandidatesQuery,
@@ -573,6 +574,110 @@ export function FailurePanel({ order }: { order: DroneOrderTracking }) {
 }
 
 /** Kiện của đơn không giao được: đang ở đâu, và admin xác nhận đã trả cho người gửi. */
+/** Đơn có drone đang bay về trạm / quá hạn về mà chưa ai xác nhận (F1-G19). */
+export function returnFlightPending(order: DroneOrderTracking): boolean {
+  return order.returnFlight?.confirmable === true;
+}
+
+const RETURN_SOURCE_KEYS: Record<string, string> = {
+  TECHNICIAN: "admin.droneOrders.returnFlight.source.technician",
+  ADMIN: "admin.droneOrders.returnFlight.source.admin",
+  TELEMETRY: "admin.droneOrders.returnFlight.source.telemetry",
+  SIMULATOR: "admin.droneOrders.returnFlight.source.simulator",
+};
+
+/**
+ * F1-G19 — drone bay về trạm nhà sau khi thả hàng. KTV đã phóng chuyến xác nhận trên app; admin xác nhận thay
+ * khi KTV hết ca / mất liên lạc. Quá hạn ⇒ drone đã chuyển "Gặp sự cố" kèm phiếu, vẫn xác nhận về được.
+ */
+export function ReturnFlightPanel({ order }: { order: DroneOrderTracking }) {
+  const { t } = useTranslation();
+  const [confirmReturn, { isLoading }] = useConfirmDroneReturnMutation();
+  const [battery, setBattery] = useState("");
+  const [note, setNote] = useState("");
+  const ret = order.returnFlight;
+  if (!ret || ret.status === "CLOSED") return null;
+  const station = ret.stationName ?? (ret.stationLockerId ? `#${ret.stationLockerId}` : t("admin.droneOrders.returnFlight.homeStation"));
+
+  if (ret.status === "RETURNED") {
+    return (
+      <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-700" data-tour="drone-order-return-flight">
+        {t("admin.droneOrders.returnFlight.returned", { station, time: formatDateTime(ret.returnedAt) })}
+        {" · "}
+        {RETURN_SOURCE_KEYS[ret.confirmSource ?? ""] ? t(RETURN_SOURCE_KEYS[ret.confirmSource ?? ""]) : ret.confirmSource}
+        {ret.confirmedByName ? ` (${ret.confirmedByName})` : ""}
+        {ret.batteryPercent != null ? ` · ${t("admin.droneOrders.returnFlight.battery", { value: ret.batteryPercent })}` : ""}
+        {ret.overdueAt ? ` · ${t("admin.droneOrders.returnFlight.wasOverdue")}` : ""}
+        {ret.note ? ` · ${ret.note}` : ""}
+      </div>
+    );
+  }
+
+  const overdue = ret.status === "OVERDUE";
+  const value = Number(battery);
+  const batteryValid = battery.trim() !== "" && Number.isInteger(value) && value >= 0 && value <= 100;
+
+  const submit = async () => {
+    if (!batteryValid) return;
+    if (!confirm(t("admin.droneOrders.returnFlight.confirm", { code: order.orderCode, drone: order.droneCode ?? `#${order.droneUnitId}` }))) return;
+    try {
+      await confirmReturn({ orderId: order.orderId, batteryPercent: value, note: note.trim() || undefined }).unwrap();
+      toast.success(t("admin.droneOrders.returnFlight.success", { drone: order.droneCode ?? `#${order.droneUnitId}` }));
+      setBattery("");
+      setNote("");
+    } catch (error) {
+      toast.error(t("admin.droneOrders.returnFlight.failed"), { description: apiMessage(error) });
+    }
+  };
+
+  return (
+    <Panel title={t("admin.droneOrders.section.returnFlight")} data-tour="drone-order-return-flight">
+      <div
+        className={
+          overdue
+            ? "space-y-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3"
+            : "space-y-2 rounded-lg border border-sky-500/30 bg-sky-500/10 p-3"
+        }
+      >
+        <p className={overdue ? "text-sm text-rose-800" : "text-sm text-sky-800"}>
+          {overdue
+            ? t("admin.droneOrders.returnFlight.overdue", { drone: order.droneCode ?? `#${order.droneUnitId}`, station, time: formatDateTime(ret.overdueAt) })
+            : t("admin.droneOrders.returnFlight.inProgress", { drone: order.droneCode ?? `#${order.droneUnitId}`, station, time: formatDateTime(ret.startedAt) })}
+          {!overdue && ret.deadlineAt ? ` ${t("admin.droneOrders.returnFlight.deadline", { time: formatDateTime(ret.deadlineAt) })}` : ""}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {overdue ? t("admin.droneOrders.returnFlight.overdueHint") : t("admin.droneOrders.returnFlight.hint")}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            aria-label={t("admin.droneOrders.returnFlight.batteryLabel")}
+            className="h-9 w-32 rounded-md border bg-background px-2 text-sm"
+            inputMode="numeric"
+            min={0}
+            max={100}
+            type="number"
+            placeholder={t("admin.droneOrders.returnFlight.batteryPlaceholder")}
+            value={battery}
+            onChange={(event) => setBattery(event.target.value)}
+          />
+          <input
+            aria-label={t("admin.droneOrders.returnFlight.noteLabel")}
+            className="h-9 min-w-48 flex-1 rounded-md border bg-background px-2 text-sm"
+            maxLength={500}
+            placeholder={t("admin.droneOrders.notePlaceholderOptional")}
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+          />
+          <Button size="sm" disabled={isLoading || !batteryValid} onClick={submit}>
+            {isLoading ? <Loader2 className="mr-1 h-4 w-4 animate-spin" /> : null}
+            {t("admin.droneOrders.returnFlight.confirmButton")}
+          </Button>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
 export function ParcelReturnPanel({ order }: { order: DroneOrderTracking }) {
   const { t } = useTranslation();
   const [confirmReturn, { isLoading }] = useConfirmDroneParcelReturnMutation();
