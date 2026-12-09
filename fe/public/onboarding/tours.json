@@ -11927,7 +11927,7 @@
     },
     {
       "id": "customer-send-form",
-      "version": 1,
+      "version": 2,
       "order": 1220,
       "roles": [
         "CUSTOMER"
@@ -12853,7 +12853,7 @@
     },
     {
       "id": "customer-order-detail",
-      "version": 3,
+      "version": 4,
       "order": 1330,
       "roles": [
         "CUSTOMER"

@@ -5088,7 +5088,7 @@
     },
     "customer-send-form-recipient": {
       "title": "Người nhận",
-      "body": "Nhập số điện thoại người nhận (bắt buộc) và tên (tuỳ chọn) ở ô ngay dưới."
+      "body": "Nhập số điện thoại người nhận (bắt buộc) và tên (tuỳ chọn) ở ô ngay dưới. Người nhận phải là người khác: số điện thoại / email của chính bạn sẽ bị từ chối — muốn giữ đồ cho mình, dùng Thuê ô."
     },
     "customer-send-form-email": {
       "title": "Email người nhận",
@@ -5448,11 +5448,11 @@
     },
     "customer-order-detail-pin": {
       "title": "PIN / QR mở ô",
-      "body": "Nhập PIN hoặc đưa mã QR vào kiosk để mở ô; chạm PIN để sao chép."
+      "body": "Nhập PIN hoặc đưa mã QR vào kiosk để mở ô; chạm PIN để sao chép. Đơn gửi hàng đã bỏ hàng không còn hiện mã: mã lấy hàng chỉ gửi cho người nhận."
     },
     "customer-order-detail-share": {
       "title": "Chia sẻ mã",
-      "body": "Đơn gửi hàng đã bỏ hàng: gửi mã cho người nhận qua bảng chia sẻ, SMS hoặc sao chép tin nhắn."
+      "body": "Đơn giao drone cho người khác: gửi mã cho người nhận qua bảng chia sẻ, SMS hoặc sao chép tin nhắn. Đơn gửi hàng thì Lock.R tự gửi mã cho người nhận."
     },
     "customer-order-detail-drone": {
       "title": "Mã lấy hàng drone",
