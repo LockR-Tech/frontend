@@ -157,6 +157,8 @@ const DELIVERY_STAGE_META: Record<string, MetaDef> = {
   // F1-G21 — điểm đường bay ghi khi drone thả hàng xong bay về trạm (RETURNING) và mốc nhật ký chặng về.
   RETURNING: { labelKey: "shared.reportMeta.deliveryStage.returning", style: AMBER, icon: DroneIcon },
   DRONE_RETURN: { labelKey: "shared.reportMeta.deliveryStage.returning", style: AMBER, icon: DroneIcon },
+  // F1-G25 — mốc "drone đã về trạm" (đã có người / hệ thống xác nhận) ở cuối nhật ký vị trí bay.
+  RETURNED_TO_STATION: { labelKey: "shared.reportMeta.deliveryStage.returnedToStation", style: GREEN, icon: DroneIcon },
 };
 
 export function deliveryStageMeta(

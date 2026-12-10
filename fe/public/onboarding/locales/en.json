@@ -1880,7 +1880,7 @@
     },
     "admin-drone-order-detail-track": {
       "title": "Flight position log",
-      "body": "Saved GPS points (newest first): coordinates, battery; downloadable as CSV. DEMO orders record the battery at take-off."
+      "body": "Saved GPS points (newest first): coordinates, battery; downloadable as CSV. DEMO orders record the battery at take-off. Once the drone is confirmed back, a \"Drone back at station\" row is added (station coordinates, battery at confirmation); the Source column names the drone technician, station locker technician or admin who confirmed it, or says the system confirmed it."
     },
     "admin-drone-order-detail-camera": {
       "title": "Live camera",
