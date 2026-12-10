@@ -1788,7 +1788,7 @@
     },
     "admin-drone-detail-hardware-devices": {
       "title": "Ba cụm thiết bị",
-      "body": "Raspberry Pi (MAC, IP, cập nhật), Pixhawk (chế độ bay, động cơ, GPS, số vệ tinh) và nguồn (pin, điện áp, dòng xả)."
+      "body": "Raspberry Pi (MAC, IP, cập nhật), Pixhawk (chế độ bay, động cơ, GPS, số vệ tinh, vị trí cuối cùng kể cả lúc đứng yên, tốc độ) và nguồn (pin, điện áp, dòng xả). Pixhawk không báo % pin thì Pi ước tính theo điện áp — hiện \"≈\" và ghi \"Ước tính theo điện áp\"."
     },
     "admin-drone-detail-hardware-camera": {
       "title": "Camera trực tiếp",
@@ -1876,11 +1876,11 @@
     },
     "admin-drone-order-detail-map": {
       "title": "Bản đồ theo dõi",
-      "body": "Tủ gửi, tủ nhận, icon drone theo vị trí trực tiếp (không có tín hiệu thì vị trí hệ thống ước) và đường đã bay. Thả hàng xong drone bay về trạm (tủ gửi) theo nét cam; quá hạn chưa về thì ô chặng ghi \"Quá hạn chưa về trạm\"; khi đã xác nhận về, drone đậu ở trạm."
+      "body": "Tủ gửi, tủ nhận, icon drone theo vị trí trực tiếp (không có tín hiệu thì vị trí hệ thống ước) và đường đã bay. Thả hàng xong drone bay về trạm (tủ gửi) theo nét cam; quá hạn chưa về thì ô chặng ghi \"Quá hạn chưa về trạm\"; khi đã xác nhận về, drone đậu ở trạm. Nút ⤢ góc phải bản đồ mở xem toàn màn hình (Esc để thu nhỏ)."
     },
     "admin-drone-order-detail-track": {
       "title": "Nhật ký vị trí bay",
-      "body": "Các điểm GPS đã lưu (mới nhất trước): toạ độ, độ cao, tốc độ, pin; tải được CSV."
+      "body": "Các điểm GPS đã lưu (mới nhất trước): toạ độ, tốc độ, pin; tải được CSV. Đơn DEMO ghi tốc độ bay thường của từng chặng và pin lúc cất cánh."
     },
     "admin-drone-order-detail-camera": {
       "title": "Giám sát camera trực tiếp",

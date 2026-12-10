@@ -1788,7 +1788,7 @@
     },
     "admin-drone-detail-hardware-devices": {
       "title": "Three units",
-      "body": "Raspberry Pi (MAC, IP, last update), Pixhawk (flight mode, motors, GPS, satellites) and power (battery, voltage, current)."
+      "body": "Raspberry Pi (MAC, IP, last update), Pixhawk (flight mode, motors, GPS, satellites, last known position even while parked, speed) and power (battery, voltage, current). When Pixhawk reports no battery %, the Pi estimates it from voltage — shown with \"≈\" and \"Estimated from voltage\"."
     },
     "admin-drone-detail-hardware-camera": {
       "title": "Live camera",
@@ -1876,11 +1876,11 @@
     },
     "admin-drone-order-detail-map": {
       "title": "Tracking map",
-      "body": "Sending and receiving lockers, the drone icon at its live position (the system estimate when there is no signal) and the path flown. After drop-off the drone flies back to the station (the sending locker) along the orange line; if it is overdue the stage box reads \"Overdue — not back at station\"; once its return is confirmed it is shown parked there."
+      "body": "Sending and receiving lockers, the drone icon at its live position (the system estimate when there is no signal) and the path flown. After drop-off the drone flies back to the station (the sending locker) along the orange line; if it is overdue the stage box reads \"Overdue — not back at station\"; once its return is confirmed it is shown parked there. The ⤢ button at the top right opens the map full screen (Esc to shrink it)."
     },
     "admin-drone-order-detail-track": {
       "title": "Flight position log",
-      "body": "Saved GPS points (newest first): coordinates, altitude, speed, battery; downloadable as CSV."
+      "body": "Saved GPS points (newest first): coordinates, speed, battery; downloadable as CSV. DEMO orders record the usual cruise speed of each stage and the battery at take-off."
     },
     "admin-drone-order-detail-camera": {
       "title": "Live camera",

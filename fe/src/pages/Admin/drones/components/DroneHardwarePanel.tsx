@@ -30,6 +30,7 @@ import {
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select";
 import { Input } from "~/components/ui/input";
 import { formatDateTime } from "~/lib/datetime";
+import { Coordinates } from "~/components/shared/Coordinates";
 import {
   type DroneHardwareCameraResponse,
   useGetDroneDeviceQuery,
@@ -101,6 +102,11 @@ interface EffectiveDroneDevice {
   voltageV?: number;
   currentA?: number;
   lastSeenAt?: string;
+  lastLatitude?: number | null;
+  lastLongitude?: number | null;
+  positionUpdatedAt?: string | null;
+  groundSpeedMs?: number | null;
+  batteryPercentSource?: string | null;
 }
 
 interface DiscoveredPi {
@@ -339,6 +345,9 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
       batteryPercent: isPixhawkOk ? backendDevice.batteryPercent ?? undefined : undefined,
       voltageV: isPixhawkOk ? backendDevice.voltageV ?? undefined : undefined,
       currentA: isPixhawkOk ? backendDevice.currentA ?? undefined : undefined,
+      // F1-G25 — vị trí cuối cùng giữ cả khi mất kết nối (kèm giờ cập nhật); tốc độ / nguồn pin chỉ khi đang nối Pixhawk.
+      groundSpeedMs: isPixhawkOk ? backendDevice.groundSpeedMs ?? undefined : undefined,
+      batteryPercentSource: isPixhawkOk ? backendDevice.batteryPercentSource ?? undefined : undefined,
       cameraStreamUrl: signedTunnelStreamUrl || backendDevice.cameraStreamUrl || undefined,
     };
   }, [backendDevice, cameraMeta, matchingGateway, signedTunnelStreamUrl]);
@@ -658,6 +667,25 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
                       </span>
                     )}
                   </div>
+                  <div className="flex justify-between gap-2" data-tour="drone-hw-position">
+                    <span className="text-muted-foreground shrink-0">{t("admin.drones.hardware.pixhawk.position")}</span>
+                    {device.lastLatitude != null && device.lastLongitude != null ? (
+                      <span className="flex flex-col items-end text-right">
+                        <Coordinates lat={device.lastLatitude} lng={device.lastLongitude} marker="drone" />
+                        {device.positionUpdatedAt && (
+                          <span className="text-[10px] text-muted-foreground">
+                            {t("admin.drones.hardware.pixhawk.positionAt", { time: formatDateTime(device.positionUpdatedAt) })}
+                          </span>
+                        )}
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">{t("admin.drones.hardware.pixhawk.speed")}</span>
+                    <span>{device.groundSpeedMs != null ? `${Number(device.groundSpeedMs).toFixed(1)} m/s` : "—"}</span>
+                  </div>
                 </div>
               </div>
 
@@ -679,6 +707,7 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
                           : "bg-emerald-500/15 text-emerald-700 border-emerald-400/50"
                       }`}
                     >
+                      {device.batteryPercentSource === "VOLTAGE_ESTIMATE" ? "≈ " : ""}
                       {device.batteryPercent}%
                     </Badge>
                   ) : (
@@ -702,6 +731,19 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
                     <span>
                       {device.online && (device.mavlinkStatus === "connected" || device.mavlinkStatus === "CONNECTED") && device.currentA != null
                         ? `${device.currentA} A`
+                        : "—"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between" data-tour="drone-hw-battery-source">
+                    <span className="text-muted-foreground">{t("admin.drones.hardware.power.source")}</span>
+                    <span
+                      title={device.batteryPercentSource === "VOLTAGE_ESTIMATE" ? t("admin.drones.hardware.power.estimateHint") : undefined}
+                      className={device.batteryPercentSource === "VOLTAGE_ESTIMATE" ? "text-amber-700 dark:text-amber-400 underline decoration-dotted cursor-help" : undefined}
+                    >
+                      {device.batteryPercentSource === "VOLTAGE_ESTIMATE"
+                        ? t("admin.drones.hardware.power.sourceEstimate")
+                        : device.batteryPercentSource === "AUTOPILOT"
+                        ? t("admin.drones.hardware.power.sourceAutopilot")
                         : "—"}
                     </span>
                   </div>
