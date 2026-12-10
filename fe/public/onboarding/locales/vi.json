@@ -1616,7 +1616,7 @@
     },
     "admin-maintenance-schedules-kpis": {
       "title": "Số liệu kế hoạch",
-      "body": "Số kế hoạch Cần ghi nhận (KTV đã nộp kết quả, chờ bạn xác nhận), Đến hạn hôm nay / Quá hạn, Đang hiệu lực, Chưa bắt đầu, Đã kết thúc và tổng số."
+      "body": "Số kế hoạch Cần ghi nhận (KTV đã nộp kết quả, chờ bạn xác nhận), Đến hạn hôm nay / Quá hạn, Đang hiệu lực, Chưa bắt đầu, Đã kết thúc (tách số lịch hết hạn và lịch đã bị xoá) và tổng số. Lịch bị xoá chuyển vào Đã kết thúc, gắn nhãn \"Đã xoá lịch\" kèm thời điểm, người xoá và lý do."
     },
     "admin-maintenance-schedules-create": {
       "title": "Thiết lập kế hoạch mới",
@@ -1640,7 +1640,7 @@
     },
     "admin-maintenance-schedules-drone-kpis": {
       "title": "Số liệu kế hoạch drone",
-      "body": "Cùng các thẻ như phần Kiosk: Cần ghi nhận, Đến hạn hôm nay / Quá hạn, Đang hiệu lực, Chưa bắt đầu, Đã kết thúc và tổng số kế hoạch drone."
+      "body": "Cùng các thẻ như phần Kiosk: Cần ghi nhận, Đến hạn hôm nay / Quá hạn, Đang hiệu lực, Chưa bắt đầu, Đã kết thúc (tách hết hạn / đã xoá) và tổng số kế hoạch drone."
     },
     "admin-maintenance-schedules-drone-create": {
       "title": "Thiết lập kế hoạch drone",
@@ -1660,7 +1660,7 @@
     },
     "admin-maintenance-inspect-result": {
       "title": "Xác nhận từng tiêu chí",
-      "body": "Mỗi tiêu chí hiện KTV đánh giá (kèm ghi chú, ảnh); bạn chọn Đạt / Không đạt / Không áp dụng để xác nhận, có thể ghi chú. Một tiêu chí Không đạt ⇒ kết luận Không đạt. Lịch không có tiêu chí thì chọn \"Đạt yêu cầu\" hoặc \"Không đạt\"."
+      "body": "Mỗi tiêu chí hiện KTV đánh giá (kèm ghi chú, ảnh); bạn chọn Đạt / Không đạt để xác nhận (bấm \"Tất cả đạt\" để chọn nhanh Đạt cho mọi tiêu chí rồi đổi lại mục nào không đạt), có thể ghi chú. Một tiêu chí Không đạt ⇒ kết luận Không đạt. Lịch không có tiêu chí thì chọn \"Đạt yêu cầu\" hoặc \"Không đạt\"."
     },
     "admin-maintenance-inspect-note": {
       "title": "Ghi chú nghiệm thu",
@@ -1700,7 +1700,7 @@
     },
     "admin-maintenance-schedule-detail-actions": {
       "title": "Thao tác",
-      "body": "\"Xoá lịch\", \"Đóng\", \"Sửa lịch\" (lịch chưa kết thúc) và \"Đổi KTV kỳ quá hạn\" (kỳ đã quá hạn). Nút không dùng được thì ẩn."
+      "body": "\"Xoá lịch\" (lịch chưa kết thúc — lịch đã kết thúc không xoá được), \"Đóng\", \"Sửa lịch\" (lịch chưa kết thúc) và \"Đổi KTV kỳ quá hạn\" (kỳ đã quá hạn). Nút không dùng được thì ẩn."
     },
     "admin-maintenance-schedule-assign-open": {
       "title": "Mở đổi KTV",
@@ -6748,7 +6748,7 @@
     },
     "locker-tech-routine-inspection-items": {
       "title": "Hạng mục kiểm tra",
-      "body": "Chọn Đạt / Không đạt / Không áp dụng cho từng mục và thêm ghi chú; lịch không có checklist thì chọn kết quả chung."
+      "body": "Chọn Đạt / Không đạt cho từng mục và thêm ghi chú; lịch không có checklist thì chọn kết quả chung."
     },
     "locker-tech-routine-inspection-verdict": {
       "title": "Kết quả tạm tính",
@@ -7088,7 +7088,7 @@
     },
     "admin-maintenance-schedule-create-checklist": {
       "title": "Bộ tiêu chí",
-      "body": "Tích hoặc bỏ tích các tiêu chí mẫu KTV phải chấm Đạt / Không đạt / Không áp dụng; bấm \"Thêm tiêu chí\" để thêm tiêu chí riêng."
+      "body": "Tích hoặc bỏ tích các tiêu chí mẫu KTV phải chấm Đạt / Không đạt; bấm \"Thêm tiêu chí\" để thêm tiêu chí riêng."
     },
     "admin-maintenance-schedule-create-save": {
       "title": "Tạo kế hoạch",

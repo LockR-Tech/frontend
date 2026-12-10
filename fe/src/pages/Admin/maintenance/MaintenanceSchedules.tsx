@@ -170,7 +170,8 @@ const formatIsoDateVn = (isoDate?: string | null, short = false): string => {
 const isReportClosed = (status?: string | null) =>
   status === "RESOLVED" || status === "REJECTED" || status === "CLOSED";
 
-const INSPECTION_VERDICTS: InspectionItemVerdict[] = ["PASS", "FAIL", "NA"];
+// Chỉ chấm Đạt / Không đạt — đã bỏ "Không áp dụng" (biên bản cũ có NA vẫn hiển thị nhãn qua INSPECTION_ITEM_META).
+const INSPECTION_VERDICTS: InspectionItemVerdict[] = ["PASS", "FAIL"];
 
 const defaultChecklist = (t: TFunction, kind: "kiosk" | "drone"): string[] =>
   t(`admin.maintenance.schedules.defaultChecklist.${kind}`)
@@ -195,7 +196,18 @@ const isDroneSchedule = (s: {
   s.lockerId == null ||
   /^\[DRONE-/i.test(s.title || "");
 
-const getLifecycleBadge = (status?: string | null) => {
+const getLifecycleBadge = (status?: string | null, deleted?: boolean | null) => {
+  if (deleted) {
+    return (
+      <Badge
+        variant="outline"
+        className="bg-rose-50 text-rose-700 border-rose-300 text-[11px] font-semibold gap-1"
+      >
+        <Trash2 className="w-3 h-3" />
+        Đã xoá lịch
+      </Badge>
+    );
+  }
   switch (status) {
     case "ONGOING":
       return (
@@ -226,6 +238,42 @@ const getLifecycleBadge = (status?: string | null) => {
       );
   }
 };
+
+/** Dải thông báo lịch đã bị Admin xoá: thời điểm, người xoá và lý do (hiện ở nhóm "Đã kết thúc"). */
+function DeletedScheduleNotice({
+  schedule,
+  className = "",
+}: {
+  schedule: MaintenanceScheduleResponse;
+  className?: string;
+}) {
+  if (!schedule.deleted) return null;
+  return (
+    <div
+      className={`flex items-start gap-1.5 text-[11px] text-rose-800 bg-rose-50/80 border-rose-200 ${className}`}
+    >
+      <Trash2 className="w-3.5 h-3.5 shrink-0 mt-px text-rose-600" />
+      <span>
+        Lịch đã bị xoá
+        {schedule.deletedAt ? (
+          <>
+            {" "}
+            lúc <strong>{formatDateTime(schedule.deletedAt)}</strong>
+          </>
+        ) : null}
+        {schedule.deletedByName ? (
+          <>
+            {" "}
+            bởi <strong>{schedule.deletedByName}</strong>
+          </>
+        ) : null}
+        . Lý do: <strong>{schedule.deletedReason || "—"}</strong>. KTV không
+        còn được nhắc kiểm tra lịch này; lịch sử kiểm tra trước thời điểm xoá
+        vẫn được giữ.
+      </span>
+    </div>
+  );
+}
 
 /** Thẻ thông tin chung của lịch kiểm tra — dùng đồng bộ cho cả Modal "Ghi nhận kiểm tra" và Modal "Chi tiết & Lịch sử". */
 function ScheduleGeneralInfoCard({
@@ -262,8 +310,13 @@ function ScheduleGeneralInfoCard({
             SCH-{schedule.id}
           </span>
         </span>
-        {getLifecycleBadge(schedule.lifecycleStatus)}
+        {getLifecycleBadge(schedule.lifecycleStatus, schedule.deleted)}
       </div>
+
+      <DeletedScheduleNotice
+        schedule={schedule}
+        className="px-2.5 py-2 rounded-lg border"
+      />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
         {/* Thiết bị (link trực tiếp) */}
@@ -364,9 +417,11 @@ function ScheduleGeneralInfoCard({
             Kỳ kiểm tra tiếp theo:
           </span>
           <span className="font-mono font-semibold text-foreground text-right">
-            {schedule.lifecycleStatus === "ENDED"
-              ? "Không lặp thêm"
-              : formatDateOnly(schedule.nextDueAt)}
+            {schedule.deleted
+              ? "Đã dừng (lịch bị xoá)"
+              : schedule.lifecycleStatus === "ENDED"
+                ? "Không lặp thêm"
+                : formatDateOnly(schedule.nextDueAt)}
           </span>
         </div>
 
@@ -2117,6 +2172,7 @@ export function MaintenanceSchedules({
   }
   const newCreatedCount = newOngoingCount + newUpcomingCount;
   const endedCount = paged?.endedCount ?? 0;
+  const deletedCount = paged?.deletedCount ?? 0;
   const totalFilteredAll = ongoingCount + upcomingCount + endedCount;
   const deviceCounts = paged?.deviceCounts ?? {};
   const technicianCounts = paged?.technicianCounts ?? {};
@@ -2317,6 +2373,14 @@ export function MaintenanceSchedules({
             <span className="text-lg font-bold text-slate-700 mt-0.5 block">
               {endedCount}
             </span>
+            {endedCount > 0 && (
+              <span className="text-[10px] text-muted-foreground block leading-tight">
+                {endedCount - deletedCount} hết hạn ·{" "}
+                <span className={deletedCount > 0 ? "text-rose-600 font-semibold" : ""}>
+                  {deletedCount} đã xoá
+                </span>
+              </span>
+            )}
           </button>
 
           <button
@@ -2697,8 +2761,10 @@ export function MaintenanceSchedules({
               const canAdminRecord = Boolean(s.awaitingAdminReview);
               const pendingClosed = isReportClosed(s.pendingReportStatus);
 
-              const accentBorder =
-                s.lifecycleStatus === "ENDED"
+              const canDelete = !locked && s.lifecycleStatus !== "ENDED";
+              const accentBorder = s.deleted
+                ? "border-l-rose-300"
+                : s.lifecycleStatus === "ENDED"
                   ? "border-l-slate-300"
                   : s.lifecycleStatus === "UPCOMING"
                     ? "border-l-blue-500"
@@ -2744,8 +2810,8 @@ export function MaintenanceSchedules({
                         >
                           {s.title}
                         </button>
-                        {getLifecycleBadge(s.lifecycleStatus)}
-                        {isRecentSchedule(s) && (
+                        {getLifecycleBadge(s.lifecycleStatus, s.deleted)}
+                        {isRecentSchedule(s) && !s.deleted && (
                           <Badge className="bg-amber-500 text-white border-amber-500 text-[10px] font-bold px-1.5 py-0 gap-1">
                             <Sparkles className="w-2.5 h-2.5" />
                             {t("admin.maintenance.schedules.newBadge")}
@@ -2884,7 +2950,7 @@ export function MaintenanceSchedules({
                         </Button>
                       )}
 
-                      {!locked && (
+                      {canDelete && (
                         <Button
                           size="sm"
                           variant="outline"
@@ -2899,6 +2965,11 @@ export function MaintenanceSchedules({
                       )}
                     </div>
                   </div>
+
+                  <DeletedScheduleNotice
+                    schedule={s}
+                    className="px-4 py-2 border-t"
+                  />
 
                   {/* Cảnh báo cho Admin: kỳ quá hạn có thể đổi KTV (chỉ ở card Đến hạn hôm nay / Quá hạn) */}
                   {canSubstitute(s) && (
@@ -2996,8 +3067,14 @@ export function MaintenanceSchedules({
                         Kỳ kiểm tra tiếp theo
                       </span>
                       {s.lifecycleStatus === "ENDED" ? (
-                        <p className="text-muted-foreground font-medium">
-                          Không lặp thêm
+                        <p
+                          className={
+                            s.deleted
+                              ? "text-rose-700 font-medium"
+                              : "text-muted-foreground font-medium"
+                          }
+                        >
+                          {s.deleted ? "Đã dừng (lịch bị xoá)" : "Không lặp thêm"}
                         </p>
                       ) : (
                         <>
@@ -4646,16 +4723,43 @@ export function MaintenanceSchedules({
                         {inspectChecklist.length - inspectUnanswered}/
                         {inspectChecklist.length})
                       </span>
-                      {inspectUnanswered > 0 ? (
-                        <span className="text-[11px] text-amber-700 font-medium">
-                          Còn {inspectUnanswered} tiêu chí chưa chọn
-                        </span>
-                      ) : (
-                        <span className="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Đã xác nhận
-                          đủ tất cả tiêu chí
-                        </span>
-                      )}
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {inspectUnanswered > 0 ? (
+                          <span className="text-[11px] text-amber-700 font-medium">
+                            Còn {inspectUnanswered} tiêu chí chưa chọn
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-emerald-700 font-medium flex items-center gap-1">
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Đã xác nhận
+                            đủ tất cả tiêu chí
+                          </span>
+                        )}
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          className="h-7 text-[11px] gap-1 cursor-pointer border-emerald-300 text-emerald-700 bg-emerald-50/70 hover:bg-emerald-100"
+                          disabled={inspectChecklist.every(
+                            (label) => inspectItems[label]?.result === "PASS",
+                          )}
+                          onClick={() =>
+                            setInspectItems((prev) => {
+                              const next = { ...prev };
+                              for (const label of inspectChecklist) {
+                                next[label] = {
+                                  result: "PASS",
+                                  note: prev[label]?.note ?? "",
+                                };
+                              }
+                              return next;
+                            })
+                          }
+                          data-tour="sched-inspect-all-pass"
+                          title="Chọn Đạt cho tất cả tiêu chí (có thể đổi lại từng mục)"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Tất cả đạt
+                        </Button>
+                      </div>
                     </div>
 
                     <div className="space-y-2">
@@ -5689,7 +5793,8 @@ export function MaintenanceSchedules({
                   data-tour="sched-detail-actions"
                 >
                   <div>
-                    {!isScheduleLocked(selectedSchedule) && (
+                    {!isScheduleLocked(selectedSchedule) &&
+                      selectedSchedule.lifecycleStatus !== "ENDED" && (
                       <Button
                         variant="outline"
                         size="sm"

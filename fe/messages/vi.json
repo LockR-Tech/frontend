@@ -5568,7 +5568,7 @@
           "createDroneFailed": "Không tạo được lịch Drone",
           "checkInfo": "Vui lòng kiểm tra lại thông tin.",
           "checklistIncomplete": "Chưa đánh giá đủ checklist",
-          "checklistIncompleteDesc": "Còn {{count}} mục chưa chọn Đạt / Không đạt / Không áp dụng.",
+          "checklistIncompleteDesc": "Còn {{count}} mục chưa chọn Đạt / Không đạt.",
           "noOutcome": "Chưa chọn kết quả kiểm tra",
           "noOutcomeDesc": "Chọn Đạt hoặc Không đạt.",
           "recordedFailed": "Đã ghi nhận: KHÔNG ĐẠT — \"{{title}}\"",

@@ -1616,7 +1616,7 @@
     },
     "admin-maintenance-schedules-kpis": {
       "title": "Plan figures",
-      "body": "Counts for Needs review (technician submitted, awaiting your confirmation), Due today / Overdue, Active, Not started, Ended and the total."
+      "body": "Counts for Needs review (technician submitted, awaiting your confirmation), Due today / Overdue, Active, Not started, Ended (split into expired and deleted plans) and the total. A deleted plan moves to Ended, tagged \"Đã xoá lịch\" (deleted) with the time, who deleted it and the reason."
     },
     "admin-maintenance-schedules-create": {
       "title": "New plan",
@@ -1640,7 +1640,7 @@
     },
     "admin-maintenance-schedules-drone-kpis": {
       "title": "Drone plan figures",
-      "body": "Same cards as Kiosk: Needs review, Due today / Overdue, Active, Not started, Ended and the total of drone plans."
+      "body": "Same cards as Kiosk: Needs review, Due today / Overdue, Active, Not started, Ended (expired / deleted) and the total of drone plans."
     },
     "admin-maintenance-schedules-drone-create": {
       "title": "New drone plan",
@@ -1660,7 +1660,7 @@
     },
     "admin-maintenance-inspect-result": {
       "title": "Confirm each criterion",
-      "body": "Each criterion shows the technician's rating (with notes and photos); pick Pass / Fail / Not applicable to confirm, optionally with a note. One failed criterion ⇒ the check fails. A plan without criteria just takes \"Đạt yêu cầu\" (pass) or \"Không đạt\" (fail)."
+      "body": "Each criterion shows the technician's rating (with notes and photos); pick Pass / Fail to confirm (click \"Tất cả đạt\" (all pass) to mark every criterion Pass, then change any that failed), optionally with a note. One failed criterion ⇒ the check fails. A plan without criteria just takes \"Đạt yêu cầu\" (pass) or \"Không đạt\" (fail)."
     },
     "admin-maintenance-inspect-note": {
       "title": "Acceptance note",
@@ -1700,7 +1700,7 @@
     },
     "admin-maintenance-schedule-detail-actions": {
       "title": "Actions",
-      "body": "\"Delete schedule\", \"Close\", \"Edit schedule\" (plans that have not ended) and \"Change technician for the overdue cycle\" (overdue cycles). Unavailable buttons are hidden."
+      "body": "\"Delete schedule\" (plans that have not ended — ended plans cannot be deleted), \"Close\", \"Edit schedule\" (plans that have not ended) and \"Change technician for the overdue cycle\" (overdue cycles). Unavailable buttons are hidden."
     },
     "admin-maintenance-schedule-assign-open": {
       "title": "Open change technician",
@@ -6748,7 +6748,7 @@
     },
     "locker-tech-routine-inspection-items": {
       "title": "Checklist items",
-      "body": "Choose Passed / Failed / N/A for each item and add a note; schedules without a checklist take an overall result."
+      "body": "Choose Passed / Failed for each item and add a note; schedules without a checklist take an overall result."
     },
     "locker-tech-routine-inspection-verdict": {
       "title": "Provisional result",
@@ -7088,7 +7088,7 @@
     },
     "admin-maintenance-schedule-create-checklist": {
       "title": "Criteria",
-      "body": "Tick or untick the sample criteria the technician marks Pass / Fail / Not applicable; click \"Thêm tiêu chí\" (add criterion) for your own."
+      "body": "Tick or untick the sample criteria the technician marks Pass / Fail; click \"Thêm tiêu chí\" (add criterion) for your own."
     },
     "admin-maintenance-schedule-create-save": {
       "title": "Create the plan",

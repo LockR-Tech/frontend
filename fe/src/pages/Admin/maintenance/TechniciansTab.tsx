@@ -164,7 +164,8 @@ export function TechniciansTab({ onAssignToTech }: TechniciansTabProps) {
   const schedules = schedulesData?.data ?? [];
 
   const getAssignedCount = (techId: number) =>
-    schedules.filter((s) => s.assignedTechnicianId === techId).length;
+    schedules.filter((s) => s.assignedTechnicianId === techId && !s.deleted)
+      .length;
 
   const [updateStatus, { isLoading: isUpdatingStatus }] = useUpdateUserStatusMutation();
 

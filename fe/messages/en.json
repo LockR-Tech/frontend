@@ -5568,7 +5568,7 @@
           "createDroneFailed": "Could not create drone schedule",
           "checkInfo": "Please check the information.",
           "checklistIncomplete": "Checklist not fully rated",
-          "checklistIncompleteDesc": "{{count}} item(s) still need Pass / Fail / N/A.",
+          "checklistIncompleteDesc": "{{count}} item(s) still need Pass / Fail.",
           "noOutcome": "No inspection result selected",
           "noOutcomeDesc": "Choose Passed or Failed.",
           "recordedFailed": "Recorded: FAILED — \"{{title}}\"",

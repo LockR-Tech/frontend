@@ -398,8 +398,9 @@ export default function TechnicianDetailPage() {
 
   const assignedSchedules = useMemo(
     () =>
+      // Lịch đã bị Admin xoá không còn là việc KTV phụ trách (vẫn xem được ở nhóm "Đã kết thúc").
       (schedulesData?.data ?? []).filter(
-        (s) => s.assignedTechnicianId === techId,
+        (s) => s.assignedTechnicianId === techId && !s.deleted,
       ),
     [schedulesData, techId],
   );

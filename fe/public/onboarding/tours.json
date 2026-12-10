@@ -7928,7 +7928,7 @@
     },
     {
       "id": "admin-maintenance-schedules",
-      "version": 4,
+      "version": 5,
       "order": 411,
       "roles": [
         "ADMIN"
@@ -8000,7 +8000,7 @@
     },
     {
       "id": "admin-maintenance-schedules-drone",
-      "version": 4,
+      "version": 5,
       "order": 412,
       "roles": [
         "ADMIN"
@@ -8060,7 +8060,7 @@
     },
     {
       "id": "admin-maintenance-schedule-create",
-      "version": 2,
+      "version": 3,
       "order": 413,
       "roles": [
         "ADMIN"
@@ -8110,7 +8110,7 @@
     },
     {
       "id": "admin-maintenance-inspect",
-      "version": 2,
+      "version": 3,
       "order": 414,
       "roles": [
         "ADMIN"
@@ -8192,7 +8192,7 @@
     },
     {
       "id": "admin-maintenance-schedule-detail",
-      "version": 5,
+      "version": 6,
       "order": 415,
       "roles": [
         "ADMIN"
@@ -16468,7 +16468,7 @@
     },
     {
       "id": "locker-tech-routine-inspection",
-      "version": 1,
+      "version": 2,
       "order": 2420,
       "roles": [
         "LOCKER_TECHNICIAN"

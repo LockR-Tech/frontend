@@ -298,6 +298,11 @@ export interface MaintenanceScheduleResponse {
   substituteAssignedAt?: string | null;
   substituteReason?: string | null;
   viewerRole?: "ADMIN" | "PRIMARY" | "SUBSTITUTE" | "FORMER" | string | null;
+  /** Lịch đã bị Admin xoá: luôn ở nhóm "Đã kết thúc", kèm thời điểm, người xoá và lý do. */
+  deleted?: boolean | null;
+  deletedAt?: string | null;
+  deletedReason?: string | null;
+  deletedByName?: string | null;
 }
 
 export interface PagedMaintenanceSchedulesResponse {
@@ -317,6 +322,8 @@ export interface PagedMaintenanceSchedulesResponse {
   /** Card "Đến hạn hôm nay / Quá hạn". */
   dueOrOverdueCount?: number;
   overdueCount?: number;
+  /** Trong nhóm "Đã kết thúc": số lịch Admin đã xoá. */
+  deletedCount?: number;
 }
 
 export interface StationDroneAllocationResponse {
