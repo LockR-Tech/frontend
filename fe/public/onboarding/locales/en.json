@@ -1198,7 +1198,7 @@
     },
     "kiosk-send-success": {
       "title": "Parcel sent",
-      "summary": "The kiosk confirms the pickup code went to the recipient; the sender sees no code."
+      "summary": "The kiosk says Lock.R is emailing the pickup code to the recipient; the sender sees no code."
     }
   },
   "steps": {
@@ -7391,8 +7391,8 @@
       "body": "After payment the box opens. Put the parcel in, close the door and tap confirm."
     },
     "kiosk-send-drop-code": {
-      "title": "Drop-off code (one-time)",
-      "body": "Only for reopening the box if you have not dropped the parcel yet. Once you confirm, it stops working and Lock.R emails a new pickup code to the recipient (only part of the email is shown on screen)."
+      "title": "Pickup code goes to the recipient",
+      "body": "The kiosk shows the sender no code: the box opened by itself after payment. Lock.R emails the pickup code to the recipient only after you tap \"Đã bỏ hàng xong\" (Done) (only part of the email is shown on screen)."
     },
     "kiosk-send-drop-done": {
       "title": "\"Đã bỏ hàng xong\" (Done)",
@@ -7404,7 +7404,7 @@
     },
     "kiosk-send-success-title": {
       "title": "\"Đã bỏ hàng!\" (Dropped off)",
-      "body": "Lock.R has emailed the pickup code to the recipient — you do not need to pass on any code."
+      "body": "Lock.R is emailing the pickup code to the recipient. If they cannot find it, ask them to check Spam / Promotions; you can resend it in the app: open the order → \"Gửi lại thông tin cho người nhận\" (Resend details to recipient)."
     },
     "kiosk-send-success-receiver": {
       "title": "Recipient",

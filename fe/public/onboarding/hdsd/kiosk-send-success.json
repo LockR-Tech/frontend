@@ -8,7 +8,7 @@
       "n": 1,
       "stepId": "kiosk-send-success-title",
       "x": 209,
-      "y": 283,
+      "y": 261,
       "w": 154,
       "h": 31
     },
@@ -24,7 +24,7 @@
       "n": 3,
       "stepId": "kiosk-send-success-home",
       "x": 136,
-      "y": 405,
+      "y": 427,
       "w": 300,
       "h": 52
     }
