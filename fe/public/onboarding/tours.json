@@ -8794,7 +8794,7 @@
     },
     {
       "id": "admin-drone-order-detail",
-      "version": 5,
+      "version": 6,
       "order": 431,
       "roles": [
         "ADMIN"
@@ -12620,7 +12620,7 @@
     },
     {
       "id": "customer-drone-tracking-route",
-      "version": 3,
+      "version": 4,
       "order": 1305,
       "roles": [
         "CUSTOMER"
@@ -12641,6 +12641,17 @@
         {
           "id": "customer-drone-tracking-route-ready",
           "anchor": "drone-track-ready",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/home",
+          "via": "home-active-shipment",
+          "optional": true
+        },
+        {
+          "id": "customer-drone-tracking-route-counter",
+          "anchor": "drone-track-counter",
           "platforms": [
             "mobile"
           ],
@@ -14862,7 +14873,7 @@
     },
     {
       "id": "locker-tech-inspect",
-      "version": 2,
+      "version": 3,
       "order": 2020,
       "roles": [
         "LOCKER_TECHNICIAN"
@@ -14892,6 +14903,17 @@
         {
           "id": "locker-tech-inspect-recovery-banner",
           "anchor": "tech-inspect-recovery-banner",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/technician-home",
+          "via": "tech-tab-inspect",
+          "optional": true
+        },
+        {
+          "id": "locker-tech-inspect-drone-returns",
+          "anchor": "tech-inspect-drone-returns",
           "platforms": [
             "mobile"
           ],
@@ -17341,7 +17363,7 @@
     },
     {
       "id": "drone-tech-orders",
-      "version": 3,
+      "version": 4,
       "order": 3110,
       "roles": [
         "DRONE_TECHNICIAN"

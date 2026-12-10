@@ -173,7 +173,7 @@ export interface DroneReturnView {
   returnedAt: string | null;
   confirmedByUserId: number | null;
   confirmedByName: string | null;
-  /** TECHNICIAN | ADMIN | TELEMETRY | SIMULATOR */
+  /** TECHNICIAN | STATION_TECHNICIAN (KTV tủ ở trạm, F1-G23) | ADMIN | TELEMETRY | SIMULATOR */
   confirmSource: string | null;
   batteryPercent: number | null;
   note: string | null;

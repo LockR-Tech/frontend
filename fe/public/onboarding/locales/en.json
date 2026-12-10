@@ -54,7 +54,7 @@
     },
     "locker-tech-inspect": {
       "title": "Locker check",
-      "summary": "Pick a locker, check its status, get directions, report a whole-locker fault, plus installation / recovery banners."
+      "summary": "Pick a locker, check its status, get directions, report a whole-locker fault, installation / recovery banners and confirming drones back at the station."
     },
     "drone-tech-dispatch": {
       "title": "Drone dispatch",
@@ -1888,7 +1888,7 @@
     },
     "admin-drone-order-detail-return-flight": {
       "title": "Drone return flight",
-      "body": "Once the parcel is in the box the drone flies back to its home station: this block shows the drop time, station and return deadline. The technician who launched confirms in the app, or the system confirms when the drone lands on the station pad. If the technician is off shift, enter the battery %, a note and press \"Confirm drone is back at station\". Past the deadline the drone goes to \"Fault\" with an incident ticket."
+      "body": "Once the parcel is in the box the drone flies back to its home station: this block shows the drop time, station and return deadline. The drone technician who launched it or the locker technician in charge of the station confirms in the app, or the system confirms when the drone lands on the station pad. If neither can be reached, enter the battery %, a note and press \"Confirm drone is back at station\". Past the deadline the drone goes to \"Fault\" with an incident ticket."
     },
     "admin-drone-order-detail-close": {
       "title": "Confirm failed delivery",
@@ -5628,7 +5628,7 @@
     },
     "drone-tech-orders-return-flight": {
       "title": "Drone is back",
-      "body": "After the parcel is in the box the drone is \"Returning to station\" and the card shows the return deadline, even if the recipient has already collected the parcel. Once it lands, tap \"Drone is back\" and enter the current battery % (only the technician who launched sees the button). A drone that reports landing on the station pad is confirmed automatically. At or below the battery threshold it goes to Charging, otherwise Ready; if it is not back by the deadline (30 minutes by default) it goes to Fault with an incident ticket."
+      "body": "After the parcel is in the box the drone is \"Returning to station\" and the card shows the return deadline, even if the recipient has already collected the parcel. Once it lands, tap \"Drone is back\" and enter the current battery % (only the technician who launched sees the button; the locker technician in charge of the station can also confirm in the locker technician app). A drone that reports landing on the station pad is confirmed automatically. At or below the battery threshold it goes to Charging, otherwise Ready; if it is not back by the deadline (30 minutes by default) it goes to Fault with an incident ticket."
     },
     "drone-tech-orders-blocked": {
       "title": "Change drone, not completed",
@@ -7329,6 +7329,14 @@
     "admin-storage-transfer": {
       "title": "Technician ticket and reassignment",
       "body": "Orders waiting for pickup show the ticket, the technician holding it and the deadline. A transfer request shows its reason; click \"Reassign\" to pick another technician — they get a new deadline and OTP."
+    },
+    "locker-tech-inspect-drone-returns": {
+      "title": "Drones returning to your station",
+      "body": "When a drone that just delivered is flying back to the station (locker) you look after, this section appears at the top of the tab with the return deadline and the drone technician who launched it. Once it lands on the pad, read the battery % on the drone, tap \"Drone is back\" and enter it. The drone technician can confirm too — whoever taps first records it; an overdue drone turns the card red."
+    },
+    "customer-drone-tracking-route-counter": {
+      "title": "Items moved to the counter",
+      "body": "If nobody collects from the locker in time, a technician takes the items to the locker's store counter, as with locker orders. The sender taps \"Collect at the counter\" to see whether the items have arrived, get directions and pay anything outstanding; the recipient waits for Lock.R to say the items are there, then brings their phone to the counter so staff can verify them."
     }
   }
 }

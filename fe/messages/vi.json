@@ -3783,7 +3783,7 @@
         "inProgress": "Drone {{drone}} đã thả hàng lúc {{time}}, đang bay về {{station}}.",
         "deadline": "Hạn về: {{time}}.",
         "overdue": "Drone {{drone}} chưa về {{station}} — quá hạn lúc {{time}}. Drone đã chuyển \"Gặp sự cố\" kèm phiếu sự cố.",
-        "hint": "KTV đã phóng chuyến sẽ xác nhận trên app khi drone đáp. Xác nhận thay khi KTV hết ca hoặc không liên lạc được. Pin ≤ ngưỡng nhận đơn thì drone chuyển sạc, còn lại sẵn sàng.",
+        "hint": "KTV đã phóng chuyến hoặc KTV tủ phụ trách trạm về sẽ xác nhận trên app khi drone đáp. Xác nhận thay khi cả hai không liên lạc được. Pin ≤ ngưỡng nhận đơn thì drone chuyển sạc, còn lại sẵn sàng.",
         "overdueHint": "Khi drone đã về, xác nhận để ghi nhận; drone giữ trạng thái lỗi tới khi phiếu sự cố được hoàn tất.",
         "batteryLabel": "Mức pin hiện tại (%)",
         "batteryPlaceholder": "Pin %",
@@ -3799,7 +3799,8 @@
           "technician": "KTV xác nhận",
           "admin": "admin xác nhận",
           "telemetry": "telemetry tự xác nhận",
-          "simulator": "mô phỏng"
+          "simulator": "mô phỏng",
+          "stationTechnician": "KTV tủ ở trạm xác nhận"
         }
       }
     },

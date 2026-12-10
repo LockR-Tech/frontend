@@ -584,11 +584,13 @@ const RETURN_SOURCE_KEYS: Record<string, string> = {
   ADMIN: "admin.droneOrders.returnFlight.source.admin",
   TELEMETRY: "admin.droneOrders.returnFlight.source.telemetry",
   SIMULATOR: "admin.droneOrders.returnFlight.source.simulator",
+  // F1-G23 — KTV tủ phụ trách trạm về xác nhận trên app KTV tủ.
+  STATION_TECHNICIAN: "admin.droneOrders.returnFlight.source.stationTechnician",
 };
 
 /**
- * F1-G19 — drone bay về trạm nhà sau khi thả hàng. KTV đã phóng chuyến xác nhận trên app; admin xác nhận thay
- * khi KTV hết ca / mất liên lạc. Quá hạn ⇒ drone đã chuyển "Gặp sự cố" kèm phiếu, vẫn xác nhận về được.
+ * F1-G19 — drone bay về trạm nhà sau khi thả hàng. KTV đã phóng chuyến — hoặc KTV tủ phụ trách trạm về (F1-G23) —
+ * xác nhận trên app; admin xác nhận thay khi không ai liên lạc được. Quá hạn ⇒ drone đã chuyển "Gặp sự cố" kèm phiếu, vẫn xác nhận về được.
  */
 export function ReturnFlightPanel({ order }: { order: DroneOrderTracking }) {
   const { t } = useTranslation();
