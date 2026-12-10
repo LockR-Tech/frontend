@@ -5790,7 +5790,7 @@
     {
       "id": "dtech-return-to-station",
       "role": "DRONE_TECHNICIAN",
-      "version": 2,
+      "version": 3,
       "order": 15,
       "updated": "2026-12-09",
       "sources": [
@@ -5894,8 +5894,8 @@
                     "en": "The system confirms by itself"
                   },
                   "body": {
-                    "vi": "Không cần bấm gì; thẻ đơn ghi drone đã về trạm kèm % pin. Đơn thử nghiệm (DEMO) cũng tự xác nhận.",
-                    "en": "Nothing to tap; the order card shows the drone is back with its battery %. Test (DEMO) orders also confirm by themselves."
+                    "vi": "Chỉ đơn thật: không cần bấm gì, thẻ đơn ghi drone đã về trạm kèm % pin. Đơn thử nghiệm (DEMO) không tự xác nhận — KTV phải bấm \"Drone đã về trạm\" như bước dưới.",
+                    "en": "Real orders only: nothing to tap, the order card shows the drone is back with its battery %. Test (DEMO) orders are not confirmed automatically — the technician must tap \"Drone is back\" as in the next step."
                   },
                   "actor": "SYSTEM",
                   "outcome": "done"

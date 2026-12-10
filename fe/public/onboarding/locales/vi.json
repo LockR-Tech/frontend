@@ -1888,7 +1888,7 @@
     },
     "admin-drone-order-detail-return-flight": {
       "title": "Drone bay về trạm",
-      "body": "Hàng vào ô xong, drone bay về trạm nhà: khối này hiện giờ thả hàng, trạm và hạn về. KTV đã phóng chuyến hoặc KTV tủ phụ trách trạm xác nhận trên app, hoặc hệ thống tự xác nhận khi drone đáp trong bãi trạm (đơn DEMO không có drone thật: hệ thống mô phỏng tự xác nhận nếu chưa ai bấm). Dòng đã về ghi rõ ai xác nhận. Không liên lạc được ai thì nhập % pin, ghi chú rồi bấm \"Xác nhận drone đã về trạm\". Quá hạn thì drone chuyển \"Gặp sự cố\" kèm phiếu sự cố."
+      "body": "Hàng vào ô xong, drone bay về trạm nhà: khối này hiện giờ thả hàng, trạm và hạn về. KTV đã phóng chuyến hoặc KTV tủ phụ trách trạm xác nhận trên app, hoặc hệ thống tự xác nhận khi drone đáp trong bãi trạm; đơn DEMO cũng phải có người bấm như đơn thật. Dòng đã về ghi rõ ai xác nhận. Không liên lạc được ai thì nhập % pin, ghi chú rồi bấm \"Xác nhận drone đã về trạm\". Quá hạn thì drone chuyển \"Gặp sự cố\" kèm phiếu sự cố."
     },
     "admin-drone-order-detail-close": {
       "title": "Xác nhận giao không hoàn tất",
@@ -5628,7 +5628,7 @@
     },
     "drone-tech-orders-return-flight": {
       "title": "Drone đã về trạm",
-      "body": "Hàng vào ô xong, drone \"Đang bay về trạm\" và thẻ đơn hiện hạn về, kể cả khi người nhận đã lấy hàng. Drone đáp rồi thì bấm \"Drone đã về trạm\", nhập % pin hiện tại (nút chỉ hiện cho KTV đã phóng chuyến; KTV tủ phụ trách trạm cũng bấm được trên app KTV tủ). Drone gửi tín hiệu đáp trong bãi trạm thì tự xác nhận. Đơn DEMO không có drone thật: chưa ai bấm thì hệ thống mô phỏng tự xác nhận sau vài chục giây. Dòng \"Drone đã về\" ghi rõ ai xác nhận (KTV, admin, telemetry hay mô phỏng). Pin bằng hoặc dưới ngưỡng thì drone chuyển Đang sạc, còn lại Sẵn sàng; quá hạn về (mặc định 30 phút) mà chưa về thì drone chuyển Lỗi kèm phiếu sự cố."
+      "body": "Hàng vào ô xong, drone \"Đang bay về trạm\" và thẻ đơn hiện hạn về, kể cả khi người nhận đã lấy hàng. Drone đáp rồi thì bấm \"Drone đã về trạm\", nhập % pin hiện tại (nút chỉ hiện cho KTV đã phóng chuyến; KTV tủ phụ trách trạm cũng bấm được trên app KTV tủ). Drone gửi tín hiệu đáp trong bãi trạm thì tự xác nhận. Đơn DEMO cũng phải bấm như đơn thật. Dòng \"Drone đã về\" ghi rõ ai xác nhận (KTV, admin hay telemetry). Pin bằng hoặc dưới ngưỡng thì drone chuyển Đang sạc, còn lại Sẵn sàng; quá hạn về (mặc định 30 phút) mà chưa về thì drone chuyển Lỗi kèm phiếu sự cố."
     },
     "drone-tech-orders-blocked": {
       "title": "Đổi drone, giao không hoàn tất",
@@ -7040,7 +7040,7 @@
     },
     "admin-audit-logs-table": {
       "title": "Từng thao tác",
-      "body": "Mỗi dòng: lúc nào, ai bấm (kèm vai trò; \"Hệ thống\" là việc tự động), hành động, đối tượng (bấm để mở tủ / drone / tài khoản) và thay đổi từ → thành kèm lý do nếu có. Chặng drone bay về ghi \"Đang bay về trạm → Đã về trạm\"; người thao tác \"Hệ thống\" nghĩa là không ai bấm (đơn DEMO do mô phỏng tự xác nhận)."
+      "body": "Mỗi dòng: lúc nào, ai bấm (kèm vai trò; \"Hệ thống\" là việc tự động), hành động, đối tượng (bấm để mở tủ / drone / tài khoản) và thay đổi từ → thành kèm lý do nếu có. Chặng drone bay về ghi \"Đang bay về trạm → Đã về trạm\"; người thao tác là người đã bấm xác nhận (\"Hệ thống\" khi drone tự báo đáp ở trạm)."
     },
     "admin-locker-audit-detail": {
       "title": "Mở chi tiết tủ",
