@@ -10204,7 +10204,7 @@
     },
     {
       "id": "kiosk-rental-access",
-      "version": 1,
+      "version": 2,
       "order": 1044,
       "roles": [
         "CUSTOMER"
@@ -10921,7 +10921,7 @@
     },
     {
       "id": "kiosk-drop-confirm",
-      "version": 1,
+      "version": 2,
       "order": 1059,
       "roles": [
         "CUSTOMER"

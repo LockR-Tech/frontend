@@ -5920,7 +5920,7 @@
     },
     "kiosk-rental-access-hint": {
       "title": "Ô đã mở",
-      "body": "Ô của lượt thuê đã mở. Chỉ mở ô thì lượt thuê vẫn chạy và vẫn tính giờ."
+      "body": "Ô của lượt thuê đã mở. Chỉ mở ô thì lượt thuê vẫn chạy và vẫn tính giờ. Cửa ô còn mở thì kiosk nhắc \"Vui lòng đóng cửa ô #…\" và kêu bíp."
     },
     "kiosk-rental-access-end": {
       "title": "\"Lấy hết đồ & kết thúc thuê\"",
@@ -5928,7 +5928,7 @@
     },
     "kiosk-rental-access-keep": {
       "title": "\"Chỉ lấy/cất đồ — tiếp tục thuê\"",
-      "body": "Chỉ lấy bớt hoặc cất thêm đồ: đóng cửa ô, mã vẫn dùng được tới khi hết hạn thuê."
+      "body": "Chỉ lấy bớt hoặc cất thêm đồ: đóng cửa ô, mã vẫn dùng được tới khi hết hạn thuê. Không bấm gì thì kiosk tự về màn hình chính (20 giây sau khi cửa đóng, hoặc 60 giây không chạm màn hình) và lượt thuê vẫn tiếp tục."
     },
     "kiosk-end-rental-dialog-box": {
       "title": "\"Kết thúc thuê?\"",
@@ -6176,7 +6176,7 @@
     },
     "kiosk-drop-confirm-later": {
       "title": "\"Để sau — xác nhận trên ứng dụng\"",
-      "body": "Về màn hình chờ; xác nhận đã bỏ hàng sau trong app Lock.R."
+      "body": "Về màn hình chờ; xác nhận đã bỏ hàng sau trong app Lock.R. Không bấm gì thì kiosk cũng tự về như vậy (20 giây sau khi cửa đóng, hoặc 60 giây không chạm màn hình)."
     },
     "kiosk-success-title": {
       "title": "Kết quả",
