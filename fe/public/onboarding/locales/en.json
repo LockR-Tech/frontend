@@ -5172,11 +5172,11 @@
     },
     "customer-send-drop-confirm": {
       "title": "I’ve dropped off the parcel",
-      "body": "Put the parcel in, close the door, and confirm: the drop-off code expires, Lock.R sends a fresh OTP via email/app to the recipient, and locks box opening for you."
+      "body": "The button lights up only after the box has been opened with the drop-off code (the “Open box to drop off” button or the PIN at the kiosk). Put the parcel in, close the door, and confirm: the drop-off code expires, Lock.R sends a fresh OTP via email/app to the recipient, and locks box opening for you. Confirm at the kiosk instead and this screen moves to step 2 by itself, no reload needed."
     },
     "customer-send-done-card": {
       "title": "Dropped off & handed over",
-      "body": "“Step 2 — Dropped off & handed over”: the fresh pickup OTP has been sent to the recipient’s email and app; the sender only views details with OTP hidden."
+      "body": "“Step 2 — Dropped off & handed over”: the fresh pickup OTP has been sent to the recipient’s email and app; the sender only views details with OTP hidden. When the recipient picks up, or the order is cancelled or expires, the screen switches to the closed state by itself."
     },
     "customer-send-done-deadline": {
       "title": "Pickup deadline",
@@ -5224,7 +5224,7 @@
     },
     "customer-rent-result-card": {
       "title": "Rental PIN",
-      "body": "Order code, status, payment and the reusable PIN/QR; once running it shows the end time and overtime policy."
+      "body": "Order code, status, payment and the reusable PIN/QR; once running it shows the end time and overtime policy. The screen updates by itself when you start or end the rental at the kiosk; the PIN is hidden once the rental is over."
     },
     "customer-rent-result-open": {
       "title": "Open box to drop off",
@@ -5464,7 +5464,7 @@
     },
     "customer-order-detail-refresh": {
       "title": "Reload",
-      "body": "Reload the latest order, or pull the page down."
+      "body": "The order updates by itself when its status changes (drop-off, box opened, pickup at the kiosk). Tap to reload now, or pull the page down."
     },
     "customer-order-detail-status": {
       "title": "Order status",
@@ -5508,7 +5508,7 @@
     },
     "customer-order-actions-confirm": {
       "title": "Confirm",
-      "body": "“I’ve dropped off the items” after drop-off; “I’ve picked up — complete” (asks again before closing); rentals have “End rental & pick up” with a guide."
+      "body": "“I’ve dropped off the items” after drop-off (send orders: greyed out until the box has been opened with the drop-off code); “I’ve picked up — complete” (asks again before closing); rentals have “End rental & pick up” with a guide."
     },
     "customer-order-actions-overtime": {
       "title": "Overtime fee",

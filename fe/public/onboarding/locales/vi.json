@@ -5172,11 +5172,11 @@
     },
     "customer-send-drop-confirm": {
       "title": "Tôi đã bỏ hàng vào ô",
-      "body": "Đặt hàng, đóng cửa rồi bấm xác nhận: mã bỏ hàng hết hiệu lực, hệ thống sinh OTP mới gửi email/app cho người nhận và khoá mở ô ở phía bạn."
+      "body": "Nút chỉ sáng khi ô đã được mở bằng mã gửi (nút “Mở ô để bỏ hàng” hoặc nhập PIN ở kiosk). Đặt hàng, đóng cửa rồi bấm xác nhận: mã bỏ hàng hết hiệu lực, hệ thống sinh OTP mới gửi email/app cho người nhận và khoá mở ô ở phía bạn. Xác nhận ở kiosk thì màn hình tự chuyển sang bước 2, không cần tải lại."
     },
     "customer-send-done-card": {
       "title": "Đã bỏ hàng & bàn giao",
-      "body": "“Bước 2 — Đã bỏ hàng & bàn giao”: OTP mới đã gửi qua email và mục Hàng chờ nhận cho người nhận; phía người gửi chỉ xem chi tiết đơn và ẩn OTP."
+      "body": "“Bước 2 — Đã bỏ hàng & bàn giao”: OTP mới đã gửi qua email và mục Hàng chờ nhận cho người nhận; phía người gửi chỉ xem chi tiết đơn và ẩn OTP. Khi người nhận lấy hàng, đơn bị huỷ hay quá hạn, màn hình tự đổi sang trạng thái kết thúc."
     },
     "customer-send-done-deadline": {
       "title": "Hạn lấy hàng",
@@ -5224,7 +5224,7 @@
     },
     "customer-rent-result-card": {
       "title": "PIN thuê tủ",
-      "body": "Mã đơn, trạng thái, thanh toán và PIN/QR dùng nhiều lần trong kỳ thuê; khi đã bắt đầu thuê có giờ kết thúc và chính sách quá giờ."
+      "body": "Mã đơn, trạng thái, thanh toán và PIN/QR dùng nhiều lần trong kỳ thuê; khi đã bắt đầu thuê có giờ kết thúc và chính sách quá giờ. Màn hình tự cập nhật khi bạn bắt đầu hay kết thúc thuê ở kiosk; thuê xong thì ẩn PIN."
     },
     "customer-rent-result-open": {
       "title": "Mở ô để bỏ đồ",
@@ -5464,7 +5464,7 @@
     },
     "customer-order-detail-refresh": {
       "title": "Tải lại",
-      "body": "Tải lại đơn mới nhất, hoặc kéo trang xuống."
+      "body": "Đơn tự cập nhật khi trạng thái đổi (bỏ hàng, mở ô, lấy hàng ở kiosk). Bấm để tải lại ngay, hoặc kéo trang xuống."
     },
     "customer-order-detail-status": {
       "title": "Trạng thái đơn",
@@ -5508,7 +5508,7 @@
     },
     "customer-order-actions-confirm": {
       "title": "Xác nhận",
-      "body": "“Tôi đã bỏ đồ vào ô” sau khi bỏ hàng; “Tôi đã lấy đồ — hoàn tất” (app hỏi lại trước khi đóng đơn); đơn thuê có “Kết thúc thuê & lấy đồ” kèm hướng dẫn."
+      "body": "“Tôi đã bỏ đồ vào ô” sau khi bỏ hàng (đơn gửi: nút mờ cho đến khi ô đã được mở bằng mã gửi); “Tôi đã lấy đồ — hoàn tất” (app hỏi lại trước khi đóng đơn); đơn thuê có “Kết thúc thuê & lấy đồ” kèm hướng dẫn."
     },
     "customer-order-actions-overtime": {
       "title": "Phí quá giờ",

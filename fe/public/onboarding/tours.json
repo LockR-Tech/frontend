@@ -12309,7 +12309,7 @@
     },
     {
       "id": "customer-send-drop",
-      "version": 1,
+      "version": 2,
       "order": 1240,
       "roles": [
         "CUSTOMER"
@@ -12348,7 +12348,7 @@
     },
     {
       "id": "customer-send-done",
-      "version": 1,
+      "version": 2,
       "order": 1250,
       "roles": [
         "CUSTOMER"
@@ -12484,7 +12484,7 @@
     },
     {
       "id": "customer-rent-result",
-      "version": 1,
+      "version": 2,
       "order": 1270,
       "roles": [
         "CUSTOMER"
@@ -13075,7 +13075,7 @@
     },
     {
       "id": "customer-order-detail",
-      "version": 5,
+      "version": 6,
       "order": 1330,
       "roles": [
         "CUSTOMER"
@@ -13173,7 +13173,7 @@
     },
     {
       "id": "customer-order-actions",
-      "version": 2,
+      "version": 3,
       "order": 1340,
       "roles": [
         "CUSTOMER"
