@@ -1880,7 +1880,7 @@
     },
     "admin-drone-order-detail-track": {
       "title": "Nhật ký vị trí bay",
-      "body": "Các điểm GPS đã lưu (mới nhất trước): toạ độ, tốc độ, pin; tải được CSV. Đơn DEMO ghi tốc độ bay thường của từng chặng và pin lúc cất cánh."
+      "body": "Các điểm GPS đã lưu (mới nhất trước): toạ độ, pin; tải được CSV. Đơn DEMO ghi pin lúc cất cánh."
     },
     "admin-drone-order-detail-camera": {
       "title": "Giám sát camera trực tiếp",

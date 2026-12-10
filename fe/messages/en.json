@@ -3754,7 +3754,6 @@
         "time": "Time",
         "stage": "Stage",
         "coordinates": "Latitude, longitude",
-        "speed": "Speed (m/s)",
         "battery": "Battery",
         "source": "Source",
         "sourceDrone": "Drone GPS",

@@ -1880,7 +1880,7 @@
     },
     "admin-drone-order-detail-track": {
       "title": "Flight position log",
-      "body": "Saved GPS points (newest first): coordinates, speed, battery; downloadable as CSV. DEMO orders record the usual cruise speed of each stage and the battery at take-off."
+      "body": "Saved GPS points (newest first): coordinates, battery; downloadable as CSV. DEMO orders record the battery at take-off."
     },
     "admin-drone-order-detail-camera": {
       "title": "Live camera",
