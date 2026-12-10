@@ -5920,7 +5920,7 @@
     },
     "kiosk-rental-access-hint": {
       "title": "Box is open",
-      "body": "Your rented box is open. Just opening it does not end the rental — time keeps running."
+      "body": "Your rented box is open. Just opening it does not end the rental — time keeps running. While the door is open the kiosk shows \"Please close the door of box #…\" and beeps."
     },
     "kiosk-rental-access-end": {
       "title": "\"Lấy hết đồ & kết thúc thuê\" (End rental)",
@@ -5928,7 +5928,7 @@
     },
     "kiosk-rental-access-keep": {
       "title": "\"Chỉ lấy/cất đồ — tiếp tục thuê\" (Keep renting)",
-      "body": "Only taking or adding items: close the door; the code keeps working until the rental ends."
+      "body": "Only taking or adding items: close the door; the code keeps working until the rental ends. If you press nothing, the kiosk returns home (20 seconds after the door closes, or after 60 seconds without a touch) and the rental continues."
     },
     "kiosk-end-rental-dialog-box": {
       "title": "\"Kết thúc thuê?\" (End rental?)",
@@ -6176,7 +6176,7 @@
     },
     "kiosk-drop-confirm-later": {
       "title": "\"Để sau — xác nhận trên ứng dụng\" (Later)",
-      "body": "Returns home; confirm the drop-off later in the Lock.R app."
+      "body": "Returns home; confirm the drop-off later in the Lock.R app. If you press nothing, the kiosk does the same on its own (20 seconds after the door closes, or after 60 seconds without a touch)."
     },
     "kiosk-success-title": {
       "title": "Result",
