@@ -3799,7 +3799,7 @@
           "technician": "confirmed by technician",
           "admin": "confirmed by admin",
           "telemetry": "auto-confirmed by telemetry",
-          "simulator": "simulated",
+          "simulator": "auto-confirmed by the simulator (DEMO order, no technician pressed)",
           "stationTechnician": "confirmed by the station's locker technician"
         }
       }
@@ -7437,6 +7437,13 @@
         "DRONE_STAGE_ADVANCED": "Drone flight stage advanced",
         "DRONE_DELIVERY_FAILED": "Drone delivery closed as failed",
         "DRONE_PARCEL_RETURNED": "Drone parcel returned to sender",
+        "DRONE_PICKUP_WEIGHED": "Parcel weighed at home pickup",
+        "DRONE_PICKUP_SURCHARGE_DECLINED": "Customer declined reweigh surcharge",
+        "DRONE_WEIGHT_MISMATCH_APPROVED": "Parcel weight mismatch approved",
+        "DRONE_RETURN_STARTED": "Drone started flying back to station",
+        "DRONE_RETURN_CONFIRMED": "Drone return to station confirmed",
+        "DRONE_RETURN_OVERDUE": "Drone overdue returning to station",
+        "DRONE_RETURN_CLOSED": "Return leg closed",
         "DROP_INCIDENT_REPORTED": "Dropped parcel incident reported",
         "USER_CREATED": "Account created",
         "USER_ACTIVATED": "Account unlocked",
@@ -7506,6 +7513,13 @@
         "CANCELED": "Canceled",
         "DISPATCHED": "Dispatched",
         "DELIVERED": "Delivered"
+      },
+      "returnValues": {
+        "IN_FLIGHT": "Flying the delivery",
+        "RETURNING": "Flying back to station",
+        "OVERDUE": "Overdue, not back",
+        "RETURNED": "Back at station",
+        "CLOSED": "Return leg closed"
       },
       "fields": {
         "code": "Code",

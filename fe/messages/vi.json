@@ -3799,7 +3799,7 @@
           "technician": "KTV xác nhận",
           "admin": "admin xác nhận",
           "telemetry": "telemetry tự xác nhận",
-          "simulator": "mô phỏng",
+          "simulator": "hệ thống mô phỏng tự xác nhận (đơn DEMO, không có KTV bấm)",
           "stationTechnician": "KTV tủ ở trạm xác nhận"
         }
       }
@@ -7434,6 +7434,13 @@
         "DRONE_STAGE_ADVANCED": "Xác nhận drone qua chặng bay",
         "DRONE_DELIVERY_FAILED": "Đóng đơn drone giao không hoàn tất",
         "DRONE_PARCEL_RETURNED": "Trả kiện đơn drone về người gửi",
+        "DRONE_PICKUP_WEIGHED": "Cân kiện khi lấy hàng tại nhà",
+        "DRONE_PICKUP_SURCHARGE_DECLINED": "Khách từ chối phụ phí cân lại",
+        "DRONE_WEIGHT_MISMATCH_APPROVED": "Duyệt chênh lệch cân nặng kiện",
+        "DRONE_RETURN_STARTED": "Drone bắt đầu bay về trạm",
+        "DRONE_RETURN_CONFIRMED": "Xác nhận drone đã về trạm",
+        "DRONE_RETURN_OVERDUE": "Drone quá hạn chưa về trạm",
+        "DRONE_RETURN_CLOSED": "Kết thúc chặng bay về",
         "DROP_INCIDENT_REPORTED": "Báo sự cố rơi kiện drone",
         "USER_CREATED": "Tạo tài khoản",
         "USER_ACTIVATED": "Mở khoá tài khoản",
@@ -7503,6 +7510,13 @@
         "CANCELED": "Đã huỷ",
         "DISPATCHED": "Đã điều phối",
         "DELIVERED": "Đã giao"
+      },
+      "returnValues": {
+        "IN_FLIGHT": "Đang bay giao hàng",
+        "RETURNING": "Đang bay về trạm",
+        "OVERDUE": "Quá hạn chưa về",
+        "RETURNED": "Đã về trạm",
+        "CLOSED": "Đã kết thúc chặng về"
       },
       "fields": {
         "code": "Mã",

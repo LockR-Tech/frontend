@@ -12,10 +12,10 @@ import type { ActionLogEntry } from "~/stores/apis/admin/auditLogs";
 
 /** Nhóm màu theo hành động: bật bảo trì / khoá / xoá (đỏ cam), kích hoạt / mở lại (xanh), còn lại (xám xanh). */
 function actionTone(action: string): string {
-  if (/DELETED|LOCKED|DISABLED|FAULT|OUT_OF_SERVICE|MAINTENANCE|DEACTIVATED|UNASSIGNED|REJECTED|FAILED|TIMEOUT|ERROR|OFFLINE|SHIFT_ENDED|CANCELED|DECLINED|DROP_INCIDENT/.test(action)) {
+  if (/DELETED|LOCKED|DISABLED|FAULT|OUT_OF_SERVICE|MAINTENANCE|DEACTIVATED|UNASSIGNED|REJECTED|FAILED|TIMEOUT|ERROR|OFFLINE|SHIFT_ENDED|CANCELED|DECLINED|DROP_INCIDENT|OVERDUE/.test(action)) {
     return "bg-amber-500/10 text-amber-800 border-amber-500/30 dark:text-amber-300";
   }
-  if (/ACTIVATED|ENABLED|BACK_IN_SERVICE|ASSIGNED|CREATED|RESOLVED|REVIEWED|SUBMITTED|CLAIMED|SHIFT_STARTED|BOUND|RETURNED_TO_HUB|PICKUP_ACCEPTED|PICKUP_CONFIRMED|MISSION_ACCEPTED|LOADING_CONFIRMED|LAUNCHED|DELIVERY_COMPLETED|PARCEL_RETURNED/.test(action)) {
+  if (/ACTIVATED|ENABLED|BACK_IN_SERVICE|ASSIGNED|CREATED|RESOLVED|REVIEWED|SUBMITTED|CLAIMED|SHIFT_STARTED|BOUND|RETURNED_TO_HUB|PICKUP_ACCEPTED|PICKUP_CONFIRMED|MISSION_ACCEPTED|LOADING_CONFIRMED|LAUNCHED|DELIVERY_COMPLETED|PARCEL_RETURNED|RETURN_CONFIRMED|MISMATCH_APPROVED/.test(action)) {
     return "bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:text-emerald-300";
   }
   return "bg-sky-500/10 text-sky-700 border-sky-500/25 dark:text-sky-300";
@@ -39,6 +39,12 @@ function valueLabel(value: string | null, action: string, t: TFunction): string 
         return `${t(`admin.auditLogs.fields.${key}`, { defaultValue: key })}: ${rest.join("=")}`;
       })
       .join(" · ");
+  }
+  // F1-G24 — chặng drone bay về có bộ trạng thái riêng: RETURNED ở đây là "đã về trạm", không phải "đã trả kiện".
+  if (action.startsWith("DRONE_RETURN_")) {
+    return t(`admin.auditLogs.returnValues.${value}`, {
+      defaultValue: t(`admin.auditLogs.values.${value}`, { defaultValue: value }),
+    });
   }
   return t(`admin.auditLogs.values.${value}`, { defaultValue: value });
 }
