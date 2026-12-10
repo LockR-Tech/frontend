@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { BaseTileLayer } from "~/components/shared/map/BaseTileLayer";
+import { MapExpandButton } from "~/components/shared/map/MapExpandButton";
 import { droneIconSvg } from "~/components/shared/map/droneIconSvg";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -82,6 +83,8 @@ export function DroneTrackingMap({
   const destination = order.destinationLocker;
   const inFlight = isDroneInFlight(order);
   const [, tick] = useState(0);
+  // Xem toàn màn hình như nút ⤢ trên app: khung bản đồ phủ cả cửa sổ, Esc hoặc bấm lại để thu nhỏ.
+  const [expanded, setExpanded] = useState(false);
 
   // Đồng hồ đếm ngược ETA chạy theo giây giữa hai snapshot.
   useEffect(() => {
@@ -184,7 +187,13 @@ export function DroneTrackingMap({
 
   return (
     <div className="space-y-3">
-      <div className="relative isolate z-0 h-72 overflow-hidden rounded-lg border">
+      <div
+        className={
+          expanded
+            ? "fixed inset-0 z-[60] isolate overflow-hidden bg-background"
+            : "relative isolate z-0 h-72 overflow-hidden rounded-lg border"
+        }
+      >
         <MapContainer
           key={order.orderId}
           bounds={bounds}
@@ -192,6 +201,7 @@ export function DroneTrackingMap({
           className="h-full w-full"
         >
           <BaseTileLayer />
+          <MapExpandButton expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
           <Polyline positions={[a, b]} pathOptions={{ color: "#94a3b8", weight: 3, dashArray: "8 6" }} />
           {isDrop && dropPoint ? (
             <Polyline positions={[a, dropPoint]} pathOptions={{ color: "#dc2626", weight: 4 }} />

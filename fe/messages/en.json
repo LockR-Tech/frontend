@@ -75,6 +75,8 @@
       "copied": "Copied {{value}}",
       "copyFailed": "Copy failed — select and copy manually",
       "openMap": "View on the map",
+      "fullscreen": "View the map full screen",
+      "exitFullscreen": "Shrink the map (Esc)",
       "mapTitle": "Location on the map",
       "findingAddress": "Finding this address...",
       "addressNotFound": "Couldn't find this address on the map.",
@@ -3752,8 +3754,6 @@
         "time": "Time",
         "stage": "Stage",
         "coordinates": "Latitude, longitude",
-        "altitude": "Altitude (m)",
-        "speed": "Speed (m/s)",
         "battery": "Battery",
         "source": "Source",
         "sourceDrone": "Drone GPS",
@@ -4071,12 +4071,19 @@
           },
           "gps": "GPS fix:",
           "noGpsLock": "No GPS lock",
-          "satellites": "{{n}} satellites"
+          "satellites": "{{n}} satellites",
+          "position": "Position:",
+          "positionAt": "at {{time}}",
+          "speed": "Speed:"
         },
         "power": {
           "title": "Power & energy",
           "voltage": "Total voltage:",
-          "current": "Current draw:"
+          "current": "Current draw:",
+          "source": "Battery % source:",
+          "sourceAutopilot": "Reported by Pixhawk",
+          "sourceEstimate": "Estimated from voltage",
+          "estimateHint": "Pixhawk does not report a battery % so the Pi estimates it from voltage (4S pack: 16.8 V full, 14.0 V empty). Voltage sags in flight, so this reads lower than the real charge."
         },
         "camera": {
           "title": "Live camera from drone ({{code}})",

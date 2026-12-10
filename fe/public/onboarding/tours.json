@@ -8446,7 +8446,7 @@
     },
     {
       "id": "admin-drone-detail",
-      "version": 1,
+      "version": 2,
       "order": 421,
       "roles": [
         "ADMIN"
@@ -8794,7 +8794,7 @@
     },
     {
       "id": "admin-drone-order-detail",
-      "version": 6,
+      "version": 8,
       "order": 431,
       "roles": [
         "ADMIN"

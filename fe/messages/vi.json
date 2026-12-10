@@ -75,6 +75,8 @@
       "copied": "Đã sao chép toạ độ {{value}}",
       "copyFailed": "Không copy được — hãy bôi đen và copy tay",
       "openMap": "Xem vị trí trên bản đồ",
+      "fullscreen": "Xem bản đồ toàn màn hình",
+      "exitFullscreen": "Thu nhỏ bản đồ (Esc)",
       "mapTitle": "Vị trí trên bản đồ",
       "findingAddress": "Đang tìm vị trí theo địa chỉ...",
       "addressNotFound": "Không tìm thấy địa chỉ này trên bản đồ.",
@@ -3752,8 +3754,6 @@
         "time": "Thời gian",
         "stage": "Chặng",
         "coordinates": "Vĩ độ, kinh độ",
-        "altitude": "Độ cao (m)",
-        "speed": "Tốc độ (m/s)",
         "battery": "Pin",
         "source": "Nguồn",
         "sourceDrone": "GPS drone",
@@ -4071,12 +4071,19 @@
           },
           "gps": "Định vị GPS:",
           "noGpsLock": "Chưa khóa GPS",
-          "satellites": "{{n}} vệ tinh"
+          "satellites": "{{n}} vệ tinh",
+          "position": "Vị trí:",
+          "positionAt": "lúc {{time}}",
+          "speed": "Tốc độ:"
         },
         "power": {
           "title": "Nguồn & Năng lượng",
           "voltage": "Điện áp tổng:",
-          "current": "Dòng xả hiện tại:"
+          "current": "Dòng xả hiện tại:",
+          "source": "Nguồn % pin:",
+          "sourceAutopilot": "Pixhawk báo",
+          "sourceEstimate": "Ước tính theo điện áp",
+          "estimateHint": "Pixhawk chưa báo % pin nên Pi ước tính từ điện áp (pin 4S: 16,8 V đầy, 14,0 V cạn). Lúc bay điện áp tụt nên số này thấp hơn thực tế."
         },
         "camera": {
           "title": "Camera Trực tiếp từ Drone ({{code}})",

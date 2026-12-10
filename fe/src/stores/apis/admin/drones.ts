@@ -27,6 +27,13 @@ export interface DroneDeviceResponse {
   online: boolean;
   createdAt: string;
   updatedAt: string;
+  /** F1-G25 — vị trí cuối cùng drone tự báo (cả lúc đứng yên), không có độ cao. */
+  lastLatitude?: number | null;
+  lastLongitude?: number | null;
+  positionUpdatedAt?: string | null;
+  groundSpeedMs?: number | null;
+  /** AUTOPILOT = Pixhawk báo · VOLTAGE_ESTIMATE = Pi ước tính theo điện áp. */
+  batteryPercentSource?: string | null;
 }
 
 export interface DroneHardwareCameraResponse {
