@@ -3758,7 +3758,17 @@
         "source": "Source",
         "sourceDrone": "Drone GPS",
         "sourceSimulated": "Simulated (DEMO)",
+        "confirmedBy": {
+          "technician": "Confirmed by drone technician: {{name}}",
+          "stationTechnician": "Confirmed by station locker technician: {{name}}",
+          "admin": "Confirmed by admin: {{name}}",
+          "telemetry": "Auto-confirmed by the system (drone GPS landed within the station radius)",
+          "simulator": "Auto-confirmed by the simulator (old DEMO order)",
+          "unknown": "Confirmed back at station",
+          "unknownPerson": "name unknown"
+        },
         "summary": "{{count}} points saved, one every 2 seconds in flight",
+        "summaryWithReturn": "{{count}} points saved, one every 2 seconds in flight · plus the back-at-station mark",
         "empty": "No points yet. Positions are saved from take-off; flights before this log existed have no data.",
         "downloadCsv": "Download CSV"
       },
@@ -7584,6 +7594,7 @@
         "expired": "Pickup overdue",
         "dropReported": "Parcel drop reported",
         "returning": "Drone returning to station",
+        "returnedToStation": "Drone back at station",
         "pickupAssigned": "Technician assigned for pickup",
         "pickedUp": "Parcel collected at home"
       },

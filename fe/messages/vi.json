@@ -3758,7 +3758,17 @@
         "source": "Nguồn",
         "sourceDrone": "GPS drone",
         "sourceSimulated": "Mô phỏng (DEMO)",
+        "confirmedBy": {
+          "technician": "KTV drone xác nhận: {{name}}",
+          "stationTechnician": "KTV tủ ở trạm xác nhận: {{name}}",
+          "admin": "Admin xác nhận: {{name}}",
+          "telemetry": "Hệ thống tự xác nhận (GPS drone đáp trong bán kính trạm)",
+          "simulator": "Hệ thống mô phỏng tự xác nhận (đơn DEMO cũ)",
+          "unknown": "Đã xác nhận về trạm",
+          "unknownPerson": "không rõ tên"
+        },
         "summary": "{{count}} điểm đã lưu, cứ 2 giây một điểm trong lúc bay",
+        "summaryWithReturn": "{{count}} điểm đã lưu, cứ 2 giây một điểm trong lúc bay · kèm mốc drone đã về trạm",
         "empty": "Chưa có điểm nào. Vị trí được lưu từ lúc drone cất cánh; đơn bay trước ngày có nhật ký này không có số liệu.",
         "downloadCsv": "Tải CSV"
       },
@@ -7581,6 +7591,7 @@
         "expired": "Quá hạn nhận",
         "dropReported": "Báo rơi kiện",
         "returning": "Drone bay về trạm",
+        "returnedToStation": "Drone đã về trạm",
         "pickupAssigned": "KTV đang đi lấy hàng",
         "pickedUp": "Đã lấy hàng tại nhà"
       },

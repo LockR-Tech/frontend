@@ -7,18 +7,30 @@ import { DataTable } from "~/components/shared/data-table";
 import { MetaBadge, deliveryStageMeta } from "~/components/shared/reporting";
 import { Coordinates } from "~/components/shared/Coordinates";
 import { formatDateTime } from "~/lib/datetime";
-import type { DroneFlightTrackPoint } from "~/stores/apis/admin/droneOrders";
+import type { DroneFlightTrackPoint, DroneReturnView } from "~/stores/apis/admin/droneOrders";
+import { RETURN_CONFIRMED, confirmedByKey, flightTrackRows, type FlightTrackRow } from "./flightTrackRows";
 
-const column = createColumnHelper<DroneFlightTrackPoint>();
+const column = createColumnHelper<FlightTrackRow>();
 
-function downloadCsv(orderCode: string, points: DroneFlightTrackPoint[]) {
-  const header = "recorded_at,stage,latitude,longitude,heading_deg,battery_percent,drone_code,source";
-  const rows = points.map((p) =>
-    [p.recordedAt, p.stage, p.latitude, p.longitude, p.headingDeg, p.batteryPercent, p.droneCode, p.source]
-      .map((value) => (value == null ? "" : String(value)))
+function downloadCsv(orderCode: string, rows: FlightTrackRow[], sourceLabel: (row: FlightTrackRow) => string) {
+  const header = "recorded_at,stage,latitude,longitude,heading_deg,battery_percent,drone_code,source,confirmed_by";
+  const lines = [...rows].reverse().map((r) =>
+    [
+      r.recordedAt,
+      r.stage,
+      r.latitude,
+      r.longitude,
+      r.headingDeg,
+      r.batteryPercent,
+      r.droneCode,
+      r.source === RETURN_CONFIRMED ? `${RETURN_CONFIRMED}:${r.confirmSource ?? ""}` : r.source,
+      r.source === RETURN_CONFIRMED ? sourceLabel(r) : null,
+    ]
+      .map((value) => (value == null ? "" : `"${String(value).replace(/"/g, '""')}"`))
       .join(","),
   );
-  const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv;charset=utf-8" });
+  // BOM để Excel đọc đúng tiếng Việt ở cột người xác nhận.
+  const blob = new Blob(["\uFEFF" + [header, ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
@@ -27,20 +39,38 @@ function downloadCsv(orderCode: string, points: DroneFlightTrackPoint[]) {
   URL.revokeObjectURL(url);
 }
 
-/** Nhật ký vị trí bay đã lưu: mỗi dòng là vị trí drone lúc đó, mới nhất trước. */
+/**
+ * Nhật ký vị trí bay đã lưu: mỗi dòng là vị trí drone lúc đó, mới nhất trước.
+ * F1-G25 — drone đã được xác nhận về trạm thì thêm mốc "Drone đã về trạm" (toạ độ trạm, pin lúc xác nhận); cột
+ * Nguồn ghi đúng KTV / admin đã bấm, hoặc hệ thống tự xác nhận.
+ */
 export function DroneFlightTrackPanel({
   orderCode,
   points,
   isLoading,
+  returnFlight,
+  droneCode = null,
 }: {
   orderCode: string;
   points: DroneFlightTrackPoint[];
   isLoading: boolean;
+  returnFlight?: DroneReturnView | null;
+  droneCode?: string | null;
 }) {
   const { t } = useTranslation();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const newestFirst = [...points].reverse();
+  const rows = flightTrackRows(points, returnFlight, droneCode);
+  const hasReturnMark = rows.length > points.length;
+
+  const sourceLabel = (row: FlightTrackRow) => {
+    if (row.source === "DRONE") return t("admin.droneOrders.flightTrack.sourceDrone");
+    if (row.source !== RETURN_CONFIRMED) return t("admin.droneOrders.flightTrack.sourceSimulated");
+    const name =
+      row.confirmedByName ??
+      (row.confirmedByUserId != null ? `#${row.confirmedByUserId}` : t("admin.droneOrders.flightTrack.confirmedBy.unknownPerson"));
+    return t(`admin.droneOrders.flightTrack.confirmedBy.${confirmedByKey(row.confirmSource)}`, { name });
+  };
 
   const columns = [
     column.accessor("recordedAt", {
@@ -58,7 +88,6 @@ export function DroneFlightTrackPanel({
       cell: ({ row }) => <Coordinates lat={row.original.latitude} lng={row.original.longitude} marker="drone" />,
     }),
     // F1-G25 — bỏ cột độ cao và tốc độ: admin chỉ cần pin.
-
     column.accessor("batteryPercent", {
       header: t("admin.droneOrders.flightTrack.battery"),
       cell: ({ row }) => (row.original.batteryPercent == null ? "—" : `${row.original.batteryPercent}%`),
@@ -66,9 +95,11 @@ export function DroneFlightTrackPanel({
     column.accessor("source", {
       header: t("admin.droneOrders.flightTrack.source"),
       cell: ({ row }) =>
-        row.original.source === "DRONE"
-          ? t("admin.droneOrders.flightTrack.sourceDrone")
-          : t("admin.droneOrders.flightTrack.sourceSimulated"),
+        row.original.source === RETURN_CONFIRMED ? (
+          <span className="font-medium text-emerald-700 dark:text-emerald-400">{sourceLabel(row.original)}</span>
+        ) : (
+          sourceLabel(row.original)
+        ),
     }),
   ];
 
@@ -76,27 +107,29 @@ export function DroneFlightTrackPanel({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">
-          {points.length > 0
-            ? t("admin.droneOrders.flightTrack.summary", { count: points.length })
-            : t("admin.droneOrders.flightTrack.empty")}
+          {rows.length === 0
+            ? t("admin.droneOrders.flightTrack.empty")
+            : hasReturnMark
+              ? t("admin.droneOrders.flightTrack.summaryWithReturn", { count: points.length })
+              : t("admin.droneOrders.flightTrack.summary", { count: points.length })}
         </p>
-        {points.length > 0 && (
-          <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => downloadCsv(orderCode, points)}>
+        {rows.length > 0 && (
+          <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => downloadCsv(orderCode, rows, sourceLabel)}>
             <Download className="mr-1.5 h-3.5 w-3.5" />
             {t("admin.droneOrders.flightTrack.downloadCsv")}
           </Button>
         )}
       </div>
-      {points.length > 0 && (
+      {rows.length > 0 && (
         <DataTable
           columns={columns as never}
-          data={newestFirst.slice(page * pageSize, (page + 1) * pageSize)}
+          data={rows.slice(page * pageSize, (page + 1) * pageSize)}
           isLoading={isLoading}
           serverPagination={{
             pageIndex: page,
             pageSize,
-            pageCount: Math.max(1, Math.ceil(points.length / pageSize)),
-            totalRows: points.length,
+            pageCount: Math.max(1, Math.ceil(rows.length / pageSize)),
+            totalRows: rows.length,
             onPageChange: setPage,
             onPageSizeChange: (size) => {
               setPageSize(size);

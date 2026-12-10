@@ -699,6 +699,8 @@ export function DroneOrderDetailContent({ orderId }: { orderId: number }) {
                 orderCode={order.orderCode ?? `#${order.orderId}`}
                 points={flightTrack}
                 isLoading={flightTrackQuery.isLoading}
+                returnFlight={order.returnFlight}
+                droneCode={order.droneCode ?? null}
               />
             </Section>
 

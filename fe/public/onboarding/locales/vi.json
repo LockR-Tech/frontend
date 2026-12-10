@@ -1880,7 +1880,7 @@
     },
     "admin-drone-order-detail-track": {
       "title": "Nhật ký vị trí bay",
-      "body": "Các điểm GPS đã lưu (mới nhất trước): toạ độ, pin; tải được CSV. Đơn DEMO ghi pin lúc cất cánh."
+      "body": "Các điểm GPS đã lưu (mới nhất trước): toạ độ, pin; tải được CSV. Đơn DEMO ghi pin lúc cất cánh. Drone đã được xác nhận về thì có thêm dòng \"Drone đã về trạm\" (toạ độ trạm, pin lúc xác nhận); cột Nguồn ghi KTV drone, KTV tủ ở trạm hay admin nào đã bấm — kèm tên — hoặc hệ thống tự xác nhận."
     },
     "admin-drone-order-detail-camera": {
       "title": "Giám sát camera trực tiếp",
