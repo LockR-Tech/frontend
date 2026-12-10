@@ -54,7 +54,7 @@
     },
     "locker-tech-inspect": {
       "title": "Kiểm tra tủ",
-      "summary": "Chọn tủ, xem tình trạng, chỉ đường, báo sự cố cả tủ và các băng báo việc lắp đặt / thu hồi kiện."
+      "summary": "Chọn tủ, xem tình trạng, chỉ đường, báo sự cố cả tủ, các băng báo việc lắp đặt / thu hồi kiện và xác nhận drone bay về trạm."
     },
     "drone-tech-dispatch": {
       "title": "Điều phối giao drone",
@@ -1888,7 +1888,7 @@
     },
     "admin-drone-order-detail-return-flight": {
       "title": "Drone bay về trạm",
-      "body": "Hàng vào ô xong, drone bay về trạm nhà: khối này hiện giờ thả hàng, trạm và hạn về. KTV đã phóng chuyến xác nhận trên app, hoặc hệ thống tự xác nhận khi drone đáp trong bãi trạm. KTV hết ca thì nhập % pin, ghi chú rồi bấm \"Xác nhận drone đã về trạm\". Quá hạn thì drone chuyển \"Gặp sự cố\" kèm phiếu sự cố."
+      "body": "Hàng vào ô xong, drone bay về trạm nhà: khối này hiện giờ thả hàng, trạm và hạn về. KTV đã phóng chuyến hoặc KTV tủ phụ trách trạm xác nhận trên app, hoặc hệ thống tự xác nhận khi drone đáp trong bãi trạm. Không liên lạc được ai thì nhập % pin, ghi chú rồi bấm \"Xác nhận drone đã về trạm\". Quá hạn thì drone chuyển \"Gặp sự cố\" kèm phiếu sự cố."
     },
     "admin-drone-order-detail-close": {
       "title": "Xác nhận giao không hoàn tất",
@@ -5628,7 +5628,7 @@
     },
     "drone-tech-orders-return-flight": {
       "title": "Drone đã về trạm",
-      "body": "Hàng vào ô xong, drone \"Đang bay về trạm\" và thẻ đơn hiện hạn về, kể cả khi người nhận đã lấy hàng. Drone đáp rồi thì bấm \"Drone đã về trạm\", nhập % pin hiện tại (nút chỉ hiện cho KTV đã phóng chuyến). Drone gửi tín hiệu đáp trong bãi trạm thì tự xác nhận. Pin bằng hoặc dưới ngưỡng thì drone chuyển Đang sạc, còn lại Sẵn sàng; quá hạn về (mặc định 30 phút) mà chưa về thì drone chuyển Lỗi kèm phiếu sự cố."
+      "body": "Hàng vào ô xong, drone \"Đang bay về trạm\" và thẻ đơn hiện hạn về, kể cả khi người nhận đã lấy hàng. Drone đáp rồi thì bấm \"Drone đã về trạm\", nhập % pin hiện tại (nút chỉ hiện cho KTV đã phóng chuyến; KTV tủ phụ trách trạm cũng bấm được trên app KTV tủ). Drone gửi tín hiệu đáp trong bãi trạm thì tự xác nhận. Pin bằng hoặc dưới ngưỡng thì drone chuyển Đang sạc, còn lại Sẵn sàng; quá hạn về (mặc định 30 phút) mà chưa về thì drone chuyển Lỗi kèm phiếu sự cố."
     },
     "drone-tech-orders-blocked": {
       "title": "Đổi drone, giao không hoàn tất",
@@ -7329,6 +7329,14 @@
     "admin-storage-transfer": {
       "title": "Phiếu của KTV và chuyển giao",
       "body": "Đơn chờ lấy hàng hiện phiếu, KTV đang giữ việc và hạn. KTV xin chuyển giao thì có lý do; bấm \"Chuyển giao\" chọn KTV khác — người mới nhận hạn và mã OTP mới."
+    },
+    "locker-tech-inspect-drone-returns": {
+      "title": "Drone đang bay về trạm",
+      "body": "Drone vừa giao hàng đang bay về trạm (tủ) bạn phụ trách thì mục này hiện ở đầu tab, kèm hạn về và KTV drone đã phóng chuyến. Khi drone đáp ở bãi đáp, đọc % pin trên drone, bấm \"Drone đã về trạm\" và nhập số pin. KTV drone cũng xác nhận được, ai bấm trước thì chuyến được ghi nhận; quá hạn mà chưa về thì thẻ chuyển đỏ."
+    },
+    "customer-drone-tracking-route-counter": {
+      "title": "Đồ đã chuyển về quầy",
+      "body": "Quá hạn lấy tại tủ thì đồ được kỹ thuật viên mang về quầy cửa hàng của tủ, như đơn gửi tủ. Người đặt bấm \"Nhận đồ tại quầy\" để xem đồ đã tới quầy chưa, đường tới quầy và trả số tiền còn thiếu; người nhận chờ Lock.R báo đồ đã tới rồi mang điện thoại tới quầy để nhân viên đối chiếu."
     }
   }
 }

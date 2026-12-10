@@ -3783,7 +3783,7 @@
         "inProgress": "Drone {{drone}} dropped the parcel at {{time}} and is flying back to {{station}}.",
         "deadline": "Due back: {{time}}.",
         "overdue": "Drone {{drone}} is not back at {{station}} — overdue since {{time}}. The drone was set to \"Faulty\" with an incident ticket.",
-        "hint": "The technician who launched the flight confirms in the app when the drone lands. Confirm on their behalf if they are off shift or unreachable. Battery at or below the order threshold sends the drone to charging; otherwise it is ready.",
+        "hint": "The drone technician who launched the flight, or the locker technician in charge of the home station, confirms in the app when the drone lands. Confirm on their behalf if neither can be reached. Battery at or below the order threshold sends the drone to charging; otherwise it is ready.",
         "overdueHint": "Once the drone is back, confirm to record it; the drone stays faulty until its incident ticket is completed.",
         "batteryLabel": "Current battery (%)",
         "batteryPlaceholder": "Battery %",
@@ -3799,7 +3799,8 @@
           "technician": "confirmed by technician",
           "admin": "confirmed by admin",
           "telemetry": "auto-confirmed by telemetry",
-          "simulator": "simulated"
+          "simulator": "simulated",
+          "stationTechnician": "confirmed by the station's locker technician"
         }
       }
     },
