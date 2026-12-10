@@ -1627,7 +1627,7 @@
     },
     {
       "id": "admin-audit-logs",
-      "version": 1,
+      "version": 2,
       "order": 141,
       "roles": [
         "ADMIN"
@@ -8794,7 +8794,7 @@
     },
     {
       "id": "admin-drone-order-detail",
-      "version": 6,
+      "version": 7,
       "order": 431,
       "roles": [
         "ADMIN"
@@ -17363,7 +17363,7 @@
     },
     {
       "id": "drone-tech-orders",
-      "version": 4,
+      "version": 5,
       "order": 3110,
       "roles": [
         "DRONE_TECHNICIAN"

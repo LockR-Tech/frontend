@@ -1888,7 +1888,7 @@
     },
     "admin-drone-order-detail-return-flight": {
       "title": "Drone return flight",
-      "body": "Once the parcel is in the box the drone flies back to its home station: this block shows the drop time, station and return deadline. The drone technician who launched it or the locker technician in charge of the station confirms in the app, or the system confirms when the drone lands on the station pad. If neither can be reached, enter the battery %, a note and press \"Confirm drone is back at station\". Past the deadline the drone goes to \"Fault\" with an incident ticket."
+      "body": "Once the parcel is in the box the drone flies back to its home station: this block shows the drop time, station and return deadline. The drone technician who launched it or the locker technician in charge of the station confirms in the app, or the system confirms when the drone lands on the station pad (a DEMO order has no real drone: the simulator confirms if nobody presses). The returned line says who confirmed. If neither can be reached, enter the battery %, a note and press \"Confirm drone is back at station\". Past the deadline the drone goes to \"Fault\" with an incident ticket."
     },
     "admin-drone-order-detail-close": {
       "title": "Confirm failed delivery",
@@ -5628,7 +5628,7 @@
     },
     "drone-tech-orders-return-flight": {
       "title": "Drone is back",
-      "body": "After the parcel is in the box the drone is \"Returning to station\" and the card shows the return deadline, even if the recipient has already collected the parcel. Once it lands, tap \"Drone is back\" and enter the current battery % (only the technician who launched sees the button; the locker technician in charge of the station can also confirm in the locker technician app). A drone that reports landing on the station pad is confirmed automatically. At or below the battery threshold it goes to Charging, otherwise Ready; if it is not back by the deadline (30 minutes by default) it goes to Fault with an incident ticket."
+      "body": "After the parcel is in the box the drone is \"Returning to station\" and the card shows the return deadline, even if the recipient has already collected the parcel. Once it lands, tap \"Drone is back\" and enter the current battery % (only the technician who launched sees the button; the locker technician in charge of the station can also confirm in the locker technician app). A drone that reports landing on the station pad is confirmed automatically. A DEMO order has no real drone: if nobody taps, the simulator confirms it after a few dozen seconds. The \"Drone is back\" line says who confirmed (technician, admin, telemetry or simulator). At or below the battery threshold it goes to Charging, otherwise Ready; if it is not back by the deadline (30 minutes by default) it goes to Fault with an incident ticket."
     },
     "drone-tech-orders-blocked": {
       "title": "Change drone, not completed",
@@ -7040,7 +7040,7 @@
     },
     "admin-audit-logs-table": {
       "title": "Each action",
-      "body": "Each row: when, who (with role; \"System\" means automatic), the action, the target (click to open the locker / drone / account) and the change from → to with the reason if any."
+      "body": "Each row: when, who (with role; \"System\" means automatic), the action, the target (click to open the locker / drone / account) and the change from → to with the reason if any. The drone return leg reads \"Flying back to station → Back at station\"; \"System\" as the actor means nobody pressed (a DEMO order confirmed by the simulator)."
     },
     "admin-locker-audit-detail": {
       "title": "Open the locker",
