@@ -1198,7 +1198,7 @@
     },
     "kiosk-send-success": {
       "title": "Đã gửi xong",
-      "summary": "Kiosk báo mã lấy hàng đã gửi cho người nhận; người gửi không thấy mã nào."
+      "summary": "Kiosk báo Lock.R đang gửi mã lấy hàng cho người nhận; người gửi không thấy mã nào."
     }
   },
   "steps": {
@@ -7391,8 +7391,8 @@
       "body": "Trả tiền xong ô tự mở. Đặt kiện vào, đóng cửa rồi bấm xác nhận."
     },
     "kiosk-send-drop-code": {
-      "title": "Mã bỏ hàng (dùng một lần)",
-      "body": "Chỉ để mở lại ô nếu bạn chưa kịp bỏ hàng. Bấm xác nhận xong, mã này hết hiệu lực và Lock.R gửi mã lấy hàng mới cho người nhận qua email (trên màn chỉ hiện một phần email)."
+      "title": "Mã lấy hàng gửi cho người nhận",
+      "body": "Kiosk không hiện mã nào cho người gửi: ô đã tự mở sau khi trả tiền. Chỉ khi bạn bấm \"Đã bỏ hàng xong\", Lock.R mới gửi mã lấy hàng tới email người nhận (trên màn chỉ hiện một phần email)."
     },
     "kiosk-send-drop-done": {
       "title": "\"Đã bỏ hàng xong\"",
@@ -7404,7 +7404,7 @@
     },
     "kiosk-send-success-title": {
       "title": "\"Đã bỏ hàng!\"",
-      "body": "Lock.R đã gửi mã lấy hàng cho người nhận qua email — bạn không cần đưa mã cho ai."
+      "body": "Lock.R đang gửi mã lấy hàng tới email người nhận. Người nhận chưa thấy thư thì nhắc họ xem mục Spam / Quảng cáo; bạn gửi lại được trong app: mở đơn → \"Gửi lại thông tin cho người nhận\"."
     },
     "kiosk-send-success-receiver": {
       "title": "Người nhận",
