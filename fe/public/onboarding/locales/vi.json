@@ -953,8 +953,8 @@
       "summary": "Hộp mở ra khi chạm \"Ô của bạn\": mã mở ô, mở tủ, kết thúc thuê, báo lỗi."
     },
     "kiosk-order-time": {
-      "title": "Chọn thời gian thuê",
-      "summary": "Chọn số giờ hoặc số ngày thuê; giá hiện ngay trên từng mức."
+      "title": "Chọn loại đơn và thời gian thuê",
+      "summary": "Chọn thuê ô cho mình hay gửi hàng cho người khác; thuê ô thì chọn số giờ hoặc số ngày, giá hiện ngay trên từng mức."
     },
     "kiosk-order-day": {
       "title": "Thuê theo ngày",
@@ -1183,6 +1183,22 @@
     "drone-tech-process-flow": {
       "title": "Đọc sơ đồ quy trình",
       "summary": "Một sơ đồ xử lý: ai làm từng bước, điểm rẽ nhánh, chạm một bước để mở màn hình hoặc xem hướng dẫn."
+    },
+    "kiosk-send-receiver": {
+      "title": "Gửi hàng cho người khác",
+      "summary": "Nhập người nhận, chọn thời gian giữ hàng rồi tạo đơn gửi ngay tại tủ."
+    },
+    "kiosk-send-self": {
+      "title": "Không gửi cho chính mình",
+      "summary": "Người nhận là tài khoản của bạn thì kiosk không tạo đơn gửi — hãy thuê ô."
+    },
+    "kiosk-send-drop": {
+      "title": "Bỏ hàng gửi vào ô",
+      "summary": "Trả tiền xong ô tự mở: đặt kiện vào, đóng cửa rồi xác nhận đã bỏ hàng."
+    },
+    "kiosk-send-success": {
+      "title": "Đã gửi xong",
+      "summary": "Kiosk báo mã lấy hàng đã gửi cho người nhận; người gửi không thấy mã nào."
     }
   },
   "steps": {
@@ -5876,7 +5892,7 @@
     },
     "kiosk-home-send": {
       "title": "\"Gửi Đồ / Thuê Tủ\"",
-      "body": "Thuê một ô cất đồ ngay tại tủ: đăng nhập bằng số điện thoại hoặc email, chọn ô, chọn thời gian rồi chuyển khoản. Nhãn xanh cho biết số ô còn trống."
+      "body": "Thuê một ô cất đồ cho mình, hoặc gửi hàng cho người khác ngay tại tủ: đăng nhập bằng số điện thoại hoặc email, chọn ô, chọn loại đơn rồi chuyển khoản. Nhãn xanh cho biết số ô còn trống."
     },
     "kiosk-home-report": {
       "title": "\"Báo sự cố\"",
@@ -7337,6 +7353,66 @@
     "customer-drone-tracking-route-counter": {
       "title": "Đồ đã chuyển về quầy",
       "body": "Quá hạn lấy tại tủ thì đồ được kỹ thuật viên mang về quầy cửa hàng của tủ, như đơn gửi tủ. Người đặt bấm \"Nhận đồ tại quầy\" để xem đồ đã tới quầy chưa, đường tới quầy và trả số tiền còn thiếu; người nhận chờ Lock.R báo đồ đã tới rồi mang điện thoại tới quầy để nhân viên đối chiếu."
+    },
+    "kiosk-order-time-kind": {
+      "title": "Thuê ô hay gửi hàng",
+      "body": "\"Thuê ô cất đồ\": giữ đồ cho chính bạn, mở lại ô bằng mã trong thời gian thuê. \"Gửi hàng cho người khác\": nhập người nhận, sau khi bạn bỏ hàng Lock.R gửi mã lấy hàng cho họ."
+    },
+    "kiosk-send-receiver-who": {
+      "title": "Người nhận",
+      "body": "Bắt buộc số điện thoại (10 số, bắt đầu bằng 0) và email người nhận; tên để người nhận biết kiện của mình. Mã lấy hàng gửi về email này — người nhận chưa có tài khoản Lock.R vẫn nhận được."
+    },
+    "kiosk-send-receiver-hours": {
+      "title": "Thời gian giữ hàng",
+      "body": "Phí gửi đã gồm một số giờ giữ hàng (mặc định 48 giờ), tính từ lúc bạn bỏ hàng. Người nhận cần thêm thời gian thì chọn mốc dài hơn — giá hiện ngay trên từng mốc."
+    },
+    "kiosk-send-receiver-summary": {
+      "title": "Tóm tắt đơn gửi",
+      "body": "Ô, người nhận, thời gian giữ hàng và phí gửi. Mã giảm giá (nếu có) trừ thẳng vào tổng."
+    },
+    "kiosk-send-receiver-note": {
+      "title": "Bạn không xem được mã lấy hàng",
+      "body": "Sau khi bạn bỏ hàng, mã lấy hàng chỉ gửi cho người nhận. Bạn theo dõi đơn trong app Lock.R."
+    },
+    "kiosk-send-receiver-submit": {
+      "title": "\"Tạo đơn gửi hàng\"",
+      "body": "Giữ ô cho đơn gửi và chuyển sang chuyển khoản VietQR như khi thuê ô. Gửi hàng chỉ dùng ô tiêu chuẩn — chọn ô lớn (XL) thì nút bị khoá, quay lại chọn ô khác."
+    },
+    "kiosk-send-self-msg": {
+      "title": "Người nhận là chính bạn",
+      "body": "Số điện thoại hoặc email người nhận trùng tài khoản đang đăng nhập (kiosk kiểm ngay, máy chủ kiểm lại theo tài khoản). Gửi hàng là gửi cho người khác; nút \"Tạo đơn gửi hàng\" bị khoá tới khi bạn sửa người nhận."
+    },
+    "kiosk-send-self-switch": {
+      "title": "\"Chuyển sang Thuê ô\"",
+      "body": "Muốn giữ đồ cho chính bạn thì thuê ô: bạn tự mở lại ô bằng mã trong thời gian thuê."
+    },
+    "kiosk-send-drop-hint": {
+      "title": "Đặt kiện vào ô",
+      "body": "Trả tiền xong ô tự mở. Đặt kiện vào, đóng cửa rồi bấm xác nhận."
+    },
+    "kiosk-send-drop-code": {
+      "title": "Mã bỏ hàng (dùng một lần)",
+      "body": "Chỉ để mở lại ô nếu bạn chưa kịp bỏ hàng. Bấm xác nhận xong, mã này hết hiệu lực và Lock.R gửi mã lấy hàng mới cho người nhận qua email (trên màn chỉ hiện một phần email)."
+    },
+    "kiosk-send-drop-done": {
+      "title": "\"Đã bỏ hàng xong\"",
+      "body": "Bàn giao kiện cho người nhận: thời gian giữ hàng bắt đầu tính và người nhận nhận được mã lấy hàng."
+    },
+    "kiosk-send-drop-later": {
+      "title": "\"Để sau\"",
+      "body": "Chưa bỏ hàng ngay thì xác nhận sau trên app Lock.R; người nhận chỉ nhận mã khi bạn đã xác nhận bỏ hàng."
+    },
+    "kiosk-send-success-title": {
+      "title": "\"Đã bỏ hàng!\"",
+      "body": "Lock.R đã gửi mã lấy hàng cho người nhận qua email — bạn không cần đưa mã cho ai."
+    },
+    "kiosk-send-success-receiver": {
+      "title": "Người nhận",
+      "body": "Email người nhận (che một phần) cùng mã đơn để bạn đối chiếu trong app. Màn này không hiện mã lấy hàng."
+    },
+    "kiosk-send-success-home": {
+      "title": "\"Về trang chủ\"",
+      "body": "Màn tự về sau 20 giây cho khách sau; cửa ô còn mở thì kiosk nhắc đóng cửa trước."
     }
   }
 }

@@ -1,0 +1,24 @@
+{
+  "image": "hdsd/kiosk-send-self.png",
+  "width": 1024,
+  "height": 600,
+  "capturedAt": "2026-12-10",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "kiosk-send-self-msg",
+      "x": 47,
+      "y": 350,
+      "w": 584,
+      "h": 77
+    },
+    {
+      "n": 2,
+      "stepId": "kiosk-send-self-switch",
+      "x": 435,
+      "y": 370,
+      "w": 184,
+      "h": 36
+    }
+  ]
+}

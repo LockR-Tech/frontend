@@ -2,13 +2,13 @@
   "image": "hdsd/kiosk-order-day.png",
   "width": 1024,
   "height": 600,
-  "capturedAt": "2026-11-30",
+  "capturedAt": "2026-12-10",
   "marks": [
     {
       "n": 1,
       "stepId": "kiosk-order-day-quick",
       "x": 47,
-      "y": 203,
+      "y": 215,
       "w": 584,
       "h": 58
     },
@@ -16,7 +16,7 @@
       "n": 2,
       "stepId": "kiosk-order-day-stepper",
       "x": 47,
-      "y": 271,
+      "y": 283,
       "w": 584,
       "h": 44
     }

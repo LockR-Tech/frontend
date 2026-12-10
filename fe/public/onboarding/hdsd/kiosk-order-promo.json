@@ -2,13 +2,13 @@
   "image": "hdsd/kiosk-order-promo.png",
   "width": 1024,
   "height": 600,
-  "capturedAt": "2026-11-30",
+  "capturedAt": "2026-12-10",
   "marks": [
     {
       "n": 1,
       "stepId": "kiosk-order-promo-result",
       "x": 362,
-      "y": 467,
+      "y": 479,
       "w": 269,
       "h": 58
     },
@@ -16,7 +16,7 @@
       "n": 2,
       "stepId": "kiosk-order-promo-remove",
       "x": 528,
-      "y": 409,
+      "y": 421,
       "w": 103,
       "h": 46
     },
@@ -24,7 +24,7 @@
       "n": 3,
       "stepId": "kiosk-order-promo-discount",
       "x": 693,
-      "y": 314,
+      "y": 326,
       "w": 286,
       "h": 17
     }

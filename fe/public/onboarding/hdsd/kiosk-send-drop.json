@@ -1,0 +1,40 @@
+{
+  "image": "hdsd/kiosk-send-drop.png",
+  "width": 1024,
+  "height": 600,
+  "capturedAt": "2026-12-10",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "kiosk-send-drop-hint",
+      "x": 28,
+      "y": 135,
+      "w": 968,
+      "h": 16
+    },
+    {
+      "n": 2,
+      "stepId": "kiosk-send-drop-code",
+      "x": 287,
+      "y": 167,
+      "w": 450,
+      "h": 227
+    },
+    {
+      "n": 3,
+      "stepId": "kiosk-send-drop-done",
+      "x": 287,
+      "y": 406,
+      "w": 450,
+      "h": 56
+    },
+    {
+      "n": 4,
+      "stepId": "kiosk-send-drop-later",
+      "x": 287,
+      "y": 474,
+      "w": 450,
+      "h": 56
+    }
+  ]
+}
