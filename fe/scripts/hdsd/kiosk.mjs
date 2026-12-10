@@ -64,6 +64,23 @@ const KIOSK_FLOW = {
   'kiosk-drop-confirm': { scenario: { paid: true } },
   // Khách bấm "Đã bỏ hàng xong" mà chưa đóng cửa ⇒ đợi một lượt tải sơ đồ tủ (3 giây) để hiện lời nhắc đóng cửa.
   'kiosk-success': { scenario: { doorLeftOpen: true }, then: [{ wait: 4000 }] },
+  // Gửi hàng cho người khác tạo ngay tại kiosk (F2-G16): bấm "Gửi hàng cho người khác" trên màn thông tin đơn rồi
+  // nhập người nhận. Gõ email đăng nhập của chính khách ⇒ kiosk chặn tự gửi.
+  'kiosk-send-receiver': {
+    after: 'kiosk-order-time',
+    then: [
+      { fill: 'kiosk-send-phone-input', value: DEMO.receiverPhone },
+      { fill: 'kiosk-send-email-input', value: DEMO.receiverEmail },
+      { fill: 'kiosk-send-name-input', value: DEMO.receiverName },
+      { click: 'kiosk-send-hours-72' },
+    ],
+  },
+  'kiosk-send-self': {
+    after: 'kiosk-order-time',
+    then: [{ fill: 'kiosk-send-phone-input', value: DEMO.receiverPhone }, { fill: 'kiosk-send-email-input', value: DEMO.email }],
+  },
+  'kiosk-send-drop': { scenario: { paid: true } },
+  'kiosk-send-success': { after: 'kiosk-send-drop' },
   'kiosk-report': {
     after: 'kiosk-report-login',
     scenario: { maintenanceBox: true },

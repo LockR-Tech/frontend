@@ -10023,7 +10023,7 @@
     },
     {
       "id": "kiosk-home",
-      "version": 2,
+      "version": 3,
       "order": 1040,
       "roles": [
         "CUSTOMER"
@@ -10544,13 +10544,22 @@
     },
     {
       "id": "kiosk-order-time",
-      "version": 1,
+      "version": 2,
       "order": 1051,
       "roles": [
         "CUSTOMER"
       ],
       "manualOnly": true,
       "steps": [
+        {
+          "id": "kiosk-order-time-kind",
+          "anchor": "kiosk-order-kind",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-boxes-continue"
+        },
         {
           "id": "kiosk-order-time-mode",
           "anchor": "kiosk-order-mode",
@@ -11026,9 +11035,179 @@
       ]
     },
     {
-      "id": "kiosk-report-login",
+      "id": "kiosk-send-receiver",
       "version": 1,
       "order": 1061,
+      "roles": [
+        "CUSTOMER"
+      ],
+      "manualOnly": true,
+      "steps": [
+        {
+          "id": "kiosk-send-receiver-who",
+          "anchor": "kiosk-send-receiver",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-order-kind-send"
+        },
+        {
+          "id": "kiosk-send-receiver-hours",
+          "anchor": "kiosk-send-hours",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-order-kind-send"
+        },
+        {
+          "id": "kiosk-send-receiver-summary",
+          "anchor": "kiosk-send-summary",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-order-kind-send"
+        },
+        {
+          "id": "kiosk-send-receiver-note",
+          "anchor": "kiosk-send-note",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-order-kind-send"
+        },
+        {
+          "id": "kiosk-send-receiver-submit",
+          "anchor": "kiosk-send-submit",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-order-kind-send"
+        }
+      ]
+    },
+    {
+      "id": "kiosk-send-self",
+      "version": 1,
+      "order": 1062,
+      "roles": [
+        "CUSTOMER"
+      ],
+      "manualOnly": true,
+      "steps": [
+        {
+          "id": "kiosk-send-self-msg",
+          "anchor": "kiosk-send-self-error",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-order-kind-send"
+        },
+        {
+          "id": "kiosk-send-self-switch",
+          "anchor": "kiosk-send-self-switch",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-order-kind-send"
+        }
+      ]
+    },
+    {
+      "id": "kiosk-send-drop",
+      "version": 1,
+      "order": 1063,
+      "roles": [
+        "CUSTOMER"
+      ],
+      "manualOnly": true,
+      "steps": [
+        {
+          "id": "kiosk-send-drop-hint",
+          "anchor": "kiosk-drop-hint",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-send-submit"
+        },
+        {
+          "id": "kiosk-send-drop-code",
+          "anchor": "kiosk-send-drop-code",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-send-submit"
+        },
+        {
+          "id": "kiosk-send-drop-done",
+          "anchor": "kiosk-drop-done",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-send-submit"
+        },
+        {
+          "id": "kiosk-send-drop-later",
+          "anchor": "kiosk-drop-later",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-send-submit"
+        }
+      ]
+    },
+    {
+      "id": "kiosk-send-success",
+      "version": 1,
+      "order": 1064,
+      "roles": [
+        "CUSTOMER"
+      ],
+      "manualOnly": true,
+      "steps": [
+        {
+          "id": "kiosk-send-success-title",
+          "anchor": "kiosk-success-title",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-drop-done"
+        },
+        {
+          "id": "kiosk-send-success-receiver",
+          "anchor": "kiosk-send-success-receiver",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-drop-done"
+        },
+        {
+          "id": "kiosk-send-success-home",
+          "anchor": "kiosk-success-home",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-drop-done"
+        }
+      ]
+    },
+    {
+      "id": "kiosk-report-login",
+      "version": 1,
+      "order": 1065,
       "roles": [
         "CUSTOMER"
       ],
@@ -11057,7 +11236,7 @@
     {
       "id": "kiosk-report",
       "version": 2,
-      "order": 1062,
+      "order": 1066,
       "roles": [
         "CUSTOMER"
       ],
@@ -11131,7 +11310,7 @@
     {
       "id": "kiosk-keyboard-text",
       "version": 1,
-      "order": 1063,
+      "order": 1067,
       "roles": [
         "CUSTOMER"
       ],
@@ -11196,7 +11375,7 @@
     {
       "id": "kiosk-keyboard-numeric",
       "version": 1,
-      "order": 1064,
+      "order": 1068,
       "roles": [
         "CUSTOMER"
       ],

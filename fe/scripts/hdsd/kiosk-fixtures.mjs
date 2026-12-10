@@ -11,6 +11,7 @@
 //   maintenanceBox — ô 6 đang ngưng dùng (màn "Báo ô tủ hư" hiện ô "Đang bảo trì" không chọn được)
 //   doorLeftOpen — bấm "Đã bỏ hàng xong" mà chưa đóng cửa: sau đó sơ đồ tủ báo cửa các ô trống đang mở
 //                  (màn hoàn tất hiện "Vui lòng đóng cửa ô #…", F3-G26)
+// Đơn gửi hàng tạo tại kiosk (F2-G16): người nhận trùng email đăng nhập (DEMO.email) ⇒ máy chủ trả SEND_TO_SELF.
 import { helpers as h } from './admin-fixtures.mjs';
 
 export const LOCKER_ID = 800001;
@@ -23,6 +24,10 @@ export const DEMO = {
   rentalPin: '482915', // mã của lượt thuê đang chạy ⇒ "Ô Tủ #3" hỏi kết thúc thuê hay dùng tiếp
   wrongCode: '111111', // mã sai ⇒ "Mã không hợp lệ hoặc đã hết hạn"
   busyCode: '222222', // hệ thống chưa tra được đơn ⇒ nút "Thử lại"
+  // Người nhận của đơn gửi hàng tạo ngay tại kiosk (F2-G16).
+  receiverPhone: '0912345678',
+  receiverEmail: 'nguoinhan@demo.lockr.test',
+  receiverName: h.NAMES[1],
 };
 
 const [STORE_ID, STORE_NAME, STORE_ADDRESS] = h.STORES[0];
@@ -53,13 +58,16 @@ function rentalPrice(hours, cellType) {
   const cap = Math.min(daily, hourly * 24);
   return Math.floor(hours / 24) * cap + Math.min((hours % 24) * hourly, cap);
 }
+// Đơn gửi: phí gửi đã gồm SEND.included giờ giữ hàng, giờ vượt tính như thuê ô STANDARD (OrderRules.sendStoragePrice).
+const SEND = { baseFee: 15000, included: 48, max: 168, quick: '48,72,96,168' };
+const sendPrice = (hours) => SEND.baseFee + rentalPrice(Math.max(0, hours - SEND.included), 'STANDARD');
 
 const ok = (data) => ({ status: 200, json: { success: true, code: 'OK', data } });
 const fail = (status, code, message) => ({ status, json: { success: false, code, message } });
 const denied = (message, reasonCode = null) => ok({ accepted: false, message, reasonCode });
 
-let lastHours = 4;
-let lastCell = 'STANDARD';
+// Số tiền của đơn vừa tạo (thuê hoặc gửi) — màn VietQR hiện đúng số này.
+let lastAmount = rentalPrice(4, 'STANDARD');
 // Lượt chụp (mỗi nhóm một `scenario` riêng) đã bấm "Đã bỏ hàng xong" ⇒ cửa ô vừa dùng vẫn mở (doorLeftOpen).
 const droppedWithDoorOpen = new WeakSet();
 
@@ -106,6 +114,8 @@ export function kioskFixture({ path, method, body }, scenario = {}) {
       'app.order.rental-daily-rate-standard': RATES.STANDARD[1], 'app.order.rental-daily-rate-xl': RATES.XL[1],
       'app.order.rental-min-hours': 1, 'app.order.rental-max-hours': 72, 'app.order.rental-quick-hours': '2,4,8,12',
       'app.order.rental-default-hours': 4,
+      'app.order.send-base-fee': SEND.baseFee, 'app.order.send-pickup-hours-limit': SEND.included,
+      'app.order.send-storage-max-hours': SEND.max, 'app.order.send-storage-quick-hours': SEND.quick,
     });
   }
   // Nút "Giả lập thanh toán (test)" chỉ dành cho môi trường thử ⇒ tắt trong ảnh HDSD.
@@ -122,15 +132,24 @@ export function kioskFixture({ path, method, body }, scenario = {}) {
   // ── Đơn thuê + thanh toán VietQR
   if (method === 'GET' && path === '/api/orders/my-orders') return ok([MY_RENTAL]);
   if (method === 'POST' && path === '/api/orders/rental') {
-    lastHours = Number(body?.hours) || 4;
-    lastCell = body?.cellType === 'XL' ? 'XL' : 'STANDARD';
+    lastAmount = rentalPrice(Number(body?.hours) || 4, body?.cellType === 'XL' ? 'XL' : 'STANDARD');
     return ok({ id: NEW_ORDER_ID, orderCode: 'ORD-20261121-R8T4VX', pinCode: '730416', type: 'RENTAL', status: 'INITIALIZED',
-      totalPrice: rentalPrice(lastHours, lastCell) });
+      totalPrice: lastAmount });
+  }
+  // Đơn gửi hàng: mã trong phản hồi là mã BỎ HÀNG một lần; mã lấy hàng chỉ gửi cho người nhận sau khi bỏ hàng.
+  if (method === 'POST' && path === '/api/orders/send') {
+    if (String(body?.receiverEmail ?? '').trim().toLowerCase() === DEMO.email) {
+      return fail(400, 'SEND_TO_SELF', 'Email / số điện thoại người nhận là tài khoản của chính bạn. Gửi hàng là gửi cho '
+        + 'người khác; muốn giữ đồ cho mình, hãy dùng Thuê ô.');
+    }
+    lastAmount = sendPrice(Number(body?.storageHours) || SEND.included);
+    return ok({ id: NEW_ORDER_ID, orderCode: 'ORD-20261121-S5N8PB', pinCode: '519273', type: 'SEND', status: 'INITIALIZED',
+      receiverPhone: body?.receiverPhone, receiverEmail: body?.receiverEmail, totalPrice: lastAmount });
   }
   if (method === 'POST' && path === '/api/payments/checkout') {
     if (scenario.checkoutFails) return fail(502, 'ORDER_LOOKUP_FAILED', 'Không lấy được thông tin đơn.');
     // Chuỗi QR không phải liên kết ảnh ⇒ kiosk tự vẽ mã bằng qrcode.react (không tải ảnh VietQR thật).
-    return ok({ id: PAYMENT_ID, orderId: NEW_ORDER_ID, method: 'SEPAY', status: 'PENDING', amount: rentalPrice(lastHours, lastCell),
+    return ok({ id: PAYMENT_ID, orderId: NEW_ORDER_ID, method: 'SEPAY', status: 'PENDING', amount: lastAmount,
       referenceId: `LOCKR${NEW_ORDER_ID}`, qrCodeUrl: `LOCKR-HDSD-DEMO|${NEW_ORDER_ID}|khong-phai-ma-chuyen-khoan-that` });
   }
   if (method === 'GET' && /^\/api\/orders\/\d+\/status$/.test(path)) {
@@ -138,7 +157,7 @@ export function kioskFixture({ path, method, body }, scenario = {}) {
     return ok({ status: paid ? 'STORING' : 'INITIALIZED', paymentStatus: paid ? 'PAID' : 'UNPAID', isPaid: paid });
   }
   if (method === 'GET' && path === `/api/payments/${PAYMENT_ID}`) {
-    return ok({ id: PAYMENT_ID, status: scenario.paid ? 'COMPLETED' : 'PENDING', amount: rentalPrice(lastHours, lastCell) });
+    return ok({ id: PAYMENT_ID, status: scenario.paid ? 'COMPLETED' : 'PENDING', amount: lastAmount });
   }
   if (method === 'PUT' && /^\/api\/orders\/\d+\/(cancel|confirm)$/.test(path)) return ok({ id: NEW_ORDER_ID, status: 'CANCELED' });
   if (method === 'POST' && path === '/api/payments/simulate') return ok({ id: PAYMENT_ID, status: 'COMPLETED' });

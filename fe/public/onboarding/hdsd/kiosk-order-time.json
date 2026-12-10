@@ -2,45 +2,53 @@
   "image": "hdsd/kiosk-order-time.png",
   "width": 1024,
   "height": 600,
-  "capturedAt": "2026-11-30",
+  "capturedAt": "2026-12-10",
   "marks": [
     {
       "n": 1,
+      "stepId": "kiosk-order-time-kind",
+      "x": 588,
+      "y": 68,
+      "w": 408,
+      "h": 52
+    },
+    {
+      "n": 2,
       "stepId": "kiosk-order-time-mode",
       "x": 403,
-      "y": 152,
+      "y": 164,
       "w": 228,
       "h": 41
     },
     {
-      "n": 2,
+      "n": 3,
       "stepId": "kiosk-order-time-quick",
       "x": 47,
-      "y": 203,
+      "y": 215,
       "w": 584,
       "h": 58
     },
     {
-      "n": 3,
+      "n": 4,
       "stepId": "kiosk-order-time-stepper",
       "x": 47,
-      "y": 271,
+      "y": 283,
       "w": 584,
       "h": 44
     },
     {
-      "n": 4,
+      "n": 5,
       "stepId": "kiosk-order-time-rate",
       "x": 47,
-      "y": 325,
+      "y": 337,
       "w": 584,
       "h": 15
     },
     {
-      "n": 5,
+      "n": 6,
       "stepId": "kiosk-order-time-back",
       "x": 28,
-      "y": 68,
+      "y": 74,
       "w": 40,
       "h": 40
     }

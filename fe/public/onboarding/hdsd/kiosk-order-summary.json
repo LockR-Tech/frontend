@@ -2,13 +2,13 @@
   "image": "hdsd/kiosk-order-summary.png",
   "width": 1024,
   "height": 600,
-  "capturedAt": "2026-11-30",
+  "capturedAt": "2026-12-10",
   "marks": [
     {
       "n": 1,
       "stepId": "kiosk-order-summary-note",
       "x": 30,
-      "y": 367,
+      "y": 379,
       "w": 303,
       "h": 105
     },
@@ -16,7 +16,7 @@
       "n": 2,
       "stepId": "kiosk-order-summary-promo",
       "x": 345,
-      "y": 367,
+      "y": 379,
       "w": 303,
       "h": 105
     },
@@ -24,7 +24,7 @@
       "n": 3,
       "stepId": "kiosk-order-summary-box",
       "x": 693,
-      "y": 180,
+      "y": 192,
       "w": 286,
       "h": 68
     },
@@ -32,7 +32,7 @@
       "n": 4,
       "stepId": "kiosk-order-summary-rows",
       "x": 693,
-      "y": 260,
+      "y": 272,
       "w": 286,
       "h": 44
     },
@@ -40,7 +40,7 @@
       "n": 5,
       "stepId": "kiosk-order-summary-total",
       "x": 693,
-      "y": 316,
+      "y": 328,
       "w": 286,
       "h": 42
     },

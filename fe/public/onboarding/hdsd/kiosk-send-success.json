@@ -1,0 +1,32 @@
+{
+  "image": "hdsd/kiosk-send-success.png",
+  "width": 1024,
+  "height": 600,
+  "capturedAt": "2026-12-10",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "kiosk-send-success-title",
+      "x": 209,
+      "y": 283,
+      "w": 154,
+      "h": 31
+    },
+    {
+      "n": 2,
+      "stepId": "kiosk-send-success-receiver",
+      "x": 537,
+      "y": 313,
+      "w": 382,
+      "h": 30
+    },
+    {
+      "n": 3,
+      "stepId": "kiosk-send-success-home",
+      "x": 136,
+      "y": 405,
+      "w": 300,
+      "h": 52
+    }
+  ]
+}

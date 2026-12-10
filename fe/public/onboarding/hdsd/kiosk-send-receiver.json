@@ -1,0 +1,48 @@
+{
+  "image": "hdsd/kiosk-send-receiver.png",
+  "width": 1024,
+  "height": 600,
+  "capturedAt": "2026-12-10",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "kiosk-send-receiver-who",
+      "x": 30,
+      "y": 149,
+      "w": 618,
+      "h": 246
+    },
+    {
+      "n": 2,
+      "stepId": "kiosk-send-receiver-hours",
+      "x": 30,
+      "y": 407,
+      "w": 618,
+      "h": 157
+    },
+    {
+      "n": 3,
+      "stepId": "kiosk-send-receiver-summary",
+      "x": 693,
+      "y": 272,
+      "w": 286,
+      "h": 71
+    },
+    {
+      "n": 4,
+      "stepId": "kiosk-send-receiver-note",
+      "x": 693,
+      "y": 409,
+      "w": 286,
+      "h": 54
+    },
+    {
+      "n": 5,
+      "stepId": "kiosk-send-receiver-submit",
+      "x": 693,
+      "y": 511,
+      "w": 286,
+      "h": 56
+    }
+  ]
+}
