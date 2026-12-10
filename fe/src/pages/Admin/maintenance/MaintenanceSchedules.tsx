@@ -34,7 +34,11 @@ import {
   ClipboardCheck,
   Sparkles,
 } from "lucide-react";
-import { formatDateTime, parseBackendDateTime } from "~/lib/datetime";
+import {
+  formatDateTime,
+  parseBackendDateTime,
+  vnCalendarDaysUntil,
+} from "~/lib/datetime";
 import {
   isXlCell,
   isDroneCell,
@@ -144,10 +148,8 @@ const parseAdminRejectionHistory = (
   }
 };
 
-const daysUntil = (value?: string | null): number | null => {
-  const target = parseBackendDateTime(value);
-  return target ? Math.ceil((target.getTime() - Date.now()) / DAY_MS) : null;
-};
+const daysUntil = (value?: string | null): number | null =>
+  vnCalendarDaysUntil(value);
 
 const formatDateOnly = (value?: string | null): string => {
   const wall = backendToVnWallClock(value);
@@ -2039,6 +2041,17 @@ export function MaintenanceSchedules({
             : `Bắt đầu sau ${startDiff} ngày`,
         isOverdue: false,
       };
+    }
+    if (s.overdue && (s.overdueDays ?? 0) > 0) {
+      return {
+        text: t("admin.maintenance.schedules.remaining.overdueDays", {
+          days: s.overdueDays!,
+        }),
+        isOverdue: true,
+      };
+    }
+    if (s.dueToday) {
+      return { text: "Đến hạn kiểm tra hôm nay", isOverdue: true };
     }
     const diffDays = daysUntil(s.nextDueAt);
     if (diffDays === null) return null;

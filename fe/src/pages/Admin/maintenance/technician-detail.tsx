@@ -105,6 +105,7 @@ import {
   formatDateTime,
   formatDate as formatDateOnly,
   parseBackendDateTime,
+  vnCalendarDaysUntil,
 } from "~/lib/datetime";
 import { useWebSocket } from "~/hooks/useWebSocket";
 import { ReportPhotoGroups } from "./ReportPhotoGroups";
@@ -2128,17 +2129,19 @@ export default function TechnicianDetailPage() {
                   ) : (
                     <div className="divide-y divide-border/60">
                       {assignedSchedules.map((s) => {
-                        const now = new Date();
-                        const target = parseBackendDateTime(s.nextDueAt);
-                        const diffDays = target
-                          ? Math.ceil(
-                              (target.getTime() - now.getTime()) /
-                                (1000 * 60 * 60 * 24),
-                            )
-                          : null;
-                        const isOverdue = diffDays !== null && diffDays < 0;
+                        const diffDays = vnCalendarDaysUntil(s.nextDueAt);
+                        const overdueDays =
+                          s.overdue && (s.overdueDays ?? 0) > 0
+                            ? s.overdueDays!
+                            : diffDays !== null && diffDays < 0
+                              ? Math.abs(diffDays)
+                              : 0;
+                        const isOverdue = overdueDays > 0;
                         const isDue =
-                          diffDays !== null && (diffDays <= 1 || s.due);
+                          !isOverdue &&
+                          (Boolean(s.dueToday) ||
+                            diffDays === 0 ||
+                            Boolean(s.due));
 
                         return (
                           <div
@@ -2161,7 +2164,7 @@ export default function TechnicianDetailPage() {
                                   <Badge className="bg-rose-50 text-rose-700 border-rose-200 text-[10px] font-bold">
                                     {t(
                                       "admin.maintenance.techDetail.overdueDays",
-                                      { count: Math.abs(diffDays!) },
+                                      { count: overdueDays },
                                     )}
                                   </Badge>
                                 ) : isDue ? (

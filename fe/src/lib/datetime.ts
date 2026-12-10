@@ -156,3 +156,30 @@ export function formatTime(value: DateTimeInput): string {
   const p = toParts(date);
   return `${p.hour}:${p.minute}:${p.second}`;
 }
+
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+function vnCalendarDayUtcMs(date: Date): number {
+  const p = toParts(date);
+  return Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day));
+}
+
+/**
+ * Số ngày lịch theo múi giờ Việt Nam (`Asia/Ho_Chi_Minh`) từ `now` đến `value`:
+ * - `< 0`: đã quá hạn `Math.abs(diff)` ngày
+ * - `0`: cùng ngày hôm nay
+ * - `> 0`: còn `diff` ngày nữa mới tới
+ *
+ * Khớp với `ChronoUnit.DAYS.between(todayVn, dueDayVn)` phía backend, tránh lệch 1 ngày
+ * khi dùng `Math.ceil((target - now) / DAY_MS)` lúc giờ hiện tại sớm hơn giờ hạn trong ngày.
+ */
+export function vnCalendarDaysUntil(
+  value: DateTimeInput,
+  now: Date = new Date(),
+): number | null {
+  const target = parseBackendDateTime(value);
+  if (!target) return null;
+  return Math.round(
+    (vnCalendarDayUtcMs(target) - vnCalendarDayUtcMs(now)) / MS_PER_DAY,
+  );
+}
