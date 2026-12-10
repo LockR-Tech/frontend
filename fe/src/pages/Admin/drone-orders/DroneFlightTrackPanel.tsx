@@ -14,9 +14,9 @@ const column = createColumnHelper<DroneFlightTrackPoint>();
 const fixed = (value: number | null, digits: number) => (value == null ? "—" : value.toFixed(digits));
 
 function downloadCsv(orderCode: string, points: DroneFlightTrackPoint[]) {
-  const header = "recorded_at,stage,latitude,longitude,altitude_m,heading_deg,speed_mps,battery_percent,drone_code,source";
+  const header = "recorded_at,stage,latitude,longitude,heading_deg,speed_mps,battery_percent,drone_code,source";
   const rows = points.map((p) =>
-    [p.recordedAt, p.stage, p.latitude, p.longitude, p.altitudeM, p.headingDeg, p.speedMps, p.batteryPercent, p.droneCode, p.source]
+    [p.recordedAt, p.stage, p.latitude, p.longitude, p.headingDeg, p.speedMps, p.batteryPercent, p.droneCode, p.source]
       .map((value) => (value == null ? "" : String(value)))
       .join(","),
   );
@@ -59,10 +59,7 @@ export function DroneFlightTrackPanel({
       // F1-G22 — mỗi điểm đường bay là vị trí drone ⇒ bản đồ hiện icon drone.
       cell: ({ row }) => <Coordinates lat={row.original.latitude} lng={row.original.longitude} marker="drone" />,
     }),
-    column.accessor("altitudeM", {
-      header: t("admin.droneOrders.flightTrack.altitude"),
-      cell: ({ row }) => fixed(row.original.altitudeM, 1),
-    }),
+    // F1-G25 — bỏ cột độ cao: admin chỉ cần tốc độ và pin.
     column.accessor("speedMps", {
       header: t("admin.droneOrders.flightTrack.speed"),
       cell: ({ row }) => fixed(row.original.speedMps, 1),
