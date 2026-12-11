@@ -5885,7 +5885,7 @@
     },
     {
       "id": "admin-cabinet-control",
-      "version": 1,
+      "version": 2,
       "order": 320,
       "roles": [
         "ADMIN"
@@ -6026,6 +6026,78 @@
           "placement": "top",
           "via": "cab-ctrl-tab-hardware",
           "optional": true
+        }
+      ]
+    },
+    {
+      "id": "admin-cabinet-network",
+      "version": 1,
+      "order": 322,
+      "roles": [
+        "ADMIN"
+      ],
+      "steps": [
+        {
+          "id": "admin-cabinet-network-tab",
+          "anchor": "cab-ctrl-tab-network",
+          "webRoute": "/admin/cabinet-control",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom"
+        },
+        {
+          "id": "admin-cabinet-network-wifi",
+          "anchor": "cab-net-wifi",
+          "webRoute": "/admin/cabinet-control",
+          "platforms": [
+            "web"
+          ],
+          "placement": "auto",
+          "via": "cab-ctrl-tab-network"
+        },
+        {
+          "id": "admin-cabinet-network-saved",
+          "anchor": "cab-net-saved",
+          "webRoute": "/admin/cabinet-control",
+          "platforms": [
+            "web"
+          ],
+          "placement": "auto",
+          "via": "cab-ctrl-tab-network",
+          "optional": true
+        },
+        {
+          "id": "admin-cabinet-network-nearby",
+          "anchor": "cab-net-nearby",
+          "webRoute": "/admin/cabinet-control",
+          "platforms": [
+            "web"
+          ],
+          "placement": "auto",
+          "via": "cab-ctrl-tab-network",
+          "optional": true
+        },
+        {
+          "id": "admin-cabinet-network-auto",
+          "anchor": "cab-net-auto",
+          "webRoute": "/admin/cabinet-control",
+          "platforms": [
+            "web"
+          ],
+          "placement": "auto",
+          "via": "cab-ctrl-tab-network",
+          "optional": true
+        },
+        {
+          "id": "admin-cabinet-network-kiosk",
+          "anchor": "cab-net-kiosk",
+          "webRoute": "/admin/cabinet-control",
+          "platforms": [
+            "web"
+          ],
+          "placement": "top",
+          "via": "cab-ctrl-tab-network"
         }
       ]
     },
