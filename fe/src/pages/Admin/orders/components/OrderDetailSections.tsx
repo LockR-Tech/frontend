@@ -85,13 +85,6 @@ export function OrderInfoCard({
     : isDrone
       ? t("admin.orders.detail.view.droneDeadline")
       : t("admin.orders.detail.view.sendDeadline");
-  const modeLabel = order.fulfillmentMode
-    ? order.fulfillmentMode === "DEMO"
-      ? t("admin.droneOrders.fields.modeDemo")
-      : order.fulfillmentMode === "STANDARD"
-        ? t("admin.droneOrders.fields.modeStandard")
-        : order.fulfillmentMode
-    : null;
 
   return (
     <Card data-tour="order-detail-info">
@@ -105,9 +98,6 @@ export function OrderInfoCard({
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <LabelValue label={t("admin.orders.detail.view.createdAt")}>{at(order.createdAt)}</LabelValue>
-          {modeLabel && (
-            <LabelValue label={t("admin.orders.detail.view.fulfillmentMode")}>{modeLabel}</LabelValue>
-          )}
           {(isRental || (isSend && order.rentalDurationHours != null)) &&
             (extendedHours > 0 && initialDurationHours != null ? (
               <>

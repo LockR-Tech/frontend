@@ -800,13 +800,6 @@ export default function OrderDetailPage() {
   const paidAmount = view?.paidAmount ?? order.payment?.paidAmount ?? null;
   const amountDue = view?.amountDue ?? order.payment?.outstandingAmount ?? null;
   const liveOvertime = Number(view?.pickupOvertimeFee ?? 0);
-  const modeDisplay = order.fulfillmentMode
-    ? order.fulfillmentMode === "DEMO"
-      ? t("admin.droneOrders.fields.modeDemo")
-      : order.fulfillmentMode === "STANDARD"
-        ? t("admin.droneOrders.fields.modeStandard")
-        : order.fulfillmentMode
-    : null;
 
   const handleResolveBoxIncident = async () => {
     const code = order.orderCode ?? `#${order.id}`;
@@ -870,11 +863,6 @@ export default function OrderDetailPage() {
         <MetaBadge meta={orderPaymentStatusMeta(order.paymentStatus)} hideIcon />
         {order.deliveryStage && (
           <MetaBadge meta={deliveryStageMeta(order.deliveryStage)} hideIcon />
-        )}
-        {modeDisplay && (
-          <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-            {t("admin.orders.detail.fulfillmentModeLabel", { mode: modeDisplay })}
-          </span>
         )}
         {parcelDropIncident && (
           <Link
