@@ -1199,6 +1199,10 @@
     "kiosk-send-success": {
       "title": "Đã gửi xong",
       "summary": "Kiosk báo Lock.R đang gửi mã lấy hàng cho người nhận; người gửi không thấy mã nào."
+    },
+    "admin-cabinet-network": {
+      "title": "Wi-Fi và màn kiosk của tủ",
+      "summary": "Xem tủ đang ở Wi-Fi nào, sóng mạnh hay yếu; chuyển mạng, lưu mạng mới, bật tự chuyển sang mạng mạnh hơn; đổi màn hình kiosk trên tủ."
     }
   },
   "steps": {
@@ -3211,8 +3215,8 @@
       "body": "Chọn tủ cần điều khiển; \"Làm mới\" đọc lại trạng thái."
     },
     "admin-cabinet-control-tabs": {
-      "title": "Hai tab",
-      "body": "\"Điều khiển\" và \"Cấu hình phần cứng\" (bản đồ chân GPIO của Pi)."
+      "title": "Ba tab",
+      "body": "\"Điều khiển\", \"Cấu hình phần cứng\" (bản đồ chân GPIO của Pi) và \"Mạng & màn hình\" (Wi-Fi và màn kiosk của tủ)."
     },
     "admin-cabinet-control-open-box": {
       "title": "Mở ô tủ",
@@ -7413,6 +7417,30 @@
     "kiosk-send-success-home": {
       "title": "\"Về trang chủ\"",
       "body": "Màn tự về sau 20 giây cho khách sau; cửa ô còn mở thì kiosk nhắc đóng cửa trước."
+    },
+    "admin-cabinet-network-tab": {
+      "title": "Tab \"Mạng & màn hình\"",
+      "body": "Bấm tab để xem Wi-Fi và màn kiosk của tủ đang chọn."
+    },
+    "admin-cabinet-network-wifi": {
+      "title": "Wi-Fi đang dùng",
+      "body": "Tên mạng, độ mạnh sóng, băng tần, IP. Tủ không trả lời thì hiện bản tủ báo lần gần nhất, kèm giờ báo. Dòng dưới cho biết lần chuyển mạng gần nhất thành công hay đã tự quay về."
+    },
+    "admin-cabinet-network-saved": {
+      "title": "Mạng đã lưu",
+      "body": "\"Chuyển sang\" để đổi Wi-Fi ngay — mạng mới không có Internet thì tủ tự quay về. Sửa độ ưu tiên (cao hơn được chọn trước khi tủ khởi động) hoặc xoá mạng không dùng."
+    },
+    "admin-cabinet-network-nearby": {
+      "title": "Mạng quanh tủ",
+      "body": "Sóng tủ nhìn thấy. \"Quét lại\" để dò mới; \"Lưu mạng\" để nhập mật khẩu — mật khẩu được mã hoá bằng khoá riêng của tủ, không ghi vào nhật ký."
+    },
+    "admin-cabinet-network-auto": {
+      "title": "Tự chuyển sang Wi-Fi mạnh hơn",
+      "body": "Bật để tủ tự chuyển sang mạng đã lưu có sóng mạnh hơn hẳn. Chỉnh chênh lệch, sóng tối thiểu, chu kỳ quét; dòng cuối cho biết lần kiểm tra gần nhất tủ quyết định gì."
+    },
+    "admin-cabinet-network-kiosk": {
+      "title": "Màn hình kiosk",
+      "body": "Chọn màn khách, màn trạng thái kỹ thuật hoặc tạm ngưng phục vụ (kèm lời nhắn) rồi \"Áp dụng\". Các nút nhanh: về màn chính, tải lại kiosk, đổi ngôn ngữ. Nhãn góc phải cho biết kiosk còn chạy và đang hiện màn nào."
     }
   }
 }
