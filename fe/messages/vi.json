@@ -6559,7 +6559,7 @@
           "openUserProfile": "Mở hồ sơ user",
           "guestUser": "Khách chưa có ID",
           "modalTitle": "Lịch sử hoàn tiền — {{name}}",
-          "kpiTotal": "Tổng số lần hoàn tiền",
+          "kpiTotal": "Tổng số lần yêu cầu",
           "kpiCompleted": "Đã hoàn ({{count}} lần)",
           "kpiPendingRejected": "Chờ duyệt & Từ chối",
           "completedShort": "Đã hoàn: {{count}}",
