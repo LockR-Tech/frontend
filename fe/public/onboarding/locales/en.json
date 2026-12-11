@@ -4784,7 +4784,7 @@
     },
     "customer-report-detail-rating": {
       "title": "Rate the technician",
-      "body": "Once resolved, choose stars, add a comment and tap \"Send rating\"."
+      "body": "Shown only when the ticket is Done: choose stars, add a comment and tap \"Send rating\". A Not confirmed ticket (the technician found no fault) has no rating."
     },
     "customer-report-detail-close": {
       "title": "Close",
@@ -6640,7 +6640,7 @@
     },
     "locker-tech-box-incident-pick": {
       "title": "1. Pick the cell",
-      "body": "Pick the faulty cell; the app looks up the order and shows whether it holds customer items, has no order or is empty, with an \"Emergency open\" button to check in person."
+      "body": "A ticket for one box shows only that box (test other boxes from the Inspect tab); a ticket for the whole locker lets you pick the faulty cell. The app looks up the order and shows whether it holds customer items, has no order or is empty, with an \"Emergency open\" button to check in person."
     },
     "locker-tech-box-incident-options": {
       "title": "2. Resolution",

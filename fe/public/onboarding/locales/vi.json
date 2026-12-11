@@ -4784,7 +4784,7 @@
     },
     "customer-report-detail-rating": {
       "title": "Đánh giá KTV",
-      "body": "Khi phiếu đã xử lý xong, chọn số sao, thêm nhận xét và bấm \"Gửi đánh giá\"."
+      "body": "Chỉ hiện khi phiếu Đã xong: chọn số sao, thêm nhận xét và bấm \"Gửi đánh giá\". Phiếu Không xác nhận (KTV kiểm tra không thấy sự cố) thì không có phần đánh giá."
     },
     "customer-report-detail-close": {
       "title": "Đóng",
@@ -6640,7 +6640,7 @@
     },
     "locker-tech-box-incident-pick": {
       "title": "1. Chọn ô",
-      "body": "Chọn ô gặp sự cố; ứng dụng tra đơn và báo ô đang chứa đồ của khách, không có đơn hay đang trống, kèm nút \"Mở khẩn cấp\" để kiểm tra thực tế."
+      "body": "Phiếu báo một ô thì chỉ hiện đúng ô đó (thử ô khác ở tab Kiểm tra tủ); phiếu báo chung cả tủ thì chọn ô gặp sự cố. Ứng dụng tra đơn và báo ô đang chứa đồ của khách, không có đơn hay đang trống, kèm nút \"Mở khẩn cấp\" để kiểm tra thực tế."
     },
     "locker-tech-box-incident-options": {
       "title": "2. Phương án xử lý",
