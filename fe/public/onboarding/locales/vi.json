@@ -4788,7 +4788,7 @@
     },
     "customer-report-detail-rating": {
       "title": "Đánh giá KTV",
-      "body": "Khi phiếu đã xử lý xong, chọn số sao, thêm nhận xét và bấm \"Gửi đánh giá\"."
+      "body": "Chỉ hiện khi phiếu Đã xong: chọn số sao, thêm nhận xét và bấm \"Gửi đánh giá\". Phiếu Không xác nhận (KTV kiểm tra không thấy sự cố) thì không có phần đánh giá."
     },
     "customer-report-detail-close": {
       "title": "Đóng",
@@ -5648,7 +5648,7 @@
     },
     "drone-tech-orders-return-flight": {
       "title": "Drone đã về trạm",
-      "body": "Hàng vào ô xong, drone \"Đang bay về trạm\" và thẻ đơn hiện hạn về, kể cả khi người nhận đã lấy hàng. Drone đáp rồi thì bấm \"Drone đã về trạm\", nhập % pin hiện tại (nút chỉ hiện cho KTV đã phóng chuyến; KTV tủ phụ trách trạm cũng bấm được trên app KTV tủ). Drone gửi tín hiệu đáp trong bãi trạm thì tự xác nhận. Pin bằng hoặc dưới ngưỡng thì drone chuyển Đang sạc, còn lại Sẵn sàng; quá hạn về (mặc định 30 phút) mà chưa về thì drone chuyển Lỗi kèm phiếu sự cố."
+      "body": "Hàng vào ô xong, drone \"Đang bay về trạm\" và thẻ đơn hiện hạn về, kể cả khi người nhận đã lấy hàng. Drone đáp rồi thì bấm \"Drone đã về trạm\": drone có Pi gửi pin thì hộp hiện sẵn % pin đọc từ Pixhawk, chỉ cần bấm xác nhận (số trên drone khác thì bấm \"Sửa số pin\"); không có thì nhập % pin hiện tại (nút chỉ hiện cho KTV đã phóng chuyến; KTV tủ phụ trách trạm cũng bấm được trên app KTV tủ). Drone gửi tín hiệu đáp trong bãi trạm thì tự xác nhận. Pin bằng hoặc dưới ngưỡng thì drone chuyển Đang sạc, còn lại Sẵn sàng; quá hạn về (mặc định 30 phút) mà chưa về thì drone chuyển Lỗi kèm phiếu sự cố."
     },
     "drone-tech-orders-blocked": {
       "title": "Đổi drone, giao không hoàn tất",
@@ -6644,7 +6644,7 @@
     },
     "locker-tech-box-incident-pick": {
       "title": "1. Chọn ô",
-      "body": "Chọn ô gặp sự cố; ứng dụng tra đơn và báo ô đang chứa đồ của khách, không có đơn hay đang trống, kèm nút \"Mở khẩn cấp\" để kiểm tra thực tế."
+      "body": "Phiếu báo một ô thì chỉ hiện đúng ô đó (thử ô khác ở tab Kiểm tra tủ); phiếu báo chung cả tủ thì chọn ô gặp sự cố. Ứng dụng tra đơn và báo ô đang chứa đồ của khách, không có đơn hay đang trống, kèm nút \"Mở khẩn cấp\" để kiểm tra thực tế."
     },
     "locker-tech-box-incident-options": {
       "title": "2. Phương án xử lý",
@@ -7352,7 +7352,7 @@
     },
     "locker-tech-inspect-drone-returns": {
       "title": "Drone đang bay về trạm",
-      "body": "Drone vừa giao hàng đang bay về trạm (tủ) bạn phụ trách thì mục này hiện ở đầu tab, kèm hạn về và KTV drone đã phóng chuyến. Khi drone đáp ở bãi đáp, đọc % pin trên drone, bấm \"Drone đã về trạm\" và nhập số pin. KTV drone cũng xác nhận được, ai bấm trước thì chuyến được ghi nhận; quá hạn mà chưa về thì thẻ chuyển đỏ."
+      "body": "Drone vừa giao hàng đang bay về trạm (tủ) bạn phụ trách thì mục này hiện ở đầu tab, kèm hạn về và KTV drone đã phóng chuyến. Khi drone đáp ở bãi đáp, bấm \"Drone đã về trạm\": pin Pi đọc từ Pixhawk hiện sẵn, chỉ cần xác nhận; drone không gửi pin thì đọc % pin trên drone và nhập. KTV drone cũng xác nhận được, ai bấm trước thì chuyến được ghi nhận; quá hạn mà chưa về thì thẻ chuyển đỏ."
     },
     "customer-drone-tracking-route-counter": {
       "title": "Đồ đã chuyển về quầy",

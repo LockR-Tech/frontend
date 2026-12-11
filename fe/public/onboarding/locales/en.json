@@ -4788,7 +4788,7 @@
     },
     "customer-report-detail-rating": {
       "title": "Rate the technician",
-      "body": "Once resolved, choose stars, add a comment and tap \"Send rating\"."
+      "body": "Shown only when the ticket is Done: choose stars, add a comment and tap \"Send rating\". A Not confirmed ticket (the technician found no fault) has no rating."
     },
     "customer-report-detail-close": {
       "title": "Close",
@@ -5648,7 +5648,7 @@
     },
     "drone-tech-orders-return-flight": {
       "title": "Drone is back",
-      "body": "After the parcel is in the box the drone is \"Returning to station\" and the card shows the return deadline, even if the recipient has already collected the parcel. Once it lands, tap \"Drone is back\" and enter the current battery % (only the technician who launched sees the button; the locker technician in charge of the station can also confirm in the locker technician app). A drone that reports landing on the station pad is confirmed automatically. At or below the battery threshold it goes to Charging, otherwise Ready; if it is not back by the deadline (30 minutes by default) it goes to Fault with an incident ticket."
+      "body": "After the parcel is in the box the drone is \"Returning to station\" and the card shows the return deadline, even if the recipient has already collected the parcel. Once it lands, tap \"Drone is back\": if the drone's Pi reports battery the dialog already shows the % read from the Pixhawk, just confirm (tap \"Edit battery\" if the drone shows otherwise); if not, enter the current battery % (only the technician who launched sees the button; the locker technician in charge of the station can also confirm in the locker technician app). A drone that reports landing on the station pad is confirmed automatically. At or below the battery threshold it goes to Charging, otherwise Ready; if it is not back by the deadline (30 minutes by default) it goes to Fault with an incident ticket."
     },
     "drone-tech-orders-blocked": {
       "title": "Change drone, not completed",
@@ -6644,7 +6644,7 @@
     },
     "locker-tech-box-incident-pick": {
       "title": "1. Pick the cell",
-      "body": "Pick the faulty cell; the app looks up the order and shows whether it holds customer items, has no order or is empty, with an \"Emergency open\" button to check in person."
+      "body": "A ticket for one box shows only that box (test other boxes from the Inspect tab); a ticket for the whole locker lets you pick the faulty cell. The app looks up the order and shows whether it holds customer items, has no order or is empty, with an \"Emergency open\" button to check in person."
     },
     "locker-tech-box-incident-options": {
       "title": "2. Resolution",
@@ -7352,7 +7352,7 @@
     },
     "locker-tech-inspect-drone-returns": {
       "title": "Drones returning to your station",
-      "body": "When a drone that just delivered is flying back to the station (locker) you look after, this section appears at the top of the tab with the return deadline and the drone technician who launched it. Once it lands on the pad, read the battery % on the drone, tap \"Drone is back\" and enter it. The drone technician can confirm too — whoever taps first records it; an overdue drone turns the card red."
+      "body": "When a drone that just delivered is flying back to the station (locker) you look after, this section appears at the top of the tab with the return deadline and the drone technician who launched it. Once it lands on the pad, tap \"Drone is back\": the battery read by the Pi from the Pixhawk is already filled in, just confirm; if the drone sends no battery, read the % on the drone and enter it. The drone technician can confirm too — whoever taps first records it; an overdue drone turns the card red."
     },
     "customer-drone-tracking-route-counter": {
       "title": "Items moved to the counter",
