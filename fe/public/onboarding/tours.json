@@ -14702,7 +14702,7 @@
     },
     {
       "id": "customer-report-detail",
-      "version": 1,
+      "version": 2,
       "order": 1561,
       "roles": [
         "CUSTOMER"
@@ -16146,7 +16146,7 @@
     },
     {
       "id": "locker-tech-box-incident",
-      "version": 1,
+      "version": 2,
       "order": 2360,
       "roles": [
         "LOCKER_TECHNICIAN"

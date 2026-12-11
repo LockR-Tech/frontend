@@ -2,21 +2,21 @@
   "image": "hdsd/locker-tech-box-incident.png",
   "width": 412,
   "height": 1700,
-  "capturedAt": "2026-11-21",
+  "capturedAt": "2026-12-11",
   "marks": [
     {
       "n": 1,
       "stepId": "locker-tech-box-incident-pick",
       "x": 20,
-      "y": 486,
-      "w": 372,
-      "h": 162
+      "y": 721,
+      "w": 94,
+      "h": 36
     },
     {
       "n": 2,
       "stepId": "locker-tech-box-incident-options",
       "x": 20,
-      "y": 740,
+      "y": 887,
       "w": 157,
       "h": 19
     },
@@ -24,7 +24,7 @@
       "n": 3,
       "stepId": "locker-tech-box-incident-lock",
       "x": 20,
-      "y": 901,
+      "y": 1048,
       "w": 372,
       "h": 122
     },
@@ -32,7 +32,7 @@
       "n": 4,
       "stepId": "locker-tech-box-incident-notes",
       "x": 20,
-      "y": 1037,
+      "y": 1184,
       "w": 150,
       "h": 19
     },
@@ -40,7 +40,7 @@
       "n": 5,
       "stepId": "locker-tech-box-incident-photos",
       "x": 20,
-      "y": 1237,
+      "y": 1384,
       "w": 293,
       "h": 19
     },
