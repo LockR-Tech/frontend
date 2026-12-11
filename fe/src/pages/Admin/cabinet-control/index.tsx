@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useAuth } from "~/context/auth-context";
 import { formatDateTime } from "~/lib/datetime";
 import { HardwareConfigTab } from "./HardwareConfigTab";
+import { NetworkKioskTab } from "./NetworkKioskTab";
 import { getCellStatusLabel, getCellTypeLabel, getLockerStatusLabel } from "~/lib/lockerLayoutHelper";
 import {
   useGetStaffLockersQuery,
@@ -39,6 +40,17 @@ const ACTION_LABEL_KEYS: Record<string, string> = {
   BLE_TOKEN: "admin.cabinetControl.actions.bleToken",
   BOX_OPEN_BLE: "admin.cabinetControl.actions.boxOpenBle",
   BLE_REJECTED: "admin.cabinetControl.actions.bleRejected",
+  WIFI_SWITCH: "admin.cabinetControl.actions.wifiSwitch",
+  WIFI_ADD: "admin.cabinetControl.actions.wifiAdd",
+  WIFI_DELETE: "admin.cabinetControl.actions.wifiDelete",
+  WIFI_PRIORITY: "admin.cabinetControl.actions.wifiPriority",
+  WIFI_AUTO: "admin.cabinetControl.actions.wifiAuto",
+  KIOSK_CUSTOMER: "admin.cabinetControl.actions.kioskCustomer",
+  KIOSK_STATUS: "admin.cabinetControl.actions.kioskStatus",
+  KIOSK_MAINTENANCE: "admin.cabinetControl.actions.kioskMaintenance",
+  KIOSK_RELOAD: "admin.cabinetControl.actions.kioskReload",
+  KIOSK_HOME: "admin.cabinetControl.actions.kioskHome",
+  KIOSK_LANG: "admin.cabinetControl.actions.kioskLang",
 };
 
 function statusClass(status: string) {
@@ -172,7 +184,12 @@ export default function CabinetControlPage() {
         <TabsList data-tour="cab-ctrl-tabs">
           <TabsTrigger value="control" data-tour="cab-ctrl-tab-control">{t("admin.cabinetControl.tabs.control")}</TabsTrigger>
           <TabsTrigger value="hardware" data-tour="cab-ctrl-tab-hardware">{t("admin.cabinetControl.tabs.hardware")}</TabsTrigger>
+          <TabsTrigger value="network" data-tour="cab-ctrl-tab-network">{t("admin.cabinetControl.tabs.network")}</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="network">
+          <NetworkKioskTab lockerId={lockerId} kiosk={panelResp?.data?.result?.kiosk} canEdit={hasPermission("manage_lockers")} />
+        </TabsContent>
 
         <TabsContent value="hardware">
           <HardwareConfigTab lockerId={lockerId} running={panelResp?.data?.result?.hardware} canEdit={hasPermission("manage_lockers")} />

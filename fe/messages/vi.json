@@ -7128,7 +7128,8 @@
       "lockerLabel": "Tủ:",
       "tabs": {
         "control": "Điều khiển",
-        "hardware": "Cấu hình phần cứng"
+        "hardware": "Cấu hình phần cứng",
+        "network": "Mạng & màn hình"
       },
       "openBoxTitle": "Mở ô tủ",
       "openBoxLabel": "Mở ô {{n}}",
@@ -7155,7 +7156,18 @@
         "hwConfig": "Áp dụng cấu hình phần cứng",
         "bleToken": "Bluetooth: cấp mã mở ô",
         "boxOpenBle": "Mở ô qua Bluetooth",
-        "bleRejected": "Bluetooth: mã bị từ chối"
+        "bleRejected": "Bluetooth: mã bị từ chối",
+        "wifiSwitch": "Wi-Fi: chuyển mạng",
+        "wifiAdd": "Wi-Fi: lưu mạng",
+        "wifiDelete": "Wi-Fi: xoá mạng",
+        "wifiPriority": "Wi-Fi: đổi độ ưu tiên",
+        "wifiAuto": "Wi-Fi: tự chuyển mạng mạnh hơn",
+        "kioskCustomer": "Kiosk: màn khách",
+        "kioskStatus": "Kiosk: màn trạng thái kỹ thuật",
+        "kioskMaintenance": "Kiosk: tạm ngưng phục vụ",
+        "kioskReload": "Kiosk: tải lại",
+        "kioskHome": "Kiosk: về màn chính",
+        "kioskLang": "Kiosk: đổi ngôn ngữ"
       },
       "tune": {
         "rps": "Tốc độ (vòng/giây)",
@@ -7305,6 +7317,100 @@
         "applyNow": "Áp dụng ngay",
         "loadRunning": "Lấy cấu hình đang chạy trên tủ",
         "discard": "Bỏ thay đổi"
+      },
+      "network": {
+        "title": "Wi-Fi của tủ",
+        "checking": "Đang hỏi tủ…",
+        "liveOk": "Tủ đang trả lời",
+        "liveDown": "Tủ không trả lời",
+        "fromHeartbeat": "Tủ chưa trả lời — đang hiện bản tủ báo lúc {{time}}.",
+        "ssid": "Tên mạng (SSID)",
+        "signal": {
+          "title": "Sóng",
+          "strong": "Mạnh",
+          "fair": "Khá",
+          "weak": "Yếu",
+          "unknown": "Không rõ"
+        },
+        "band": "Băng tần",
+        "channel": "kênh {{n}}",
+        "disconnected": "Tủ chưa kết nối Wi-Fi.",
+        "noData": "Chưa có thông tin Wi-Fi của tủ (tủ mất kết nối hoặc phần mềm tủ chưa hỗ trợ).",
+        "lastSwitch": "Lần chuyển gần nhất: {{from}} → {{to}} ({{by}}, {{time}}):",
+        "lastSwitchOk": "thành công.",
+        "lastSwitchReverted": "mạng mới không vào được, tủ đã tự quay về mạng cũ. Lỗi: {{error}}",
+        "lastSwitchFailed": "thất bại, quay về mạng cũ cũng lỗi: {{error}}",
+        "trigger": {
+          "manual": "bảng kỹ thuật trên Pi",
+          "admin": "admin web",
+          "auto": "tự chuyển"
+        },
+        "switchNote": "Khi chuyển mạng, tủ mất kết nối khoảng 10–60 giây. Mạng mới không có Internet thì tủ tự quay về mạng đang dùng.",
+        "savedTitle": "Mạng đã lưu trên tủ",
+        "savedHelp": "Tủ chỉ vào được mạng đã lưu. Độ ưu tiên cao hơn được chọn trước khi tủ khởi động hoặc mất mạng.",
+        "priority": "Độ ưu tiên",
+        "inUse": "Đang dùng",
+        "noAutoconnect": "Không tự nối",
+        "notVisible": "Không thấy sóng",
+        "switch": "Chuyển sang",
+        "noSaved": "Tủ chưa lưu mạng Wi-Fi nào.",
+        "nearbyTitle": "Mạng quanh tủ",
+        "nearbyHelp": "Danh sách sóng tủ nhìn thấy. Bấm \"Quét lại\" để tủ dò sóng mới (vài giây).",
+        "addHidden": "Thêm mạng thủ công",
+        "scan": "Quét lại",
+        "password": "Mật khẩu",
+        "passwordPlaceholder": "Để trống nếu là mạng mở",
+        "addHelp": "Lưu mạng chưa chuyển sang ngay — dùng \"Chuyển sang\" ở bảng trên. Mật khẩu được mã hoá bằng khoá riêng của tủ trước khi gửi xuống, không ghi vào nhật ký.",
+        "open": "Mạng mở",
+        "saved": "Đã lưu",
+        "saveNetwork": "Lưu mạng",
+        "noVisible": "Chưa thấy mạng nào — bấm \"Quét lại\".",
+        "confirmSwitchTitle": "Chuyển Wi-Fi của tủ sang {{name}}?",
+        "confirmSwitchBody": "Tủ sẽ rời mạng {{current}} và mất kết nối trong lúc chuyển. Nếu {{name}} không vào được hoặc không có Internet, tủ tự quay về {{current}}.",
+        "switchLabel": "Chuyển Wi-Fi sang {{name}}",
+        "confirmDeleteTitle": "Xoá mạng {{name}} khỏi tủ?",
+        "confirmDeleteBody": "Tủ sẽ quên mật khẩu mạng này và không tự vào được nữa cho tới khi lưu lại.",
+        "deleteLabel": "Xoá Wi-Fi {{name}}",
+        "priorityLabel": "Độ ưu tiên Wi-Fi {{name}}",
+        "addLabel": "Lưu Wi-Fi {{ssid}}",
+        "auto": {
+          "label": "Tự chuyển Wi-Fi",
+          "title": "Tự chuyển sang Wi-Fi mạnh hơn",
+          "on": "Đang bật",
+          "off": "Đang tắt",
+          "help": "Tủ dò sóng định kỳ và tự chuyển sang mạng đã lưu khi sóng mạng đó đạt mức tối thiểu và mạnh hơn mạng đang dùng đủ chênh lệch, đúng {{rounds}} lần quét liên tiếp. Sau mỗi lần chuyển, tủ nghỉ {{cooldown}} phút; mạng mới lỗi thì tự quay về.",
+          "margin": "Chênh lệch tối thiểu (điểm %)",
+          "minSignal": "Sóng tối thiểu (%)",
+          "interval": "Quét mỗi (giây)",
+          "lastCheck": "Lần kiểm tra gần nhất ({{time}}):"
+        }
+      },
+      "kiosk": {
+        "title": "Màn hình kiosk trên tủ",
+        "online": "Kiosk đang chạy — đang hiện: {{screen}}",
+        "offlineSince": "Kiosk không hỏi tủ {{n}} giây — màn hình có thể đang tắt",
+        "neverSeen": "Chưa thấy kiosk hỏi tủ từ lúc khởi động",
+        "help": "Chọn màn kiosk hiện cho khách. Kiosk làm theo trong vài giây và giữ lựa chọn sau khi tủ khởi động lại.",
+        "unsupported": "Phần mềm tủ chưa hỗ trợ điều khiển màn kiosk từ web (hoặc tủ đang mất kết nối).",
+        "modes": {
+          "customer": "Màn khách",
+          "status": "Trạng thái kỹ thuật",
+          "maintenance": "Tạm ngưng phục vụ",
+          "setup": "Màn gán bộ điều khiển"
+        },
+        "modeHelp": {
+          "customer": "Khách gửi, thuê, lấy hàng như bình thường.",
+          "status": "Wi-Fi, IP, MAC, tủ đang phục vụ — cho KTV đứng ở tủ. Khách không dùng được.",
+          "maintenance": "Báo tủ tạm ngưng kèm lời nhắn. Khách không thao tác được."
+        },
+        "current": "Đang áp dụng",
+        "message": "Lời nhắn hiện cho khách (tối đa 200 ký tự)",
+        "messagePlaceholder": "VD: Tủ đang bảo trì, dự kiến hoạt động lại lúc 15:00",
+        "applyLabel": "Đổi màn kiosk",
+        "apply": "Áp dụng lên kiosk",
+        "home": "Về màn chính",
+        "reload": "Tải lại kiosk",
+        "langLabel": "Kiosk đổi ngôn ngữ sang {{lang}}"
       }
     },
     "technicians": {

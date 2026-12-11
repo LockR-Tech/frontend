@@ -1199,6 +1199,10 @@
     "kiosk-send-success": {
       "title": "Parcel sent",
       "summary": "The kiosk says Lock.R is emailing the pickup code to the recipient; the sender sees no code."
+    },
+    "admin-cabinet-network": {
+      "title": "Locker Wi-Fi and kiosk screen",
+      "summary": "See which Wi-Fi the locker uses and how strong it is; switch networks, save new ones, turn on auto-switch to a stronger network; change the kiosk screen on the locker."
     }
   },
   "steps": {
@@ -3211,8 +3215,8 @@
       "body": "Choose the cabinet; \"Refresh\" reads its state again."
     },
     "admin-cabinet-control-tabs": {
-      "title": "Two tabs",
-      "body": "\"Control\" and \"Hardware config\" (the Pi GPIO pin map)."
+      "title": "Three tabs",
+      "body": "\"Control\", \"Hardware config\" (the Pi's GPIO pin map) and \"Network & screen\" (the locker's Wi-Fi and kiosk screen)."
     },
     "admin-cabinet-control-open-box": {
       "title": "Open a box",
@@ -7413,6 +7417,30 @@
     "kiosk-send-success-home": {
       "title": "\"Về trang chủ\" (Home)",
       "body": "The screen returns home after 20 seconds for the next customer; if the box door is still open, the kiosk asks you to close it first."
+    },
+    "admin-cabinet-network-tab": {
+      "title": "\"Network & screen\" tab",
+      "body": "Click the tab to see the Wi-Fi and kiosk screen of the selected locker."
+    },
+    "admin-cabinet-network-wifi": {
+      "title": "Current Wi-Fi",
+      "body": "Network name, signal strength, band, IP. If the locker does not answer, its last report is shown with the time. The line below tells whether the last switch succeeded or went back."
+    },
+    "admin-cabinet-network-saved": {
+      "title": "Saved networks",
+      "body": "\"Switch to\" changes Wi-Fi right away — if the new network has no Internet the locker goes back. Edit priority (higher is preferred at boot) or delete unused networks."
+    },
+    "admin-cabinet-network-nearby": {
+      "title": "Networks around the locker",
+      "body": "Networks the locker can see. \"Rescan\" to scan again; \"Save network\" to enter the password — it is encrypted with the locker's own key and never logged."
+    },
+    "admin-cabinet-network-auto": {
+      "title": "Auto-switch to a stronger Wi-Fi",
+      "body": "Turn on to let the locker move to a saved network with a clearly stronger signal. Adjust the margin, minimum signal and scan interval; the last line shows what the locker decided at its last check."
+    },
+    "admin-cabinet-network-kiosk": {
+      "title": "Kiosk screen",
+      "body": "Choose the customer screen, the technical status screen or out of service (with a message), then \"Apply\". Quick buttons: back to home, reload the kiosk, change language. The badge shows whether the kiosk is running and which screen it shows."
     }
   }
 }

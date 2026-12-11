@@ -1,0 +1,56 @@
+{
+  "image": "hdsd/admin-cabinet-network.png",
+  "width": 1440,
+  "height": 1658,
+  "capturedAt": "2026-12-11",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "admin-cabinet-network-tab",
+      "x": 540,
+      "y": 343,
+      "w": 138,
+      "h": 32
+    },
+    {
+      "n": 2,
+      "stepId": "admin-cabinet-network-wifi",
+      "x": 292,
+      "y": 411,
+      "w": 1116,
+      "h": 176
+    },
+    {
+      "n": 3,
+      "stepId": "admin-cabinet-network-saved",
+      "x": 292,
+      "y": 611,
+      "w": 1116,
+      "h": 270
+    },
+    {
+      "n": 4,
+      "stepId": "admin-cabinet-network-nearby",
+      "x": 292,
+      "y": 905,
+      "w": 1116,
+      "h": 243
+    },
+    {
+      "n": 5,
+      "stepId": "admin-cabinet-network-auto",
+      "x": 292,
+      "y": 1172,
+      "w": 1116,
+      "h": 192
+    },
+    {
+      "n": 6,
+      "stepId": "admin-cabinet-network-kiosk",
+      "x": 292,
+      "y": 1388,
+      "w": 1116,
+      "h": 222
+    }
+  ]
+}

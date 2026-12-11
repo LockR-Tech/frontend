@@ -7131,7 +7131,8 @@
       "lockerLabel": "Locker:",
       "tabs": {
         "control": "Control",
-        "hardware": "Hardware config"
+        "hardware": "Hardware config",
+        "network": "Network & screen"
       },
       "openBoxTitle": "Open boxes",
       "openBoxLabel": "Open box {{n}}",
@@ -7158,7 +7159,18 @@
         "hwConfig": "Apply hardware config",
         "bleToken": "Bluetooth: issue box-open code",
         "boxOpenBle": "Open box via Bluetooth",
-        "bleRejected": "Bluetooth: code rejected"
+        "bleRejected": "Bluetooth: code rejected",
+        "wifiSwitch": "Wi-Fi: switch network",
+        "wifiAdd": "Wi-Fi: save network",
+        "wifiDelete": "Wi-Fi: delete network",
+        "wifiPriority": "Wi-Fi: change priority",
+        "wifiAuto": "Wi-Fi: auto-switch to stronger network",
+        "kioskCustomer": "Kiosk: customer screen",
+        "kioskStatus": "Kiosk: technical status screen",
+        "kioskMaintenance": "Kiosk: out of service",
+        "kioskReload": "Kiosk: reload",
+        "kioskHome": "Kiosk: back to home",
+        "kioskLang": "Kiosk: change language"
       },
       "tune": {
         "rps": "Speed (rev/s)",
@@ -7308,6 +7320,100 @@
         "applyNow": "Apply now",
         "loadRunning": "Load config running on locker",
         "discard": "Discard changes"
+      },
+      "network": {
+        "title": "Locker Wi-Fi",
+        "checking": "Asking the locker…",
+        "liveOk": "Locker is responding",
+        "liveDown": "Locker not responding",
+        "fromHeartbeat": "The locker has not answered — showing what it reported at {{time}}.",
+        "ssid": "Network name (SSID)",
+        "signal": {
+          "title": "Signal",
+          "strong": "Strong",
+          "fair": "Fair",
+          "weak": "Weak",
+          "unknown": "Unknown"
+        },
+        "band": "Band",
+        "channel": "channel {{n}}",
+        "disconnected": "The locker is not connected to Wi-Fi.",
+        "noData": "No Wi-Fi information yet (the locker is offline or its software does not support it).",
+        "lastSwitch": "Last switch: {{from}} → {{to}} ({{by}}, {{time}}):",
+        "lastSwitchOk": "succeeded.",
+        "lastSwitchReverted": "could not join the new network, the locker went back to the previous one. Error: {{error}}",
+        "lastSwitchFailed": "failed, and going back also failed: {{error}}",
+        "trigger": {
+          "manual": "service panel on the Pi",
+          "admin": "admin web",
+          "auto": "auto-switch"
+        },
+        "switchNote": "While switching, the locker is offline for about 10–60 seconds. If the new network has no Internet, the locker goes back to the current one.",
+        "savedTitle": "Networks saved on the locker",
+        "savedHelp": "The locker can only join saved networks. Higher priority is preferred when the locker boots or loses its network.",
+        "priority": "Priority",
+        "inUse": "In use",
+        "noAutoconnect": "No auto-connect",
+        "notVisible": "Not in range",
+        "switch": "Switch to",
+        "noSaved": "No Wi-Fi network saved on the locker.",
+        "nearbyTitle": "Networks around the locker",
+        "nearbyHelp": "Networks the locker can see. Click \"Rescan\" to make it scan again (a few seconds).",
+        "addHidden": "Add network manually",
+        "scan": "Rescan",
+        "password": "Password",
+        "passwordPlaceholder": "Leave empty for an open network",
+        "addHelp": "Saving does not switch right away — use \"Switch to\" in the table above. The password is encrypted with the locker's own key before it is sent and is never logged.",
+        "open": "Open network",
+        "saved": "Saved",
+        "saveNetwork": "Save network",
+        "noVisible": "No network seen yet — click \"Rescan\".",
+        "confirmSwitchTitle": "Switch the locker's Wi-Fi to {{name}}?",
+        "confirmSwitchBody": "The locker will leave {{current}} and be offline while switching. If {{name}} cannot be joined or has no Internet, the locker goes back to {{current}}.",
+        "switchLabel": "Switch Wi-Fi to {{name}}",
+        "confirmDeleteTitle": "Delete network {{name}} from the locker?",
+        "confirmDeleteBody": "The locker will forget this network's password and will not join it until it is saved again.",
+        "deleteLabel": "Delete Wi-Fi {{name}}",
+        "priorityLabel": "Priority of Wi-Fi {{name}}",
+        "addLabel": "Save Wi-Fi {{ssid}}",
+        "auto": {
+          "label": "Wi-Fi auto-switch",
+          "title": "Auto-switch to a stronger Wi-Fi",
+          "on": "On",
+          "off": "Off",
+          "help": "The locker scans periodically and switches to a saved network when its signal reaches the minimum and beats the current network by the margin, for {{rounds}} scans in a row. After each switch it waits {{cooldown}} minutes; if the new network fails it goes back.",
+          "margin": "Minimum margin (% points)",
+          "minSignal": "Minimum signal (%)",
+          "interval": "Scan every (seconds)",
+          "lastCheck": "Last check ({{time}}):"
+        }
+      },
+      "kiosk": {
+        "title": "Kiosk screen on the locker",
+        "online": "Kiosk running — showing: {{screen}}",
+        "offlineSince": "The kiosk has not polled the locker for {{n}} seconds — the screen may be off",
+        "neverSeen": "The kiosk has not polled the locker since it started",
+        "help": "Choose what the kiosk shows to customers. The kiosk follows within seconds and keeps the choice after the locker restarts.",
+        "unsupported": "The locker software does not support kiosk control from the web yet (or the locker is offline).",
+        "modes": {
+          "customer": "Customer screen",
+          "status": "Technical status",
+          "maintenance": "Out of service",
+          "setup": "Controller pairing screen"
+        },
+        "modeHelp": {
+          "customer": "Customers drop off, rent and pick up as usual.",
+          "status": "Wi-Fi, IP, MAC, lockers served — for a technician at the locker. Customers cannot use it.",
+          "maintenance": "Shows the locker is out of service with your message. Customers cannot use it."
+        },
+        "current": "Currently applied",
+        "message": "Message shown to customers (max 200 characters)",
+        "messagePlaceholder": "E.g. Under maintenance, back at 3:00 PM",
+        "applyLabel": "Change kiosk screen",
+        "apply": "Apply to kiosk",
+        "home": "Back to home",
+        "reload": "Reload kiosk",
+        "langLabel": "Kiosk language to {{lang}}"
       }
     },
     "technicians": {
