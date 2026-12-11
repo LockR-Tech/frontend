@@ -15052,7 +15052,7 @@
     },
     {
       "id": "locker-tech-inspect",
-      "version": 3,
+      "version": 4,
       "order": 2020,
       "roles": [
         "LOCKER_TECHNICIAN"
@@ -17542,7 +17542,7 @@
     },
     {
       "id": "drone-tech-orders",
-      "version": 4,
+      "version": 5,
       "order": 3110,
       "roles": [
         "DRONE_TECHNICIAN"

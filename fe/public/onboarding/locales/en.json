@@ -5644,7 +5644,7 @@
     },
     "drone-tech-orders-return-flight": {
       "title": "Drone is back",
-      "body": "After the parcel is in the box the drone is \"Returning to station\" and the card shows the return deadline, even if the recipient has already collected the parcel. Once it lands, tap \"Drone is back\" and enter the current battery % (only the technician who launched sees the button; the locker technician in charge of the station can also confirm in the locker technician app). A drone that reports landing on the station pad is confirmed automatically. At or below the battery threshold it goes to Charging, otherwise Ready; if it is not back by the deadline (30 minutes by default) it goes to Fault with an incident ticket."
+      "body": "After the parcel is in the box the drone is \"Returning to station\" and the card shows the return deadline, even if the recipient has already collected the parcel. Once it lands, tap \"Drone is back\": if the drone's Pi reports battery the dialog already shows the % read from the Pixhawk, just confirm (tap \"Edit battery\" if the drone shows otherwise); if not, enter the current battery % (only the technician who launched sees the button; the locker technician in charge of the station can also confirm in the locker technician app). A drone that reports landing on the station pad is confirmed automatically. At or below the battery threshold it goes to Charging, otherwise Ready; if it is not back by the deadline (30 minutes by default) it goes to Fault with an incident ticket."
     },
     "drone-tech-orders-blocked": {
       "title": "Change drone, not completed",
@@ -7348,7 +7348,7 @@
     },
     "locker-tech-inspect-drone-returns": {
       "title": "Drones returning to your station",
-      "body": "When a drone that just delivered is flying back to the station (locker) you look after, this section appears at the top of the tab with the return deadline and the drone technician who launched it. Once it lands on the pad, read the battery % on the drone, tap \"Drone is back\" and enter it. The drone technician can confirm too — whoever taps first records it; an overdue drone turns the card red."
+      "body": "When a drone that just delivered is flying back to the station (locker) you look after, this section appears at the top of the tab with the return deadline and the drone technician who launched it. Once it lands on the pad, tap \"Drone is back\": the battery read by the Pi from the Pixhawk is already filled in, just confirm; if the drone sends no battery, read the % on the drone and enter it. The drone technician can confirm too — whoever taps first records it; an overdue drone turns the card red."
     },
     "customer-drone-tracking-route-counter": {
       "title": "Items moved to the counter",
