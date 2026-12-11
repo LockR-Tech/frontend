@@ -228,6 +228,8 @@ export function RefundDetailDialog({
                     <RefundUserLink
                       userId={refund.userId}
                       fullName={refund.customer?.fullName}
+
+                      deleted={refund.customer?.deleted}
                       phoneNumber={refund.customer?.phoneNumber}
                       compact
                       onNavigate={onClose}
@@ -239,6 +241,8 @@ export function RefundDetailDialog({
                       <RefundUserLink
                         userId={refund.processedByUserId}
                         fullName={refund.processedBy?.fullName}
+
+                        deleted={refund.processedBy?.deleted}
                         compact
                         onNavigate={onClose}
                       />

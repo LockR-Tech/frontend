@@ -106,6 +106,8 @@ export function RefundUserHistoryPanel({
             <RefundUserLink
               userId={summary.userId}
               fullName={summary.customer?.fullName}
+
+              deleted={summary.customer?.deleted}
               phoneNumber={summary.customer?.phoneNumber}
               email={summary.customer?.email}
               showId

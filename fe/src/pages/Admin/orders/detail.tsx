@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { DeletedTag } from "~/components/shared/DeletedTag";
 import { missionStatusLabel } from "../drones/mission-status";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
@@ -217,7 +218,14 @@ function CustomerCard({ order, view }: { order: AdminOrder; view: CustomerOrderV
               </Link>
             )}
           </div>
-          <LabelValue label={t("admin.orders.fields.fullName")}>{customer?.fullName}</LabelValue>
+          <LabelValue label={t("admin.orders.fields.fullName")}>
+            {customer?.fullName ? (
+              <span className="inline-flex items-center gap-1.5">
+                {customer.fullName}
+                {customer.status === "DELETED" && <DeletedTag />}
+              </span>
+            ) : null}
+          </LabelValue>
           <LabelValue label={t("common.phoneShort")} mono>
             {customer?.phoneNumber}
           </LabelValue>

@@ -359,6 +359,8 @@ export function RefundTable({
         <RefundUserLink
           userId={row.original.userId}
           fullName={row.original.customer?.fullName}
+
+          deleted={row.original.customer?.deleted}
           phoneNumber={row.original.customer?.phoneNumber}
           email={row.original.customer?.email}
           dense
@@ -780,6 +782,8 @@ export function RefundTable({
                         <RefundUserLink
                           userId={selectedRefund.userId}
                           fullName={selectedRefund.customer?.fullName}
+
+                          deleted={selectedRefund.customer?.deleted}
                           phoneNumber={selectedRefund.customer?.phoneNumber}
                           compact
                           onNavigate={handleCloseModal}
@@ -1194,6 +1198,8 @@ export function RefundTable({
                   <RefundUserLink
                     userId={selectedRefund.userId}
                     fullName={selectedRefund.customer?.fullName}
+
+                    deleted={selectedRefund.customer?.deleted}
                     phoneNumber={selectedRefund.customer?.phoneNumber}
                     compact
                     onNavigate={handleCloseModal}

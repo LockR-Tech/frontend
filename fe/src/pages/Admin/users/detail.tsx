@@ -269,9 +269,28 @@ export default function UserDetailPage() {
   }
 
   const initials = getInitials(user.name, user.email);
+  // Tài khoản đã xoá: vẫn mở được để tra lịch sử đơn / thanh toán / hoàn tiền, nhưng không sửa gì được.
+  const readOnly = user.deleted;
 
   return (
     <div className="space-y-6">
+      {readOnly && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-800 dark:text-rose-300"
+        >
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
+          <div className="space-y-1">
+            <p className="font-semibold">
+              {t("admin.users.detail.deletedTitle", { time: formatDateTime(user.deletedAt) })}
+            </p>
+            {user.deletedReason && (
+              <p>{t("admin.users.detail.deletedReason", { reason: user.deletedReason })}</p>
+            )}
+            <p className="text-rose-700/90 dark:text-rose-300/90">{t("admin.users.detail.deletedHint")}</p>
+          </div>
+        </div>
+      )}
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4" data-tour="user-detail-header">
@@ -305,7 +324,7 @@ export default function UserDetailPage() {
               </Button>
             </>
           )}
-          {!isDirty && user.roles.some((role) => TECHNICIAN_ROLES.includes(role)) && (
+          {!isDirty && !readOnly && user.roles.some((role) => TECHNICIAN_ROLES.includes(role)) && (
             <Button variant="outline" size="sm" className="gap-2" asChild>
               <Link to={`/admin/technicians/${user.id}`}>
                 <Wrench className="h-4 w-4" />
@@ -313,7 +332,7 @@ export default function UserDetailPage() {
               </Link>
             </Button>
           )}
-          {!isDirty && user && (
+          {!isDirty && !readOnly && (
             <Button
               type="button"
               variant="outline"
@@ -329,12 +348,18 @@ export default function UserDetailPage() {
             <Badge
               variant="outline"
               className={
-                user.enabled
-                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
-                  : "bg-secondary text-muted-foreground border-border"
+                readOnly
+                  ? "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20"
+                  : user.enabled
+                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+                    : "bg-secondary text-muted-foreground border-border"
               }
             >
-              {user.enabled ? t("admin.users.detail.enabled") : t("admin.users.detail.locked")}
+              {readOnly
+                ? t("admin.users.detail.deletedBadge")
+                : user.enabled
+                  ? t("admin.users.detail.enabled")
+                  : t("admin.users.detail.locked")}
             </Badge>
           )}
         </div>
@@ -360,6 +385,7 @@ export default function UserDetailPage() {
                       {initials}
                     </AvatarFallback>
                   </Avatar>
+                  {!readOnly && (
                   <div className="flex flex-col items-stretch gap-1 w-28">
                     <ImageUploadButton
                       purpose="AVATAR"
@@ -385,6 +411,7 @@ export default function UserDetailPage() {
                       </Button>
                     )}
                   </div>
+                  )}
                 </div>
                 <div className="flex-1 space-y-3">
                   <div>
@@ -396,6 +423,7 @@ export default function UserDetailPage() {
                       onChange={(e) =>
                         handleInputChange("name", e.target.value)
                       }
+                      readOnly={readOnly}
                       className="text-lg font-bold"
                     />
                   </div>
@@ -418,6 +446,7 @@ export default function UserDetailPage() {
                     onChange={(e) =>
                       handleInputChange("email", e.target.value)
                     }
+                    readOnly={readOnly}
                     type="email"
                     className="font-medium"
                   />
@@ -438,6 +467,7 @@ export default function UserDetailPage() {
                     onChange={(e) =>
                       handleInputChange("phoneNumber", e.target.value)
                     }
+                    readOnly={readOnly}
                     type="tel"
                     placeholder={t("admin.users.detail.phonePlaceholder")}
                     className="font-medium"
@@ -479,7 +509,11 @@ export default function UserDetailPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               <AccountRow icon={ShieldCheck} label={t("common.status")}>
-                {user.enabled ? t("admin.users.status.active") : t("admin.users.detail.locked")}
+                {readOnly
+                  ? t("admin.users.detail.deletedBadge")
+                  : user.enabled
+                    ? t("admin.users.status.active")
+                    : t("admin.users.detail.locked")}
               </AccountRow>
               <AccountRow icon={User} label={t("admin.users.detail.userId")}>
                 <span className="font-mono">{user.id}</span>
@@ -491,13 +525,15 @@ export default function UserDetailPage() {
                       ? "—"
                       : t(user.hasPassword ? "admin.users.detail.passwordSet" : "admin.users.detail.passwordNotSet")}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowResetPassword(true)}
-                    className="text-xs font-medium text-primary hover:underline"
-                  >
-                    {t("admin.users.detail.resetPasswordShortBtn")}
-                  </button>
+                  {!readOnly && (
+                    <button
+                      type="button"
+                      onClick={() => setShowResetPassword(true)}
+                      className="text-xs font-medium text-primary hover:underline"
+                    >
+                      {t("admin.users.detail.resetPasswordShortBtn")}
+                    </button>
+                  )}
                 </span>
               </AccountRow>
               <AccountRow icon={LogIn} label={t("admin.users.detail.lastLogin")}>

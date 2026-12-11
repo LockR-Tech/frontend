@@ -56,6 +56,8 @@ export interface CustomerSummary {
   phoneNumber: string | null;
   email: string | null;
   status?: string | null;
+  /** Tài khoản đã xoá — tên vẫn giữ để đọc lịch sử (payment-service gửi `deleted`, order-service gửi status DELETED). */
+  deleted?: boolean;
 }
 
 export interface LockerSummary {

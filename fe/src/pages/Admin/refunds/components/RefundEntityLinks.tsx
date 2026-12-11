@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DeletedTag } from "~/components/shared/DeletedTag";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -61,6 +62,8 @@ interface RefundUserLinkProps {
   fullName?: string | null;
   phoneNumber?: string | null;
   email?: string | null;
+  /** Tài khoản đã xoá: vẫn hiện tên cũ kèm nhãn "Đã xoá" (hồ sơ mở ở chế độ chỉ xem). */
+  deleted?: boolean | null;
   showId?: boolean;
   compact?: boolean;
   dense?: boolean;
@@ -73,6 +76,7 @@ export function RefundUserLink({
   fullName,
   phoneNumber,
   email,
+  deleted = false,
   showId = false,
   compact = false,
   dense = false,
@@ -86,6 +90,7 @@ export function RefundUserLink({
   const content = compact ? (
     <span className="inline-flex items-center gap-1">
       <span>{displayName}</span>
+      {deleted ? <DeletedTag /> : null}
       {showId && userId ? (
         <span className="font-mono text-[11px] text-muted-foreground">#{userId}</span>
       ) : null}
@@ -103,6 +108,7 @@ export function RefundUserLink({
         )}
       >
         <span className="truncate">{displayName}</span>
+        {deleted ? <DeletedTag /> : null}
         {path ? <ExternalLink className="h-3 w-3 shrink-0 opacity-60" /> : null}
       </p>
       <p

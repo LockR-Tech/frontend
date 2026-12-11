@@ -54,6 +54,10 @@ export type AdminUserRow = Omit<
   /** false = tài khoản Google/OTP chưa tự đặt mật khẩu; null = không tra được auth-service. */
   hasPassword: boolean | null;
   lastLoginAt: string | null;
+  /** Tài khoản đã xoá (status DELETED): chỉ xem lịch sử, không sửa/khoá/đổi mật khẩu được. */
+  deleted: boolean;
+  deletedAt: string | null;
+  deletedReason: string | null;
 };
 
 /**
@@ -81,6 +85,8 @@ export interface BackendUserSummary {
   birthday?: string | null;
   hasPassword?: boolean | null;
   lastLoginAt?: string | null;
+  deletedAt?: string | null;
+  deletedReason?: string | null;
 }
 
 export function mapUser(u: BackendUserSummary): AdminUserRow {
@@ -104,6 +110,9 @@ export function mapUser(u: BackendUserSummary): AdminUserRow {
     birthday: u.birthday ?? null,
     hasPassword: u.hasPassword ?? null,
     lastLoginAt: u.lastLoginAt ?? null,
+    deleted: status === "DELETED",
+    deletedAt: u.deletedAt ?? null,
+    deletedReason: u.deletedReason ?? null,
   };
 }
 
