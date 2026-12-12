@@ -21,7 +21,18 @@ export interface RealtimeMessage {
   type?: unknown;
 }
 
-const ORDER_TAGS = ["Orders", "Dashboard", "Scheduler", "DroneOrders", "Payments", "PaymentStats", "Revenue"];
+// Promotions: khách dùng mã giảm giá khi đặt đơn ⇒ số lượt dùng / "hết lượt" của mã đổi cùng giao dịch ghi đơn.
+const ORDER_TAGS = ["Orders", "Dashboard", "Scheduler", "DroneOrders", "Payments", "PaymentStats", "Revenue", "Promotions"];
+
+/**
+ * Mọi tag các topic trên có thể làm mới. Kết nối lại sau khi rớt mạng ⇒ tải lại hết các tag này, vì tin phát trong
+ * lúc mất kết nối không được gửi bù (trước đây trang chỉ dựa vào tin giữ dữ liệu cũ tới khi F5).
+ */
+export const ADMIN_REALTIME_ALL_TAGS = [
+  ...ORDER_TAGS,
+  "Notifications", "NotificationStats", "Lockers", "Stores", "Drones", "DroneOrder", "DroneIncidents",
+  "Users", "PaymentRefunds", "Loyalty", "DroneFlightControl", "AssistantConversations",
+] as const;
 
 /** Tag cần tải lại khi [topic] nhận [message]; mảng rỗng = bỏ qua. */
 export function tagsForRealtimeMessage(topic: string, message: RealtimeMessage | null | undefined): string[] {
@@ -30,6 +41,11 @@ export function tagsForRealtimeMessage(topic: string, message: RealtimeMessage |
     case "/topic/orders":
       return ORDER_TAGS;
     case "/topic/notifications":
+      // Vị trí / ca trực KTV cũng được đẩy lên topic này mỗi lần KTV gửi GPS — không liên quan thông báo, trước
+      // đây làm tải lại cả danh sách phản hồi, thống kê, chuông… liên tục. Trang KTV tự nghe tin presence.
+      if (String(message?.type ?? "") === "technician.presence.updated" || String(message?.type ?? "") === "TECHNICIAN_PRESENCE_UPDATED") {
+        return [];
+      }
       // Phản hồi/khiếu nại của khách (feedbackApi) dùng chung tag Notifications.
       return ["Notifications", "NotificationStats"];
     case "/topic/lockers":

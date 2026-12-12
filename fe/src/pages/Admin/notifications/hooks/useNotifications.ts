@@ -116,8 +116,10 @@ export function useNotifications() {
     [page, pageSize, filterArgs],
   );
 
-  const { data, isLoading, isFetching, refetch } = useSearchNotificationsQuery(queryArgs);
-  const { data: statsData, isLoading: isStatsLoading, refetch: refetchStats } = useGetNotificationStatsQuery();
+  // Thông báo gửi riêng cho một người (phiếu giao KTV, lịch tới hạn, điểm thưởng…) và lượt đánh dấu đã đọc không
+  // phát lên kênh chung của admin ⇒ ngoài tin realtime, tự làm mới mỗi 30 giây.
+  const { data, isLoading, isFetching, refetch } = useSearchNotificationsQuery(queryArgs, { pollingInterval: 30_000 });
+  const { data: statsData, isLoading: isStatsLoading, refetch: refetchStats } = useGetNotificationStatsQuery(undefined, { pollingInterval: 30_000 });
 
   const [deleteNotification, { isLoading: isDeleting }] = useDeleteNotificationMutation();
   const [bulkDelete] = useBulkDeleteNotificationsMutation();

@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux";
 import { baseApi } from "@/stores/baseAPi";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import {
+  ADMIN_REALTIME_ALL_TAGS,
   ADMIN_REALTIME_TOPICS,
   tagsForRealtimeMessage,
   type RealtimeMessage,
@@ -20,7 +21,13 @@ const MAX_WAIT_MS = 3000;
  */
 export function useAdminRealtimeSync() {
   const dispatch = useDispatch();
-  const { subscribe } = useWebSocket({ autoConnect: true });
+  // Kết nối lại (rớt mạng, máy chủ khởi động lại, máy ngủ dậy): tin trong lúc mất kết nối đã mất ⇒ tải bù mọi tag.
+  const { subscribe } = useWebSocket({
+    autoConnect: true,
+    onConnected: (reconnected) => {
+      if (reconnected) dispatch(baseApi.util.invalidateTags([...ADMIN_REALTIME_ALL_TAGS] as never));
+    },
+  });
   const pendingRef = useRef(new Set<string>());
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firstPendingAtRef = useRef<number | null>(null);

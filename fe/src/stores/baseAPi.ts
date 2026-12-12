@@ -70,6 +70,7 @@ export const baseApi = createApi({
     "Promotions", // Quản lý khuyến mãi
     "Drones", // Đội drone giao/nhận gắn bãi đáp tủ
     "DroneOrders", // Hành trình giao hàng bằng drone (admin theo dõi)
+    "DroneOrder", // Nhật ký liên lạc drone của một đơn (droneCommLogs) — realtime làm mới theo tin DRONE_ORDER
     "DroneIncidents", // Sự cố rơi kiện, thu hồi và phương án xử lý
     "DroneFlightControl", // Thời tiết, dừng bay từng trạm, lịch sử chặn bay
     "BusinessSettings", // Quy tắc nghiệp vụ theo scope (ADR-0005)

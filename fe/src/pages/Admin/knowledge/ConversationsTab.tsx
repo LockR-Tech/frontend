@@ -74,11 +74,12 @@ export function ConversationsTab() {
   }, [searchInput]);
 
   // `currentData`: đổi trang/bộ lọc thì hiện khung chờ thay vì danh sách của tham số cũ.
+  // Hội thoại mới với trợ lý không có tin realtime ⇒ tự làm mới mỗi 30 giây.
   const { currentData, error, isFetching, refetch } = useGetAssistantConversationsQuery({
     userId,
     page,
     size: PAGE_SIZE,
-  });
+  }, { pollingInterval: 30_000 });
   const rawConversations: AssistantConversationView[] = Array.isArray(currentData?.data)
     ? currentData.data
     : [];

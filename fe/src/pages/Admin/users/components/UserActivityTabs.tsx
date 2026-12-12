@@ -851,7 +851,8 @@ function AssistantPanel({ userId }: { userId: number }) {
   const [search, setSearch] = useState("");
   const [replyState, setReplyState] = useState<"ALL" | "ANSWERED" | "REFUSED">("ALL");
 
-  const { data, isLoading, error, refetch } = useGetAssistantConversationsQuery({ userId, size: 100 });
+  // Hội thoại mới với trợ lý không có tin realtime ⇒ tự làm mới mỗi 30 giây.
+  const { data, isLoading, error, refetch } = useGetAssistantConversationsQuery({ userId, size: 100 }, { pollingInterval: 30_000 });
   const conversations = useMemo(() => extractList<AssistantConversationView>(data?.data), [data]);
   const filteredConversations = useMemo(
     () => filterAssistantConversations(conversations, { q: search, replyState }),

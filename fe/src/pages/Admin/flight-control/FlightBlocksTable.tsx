@@ -49,7 +49,7 @@ export function FlightBlocksTable({
     to: to || undefined,
     page,
     size,
-  });
+  }, { pollingInterval: 30_000 }); // chặn bay ghi tự động lúc khách đặt / lúc điều phối, không có tin realtime
   const result = data?.data;
   const rows = result?.content ?? [];
   const resetPage = <T,>(setter: (value: T) => void) => (value: T) => {

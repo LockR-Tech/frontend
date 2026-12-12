@@ -65,7 +65,8 @@ export function ActionLogPanel({
       page,
       size: pageSize,
     },
-    { refetchOnMountOrArgChange: true, refetchOnFocus: true },
+    // Nhật ký thao tác không có tin realtime ⇒ tự làm mới mỗi 30 giây (và khi quay lại tab).
+    { refetchOnMountOrArgChange: true, refetchOnFocus: true, pollingInterval: 30_000 },
   );
   const result = data?.data;
 
