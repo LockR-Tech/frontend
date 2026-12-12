@@ -1083,7 +1083,9 @@
       "matchCount": "{{total}} kiện đang lưu kho khớp bộ lọc",
       "stats": {
         "total": "Đang lưu kho",
-        "totalHint": "Mọi đơn quá hạn đã chuyển sang lưu kho",
+        "totalHint": "Đơn quá hạn đã chuyển sang lưu kho và kiện rơi đã niêm phong về hub",
+        "dropAtHub": "Kiện rơi về hub",
+        "dropAtHubHint": "KTV đã niêm phong về hub, xử lý tiếp ở trang sự cố",
         "unpaid": "Còn nợ tiền",
         "unpaidHint": "Chưa trả đủ tiền đơn hoặc phí quá hạn",
         "paid": "Đã thanh toán đủ",
@@ -1129,6 +1131,17 @@
         "ticketDue": "Hạn {{time}}",
         "transferRequested": "KTV xin chuyển giao: {{reason}}",
         "reassign": "Chuyển giao"
+      },
+      "drop": {
+        "badge": "Kiện rơi · đã về hub",
+        "atHubShort": "Về hub {{time}}",
+        "returnedBy": "KTV {{name}} niêm phong về hub",
+        "hub": "Hub: {{name}}",
+        "incident": "Sự cố {{code}}",
+        "incidentStatus": "Sự cố: {{status}}",
+        "settledByIncident": "Tiền xử lý theo phương án sự cố",
+        "openIncident": "Xử lý sự cố",
+        "openIncidentTitle": "Mở trang sự cố rơi kiện {{code}}"
       },
       "handOver": {
         "action": "Trao trả & chốt đơn",
@@ -1209,6 +1222,7 @@
         "settled": "Đã trả đủ"
       },
       "retrievalNote": "Khi đơn chuyển sang lưu kho, hệ thống giao phiếu \"Mang đồ quá hạn về kho\" kèm mã OTP mở ô cho KTV phụ trách tủ (hạn mặc định 12 giờ, trễ hạn bị tính chế tài như phiếu sự cố). KTV nhập mã trên tủ, chụp ảnh và bấm \"Đã lấy hàng\" (ô trống lại), mang về kho, chụp ảnh và bấm \"Đã cho vào kho\"; admin bấm \"Xác nhận đã lưu kho\" rồi mới trao trả.",
+      "dropNote": "Kiện rơi của đơn drone hiện ở đây ngay khi KTV thu hồi bấm \"Xác nhận bàn giao kiện về Hub / kho\". Bấm \"Xử lý sự cố\" để mở trang sự cố rơi kiện và làm tiếp (gửi phương án, giao lại, bồi thường). Đơn tự rời danh sách khi kiện đã giao lại cho khách hoặc sự cố đã xử lý xong.",
       "stage": {
         "AWAITING_RETRIEVAL": "Chờ KTV lấy đồ",
         "IN_TRANSIT": "Đang mang về kho",

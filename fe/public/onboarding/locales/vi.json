@@ -1344,11 +1344,15 @@
     },
     "admin-storage-stats": {
       "title": "Tổng quan kho",
-      "body": "Tổng số kiện lưu kho và theo giai đoạn: chờ KTV lấy hàng, đang mang về kho, chờ xác nhận lưu kho, đã lưu kho; thêm thẻ còn nợ tiền. Bấm thẻ để lọc."
+      "body": "Tổng số kiện lưu kho và theo giai đoạn: chờ KTV lấy hàng, đang mang về kho, chờ xác nhận lưu kho, đã lưu kho; thẻ \"Kiện rơi về hub\" (kiện rơi của đơn drone KTV đã niêm phong về hub) và thẻ còn nợ tiền. Bấm thẻ để lọc."
     },
     "admin-storage-list": {
       "title": "Kiện đang lưu kho",
-      "body": "Mỗi dòng: đơn, khách gửi → người nhận, giai đoạn lưu kho (ai lấy đồ, ai nhận vào kho), lúc vào kho và cột Tiền: tiền đơn + phí quá hạn − đã trả = còn thiếu."
+      "body": "Mỗi dòng: đơn, khách gửi → người nhận, giai đoạn lưu kho (ai lấy đồ, ai nhận vào kho), lúc vào kho và cột Tiền: tiền đơn + phí quá hạn − đã trả = còn thiếu. Dòng kiện rơi ghi \"Kiện rơi · đã về hub\", lúc về hub, KTV bàn giao và trạng thái sự cố."
+    },
+    "admin-storage-incident": {
+      "title": "Xử lý sự cố rơi kiện",
+      "body": "Với kiện rơi đã về hub, bấm \"Xử lý sự cố\" để mở trang sự cố rơi kiện và làm tiếp như trước: gửi phương án, giao lại, bồi thường. Đơn tự rời danh sách khi kiện đã giao lại hoặc sự cố đã xử lý xong."
     },
     "admin-refunds-stats": {
       "title": "Số yêu cầu hoàn tiền",

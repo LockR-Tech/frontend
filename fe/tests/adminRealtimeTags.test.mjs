@@ -23,6 +23,8 @@ test('maintenance, catalog and locker events reach maintenance, drone, promotion
   }
   assert.deepEqual(tagsForRealtimeMessage('/topic/staff/maintenance', { entity: 'DRONE' }), ['Drones']);
   assert.ok(tagsForRealtimeMessage('/topic/staff/maintenance', { entity: 'DRONE_INCIDENT' }).includes('DroneIncidents'));
+  // F1-G27: KTV bàn giao kiện rơi về hub ⇒ trang Đồ lưu kho (searchAdminOrders → 'Orders') làm mới ngay.
+  assert.ok(tagsForRealtimeMessage('/topic/staff/maintenance', { entity: 'DRONE_INCIDENT' }).includes('Orders'));
   assert.deepEqual(tagsForRealtimeMessage('/topic/public/catalog', { entity: 'PROMOTION' }), ['Promotions']);
   assert.ok(tagsForRealtimeMessage('/topic/public/catalog', { entity: 'STORE' }).includes('Stores'));
   assert.deepEqual(tagsForRealtimeMessage('/topic/public/locker-availability', { lockerId: 3 }), ['Lockers']);

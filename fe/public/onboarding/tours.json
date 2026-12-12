@@ -574,7 +574,7 @@
     },
     {
       "id": "admin-storage",
-      "version": 5,
+      "version": 6,
       "order": 70,
       "roles": [
         "ADMIN"
@@ -631,6 +631,16 @@
         {
           "id": "admin-storage-handover",
           "anchor": "storage-first-handover",
+          "webRoute": "/admin/storage",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left",
+          "optional": true
+        },
+        {
+          "id": "admin-storage-incident",
+          "anchor": "storage-first-incident",
           "webRoute": "/admin/storage",
           "platforms": [
             "web"

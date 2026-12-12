@@ -3,8 +3,17 @@ import type { AdminOrder, StorageStage } from "~/types/admin/reporting";
 
 const HOUR_MS = 3_600_000;
 
-/** Lúc vào kho: mốc chuyển EXPIRED từ backend, backend cũ chưa có thì lấy lần cập nhật cuối. */
+/** Kiện rơi KTV đã niêm phong về hub, sự cố còn mở (F1-G27): xử lý trên trang sự cố, không qua quy trình trao trả. */
+export function isDropAtHub(order: AdminOrder): boolean {
+  return order.dropIncident?.atHub === true;
+}
+
+/**
+ * Lúc vào kho: kiện rơi tính từ lúc về hub; đơn quá hạn lấy mốc chuyển EXPIRED từ backend, backend cũ chưa có thì
+ * lấy lần cập nhật cuối.
+ */
 export function storedAtOf(order: AdminOrder): string | null {
+  if (isDropAtHub(order) && order.dropIncident?.returnedToHubAt) return order.dropIncident.returnedToHubAt;
   return order.storage?.storedAt ?? order.updatedAt;
 }
 
