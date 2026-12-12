@@ -1344,11 +1344,15 @@
     },
     "admin-storage-stats": {
       "title": "Storage overview",
-      "body": "Items in storage in total and by stage: waiting for the technician, on the way to storage, waiting for confirmation, stored; plus money still owed. Click a card to filter."
+      "body": "Items in storage in total and by stage: waiting for the technician, on the way to storage, waiting for confirmation, stored; the \"Dropped parcels at hub\" card (drone parcels the technician sealed back to the hub) and money still owed. Click a card to filter."
     },
     "admin-storage-list": {
       "title": "Items in storage",
-      "body": "Each row: order, sender → receiver, storage stage (who took the items out, who received them), when stored and the Money column: order price + overtime fee − paid = still owed."
+      "body": "Each row: order, sender → receiver, storage stage (who took the items out, who received them), when stored and the Money column: order price + overtime fee − paid = still owed. A dropped-parcel row shows \"Dropped parcel · at hub\", when it reached the hub, the technician who handed it over and the incident status."
+    },
+    "admin-storage-incident": {
+      "title": "Handle the dropped-parcel incident",
+      "body": "For a dropped parcel at the hub, click \"Handle incident\" to open the dropped-parcel incident page and carry on as before: send a resolution, redeliver, compensate. The order leaves this list once the parcel has been redelivered or the incident is resolved."
     },
     "admin-refunds-stats": {
       "title": "Refund requests",

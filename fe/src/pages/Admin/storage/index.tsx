@@ -7,6 +7,7 @@ import {
   Info,
   PackageCheck,
   Search,
+  ShieldAlert,
   Truck,
   UserRoundCog,
   Warehouse,
@@ -132,6 +133,13 @@ export default function StoragePage() {
       icon: PackageCheck,
     },
     {
+      key: "DRONE_DROP",
+      label: t("admin.storage.stats.dropAtHub"),
+      value: stats.dropAtHub,
+      hint: t("admin.storage.stats.dropAtHubHint"),
+      icon: ShieldAlert,
+    },
+    {
       key: "UNPAID",
       label: t("admin.storage.stats.unpaid"),
       value: stats.unpaid,
@@ -153,7 +161,10 @@ export default function StoragePage() {
 
       <div className="flex gap-2 rounded-md border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-900 dark:text-sky-200">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        <p>{t("admin.storage.retrievalNote")}</p>
+        <div className="space-y-1">
+          <p>{t("admin.storage.retrievalNote")}</p>
+          <p>{t("admin.storage.dropNote")}</p>
+        </div>
       </div>
 
       {stats.transferRequests > 0 && (
@@ -165,7 +176,7 @@ export default function StoragePage() {
 
       {error && <ReportErrorState error={error} onRetry={refetch} />}
 
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4" data-tour="storage-stats">
+      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-4" data-tour="storage-stats">
         {statCards.map((card) => (
           <ReportStatCard
             key={card.key}

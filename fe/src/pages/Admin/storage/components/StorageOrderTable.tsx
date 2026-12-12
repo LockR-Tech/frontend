@@ -1,7 +1,17 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Bot, HandHelping, MapPin, PackageCheck, UserRound, UserRoundCog } from "lucide-react";
+import {
+  ArrowRight,
+  Bot,
+  HandHelping,
+  MapPin,
+  PackageCheck,
+  ShieldAlert,
+  UserRound,
+  UserRoundCog,
+  Warehouse,
+} from "lucide-react";
 import { DataTable } from "~/components/shared/data-table";
 import { Button } from "~/components/ui/button";
 import { MetaBadge, orderTypeMeta } from "~/components/shared/reporting";
@@ -10,9 +20,15 @@ import { EMPTY_VALUE } from "~/lib/report-format";
 import { cn } from "~/lib/utils";
 import type { AdminOrder } from "~/types/admin/reporting";
 import type { LockerReportResponse } from "~/stores/apis/admin/lockerOps";
-import { storageStageOf, storedAtOf, storedDurationLabel, storedHours } from "../storage-utils";
+import { isDropAtHub, storageStageOf, storedAtOf, storedDurationLabel, storedHours } from "../storage-utils";
 import { StorageMoneySummary } from "./StorageMoneySummary";
 import { StorageStageBadge } from "./StorageStageBadge";
+
+/** `RESOLUTION_IN_PROGRESS` → khoá nhãn trạng thái sự cố dùng chung với trang sự cố rơi kiện. */
+function incidentStatusKey(status: string): string {
+  const camel = status.toLowerCase().replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+  return `admin.droneIncidents.status.${camel}`;
+}
 
 interface StorageOrderTableProps {
   orders: AdminOrder[];
@@ -122,19 +138,57 @@ export function StorageOrderTable({
         const byStaff = storage?.movedByUserId != null;
         const hours = storedHours(order, now);
         const days = hours === null ? 0 : hours / 24;
+        const drop = isDropAtHub(order) ? order.dropIncident : null;
+        const durationTone =
+          days >= ALERT_DAYS
+            ? "border-red-500/20 bg-red-500/10 text-red-700 dark:text-red-400"
+            : days >= WARN_DAYS
+              ? "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400"
+              : "border-border bg-secondary text-foreground";
+        if (drop) {
+          // Kiện rơi đã niêm phong về hub (F1-G27): không có giai đoạn lưu kho / hạn lấy; xử lý trên trang sự cố.
+          return (
+            <div className="min-w-[170px] space-y-1">
+              <span className="inline-flex items-center gap-1 rounded-md border border-rose-500/20 bg-rose-500/10 px-2 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-400">
+                <ShieldAlert className="h-3 w-3 shrink-0" />
+                {t("admin.storage.drop.badge")}
+              </span>
+              {hours !== null && (
+                <span
+                  className={cn(
+                    "ml-1 inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold",
+                    durationTone,
+                  )}
+                >
+                  {storedDurationLabel(hours, t)}
+                </span>
+              )}
+              <p className="text-[11px] text-foreground">
+                {t("admin.storage.drop.atHubShort", { time: formatDateTime(storedAtOf(order)) })}
+              </p>
+              {drop.returnedToHubByName && (
+                <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <UserRound className="h-3 w-3 shrink-0" />
+                  <span className="line-clamp-1">
+                    {t("admin.storage.drop.returnedBy", { name: drop.returnedToHubByName })}
+                  </span>
+                </p>
+              )}
+              {drop.hubName && (
+                <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                  <Warehouse className="h-3 w-3 shrink-0" />
+                  <span className="line-clamp-1">{t("admin.storage.drop.hub", { name: drop.hubName })}</span>
+                </p>
+              )}
+            </div>
+          );
+        }
         return (
           <div className="min-w-[170px] space-y-1">
             <StorageStageBadge order={order} />
             {hours !== null && (
               <span
-                className={cn(
-                  "inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold",
-                  days >= ALERT_DAYS
-                    ? "border-red-500/20 bg-red-500/10 text-red-700 dark:text-red-400"
-                    : days >= WARN_DAYS
-                      ? "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                      : "border-border bg-secondary text-foreground",
-                )}
+                className={cn("inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold", durationTone)}
               >
                 {storedDurationLabel(hours, t)}
               </span>
@@ -164,14 +218,54 @@ export function StorageOrderTable({
 
     columnHelper.accessor("paymentStatus", {
       header: t("admin.storage.table.payment"),
-      cell: ({ row }) => <StorageMoneySummary order={row.original} />,
+      cell: ({ row }) => {
+        const order = row.original;
+        const drop = isDropAtHub(order) ? order.dropIncident : null;
+        if (!drop) return <StorageMoneySummary order={order} />;
+        return (
+          <div className="min-w-[150px] max-w-[200px] space-y-1">
+            {drop.status && (
+              <p className="text-xs font-medium text-foreground">
+                {t("admin.storage.drop.incidentStatus", {
+                  status: t(incidentStatusKey(drop.status), { defaultValue: drop.status }),
+                })}
+              </p>
+            )}
+            {drop.incidentCode && (
+              <p className="break-all font-mono text-[11px] text-muted-foreground">
+                {t("admin.storage.drop.incident", { code: drop.incidentCode })}
+              </p>
+            )}
+            <p className="text-[11px] text-muted-foreground">{t("admin.storage.drop.settledByIncident")}</p>
+          </div>
+        );
+      },
     }),
 
     columnHelper.display({
       id: "actions",
-      header: "",
+      header: t("common.actions"),
       cell: ({ row }) => {
         const order = row.original;
+        const drop = isDropAtHub(order) ? order.dropIncident : null;
+        if (drop) {
+          // Kiện rơi: không trao trả ở đây — mở trang sự cố rơi kiện để xử lý tiếp như trước.
+          return (
+            <Button
+              size="sm"
+              className="gap-1.5 whitespace-nowrap"
+              title={t("admin.storage.drop.openIncidentTitle", { code: drop.incidentCode ?? `#${drop.id}` })}
+              onClick={(event) => {
+                event.stopPropagation();
+                navigate(`/admin/drone-incidents/${drop.id}`);
+              }}
+              data-tour={row.index === 0 ? "storage-first-incident" : undefined}
+            >
+              <ShieldAlert className="h-4 w-4" />
+              {t("admin.storage.drop.openIncident")}
+            </Button>
+          );
+        }
         const stage = storageStageOf(order);
         if (stage === "AWAITING_RETRIEVAL") {
           const ticket = retrievalTickets.get(order.id);

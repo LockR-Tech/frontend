@@ -59,7 +59,8 @@ export function tagsForRealtimeMessage(topic: string, message: RealtimeMessage |
     case "/topic/staff/maintenance":
       if (entity === "DRONE") return ["Drones"];
       if (entity === "DRONE_ORDER") return ["DroneOrders", "DroneOrder"];
-      if (entity === "DRONE_INCIDENT") return ["DroneIncidents", "DroneOrders"];
+      // Orders: kiện rơi về hub / sự cố xong làm đơn vào hoặc rời "Đồ lưu kho" (F1-G27).
+      if (entity === "DRONE_INCIDENT") return ["DroneIncidents", "DroneOrders", "Orders"];
       // Phiếu sự cố, lịch kiểm tra, tủ, thiết bị IoT: lockerOps dùng tag Lockers.
       if (["REPORT", "SCHEDULE", "LOCKER", "DEVICE"].includes(entity)) return ["Lockers"];
       return [];

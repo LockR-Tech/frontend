@@ -1083,7 +1083,9 @@
       "matchCount": "{{total}} stored parcels match the filters",
       "stats": {
         "total": "In storage",
-        "totalHint": "All overdue orders moved to storage",
+        "totalHint": "Overdue orders moved to storage and dropped parcels sealed back to the hub",
+        "dropAtHub": "Dropped parcels at hub",
+        "dropAtHubHint": "Sealed back to the hub, continue on the incident page",
         "unpaid": "Money still owed",
         "unpaidHint": "Order price or overtime fee not fully paid",
         "paid": "Fully paid",
@@ -1129,6 +1131,17 @@
         "ticketDue": "Due {{time}}",
         "transferRequested": "Transfer requested: {{reason}}",
         "reassign": "Reassign"
+      },
+      "drop": {
+        "badge": "Dropped parcel · at hub",
+        "atHubShort": "At hub since {{time}}",
+        "returnedBy": "Sealed back to the hub by {{name}}",
+        "hub": "Hub: {{name}}",
+        "incident": "Incident {{code}}",
+        "incidentStatus": "Incident: {{status}}",
+        "settledByIncident": "Money is handled by the incident resolution",
+        "openIncident": "Handle incident",
+        "openIncidentTitle": "Open dropped-parcel incident {{code}}"
       },
       "handOver": {
         "action": "Hand over & close",
@@ -1209,6 +1222,7 @@
         "settled": "Fully paid"
       },
       "retrievalNote": "When an order moves to storage, the system gives the locker technician in charge a \"Bring overdue items to storage\" ticket with an OTP to open the cell (12 hours by default; late tickets count towards penalties like incident tickets). The technician enters the code at the locker, takes a photo and taps \"Taken out\" (the cell is freed), brings the items to storage, takes a photo and taps \"Put into storage\"; the admin taps \"Confirm stored\" before handing over.",
+      "dropNote": "A drone order's dropped parcel shows up here as soon as the recovery technician taps \"Confirm parcel handed over to Hub / storage\". Tap \"Handle incident\" to open the dropped-parcel incident page and carry on (send a resolution, redeliver, compensate). The order leaves this list once the parcel has been redelivered or the incident is resolved.",
       "stage": {
         "AWAITING_RETRIEVAL": "Waiting for technician",
         "IN_TRANSIT": "On the way to storage",

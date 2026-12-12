@@ -386,7 +386,32 @@ export interface AdminOrder {
   complaints?: AdminOrderComplaint[] | null;
   parcelReturnedBy?: CustomerSummary | null;
   parcelReturnNote?: string | null;
+  /** Sự cố rơi kiện của đơn drone (F1-G27). Backend cũ chưa có. */
+  dropIncident?: AdminOrderDropIncident | null;
 }
+
+/**
+ * Sự cố rơi kiện gắn với đơn drone. `atHub` = KTV đã xác nhận niêm phong kiện về hub và sự cố chưa xong ⇒ đơn nằm ở
+ * "Đồ lưu kho"; admin xử lý tiếp trên trang sự cố.
+ */
+export interface AdminOrderDropIncident {
+  id: number;
+  incidentCode: string | null;
+  status: string | null;
+  parcelStatus: string | null;
+  redeliveryStatus: string | null;
+  compensationStatus: string | null;
+  atHub: boolean;
+  /** LocalDateTime UTC, không offset. */
+  returnedToHubAt: string | null;
+  returnedToHubByUserId: number | null;
+  returnedToHubByName: string | null;
+  hubLockerId: number | null;
+  hubName: string | null;
+}
+
+/** Lý do đơn nằm ở "Đồ lưu kho": quá hạn lấy (EXPIRED) hoặc kiện rơi đã niêm phong về hub. */
+export type StorageReason = "OVERDUE" | "DRONE_DROP";
 
 export interface AdminOrderDelegate {
   name: string | null;
@@ -498,6 +523,8 @@ export interface AdminOrderSearchParams {
   sort?: string;
   /** Giai đoạn lưu kho (đơn EXPIRED); IN_STORAGE gồm cả đơn luồng cũ. */
   storageStage?: StorageStage[];
+  /** Trang "Đồ lưu kho": đơn quá hạn đã vào kho và/hoặc kiện rơi đã niêm phong về hub (OR giữa các lý do). */
+  storageReason?: StorageReason[];
 }
 
 /** Body JSON của `PUT|PATCH /api/admin/orders/{id}/status`. */
