@@ -8,7 +8,8 @@ import { UserName } from "~/components/shared/UserName";
 /** Ai dừng / mở lại trạm nào, lúc nào (100 lần gần nhất). */
 export function SuspensionLogTable({ stationName }: { stationName: (lockerId: number | null) => string }) {
   const { t } = useTranslation();
-  const { data, isFetching, isError } = useGetStationSuspensionLogsQuery({ limit: 100 });
+  // Không có tin realtime cho lịch sử dừng / mở trạm (máy chủ tự dừng theo thời tiết mỗi 5 phút) ⇒ tự làm mới.
+  const { data, isFetching, isError } = useGetStationSuspensionLogsQuery({ limit: 100 }, { pollingInterval: 30_000 });
   const rows = data?.data ?? [];
 
   return (

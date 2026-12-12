@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ADMIN_REALTIME_TOPICS, tagsForRealtimeMessage } from '../src/lib/admin-realtime-tags.ts';
+import { ADMIN_REALTIME_ALL_TAGS, ADMIN_REALTIME_TOPICS, tagsForRealtimeMessage } from '../src/lib/admin-realtime-tags.ts';
 
 test('order and payment events refresh order, dashboard, payment and revenue pages', () => {
   const tags = tagsForRealtimeMessage('/topic/orders', { type: 'order.status.changed' });
@@ -38,5 +38,27 @@ test('unknown topics or entities refresh nothing', () => {
 test('the bridge listens to every topic it maps', () => {
   for (const topic of ADMIN_REALTIME_TOPICS) {
     assert.ok(Array.isArray(tagsForRealtimeMessage(topic, { entity: 'ORDER' })), topic);
+  }
+});
+
+test('order events also refresh promotions (usage count changes when a code is used)', () => {
+  assert.ok(tagsForRealtimeMessage('/topic/orders', { type: 'order.status.changed' }).includes('Promotions'));
+  assert.ok(tagsForRealtimeMessage('/topic/admin/changes', { entity: 'ORDER' }).includes('Promotions'));
+});
+
+test('technician GPS / shift presence on the notification topic does not refresh notification pages', () => {
+  assert.deepEqual(tagsForRealtimeMessage('/topic/notifications', { type: 'technician.presence.updated' }), []);
+  assert.deepEqual(tagsForRealtimeMessage('/topic/notifications', { type: 'TECHNICIAN_PRESENCE_UPDATED' }), []);
+  assert.deepEqual(tagsForRealtimeMessage('/topic/notifications', { type: 'ORDER_READY' }), ['Notifications', 'NotificationStats']);
+});
+
+test('reconnect resync covers every tag a realtime message can refresh', () => {
+  const all = new Set(ADMIN_REALTIME_ALL_TAGS);
+  const entities = ['USER', 'ORDER', 'PAYMENT', 'REFUND', 'LOYALTY', 'FEEDBACK', 'REPORT', 'SCHEDULE', 'LOCKER',
+    'DEVICE', 'DRONE', 'DRONE_ORDER', 'DRONE_INCIDENT', 'PROMOTION', 'STORE'];
+  for (const topic of ADMIN_REALTIME_TOPICS) {
+    for (const entity of entities) {
+      for (const tag of tagsForRealtimeMessage(topic, { entity })) assert.ok(all.has(tag), `${topic} ${entity} → ${tag}`);
+    }
   }
 });

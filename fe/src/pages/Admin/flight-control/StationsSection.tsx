@@ -31,8 +31,9 @@ import { ReasonConfirmDialog } from "~/components/shared/data-table";
 import { UserName } from "~/components/shared/UserName";
 import { SUSPENSION_REASONS, reasonLabel, vietnamInputToUtc } from "./labels";
 
-// Server nhớ dự báo 5 phút: làm mới mỗi 5 phút là đủ.
-const REFRESH_MS = 5 * 60 * 1000;
+// Trạm bị dừng / mở lại (admin khác, KTV drone, hay máy chủ tự dừng vì thời tiết) phải hiện sớm ⇒ làm mới mỗi phút.
+// Dự báo thời tiết máy chủ đã nhớ 5 phút nên hỏi dày hơn không tốn thêm lượt gọi dịch vụ thời tiết.
+const REFRESH_MS = 60 * 1000;
 
 function stationName(station: DroneLockerWeather): string {
   return station.name ?? station.code ?? `#${station.lockerId}`;

@@ -1058,7 +1058,8 @@ export const lockerOpsApi = baseApi.injectEndpoints({
       number
     >({
       query: (droneUnitId) => `/api/admin/drones/${droneUnitId}/maintenance-history`,
-      providesTags: [{ type: TAG, id: 'drone-maintenance-history' }],
+      // 'Drones': KTV ghi bảo trì drone ⇒ tin DRONE trên kênh bảo trì làm mới tag Drones (không phải Lockers).
+      providesTags: [{ type: TAG, id: 'drone-maintenance-history' }, 'Drones'],
     }),
 
     getAllInspectionLogs: builder.query<

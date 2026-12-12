@@ -40,6 +40,11 @@ interface UseWebSocketOptions {
   reconnectDelay?: number;
   /** Enable debug logging */
   debug?: boolean;
+  /**
+   * Gọi mỗi lần STOMP kết nối xong; `reconnected` = true từ lần thứ hai (sau khi rớt mạng / máy chủ khởi động
+   * lại). Tin phát trong lúc mất kết nối không được gửi bù ⇒ nơi dùng nên tải lại dữ liệu khi `reconnected`.
+   */
+  onConnected?: (reconnected: boolean) => void;
 }
 
 interface UseWebSocketReturn {
@@ -72,7 +77,10 @@ interface UseWebSocketReturn {
 export function useWebSocket(
   options: UseWebSocketOptions = {}
 ): UseWebSocketReturn {
-  const { autoConnect = false, reconnectDelay = 5000, debug = false } = options;
+  const { autoConnect = false, reconnectDelay = 5000, debug = false, onConnected } = options;
+  const onConnectedRef = useRef(onConnected);
+  onConnectedRef.current = onConnected;
+  const connectCountRef = useRef(0);
 
   const clientRef = useRef<Client | null>(null);
   // Sổ đăng ký subscription: giữ cả những subscription xin trước khi STOMP kết nối,
@@ -135,6 +143,8 @@ export function useWebSocket(
         subscriptionsRef.current.forEach((entry) => attach(entry));
         setConnected(true);
         setError(null);
+        connectCountRef.current += 1;
+        onConnectedRef.current?.(connectCountRef.current > 1);
       },
       onDisconnect: () => {
         log("Disconnected from WebSocket server");
