@@ -472,8 +472,16 @@ function CheckRow({
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-foreground">{check.label}</span>
           <Badge variant="outline" className="text-[10px] px-1.5 py-0 gap-1">
-            {check.auto ? <Cpu className="w-3 h-3" /> : <User className="w-3 h-3" />}
-            {t(check.auto ? "admin.lockers.installation.byAuto" : "admin.lockers.installation.byTechnician")}
+            {check.auto && check.verifiedBy !== "TECHNICIAN" ? (
+              <Cpu className="w-3 h-3" />
+            ) : (
+              <User className="w-3 h-3" />
+            )}
+            {t(
+              check.auto && check.verifiedBy !== "TECHNICIAN"
+                ? "admin.lockers.installation.byAuto"
+                : "admin.lockers.installation.byTechnician"
+            )}
           </Badge>
           {check.photoRequired && (
             <Badge variant="outline" className="text-[10px] px-1.5 py-0 gap-1">
