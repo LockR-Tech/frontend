@@ -4992,7 +4992,7 @@
     },
     "customer-locker-booking-send": {
       "title": "Send parcel",
-      "body": "Send a parcel to someone through this box. Suitcase (XL) boxes take parcels too: same sending fee, and storage beyond the included hours is charged at the suitcase rate."
+      "body": "Send a parcel to someone through this box. Suitcase (XL) boxes take parcels too, with their own higher sending fee; storage beyond the included hours is charged at the suitcase rate."
     },
     "customer-locker-booking-report": {
       "title": "Report this box",
@@ -5112,7 +5112,7 @@
     },
     "customer-send-form-size": {
       "title": "Box type",
-      "body": "Pick a small, medium, large or suitcase (XL, shown only when the locker has one) box for the parcel; each shows how many are free. Suitcase boxes charge storage beyond the included hours at the suitcase rate."
+      "body": "Pick a small, medium, large or suitcase (XL, shown only when the locker has one) box for the parcel; each shows how many are free. Suitcase boxes have their own higher sending fee (shown on the card) and charge storage beyond the included hours at the suitcase rate."
     },
     "customer-send-form-recipient": {
       "title": "Recipient",
@@ -7372,7 +7372,7 @@
     },
     "kiosk-send-receiver-hours": {
       "title": "Storage time",
-      "body": "The sending fee includes some storage time (48 hours by default), counted from when you drop the parcel. Pick a longer option if the recipient needs more time — each option shows its price; suitcase boxes charge extra hours at the suitcase rate."
+      "body": "The sending fee includes some storage time (48 hours by default), counted from when you drop the parcel. Pick a longer option if the recipient needs more time — each option shows its price; suitcase boxes have their own higher sending fee and charge extra hours at the suitcase rate."
     },
     "kiosk-send-receiver-summary": {
       "title": "Parcel summary",

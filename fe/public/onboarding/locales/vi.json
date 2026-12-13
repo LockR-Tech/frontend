@@ -4992,7 +4992,7 @@
     },
     "customer-locker-booking-send": {
       "title": "Gửi hàng",
-      "body": "Gửi hàng cho người khác qua ô này. Ô vali (XL) cũng nhận gửi hàng: phí gửi như ô thường, giữ quá số giờ đã gồm thì giờ thêm tính theo giá ô vali."
+      "body": "Gửi hàng cho người khác qua ô này. Ô vali (XL) cũng nhận gửi hàng với phí gửi riêng, đắt hơn ô thường; giữ quá số giờ đã gồm thì giờ thêm tính theo giá ô vali."
     },
     "customer-locker-booking-report": {
       "title": "Báo ô lỗi",
@@ -5112,7 +5112,7 @@
     },
     "customer-send-form-size": {
       "title": "Loại ô",
-      "body": "Chọn ô nhỏ, vừa, lớn hoặc ô vali (XL, chỉ hiện khi tủ có) theo kiện; dưới mỗi ô ghi số ô còn trống. Ô vali giữ quá số giờ đã gồm thì giờ thêm tính theo giá ô vali."
+      "body": "Chọn ô nhỏ, vừa, lớn hoặc ô vali (XL, chỉ hiện khi tủ có) theo kiện; dưới mỗi ô ghi số ô còn trống. Ô vali có phí gửi riêng (ghi trên thẻ), đắt hơn ô thường; giữ quá số giờ đã gồm thì giờ thêm tính theo giá ô vali."
     },
     "customer-send-form-recipient": {
       "title": "Người nhận",
@@ -7372,7 +7372,7 @@
     },
     "kiosk-send-receiver-hours": {
       "title": "Thời gian giữ hàng",
-      "body": "Phí gửi đã gồm một số giờ giữ hàng (mặc định 48 giờ), tính từ lúc bạn bỏ hàng. Người nhận cần thêm thời gian thì chọn mốc dài hơn — giá hiện ngay trên từng mốc; ô vali tính giờ thêm theo giá ô vali."
+      "body": "Phí gửi đã gồm một số giờ giữ hàng (mặc định 48 giờ), tính từ lúc bạn bỏ hàng. Người nhận cần thêm thời gian thì chọn mốc dài hơn — giá hiện ngay trên từng mốc; ô vali có phí gửi riêng, đắt hơn ô thường, và tính giờ thêm theo giá ô vali."
     },
     "kiosk-send-receiver-summary": {
       "title": "Tóm tắt đơn gửi",
