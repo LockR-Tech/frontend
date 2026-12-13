@@ -829,8 +829,20 @@
           "cellType": "Cell type",
           "lockerStatus": "Locker status",
           "boxRelocated": "Drop-off and pickup boxes differ (transfer or relocated box).",
+          "boxRelocatedFromTo": "Relocated from box #{{oldBox}} to box #{{newBox}} due to an incident on the original box.",
           "viewLocker": "View locker layout",
           "viewStore": "View store"
+        },
+        "relocation": {
+          "title": "Box Incident & Relocation Record",
+          "subtitle": "Timeline of opening the original box, emergency-opening the new box to place items, and relocating the order.",
+          "oldBox": "Original box (faulty)",
+          "newBox": "New box (holding items)",
+          "oldBoxOpenedAt": "Original box opened for check",
+          "newBoxOpenedAt": "New box opened for items",
+          "relocatedAt": "Relocated to new box at",
+          "technician": "Handling technician",
+          "viewTicket": "View ticket {{code}}"
         },
         "payment": {
           "lastMethod": "Last payment method",
@@ -6306,7 +6318,14 @@
           "accepted": "[ACCEPTANCE PASSED]",
           "additionalInfo": "[ADDITIONAL INFO]",
           "sceneConfirm": "[ON-SITE CONFIRMATION]",
-          "progress": "[REPAIR PROGRESS]"
+          "progress": "[REPAIR PROGRESS]",
+          "emergencyOpen": "[EMERGENCY OPEN]",
+          "emergencyOpenNewBox": "[EMERGENCY OPEN NEW BOX]",
+          "boxRelocated": "[BOX RELOCATED]",
+          "handover": "[HANDED OVER IN PERSON]",
+          "hubEscrow": "[SEALED TO HUB]",
+          "lockAndConfirm": "[CONFIRMED & BOX LOCKED]",
+          "onSiteCheck": "[ON-SITE CHECK]"
         }
       },
       "deletedAccount": "deleted account (#{{id}})"

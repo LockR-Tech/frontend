@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { BaseTileLayer } from "~/components/shared/map/BaseTileLayer";
+import { MapExpandButton } from "~/components/shared/map/MapExpandButton";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
@@ -277,7 +278,11 @@ export function RecoveryDispatchMapModal({
     incident.recoveryAssignedToUserId ?? null,
   );
   const [searchQuery, setSearchQuery] = useState("");
+  const [expanded, setExpanded] = useState(false);
   const [assign, assignState] = useAssignDroneRecoveryMutation();
+  useEffect(() => {
+    if (!open) setExpanded(false);
+  }, [open]);
 
   const { data: usersData, isLoading: usersLoading } = useGetAllUsersQuery({
     page: 0,
@@ -488,7 +493,19 @@ export function RecoveryDispatchMapModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl max-h-[92vh] flex flex-col p-6 overflow-hidden">
+      <DialogContent
+        className={
+          expanded
+            ? "max-w-[98vw] w-[98vw] h-[94vh] max-h-[94vh] flex flex-col p-4 overflow-hidden"
+            : "max-w-5xl max-h-[92vh] flex flex-col p-6 overflow-hidden"
+        }
+        onEscapeKeyDown={(e) => {
+          if (expanded) {
+            e.preventDefault();
+            setExpanded(false);
+          }
+        }}
+      >
         <DialogHeader className="pb-3 border-b">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -626,13 +643,20 @@ export function RecoveryDispatchMapModal({
         {/* Khu vực hiển thị: Bản đồ Leaflet (Trái) & Danh sách KTV lân cận (Phải) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1 min-h-[460px] overflow-hidden mt-3">
           {/* Bản đồ Leaflet */}
-          <div className="lg:col-span-7 h-[460px] rounded-lg overflow-hidden border relative shadow-inner bg-slate-100">
+          <div
+            className={
+              expanded
+                ? "lg:col-span-12 h-full min-h-[460px] rounded-lg overflow-hidden border relative shadow-inner bg-slate-100"
+                : "lg:col-span-7 h-[460px] rounded-lg overflow-hidden border relative shadow-inner bg-slate-100"
+            }
+          >
             <MapContainer
               center={[dropLat, dropLng]}
               zoom={14}
               style={{ width: "100%", height: "100%" }}
             >
               <BaseTileLayer />
+              <MapExpandButton expanded={expanded} onToggle={() => setExpanded((v) => !v)} />
 
               {/* Tự động canh góc nhìn bao gồm điểm rơi & các KTV */}
               <MapAutoBounds
@@ -818,6 +842,7 @@ export function RecoveryDispatchMapModal({
           </div>
 
           {/* Danh sách KTV sắp xếp theo khoảng cách gần nhất */}
+          {!expanded && (
           <div className="lg:col-span-5 h-[460px] flex flex-col border rounded-lg bg-card overflow-hidden">
             <div className="p-3 border-b bg-muted/40 flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
@@ -969,6 +994,7 @@ export function RecoveryDispatchMapModal({
               )}
             </div>
           </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>

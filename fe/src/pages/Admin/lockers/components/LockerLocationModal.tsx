@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { BaseTileLayer } from "~/components/shared/map/BaseTileLayer";
+import { MapExpandButton } from "~/components/shared/map/MapExpandButton";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapContainer, Marker, useMap, useMapEvents } from "react-leaflet";
@@ -132,6 +133,7 @@ export function LockerLocationModal({ locker, open, onOpenChange, onSuccess }: P
 
   // Chế độ ghim: Grab/Xanh SM (Tâm bản đồ cố định) hoặc Kéo thả icon
   const [isCenterPinMode, setIsCenterPinMode] = useState<boolean>(true);
+  const [expanded, setExpanded] = useState<boolean>(false);
   const [isPanning, setIsPanning] = useState<boolean>(false);
   const [isLocatingGps, setIsLocatingGps] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
@@ -175,6 +177,7 @@ export function LockerLocationModal({ locker, open, onOpenChange, onSuccess }: P
       setSearchResults([]);
       setHasSearched(false);
       setIsDropdownOpen(false);
+      setExpanded(false);
     }
   }, [open, locker]);
 
@@ -453,7 +456,19 @@ export function LockerLocationModal({ locker, open, onOpenChange, onSuccess }: P
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl h-[90vh] max-h-[860px] p-0 flex flex-col gap-0 overflow-hidden bg-background border-border">
+      <DialogContent
+        className={
+          expanded
+            ? "max-w-[98vw] w-[98vw] h-[96vh] max-h-[96vh] p-0 flex flex-col gap-0 overflow-hidden bg-background border-border"
+            : "max-w-4xl h-[90vh] max-h-[860px] p-0 flex flex-col gap-0 overflow-hidden bg-background border-border"
+        }
+        onEscapeKeyDown={(e) => {
+          if (expanded) {
+            e.preventDefault();
+            setExpanded(false);
+          }
+        }}
+      >
         {/* Header Modal */}
         <DialogHeader className="p-4 pb-3 border-b border-border/80 bg-muted/20">
           <div className="flex items-center justify-between">
@@ -617,6 +632,7 @@ export function LockerLocationModal({ locker, open, onOpenChange, onSuccess }: P
             zoomControl={false}
           >
             <BaseTileLayer />
+            <MapExpandButton expanded={expanded} onToggle={() => setExpanded((v) => !v)} />
 
             <MapEventHandler
               onCenterChange={(lat, lng) => handleCoordsChange(lat, lng, true)}

@@ -829,8 +829,20 @@
           "cellType": "Loại ô",
           "lockerStatus": "Trạng thái tủ",
           "boxRelocated": "Ô gửi và ô nhận khác nhau (đơn chuyển tủ hoặc đã đổi sang ô khác).",
+          "boxRelocatedFromTo": "Đơn đã điều chuyển từ ô #{{oldBox}} sang ô #{{newBox}} do sự cố ô cũ.",
           "viewLocker": "Xem sơ đồ tủ",
           "viewStore": "Xem cửa hàng"
+        },
+        "relocation": {
+          "title": "Hồ sơ điều chuyển & xử lý sự cố ô",
+          "subtitle": "Lịch sử KTV mở ô cũ, mở khẩn cấp ô mới bỏ đồ và chuyển đơn sang ô mới.",
+          "oldBox": "Ô cũ (gặp sự cố)",
+          "newBox": "Ô mới (đang giữ đồ)",
+          "oldBoxOpenedAt": "Thời gian mở ô cũ kiểm tra",
+          "newBoxOpenedAt": "Thời gian mở ô mới bỏ đồ",
+          "relocatedAt": "Thời gian chuyển qua ô mới",
+          "technician": "Kỹ thuật viên xử lý",
+          "viewTicket": "Xem phiếu {{code}}"
         },
         "payment": {
           "lastMethod": "Phương thức gần nhất",
@@ -6306,7 +6318,14 @@
           "accepted": "[NGHIỆM THU THÀNH CÔNG]",
           "additionalInfo": "[BỔ SUNG THÔNG TIN]",
           "sceneConfirm": "[XÁC NHẬN HIỆN TRƯỜNG]",
-          "progress": "[TIẾN ĐỘ SỬA CHỮA]"
+          "progress": "[TIẾN ĐỘ SỬA CHỮA]",
+          "emergencyOpen": "[MỞ KHẨN CẤP]",
+          "emergencyOpenNewBox": "[MỞ KHẨN CẤP Ô MỚI]",
+          "boxRelocated": "[ĐIỀU CHUYỂN Ô]",
+          "handover": "[BÀN GIAO TRỰC TIẾP]",
+          "hubEscrow": "[NIÊM PHONG VỀ HUB]",
+          "lockAndConfirm": "[XÁC NHẬN & KHÓA Ô]",
+          "onSiteCheck": "[KIỂM TRA HIỆN TRƯỜNG]"
         }
       },
       "deletedAccount": "tài khoản đã xoá (#{{id}})"
