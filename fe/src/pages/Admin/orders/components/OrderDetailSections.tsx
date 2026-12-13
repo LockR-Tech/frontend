@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
-import { ClipboardList, CreditCard, ExternalLink, KeyRound, Package, ShieldCheck, Star, Undo2 } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, ClipboardList, CreditCard, ExternalLink, KeyRound, Package, ShieldCheck, Star, Undo2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
 import {
@@ -16,6 +16,7 @@ import { formatDateTime } from "~/lib/datetime";
 import { cleanReason, formatRefundPercent, getRefundRateInfo } from "~/lib/refund-history";
 import { formatCurrency, formatNumber } from "~/lib/report-format";
 import type { DroneOrderTracking } from "~/stores/apis/admin/droneOrders";
+import type { LockerReportResponse, RepairLogResponse } from "~/stores/apis/admin/lockerOps";
 import type {
   AdminOrder,
   AdminPayment,
@@ -840,6 +841,169 @@ export function FeedbackComplaintsCard({ order }: { order: AdminOrder }) {
             {t("admin.orders.detail.feedback.viewDetail")}
             <ExternalLink className="h-3 w-3" />
           </Link>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export interface BoxRelocationInfo {
+  isRelocated: boolean;
+  oldBoxNumber: string | null;
+  newBoxNumber: string | null;
+  oldBoxOpenedAt: string | null;
+  newBoxOpenedAt: string | null;
+  relocatedAt: string | null;
+  technicianName: string | null;
+  reportId: number | null;
+}
+
+export function extractBoxRelocationInfo(
+  order: AdminOrder,
+  report: LockerReportResponse | null,
+  logs: RepairLogResponse[],
+  view: CustomerOrderView | null,
+): BoxRelocationInfo {
+  let isRelocated = false;
+  let oldBoxNumber: string | null = report?.boxNumber != null ? String(report.boxNumber) : null;
+  let newBoxNumber: string | null = null;
+  let oldBoxOpenedAt: string | null = null;
+  let newBoxOpenedAt: string | null = null;
+  let relocatedAt: string | null = null;
+
+  for (const l of logs) {
+    const note = l.note ?? "";
+    const upper = note.toUpperCase();
+    if (upper.includes("ĐIỀU CHUYỂN") || upper.includes("BOX RELOCATED") || upper.includes("RELOCATE")) {
+      isRelocated = true;
+      if (!relocatedAt && l.createdAt) relocatedAt = l.createdAt;
+      const mNew = /(?:sang ô|to box) #?(\d+)/i.exec(note);
+      if (mNew) newBoxNumber = mNew[1];
+      const mOld = /(?:khóa bảo trì ô|locked box) #?(\d+)/i.exec(note) ?? /box #?(\d+) locked/i.exec(note);
+      if (mOld && !oldBoxNumber) oldBoxNumber = mOld[1];
+    } else if (upper.includes("MỞ KHẨN CẤP Ô MỚI") || upper.includes("EMERGENCY OPEN NEW BOX")) {
+      if (!newBoxOpenedAt && l.createdAt) newBoxOpenedAt = l.createdAt;
+      if (!newBoxNumber) {
+        const m = /(?:ô|box) #?(\d+)/i.exec(note);
+        if (m) newBoxNumber = m[1];
+      }
+    } else if (upper.includes("MỞ KHẨN CẤP") || upper.includes("EMERGENCY OPEN") || upper.includes("HIỆN TRƯỜNG") || upper.includes("KIỂM TRA")) {
+      if (!oldBoxOpenedAt && l.createdAt) oldBoxOpenedAt = l.createdAt;
+      if (!oldBoxNumber) {
+        const m = /(?:ô|box) #?(\d+)/i.exec(note);
+        if (m) oldBoxNumber = m[1];
+      }
+    }
+  }
+
+  for (const entry of order.timeline ?? []) {
+    const note = entry.note ?? "";
+    if (/điều chuyển hàng sang ô|moved the parcel to box/i.test(note)) {
+      isRelocated = true;
+      if (!relocatedAt && entry.createdAt) relocatedAt = entry.createdAt;
+      if (!newBoxNumber) {
+        const m = /(?:sang ô|to box) #?(\d+)/i.exec(note);
+        if (m) newBoxNumber = m[1];
+      }
+    }
+  }
+
+  for (const m of view?.milestones ?? []) {
+    if (m.code === "BOX_RELOCATED") {
+      isRelocated = true;
+      if (!relocatedAt && m.occurredAt) relocatedAt = m.occurredAt;
+      if (!newBoxNumber) {
+        const match = /(?:sang ô|to box) #?(\d+)/i.exec(m.label ?? "");
+        if (match) newBoxNumber = match[1];
+      }
+    }
+  }
+
+  if (!newBoxNumber) {
+    const fallbackBox = order.sendBoxNumber ?? order.receiveBoxNumber ?? order.reservedBoxNumber;
+    if (fallbackBox != null) newBoxNumber = String(fallbackBox);
+  }
+
+  const technicianName =
+    report?.assignedToTechnicianName ??
+    (report?.assignedToUserId != null ? `#${report.assignedToUserId}` : null);
+
+  return {
+    isRelocated,
+    oldBoxNumber,
+    newBoxNumber,
+    oldBoxOpenedAt,
+    newBoxOpenedAt,
+    relocatedAt,
+    technicianName,
+    reportId: report?.id ?? null,
+  };
+}
+
+/** Hồ sơ xử lý sự cố ô & điều chuyển sang ô mới (đồng bộ với app khách hàng & nhật ký KTV). */
+export function BoxRelocationCard({ info }: { info: BoxRelocationInfo }) {
+  const { t } = useTranslation();
+  if (!info.isRelocated && !info.oldBoxOpenedAt && !info.newBoxOpenedAt) return null;
+
+  return (
+    <Card className="border-emerald-200 dark:border-emerald-900/60" data-tour="order-detail-relocation">
+      <CardHeader className="pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="flex items-center gap-2 text-sm text-emerald-800 dark:text-emerald-300">
+            <ArrowRightLeft className="h-4 w-4" />
+            {t("admin.orders.detail.relocation.title")}
+          </CardTitle>
+          {info.reportId != null && (
+            <Link
+              to={`/admin/kiosk-maintenance?reportId=${info.reportId}`}
+              className="inline-flex items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+            >
+              {t("admin.orders.detail.relocation.viewTicket", { code: `RPT-${info.reportId}` })}
+              <ExternalLink className="h-3 w-3" />
+            </Link>
+          )}
+        </div>
+        <p className="text-[11px] text-muted-foreground">{t("admin.orders.detail.relocation.subtitle")}</p>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        {(info.oldBoxNumber || info.newBoxNumber) && (
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border/70 bg-muted/30 p-3">
+            <div className="min-w-[120px]">
+              <p className="text-[11px] text-muted-foreground">{t("admin.orders.detail.relocation.oldBox")}</p>
+              <p className="text-base font-bold text-rose-700 dark:text-rose-400">
+                {info.oldBoxNumber ? t("admin.orders.boxNumber", { number: info.oldBoxNumber }) : "—"}
+              </p>
+            </div>
+            <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
+            <div className="min-w-[120px]">
+              <p className="text-[11px] text-muted-foreground">{t("admin.orders.detail.relocation.newBox")}</p>
+              <p className="text-base font-bold text-emerald-700 dark:text-emerald-400">
+                {info.newBoxNumber ? t("admin.orders.boxNumber", { number: info.newBoxNumber }) : "—"}
+              </p>
+            </div>
+          </div>
+        )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {info.oldBoxOpenedAt && (
+            <LabelValue label={t("admin.orders.detail.relocation.oldBoxOpenedAt")}>
+              {formatDateTime(info.oldBoxOpenedAt)}
+            </LabelValue>
+          )}
+          {info.newBoxOpenedAt && (
+            <LabelValue label={t("admin.orders.detail.relocation.newBoxOpenedAt")}>
+              {formatDateTime(info.newBoxOpenedAt)}
+            </LabelValue>
+          )}
+          {info.relocatedAt && (
+            <LabelValue label={t("admin.orders.detail.relocation.relocatedAt")}>
+              {formatDateTime(info.relocatedAt)}
+            </LabelValue>
+          )}
+          {info.technicianName && (
+            <LabelValue label={t("admin.orders.detail.relocation.technician")}>
+              {info.technicianName}
+            </LabelValue>
+          )}
         </div>
       </CardContent>
     </Card>

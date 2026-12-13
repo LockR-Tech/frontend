@@ -30,6 +30,10 @@ import {
   type DroneParcelIncident,
 } from "~/stores/apis/admin/droneIncidents";
 import { useGetDroneOrderQuery, type DroneOrderTracking } from "~/stores/apis/admin/droneOrders";
+import {
+  useGetAllAdminReportsQuery,
+  useGetReportLogsQuery,
+} from "~/stores/apis/admin/lockerOps";
 import { useResolveBoxIncidentMutation } from "~/stores/apis/admin/orders";
 import {
   LabelValue,
@@ -54,12 +58,15 @@ import {
   DronePickupCard,
 } from "./components/DroneOrderSections";
 import {
+  BoxRelocationCard,
+  extractBoxRelocationInfo,
   FeedbackComplaintsCard,
   IncidentPolicyCard,
   OrderInfoCard,
   ParcelNotesCard,
   PaymentFullCard,
   PickupCodeCard,
+  type BoxRelocationInfo,
 } from "./components/OrderDetailSections";
 import { useOrderExtras } from "./hooks/useOrderExtras";
 import { StorageHandoverRecord } from "../storage/components/StorageHandoverRecord";
@@ -417,9 +424,11 @@ function DroneLockerCard({
 function LockerCard({
   order,
   droneOrder,
+  relocationInfo,
 }: {
   order: AdminOrder;
   droneOrder?: DroneOrderTracking | null;
+  relocationInfo?: BoxRelocationInfo | null;
 }) {
   const { t } = useTranslation();
   const { locker, destinationLocker, store } = order;
@@ -491,15 +500,28 @@ function LockerCard({
               <p className="text-[11px] text-muted-foreground">{t("admin.orders.detail.locker.boxRelocated")}</p>
             </div>
           ) : (
-            <LabelValue
-              label={
-                order.type === "RENTAL"
-                  ? t("admin.orders.detail.locker.rentalBox")
-                  : t("admin.orders.detail.locker.sendBoxSingle")
-              }
-            >
-              {singleBox !== null ? t("admin.orders.boxNumber", { number: singleBox }) : null}
-            </LabelValue>
+            <div className="space-y-1.5">
+              <LabelValue
+                label={
+                  order.type === "RENTAL"
+                    ? t("admin.orders.detail.locker.rentalBox")
+                    : t("admin.orders.detail.locker.sendBoxSingle")
+                }
+              >
+                {singleBox !== null ? t("admin.orders.boxNumber", { number: singleBox }) : null}
+              </LabelValue>
+              {relocationInfo?.isRelocated &&
+                relocationInfo.oldBoxNumber &&
+                relocationInfo.newBoxNumber &&
+                relocationInfo.oldBoxNumber !== relocationInfo.newBoxNumber && (
+                  <p className="text-[11px] text-emerald-700 dark:text-emerald-400">
+                    {t("admin.orders.detail.locker.boxRelocatedFromTo", {
+                      oldBox: relocationInfo.oldBoxNumber,
+                      newBox: relocationInfo.newBoxNumber,
+                    })}
+                  </p>
+                )}
+            </div>
           )
         )}
         {reservedBox != null && reservedBox !== sendBox && reservedBox !== receiveBox && order.status !== "EXPIRED" && (
@@ -752,6 +774,53 @@ export default function OrderDetailPage() {
     );
   }, [incidents, order]);
 
+  const hasBoxIncidentOrRelocation = useMemo(() => {
+    if (!order || isDroneOrder(order)) return false;
+    if (order.boxIncidentOpenedAt || extras.view?.boxIncidentOpenedAt) return true;
+    if (
+      order.timeline?.some((e) =>
+        /điều chuyển hàng sang ô|moved the parcel to box|sự cố ô/i.test(e.note ?? ""),
+      )
+    ) {
+      return true;
+    }
+    return Boolean(
+      extras.view?.milestones?.some(
+        (m) => m.code === "BOX_RELOCATED" || m.code === "BOX_INCIDENT_OPENED",
+      ),
+    );
+  }, [order, extras.view]);
+
+  const { data: adminReportsData } = useGetAllAdminReportsQuery(undefined, {
+    skip: !hasBoxIncidentOrRelocation,
+  });
+
+  const linkedBoxReport = useMemo(() => {
+    if (!order || !adminReportsData?.data) return null;
+    const matches = adminReportsData.data.filter(
+      (r) =>
+        r.orderId === order.id ||
+        (order.orderCode && r.orderCode === order.orderCode),
+    );
+    if (matches.length === 0) return null;
+    return [...matches].sort((a, b) => b.id - a.id)[0];
+  }, [adminReportsData, order]);
+
+  const { data: linkedReportLogsData } = useGetReportLogsQuery(
+    linkedBoxReport?.id ?? 0,
+    { skip: !linkedBoxReport?.id },
+  );
+
+  const relocationInfo = useMemo(() => {
+    if (!order) return null;
+    return extractBoxRelocationInfo(
+      order,
+      linkedBoxReport,
+      linkedReportLogsData?.data ?? [],
+      extras.view,
+    );
+  }, [order, linkedBoxReport, linkedReportLogsData, extras.view]);
+
   if (isLoading) return <DetailSkeleton />;
 
   if (!isValidId || (error && !order)) {
@@ -975,6 +1044,7 @@ export default function OrderDetailPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:items-start">
         <div className="lg:col-span-2 flex flex-col gap-6">
+          {relocationInfo && <BoxRelocationCard info={relocationInfo} />}
           <OrderInfoCard order={order} view={extras.view} drone={droneOrder} />
 
           {/* Phí */}
@@ -1100,7 +1170,7 @@ export default function OrderDetailPage() {
 
         <div className="flex flex-col gap-4">
           <CustomerCard order={order} view={extras.view} />
-          <LockerCard order={order} droneOrder={droneOrder} />
+          <LockerCard order={order} droneOrder={droneOrder} relocationInfo={relocationInfo} />
           <PickupCodeCard order={order} view={extras.view} drone={droneOrder} />
           <PaymentFullCard
             order={order}

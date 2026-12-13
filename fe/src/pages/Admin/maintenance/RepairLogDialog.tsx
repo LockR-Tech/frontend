@@ -52,9 +52,18 @@ const ACCEPTED_TAG = "[NGHIỆM THU THÀNH CÔNG]";
 const ADDITIONAL_INFO_TAG = "[BỔ SUNG THÔNG TIN]";
 const SCENE_CONFIRM_TAG = "[XÁC NHẬN HIỆN TRƯỜNG]";
 const PROGRESS_TAG = "[TIẾN ĐỘ SỬA CHỮA]";
+const EMERGENCY_OPEN_TAG = "[MỞ KHẨN CẤP]";
+const EMERGENCY_OPEN_NEW_BOX_TAG = "[MỞ KHẨN CẤP Ô MỚI]";
+const BOX_RELOCATED_TAG = "[ĐIỀU CHUYỂN Ô]";
+const HANDOVER_TAG = "[BÀN GIAO TRỰC TIẾP]";
+const HUB_ESCROW_TAG = "[NIÊM PHONG VỀ HUB]";
+const LOCK_CONFIRM_TAG = "[XÁC NHẬN & KHÓA Ô]";
+const ON_SITE_CHECK_TAG = "[KIỂM TRA HIỆN TRƯỜNG]";
 const TAG_LABEL_KEYS: Record<string, string> = {
   [FIELD_NOTE_TAG]: "admin.maintenance.ui.repairTag.fieldNote",
+  "[ON-SITE NOTE]": "admin.maintenance.ui.repairTag.fieldNote",
   [ACCEPTED_TAG]: "admin.maintenance.ui.repairTag.accepted",
+  "[INSPECTION PASSED]": "admin.maintenance.ui.repairTag.accepted",
   [ADDITIONAL_INFO_TAG]: "admin.maintenance.ui.repairTag.additionalInfo",
   "[BÁO LẠI]": "admin.maintenance.ui.repairTag.additionalInfo",
   "[REPORTED AGAIN]": "admin.maintenance.ui.repairTag.additionalInfo",
@@ -63,6 +72,20 @@ const TAG_LABEL_KEYS: Record<string, string> = {
   "[ON-SITE CONFIRMATION]": "admin.maintenance.ui.repairTag.sceneConfirm",
   [PROGRESS_TAG]: "admin.maintenance.ui.repairTag.progress",
   "[REPAIR PROGRESS]": "admin.maintenance.ui.repairTag.progress",
+  [EMERGENCY_OPEN_TAG]: "admin.maintenance.ui.repairTag.emergencyOpen",
+  "[EMERGENCY OPEN]": "admin.maintenance.ui.repairTag.emergencyOpen",
+  [EMERGENCY_OPEN_NEW_BOX_TAG]: "admin.maintenance.ui.repairTag.emergencyOpenNewBox",
+  "[EMERGENCY OPEN NEW BOX]": "admin.maintenance.ui.repairTag.emergencyOpenNewBox",
+  [BOX_RELOCATED_TAG]: "admin.maintenance.ui.repairTag.boxRelocated",
+  "[BOX RELOCATED]": "admin.maintenance.ui.repairTag.boxRelocated",
+  [HANDOVER_TAG]: "admin.maintenance.ui.repairTag.handover",
+  "[HANDED OVER IN PERSON]": "admin.maintenance.ui.repairTag.handover",
+  [HUB_ESCROW_TAG]: "admin.maintenance.ui.repairTag.hubEscrow",
+  "[SEALED TO HUB]": "admin.maintenance.ui.repairTag.hubEscrow",
+  [LOCK_CONFIRM_TAG]: "admin.maintenance.ui.repairTag.lockAndConfirm",
+  "[CONFIRMED & BOX LOCKED]": "admin.maintenance.ui.repairTag.lockAndConfirm",
+  [ON_SITE_CHECK_TAG]: "admin.maintenance.ui.repairTag.onSiteCheck",
+  "[ON-SITE CHECK]": "admin.maintenance.ui.repairTag.onSiteCheck",
 };
 
 const STAGE_AUTO_LOG_NOTE: Record<Exclude<AttachmentStage, "REPORT">, { tag: string; noteKey: string }> = {
@@ -402,6 +425,23 @@ export function RepairLogDialog({
                             {t("admin.maintenance.status.overdueSla")}
                           </Badge>
                         )}
+                        {eff?.orderId != null && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (onNavigateAway) {
+                                onNavigateAway();
+                              } else {
+                                setInnerOpen(false);
+                              }
+                              navigate(`/admin/orders/${eff.orderId}`);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-800 hover:bg-indigo-100 transition-colors cursor-pointer"
+                          >
+                            <span>{eff.orderCode || `#${eff.orderId}`}</span>
+                            <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                          </button>
+                        )}
                       </div>
                       <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-1.5">
                         <MapPin className="w-3.5 h-3.5 shrink-0 text-slate-500" />
@@ -547,7 +587,19 @@ export function RepairLogDialog({
                       const restText = match ? match[2] : displayNote;
                       const upperTag = tag ? tag.toUpperCase() : "";
                       let tagBadgeClass = "bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-900/60 dark:text-slate-300";
-                      if (upperTag.includes("NGHIỆM THU") || upperTag.includes("THÀNH CÔNG") || upperTag.includes("ACCEPTANCE")) {
+                      if (upperTag.includes("MỞ KHẨN CẤP Ô MỚI") || upperTag.includes("EMERGENCY OPEN NEW BOX")) {
+                        tagBadgeClass = "bg-teal-100 text-teal-800 border-teal-300 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-700";
+                      } else if (upperTag.includes("MỞ KHẨN CẤP") || upperTag.includes("EMERGENCY OPEN")) {
+                        tagBadgeClass = "bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-700";
+                      } else if (upperTag.includes("ĐIỀU CHUYỂN") || upperTag.includes("BOX RELOCATED")) {
+                        tagBadgeClass = "bg-indigo-100 text-indigo-800 border-indigo-300 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-700";
+                      } else if (upperTag.includes("BÀN GIAO") || upperTag.includes("HANDED OVER")) {
+                        tagBadgeClass = "bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-700";
+                      } else if (upperTag.includes("NIÊM PHONG") || upperTag.includes("SEALED TO HUB")) {
+                        tagBadgeClass = "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700";
+                      } else if (upperTag.includes("XÁC NHẬN & KHÓA") || upperTag.includes("CONFIRMED & BOX LOCKED")) {
+                        tagBadgeClass = "bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700";
+                      } else if (upperTag.includes("NGHIỆM THU") || upperTag.includes("THÀNH CÔNG") || upperTag.includes("ACCEPTANCE") || upperTag.includes("INSPECTION PASSED")) {
                         tagBadgeClass = "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700";
                       } else if (upperTag.includes("HIỆN TRƯỜNG") || upperTag.includes("KIỂM TRA") || upperTag.includes("ON-SITE")) {
                         tagBadgeClass = "bg-sky-100 text-sky-800 border-sky-300 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-700";

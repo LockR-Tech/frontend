@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BaseTileLayer } from "~/components/shared/map/BaseTileLayer";
+import { MapExpandButton } from "~/components/shared/map/MapExpandButton";
 import { AppLoading } from "~/components/ui/app-loading";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -289,6 +290,7 @@ export function RecoveryDispatchInlineMap({
     incident.recoveryAssignedToUserId ?? null,
   );
   const [fitTrigger, setFitTrigger] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   const [assign, assignState] = useAssignDroneRecoveryMutation();
 
   // 1. Tọa độ điểm rơi sự cố
@@ -738,13 +740,20 @@ export function RecoveryDispatchInlineMap({
       {/* 3. Khu vực Bản đồ Leaflet (Trái) & Danh sách KTV lựa chọn (Phải) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Bản đồ Leaflet tương tác */}
-        <div className="lg:col-span-7 h-[460px] rounded-xl overflow-hidden border border-slate-200 relative isolate z-0 shadow-inner bg-slate-100">
+        <div
+          className={
+            expanded
+              ? "fixed inset-0 z-[60] isolate overflow-hidden bg-background"
+              : "lg:col-span-7 h-[460px] rounded-xl overflow-hidden border border-slate-200 relative isolate z-0 shadow-inner bg-slate-100"
+          }
+        >
           <MapContainer
             center={[dropLat, dropLng]}
             zoom={14}
             style={{ width: "100%", height: "100%" }}
           >
             <BaseTileLayer />
+            <MapExpandButton expanded={expanded} onToggle={() => setExpanded((v) => !v)} />
 
             {/* Điều khiển căn góc nhìn tự động bao gồm Điểm rơi & các KTV */}
             <MapAutoBounds
