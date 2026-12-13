@@ -4992,7 +4992,7 @@
     },
     "customer-locker-booking-send": {
       "title": "Gửi hàng",
-      "body": "Gửi hàng cho người khác qua ô này. Ô vali (XL) chỉ để thuê nên không có nút này."
+      "body": "Gửi hàng cho người khác qua ô này. Ô vali (XL) cũng nhận gửi hàng với phí gửi riêng, đắt hơn ô thường; giữ quá số giờ đã gồm thì giờ thêm tính theo giá ô vali."
     },
     "customer-locker-booking-report": {
       "title": "Báo ô lỗi",
@@ -5112,7 +5112,7 @@
     },
     "customer-send-form-size": {
       "title": "Loại ô",
-      "body": "Chọn ô nhỏ, vừa hoặc lớn theo kiện; dưới mỗi ô ghi số ô còn trống. Gửi hàng chỉ dùng ô thường, ô vali chỉ để thuê."
+      "body": "Chọn ô nhỏ, vừa, lớn hoặc ô vali (XL, chỉ hiện khi tủ có) theo kiện; dưới mỗi ô ghi số ô còn trống. Ô vali có phí gửi riêng (ghi trên thẻ), đắt hơn ô thường; giữ quá số giờ đã gồm thì giờ thêm tính theo giá ô vali."
     },
     "customer-send-form-recipient": {
       "title": "Người nhận",
@@ -5128,7 +5128,7 @@
     },
     "customer-send-form-storage": {
       "title": "Thời gian giữ hàng",
-      "body": "Chọn nhanh hoặc kéo thanh số giờ người nhận có để lấy; giờ vượt phần đã gồm trong phí sẽ tính thêm."
+      "body": "Chọn nhanh hoặc kéo thanh số giờ người nhận có để lấy; giờ vượt phần đã gồm trong phí tính thêm theo giá thuê của loại ô (ô vali theo giá ô vali)."
     },
     "customer-send-form-promo": {
       "title": "Mã giảm giá",
@@ -7372,7 +7372,7 @@
     },
     "kiosk-send-receiver-hours": {
       "title": "Thời gian giữ hàng",
-      "body": "Phí gửi đã gồm một số giờ giữ hàng (mặc định 48 giờ), tính từ lúc bạn bỏ hàng. Người nhận cần thêm thời gian thì chọn mốc dài hơn — giá hiện ngay trên từng mốc."
+      "body": "Phí gửi đã gồm một số giờ giữ hàng (mặc định 48 giờ), tính từ lúc bạn bỏ hàng. Người nhận cần thêm thời gian thì chọn mốc dài hơn — giá hiện ngay trên từng mốc; ô vali có phí gửi riêng, đắt hơn ô thường, và tính giờ thêm theo giá ô vali."
     },
     "kiosk-send-receiver-summary": {
       "title": "Tóm tắt đơn gửi",
@@ -7384,7 +7384,7 @@
     },
     "kiosk-send-receiver-submit": {
       "title": "\"Tạo đơn gửi hàng\"",
-      "body": "Giữ ô cho đơn gửi và chuyển sang chuyển khoản VietQR như khi thuê ô. Gửi hàng chỉ dùng ô tiêu chuẩn — chọn ô lớn (XL) thì nút bị khoá, quay lại chọn ô khác."
+      "body": "Giữ ô cho đơn gửi và chuyển sang chuyển khoản VietQR như khi thuê ô. Gửi được vào ô tiêu chuẩn hoặc ô vali (XL); chỉ ô drone là nút bị khoá, quay lại chọn ô khác."
     },
     "kiosk-send-self-msg": {
       "title": "Người nhận là chính bạn",
