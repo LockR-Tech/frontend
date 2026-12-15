@@ -29,6 +29,7 @@ import {
   Warehouse,
   ScrollText,
   Workflow,
+  HardDrive,
 } from "lucide-react";
 import type { NavGroup, NavItem } from "@/types";
 
@@ -119,6 +120,12 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
         icon: CloudSun,
         path: "/admin/flight-control",
         label: "admin.sidebar.flightControl",
+        permission: "admin_access",
+      },
+      {
+        icon: HardDrive,
+        path: "/admin/flight-logs",
+        label: "admin.sidebar.flightLogs",
         permission: "admin_access",
       },
       {

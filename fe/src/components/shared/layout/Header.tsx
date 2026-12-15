@@ -86,6 +86,7 @@ const pathLabelKeys: Record<string, string> = {
   drones: "admin.sidebar.drones",
   "drone-orders": "admin.sidebar.droneOrders",
   "flight-control": "admin.sidebar.flightControl",
+  "flight-logs": "admin.sidebar.flightLogs",
   "drone-incidents": "admin.sidebar.droneIncidents",
   maintenance: "admin.sidebar.maintenance",
   "kiosk-maintenance": "admin.sidebar.kioskMaintenance",

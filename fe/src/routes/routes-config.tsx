@@ -59,6 +59,8 @@ const DroneDetailPage = lazy(() => import("../pages/Admin/drones/detail"));
 const DroneOrdersPage = lazy(() => import("../pages/Admin/drone-orders"));
 const DroneOrderDetailPage = lazy(() => import("../pages/Admin/drone-orders/detail"));
 const FlightControlPage = lazy(() => import("../pages/Admin/flight-control"));
+const FlightLogsPage = lazy(() => import("../pages/Admin/flight-logs"));
+const FlightLogDetailPage = lazy(() => import("../pages/Admin/flight-logs/detail"));
 const DroneIncidentsPage = lazy(() => import("../pages/Admin/drone-incidents"));
 const DroneIncidentDetailPage = lazy(() => import("../pages/Admin/drone-incidents/detail"));
 const DroneLogsPage = lazy(() => import("../pages/Admin/drone-logs"));
@@ -444,6 +446,22 @@ const routesConfig: RouteObject[] = [
         element: (
           <LazyWrapper>
             <FlightControlPage />
+          </LazyWrapper>
+        ),
+      },
+      {
+        path: "flight-logs",
+        element: (
+          <LazyWrapper>
+            <FlightLogsPage />
+          </LazyWrapper>
+        ),
+      },
+      {
+        path: "flight-logs/:flightLogId",
+        element: (
+          <LazyWrapper>
+            <FlightLogDetailPage />
           </LazyWrapper>
         ),
       },

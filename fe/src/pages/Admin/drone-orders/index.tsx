@@ -39,6 +39,7 @@ import { DroneJourneyTimeline } from "./DroneJourneyTimeline";
 import { useGetAdminDroneOrderListQuery } from "./droneOrderListApi";
 import { DroneTrackingMap } from "./DroneTrackingMap";
 import { DroneFlightTrackPanel } from "./DroneFlightTrackPanel";
+import { OrderFlightLogsPanel } from "../flight-logs/OrderFlightLogsPanel";
 import { hasLivePositionFeed, useLivePosition } from "./livePosition";
 import { DronePositionValue } from "./DronePosition";
 import { Coordinates } from "~/components/shared/Coordinates";
@@ -702,6 +703,10 @@ export function DroneOrderDetailContent({ orderId }: { orderId: number }) {
                 returnFlight={order.returnFlight}
                 droneCode={order.droneCode ?? null}
               />
+            </Section>
+
+            <Section title={t("admin.droneOrders.section.flightLogs")} data-tour="drone-order-flight-logs">
+              <OrderFlightLogsPanel orderId={order.orderId} inFlight={flying} />
             </Section>
 
             {!isFinished(order) && IN_FLIGHT_STAGES.has(order.deliveryStage ?? "") && (
