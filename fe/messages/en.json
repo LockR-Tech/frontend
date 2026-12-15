@@ -233,7 +233,8 @@
       },
       "auditLogs": "Activity log",
       "alertHint": "New items need checking now",
-      "processes": "Handling procedures"
+      "processes": "Handling procedures",
+      "flightLogs": "Flight black box"
     },
     "dashboard": {
       "title": "Overview",
@@ -3438,7 +3439,8 @@
         "closeAsFailed": "Confirm unsuccessful delivery",
         "flightTrack": "Flight position log · newest first",
         "loadingCheck": "Station check before attaching to the drone",
-        "returnFlight": "Drone return flight"
+        "returnFlight": "Drone return flight",
+        "flightLogs": "Flight black box"
       },
       "lockerBlock": {
         "source": "Sending locker",
@@ -7002,6 +7004,153 @@
         "AIRSPACE": "No-fly order",
         "OPERATIONAL": "Operational",
         "OTHER": "Other"
+      }
+    },
+    "flightLogs": {
+      "title": "Flight black box",
+      "description": "From arm to disarm, the drone's onboard computer records all flight data and events (mode changes, low battery, GPS loss, autopilot errors…) and uploads them after landing. Open a flight to see its event timeline, replay the flight path and download the original files.",
+      "refresh": "Refresh",
+      "loading": "Loading…",
+      "loadFailed": "Could not load the flight black box.",
+      "empty": "No flights in the black box yet.",
+      "noOrder": "No order",
+      "stats": {
+        "flights": "Flights",
+        "airborne": "Total flight time",
+        "distance": "Total distance",
+        "withWarnings": "With warnings",
+        "withWarningsHint": "Includes flights with critical events",
+        "withCritical": "With critical events",
+        "unlinked": "Not linked to an order",
+        "unlinkedHint": "Test or manual flights, or no matching mission"
+      },
+      "filters": {
+        "drone": "Drone",
+        "allDrones": "All drones",
+        "endReason": "End reason",
+        "allEndReasons": "Any end reason",
+        "from": "From",
+        "to": "To"
+      },
+      "table": {
+        "armedAt": "Armed at",
+        "drone": "Drone",
+        "order": "Order",
+        "airborne": "Flight time",
+        "distance": "Distance",
+        "maxAlt": "Max altitude",
+        "battery": "Battery",
+        "events": "Events",
+        "endReason": "Ended",
+        "warnings": "{{count}} warnings",
+        "critical": "{{count}} critical"
+      },
+      "endReason": {
+        "DISARMED": "Disarmed normally",
+        "AUTOPILOT_LOST": "Autopilot link lost",
+        "INTERRUPTED": "Recording interrupted"
+      },
+      "severity": {
+        "INFO": "Info",
+        "WARNING": "Warning",
+        "CRITICAL": "Critical"
+      },
+      "link": {
+        "REPORTED": "Reported by the drone",
+        "MATCHED": "Matched by drone and launch time",
+        "NONE": "Not linked"
+      },
+      "landed": {
+        "ON_GROUND": "On ground",
+        "TAKEOFF": "Taking off",
+        "IN_AIR": "In air",
+        "LANDING": "Landing",
+        "UNDEFINED": "Unknown"
+      },
+      "eventType": {
+        "ARMED": "Armed",
+        "DISARMED": "Disarmed",
+        "MODE_CHANGED": "Mode change",
+        "SYSTEM_STATUS": "Autopilot status",
+        "LANDED_STATE": "Takeoff / landing",
+        "GPS_LOST": "GPS lost",
+        "GPS_RESTORED": "GPS restored",
+        "BATTERY_LOW": "Low battery",
+        "AUTOPILOT_MESSAGE": "Autopilot message",
+        "ATTITUDE_EXTREME": "Extreme tilt",
+        "AUTOPILOT_LOST": "Autopilot link lost",
+        "AUTOPILOT_RESTORED": "Autopilot link restored",
+        "MISSION_ASSIGNED": "Mission assigned",
+        "MISSION_CLEARED": "Mission finished",
+        "DELIVERY_STATE": "Delivery state",
+        "PARCEL_RELEASE": "Parcel release",
+        "MQTT_CONNECTED": "Server connected",
+        "MQTT_DISCONNECTED": "Server disconnected"
+      },
+      "units": {
+        "seconds": "{{value}} s",
+        "minutes": "{{value}} min",
+        "hoursMinutes": "{{h}} h {{m}} min"
+      },
+      "order": {
+        "empty": "No black-box flights for this order yet. The drone uploads them after landing, once it is online."
+      },
+      "detail": {
+        "back": "Back to flights",
+        "invalidId": "Invalid flight id.",
+        "loadFailed": "Could not load this flight.",
+        "title": "Flight {{drone}} · {{time}}",
+        "endHint": {
+          "AUTOPILOT_LOST": "The Pi lost the autopilot for more than 2 minutes mid-flight (USB cable, Pixhawk power loss or a crash). Data stops when the link was lost.",
+          "INTERRUPTED": "The onboard computer restarted while recording (power loss or service restart). The summary was rebuilt from the .tlog recorded up to that point.",
+          "other": "The recording ended abnormally."
+        },
+        "drone": "Drone",
+        "order": "Order",
+        "armedAt": "Armed at",
+        "disarmedAt": "Disarmed at",
+        "airborne": "Time in air",
+        "duration": "Arm → disarm",
+        "distance": "Distance",
+        "maxAlt": "Max altitude",
+        "maxSpeed": "Max speed",
+        "maxClimb": "Max climb / descent",
+        "maxTilt": "Max tilt",
+        "minSatellites": "Fewest satellites",
+        "battery": "Battery start → end",
+        "batteryMin": "Lowest battery",
+        "voltageMin": "Lowest voltage",
+        "currentMax": "Peak current",
+        "modes": "Flight modes",
+        "replay": "Flight replay",
+        "noTrack": "This flight has no GPS positions.",
+        "start": "Start",
+        "end": "End",
+        "play": "Play",
+        "pause": "Pause",
+        "restart": "Back to start",
+        "speed": "Playback speed",
+        "timeline": "Time",
+        "alt": "Altitude",
+        "speedNow": "Speed",
+        "heading": "Heading",
+        "batteryNow": "Battery",
+        "mode": "Mode",
+        "landed": "State",
+        "events": "Event timeline ({{count}})",
+        "noEvents": "This flight has no events."
+      },
+      "files": {
+        "title": "Original files",
+        "hint": "Open the .tlog in Mission Planner, QGroundControl or UAV Log Viewer to see every parameter. Hover a file name to see its SHA-256.",
+        "tlog": "Full MAVLink data (.tlog)",
+        "events": "Event log (JSON Lines)",
+        "track": "Per-second track (JSON Lines)",
+        "eventsSize": "{{count}} events",
+        "trackSize": "{{count}} points",
+        "download": "Download",
+        "failed": "Could not download the file.",
+        "meta": "Session {{session}} · {{messages}} MAVLink messages · uploaded {{uploaded}}"
       }
     },
     "droneLogs": {

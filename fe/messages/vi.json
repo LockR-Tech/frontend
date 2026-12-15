@@ -233,7 +233,8 @@
       },
       "auditLogs": "Nhật ký thao tác",
       "alertHint": "Có việc mới cần kiểm tra ngay",
-      "processes": "Quy trình xử lý"
+      "processes": "Quy trình xử lý",
+      "flightLogs": "Hộp đen chuyến bay"
     },
     "dashboard": {
       "title": "Tổng quan",
@@ -3438,7 +3439,8 @@
         "closeAsFailed": "Xác nhận giao không hoàn tất",
         "flightTrack": "Nhật ký vị trí bay · mới nhất trước",
         "loadingCheck": "Kiểm hàng ở trạm trước khi gắn lên drone",
-        "returnFlight": "Drone bay về trạm"
+        "returnFlight": "Drone bay về trạm",
+        "flightLogs": "Hộp đen chuyến bay"
       },
       "lockerBlock": {
         "source": "Tủ gửi",
@@ -7002,6 +7004,153 @@
         "AIRSPACE": "Lệnh cấm bay khu vực",
         "OPERATIONAL": "Lý do vận hành",
         "OTHER": "Lý do khác"
+      }
+    },
+    "flightLogs": {
+      "title": "Hộp đen chuyến bay",
+      "description": "Mỗi lần drone arm tới lúc disarm, máy tính trên drone ghi lại toàn bộ dữ liệu bay và các sự kiện (đổi chế độ, pin yếu, mất GPS, autopilot báo lỗi…), hạ cánh xong tự gửi lên. Bấm một chuyến để xem dòng thời gian, phát lại đường bay và tải file gốc.",
+      "refresh": "Làm mới",
+      "loading": "Đang tải…",
+      "loadFailed": "Không tải được hộp đen chuyến bay.",
+      "empty": "Chưa có chuyến bay nào trong hộp đen.",
+      "noOrder": "Không gắn đơn",
+      "stats": {
+        "flights": "Chuyến bay",
+        "airborne": "Tổng thời gian bay",
+        "distance": "Tổng quãng đường",
+        "withWarnings": "Có cảnh báo",
+        "withWarningsHint": "Gồm cả chuyến có sự kiện nghiêm trọng",
+        "withCritical": "Có sự kiện nghiêm trọng",
+        "unlinked": "Không gắn đơn",
+        "unlinkedHint": "Bay thử, bay tay hoặc không khớp nhiệm vụ"
+      },
+      "filters": {
+        "drone": "Drone",
+        "allDrones": "Tất cả drone",
+        "endReason": "Lý do kết thúc",
+        "allEndReasons": "Mọi lý do kết thúc",
+        "from": "Từ ngày",
+        "to": "Đến ngày"
+      },
+      "table": {
+        "armedAt": "Cất cánh (arm)",
+        "drone": "Drone",
+        "order": "Đơn",
+        "airborne": "Thời gian bay",
+        "distance": "Quãng đường",
+        "maxAlt": "Cao nhất",
+        "battery": "Pin",
+        "events": "Sự kiện",
+        "endReason": "Kết thúc",
+        "warnings": "{{count}} cảnh báo",
+        "critical": "{{count}} nghiêm trọng"
+      },
+      "endReason": {
+        "DISARMED": "Disarm bình thường",
+        "AUTOPILOT_LOST": "Mất tín hiệu autopilot",
+        "INTERRUPTED": "Ghi bị gián đoạn"
+      },
+      "severity": {
+        "INFO": "Thông tin",
+        "WARNING": "Cảnh báo",
+        "CRITICAL": "Nghiêm trọng"
+      },
+      "link": {
+        "REPORTED": "Drone báo đúng nhiệm vụ",
+        "MATCHED": "Khớp theo drone và giờ phóng",
+        "NONE": "Không gắn đơn"
+      },
+      "landed": {
+        "ON_GROUND": "Trên mặt đất",
+        "TAKEOFF": "Đang cất cánh",
+        "IN_AIR": "Đang bay",
+        "LANDING": "Đang hạ cánh",
+        "UNDEFINED": "Không rõ"
+      },
+      "eventType": {
+        "ARMED": "Arm",
+        "DISARMED": "Disarm",
+        "MODE_CHANGED": "Đổi chế độ bay",
+        "SYSTEM_STATUS": "Trạng thái autopilot",
+        "LANDED_STATE": "Cất / hạ cánh",
+        "GPS_LOST": "Mất GPS",
+        "GPS_RESTORED": "Có lại GPS",
+        "BATTERY_LOW": "Pin yếu",
+        "AUTOPILOT_MESSAGE": "Autopilot báo",
+        "ATTITUDE_EXTREME": "Nghiêng quá mức",
+        "AUTOPILOT_LOST": "Mất tín hiệu autopilot",
+        "AUTOPILOT_RESTORED": "Có lại autopilot",
+        "MISSION_ASSIGNED": "Nhận nhiệm vụ",
+        "MISSION_CLEARED": "Xong nhiệm vụ",
+        "DELIVERY_STATE": "Trạng thái giao hàng",
+        "PARCEL_RELEASE": "Thả hàng",
+        "MQTT_CONNECTED": "Kết nối máy chủ",
+        "MQTT_DISCONNECTED": "Mất kết nối máy chủ"
+      },
+      "units": {
+        "seconds": "{{value}} giây",
+        "minutes": "{{value}} phút",
+        "hoursMinutes": "{{h}} giờ {{m}} phút"
+      },
+      "order": {
+        "empty": "Chưa có chuyến bay nào của đơn này trong hộp đen. Drone gửi hộp đen lên sau khi hạ cánh và có mạng."
+      },
+      "detail": {
+        "back": "Về danh sách chuyến bay",
+        "invalidId": "Mã chuyến bay không hợp lệ.",
+        "loadFailed": "Không tải được chuyến bay này.",
+        "title": "Chuyến bay {{drone}} · {{time}}",
+        "endHint": {
+          "AUTOPILOT_LOST": "Pi mất tín hiệu từ autopilot hơn 2 phút giữa chuyến (đứt dây USB, mất nguồn Pixhawk hoặc drone rơi). Dữ liệu dừng ở lúc mất tín hiệu.",
+          "INTERRUPTED": "Máy tính trên drone khởi động lại khi đang ghi (mất nguồn hoặc khởi động lại dịch vụ). Tóm tắt được dựng lại từ file .tlog đã ghi tới lúc đó.",
+          "other": "Phiên ghi kết thúc bất thường."
+        },
+        "drone": "Drone",
+        "order": "Đơn hàng",
+        "armedAt": "Arm lúc",
+        "disarmedAt": "Disarm lúc",
+        "airborne": "Thời gian trên không",
+        "duration": "Arm → disarm",
+        "distance": "Quãng đường",
+        "maxAlt": "Độ cao lớn nhất",
+        "maxSpeed": "Tốc độ lớn nhất",
+        "maxClimb": "Lên / xuống nhanh nhất",
+        "maxTilt": "Nghiêng lớn nhất",
+        "minSatellites": "Ít vệ tinh nhất",
+        "battery": "Pin đầu → cuối",
+        "batteryMin": "Pin thấp nhất",
+        "voltageMin": "Điện áp thấp nhất",
+        "currentMax": "Dòng lớn nhất",
+        "modes": "Chế độ bay",
+        "replay": "Phát lại đường bay",
+        "noTrack": "Chuyến này không có vị trí GPS.",
+        "start": "Điểm bắt đầu",
+        "end": "Điểm kết thúc",
+        "play": "Phát",
+        "pause": "Tạm dừng",
+        "restart": "Về đầu",
+        "speed": "Tốc độ phát",
+        "timeline": "Thời điểm",
+        "alt": "Độ cao",
+        "speedNow": "Tốc độ",
+        "heading": "Hướng",
+        "batteryNow": "Pin",
+        "mode": "Chế độ",
+        "landed": "Trạng thái",
+        "events": "Dòng thời gian sự kiện ({{count}})",
+        "noEvents": "Chuyến này không có sự kiện nào."
+      },
+      "files": {
+        "title": "File gốc",
+        "hint": "File .tlog mở bằng Mission Planner, QGroundControl hoặc UAV Log Viewer để xem đầy đủ mọi thông số. Rê chuột lên tên file để xem mã băm SHA-256.",
+        "tlog": "Toàn bộ dữ liệu MAVLink (.tlog)",
+        "events": "Nhật ký sự kiện (JSON Lines)",
+        "track": "Đường bay mỗi giây (JSON Lines)",
+        "eventsSize": "{{count}} sự kiện",
+        "trackSize": "{{count}} điểm",
+        "download": "Tải về",
+        "failed": "Không tải được file.",
+        "meta": "Phiên {{session}} · {{messages}} bản tin MAVLink · gửi lên lúc {{uploaded}}"
       }
     },
     "droneLogs": {

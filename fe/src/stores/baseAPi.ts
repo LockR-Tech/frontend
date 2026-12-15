@@ -73,6 +73,7 @@ export const baseApi = createApi({
     "DroneOrder", // Nhật ký liên lạc drone của một đơn (droneCommLogs) — realtime làm mới theo tin DRONE_ORDER
     "DroneIncidents", // Sự cố rơi kiện, thu hồi và phương án xử lý
     "DroneFlightControl", // Thời tiết, dừng bay từng trạm, lịch sử chặn bay
+    "DroneFlightLogs", // F1-G29 — hộp đen chuyến bay (Pi gửi .tlog + sự kiện sau khi hạ cánh)
     "BusinessSettings", // Quy tắc nghiệp vụ theo scope (ADR-0005)
     "BusinessSettingAudits", // Lịch sử thay đổi quy tắc nghiệp vụ
     "PaymentRefunds", // Hoàn tiền (báo cáo admin)

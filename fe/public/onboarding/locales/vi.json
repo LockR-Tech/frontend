@@ -1203,6 +1203,14 @@
     "admin-cabinet-network": {
       "title": "Wi-Fi và màn kiosk của tủ",
       "summary": "Xem tủ đang ở Wi-Fi nào, sóng mạnh hay yếu; chuyển mạng, lưu mạng mới, bật tự chuyển sang mạng mạnh hơn; đổi màn hình kiosk trên tủ."
+    },
+    "admin-flight-logs": {
+      "title": "Hộp đen chuyến bay",
+      "summary": "Mọi chuyến bay drone đã ghi: thời gian bay, quãng đường, cảnh báo và đơn đi kèm."
+    },
+    "admin-flight-log-detail": {
+      "title": "Chi tiết một chuyến bay",
+      "summary": "Thông số chuyến bay, phát lại đường bay, dòng thời gian sự kiện và file gốc."
     }
   },
   "steps": {
@@ -7445,6 +7453,46 @@
     "admin-cabinet-network-kiosk": {
       "title": "Màn hình kiosk",
       "body": "Chọn màn khách, màn trạng thái kỹ thuật hoặc tạm ngưng phục vụ (kèm lời nhắn) rồi \"Áp dụng\". Các nút nhanh: về màn chính, tải lại kiosk, đổi ngôn ngữ. Nhãn góc phải cho biết kiosk còn chạy và đang hiện màn nào."
+    },
+    "admin-flight-logs-header": {
+      "title": "Hộp đen là gì",
+      "body": "Từ lúc drone arm tới lúc disarm, máy tính trên drone tự ghi lại mọi dữ liệu bay, kể cả khi mất mạng. Hạ cánh xong drone tự gửi lên đây."
+    },
+    "admin-flight-logs-stats": {
+      "title": "Thẻ tổng quan",
+      "body": "Số chuyến, tổng giờ bay, tổng quãng đường, số chuyến có cảnh báo, có sự kiện nghiêm trọng và không gắn đơn. Bấm một thẻ để lọc danh sách đúng những chuyến được đếm."
+    },
+    "admin-flight-logs-filters": {
+      "title": "Lọc chuyến bay",
+      "body": "Lọc theo drone, lý do kết thúc ghi (disarm bình thường, mất autopilot, ghi bị gián đoạn) và khoảng ngày. Thẻ tổng quan đếm theo cùng bộ lọc."
+    },
+    "admin-flight-logs-table": {
+      "title": "Danh sách chuyến bay",
+      "body": "Mỗi dòng là một lần arm → disarm: drone, đơn đi kèm, thời gian bay, quãng đường, độ cao lớn nhất, pin và số cảnh báo. Bấm một dòng để xem chi tiết."
+    },
+    "admin-flight-log-detail-title": {
+      "title": "Chuyến bay",
+      "body": "Drone, giờ arm và cách phiên ghi kết thúc. Nhãn đỏ / vàng cho biết chuyến có sự kiện nghiêm trọng hoặc cảnh báo."
+    },
+    "admin-flight-log-detail-summary": {
+      "title": "Thông số chuyến bay",
+      "body": "Đơn hàng đi kèm, thời gian trên không, quãng đường, độ cao, tốc độ, độ nghiêng lớn nhất, pin, điện áp, dòng điện, số vệ tinh và các chế độ bay đã dùng."
+    },
+    "admin-flight-log-detail-replay": {
+      "title": "Phát lại đường bay",
+      "body": "Bấm Phát hoặc kéo thanh thời gian để xem drone ở đâu, cao bao nhiêu, pin còn bao nhiêu tại từng giây. Chấm vàng / đỏ trên bản đồ là chỗ xảy ra cảnh báo."
+    },
+    "admin-flight-log-detail-events": {
+      "title": "Dòng thời gian sự kiện",
+      "body": "Arm, đổi chế độ bay, pin yếu, mất GPS, autopilot báo lỗi, thả hàng… theo thứ tự thời gian, tính từ lúc arm. Bấm một sự kiện để bản đồ nhảy tới đúng lúc đó."
+    },
+    "admin-flight-log-detail-files": {
+      "title": "File gốc",
+      "body": "Tải file .tlog để mở bằng Mission Planner hoặc QGroundControl khi cần phân tích kỹ, cùng nhật ký sự kiện và đường bay dạng JSON."
+    },
+    "admin-drone-order-detail-flight-logs": {
+      "title": "Hộp đen chuyến bay",
+      "body": "Các chuyến bay drone đã ghi cho đơn này (chặng đi, chặng về). Bấm một chuyến để xem dòng thời gian và phát lại đường bay."
     }
   }
 }

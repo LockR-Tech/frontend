@@ -599,5 +599,128 @@ export default function ({ path, query, method }, h) {
     return h.ok({ content, page: 0, size: Number(query.size ?? 50), totalElements: content.length, totalPages: 1 });
   }
 
+  // ---- F1-G29 hộp đen chuyến bay
+  const FL = '/api/admin/drone-flight-logs';
+  if (path === FL) {
+    const content = filterFlightLogs(flightLogs(h), query);
+    return h.ok({ content, page: 0, size: Number(query.size ?? 20), totalElements: content.length, totalPages: 1 });
+  }
+  if (path === `${FL}/stats`) {
+    const all = filterFlightLogs(flightLogs(h), { ...query, severity: undefined, link: undefined });
+    return h.ok({
+      flights: all.length,
+      withWarnings: all.filter((f) => f.warningCount + f.criticalCount > 0).length,
+      withCritical: all.filter((f) => f.criticalCount > 0).length,
+      unlinked: all.filter((f) => f.orderId == null).length,
+      totalDistanceM: all.reduce((s, f) => s + (f.distanceM ?? 0), 0),
+      totalAirborneS: all.reduce((s, f) => s + (f.airborneS ?? 0), 0),
+      droneCodes: [...new Set(flightLogs(h).map((f) => f.droneCode))].sort(),
+    });
+  }
+  if ((m = path.match(/^\/api\/admin\/drone-flight-logs\/orders\/(\d+)$/))) {
+    return h.ok(flightLogs(h).filter((f) => f.orderId === Number(m[1])).reverse());
+  }
+  if ((m = path.match(/^\/api\/admin\/drone-flight-logs\/(\d+)(\/track)?$/))) {
+    const f = flightLogs(h).find((x) => x.id === Number(m[1])) ?? flightLogs(h)[0];
+    return h.ok(m[2] ? flightLogTrack(f) : flightLogDetail(f));
+  }
+
   return undefined;
+}
+
+// ---------------------------------------------------------------- hộp đen chuyến bay (F1-G29)
+const FLIGHT_LOGS = [
+  // id, drone, orderId, link, armed (phút trước), bay (s), quãng đường, cao nhất, pin đầu → cuối, thấp nhất, cảnh báo, nghiêm trọng, kết thúc, chặng (A→B / B→A / tại chỗ)
+  [990006, 'DRN-001', 970304, 'REPORTED', 150, 318, 2960, 60.4, 71, 52, 52, 1, 0, 'DISARMED', 'BA'],
+  [990005, 'DRN-001', 970304, 'REPORTED', 178, 304, 2945, 60.2, 97, 72, 72, 0, 0, 'DISARMED', 'AB'],
+  [990004, 'DRN-004', 970305, 'MATCHED', 330, 236, 1810, 58.7, 41, 18, 18, 1, 1, 'DISARMED', 'AB'],
+  [990003, 'DRN-002', null, 'NONE', 1380, 94, 118, 12.3, 100, 93, 93, 0, 0, 'DISARMED', 'HOVER'],
+  [990002, 'DRN-003', null, 'NONE', 2900, 61, 74, 8.1, 88, null, 84, 0, 0, 'INTERRUPTED', 'HOVER'],
+  [990001, 'DRN-002', null, 'NONE', 4300, 142, 410, 25.6, 95, 81, 81, 0, 0, 'DISARMED', 'HOVER'],
+];
+
+function flightLogs(h) {
+  return FLIGHT_LOGS.map(([id, droneCode, orderId, missionLink, armedMin, airborneS, distanceM, maxAlt, b0, b1, bMin, warn, crit, endReason, leg]) => {
+    const order = orderId ? droneOrder(h, orderId === 970304 ? 4 : 5) : null;
+    const durationS = airborneS + 38;
+    const armedAt = ago(armedMin);
+    return {
+      id, droneCode, sessionId: `${armedAt.replace(/[-:]/g, '').slice(0, 15)}Z-${id.toString(16)}`, missionId: orderId ? orderId - 900000 : null,
+      orderId, orderCode: order?.orderCode ?? null, missionLink, startedAt: ago(armedMin + 0.5), armedAt,
+      disarmedAt: endReason === 'INTERRUPTED' ? null : ago(armedMin - durationS / 60), endedAt: ago(armedMin - durationS / 60 - 1 / 6),
+      endReason, durationS, airborneS, distanceM, maxRelativeAltM: maxAlt, maxGroundSpeedMs: leg === 'HOVER' ? 3.2 : 12.6,
+      maxTiltDeg: crit ? 31 : 18, batteryStartPercent: b0, batteryEndPercent: b1, batteryMinPercent: bMin,
+      modes: leg === 'HOVER' ? ['LOITER', 'LAND'] : crit ? ['GUIDED', 'AUTO', 'RTL', 'LAND'] : ['GUIDED', 'AUTO', 'LAND'],
+      eventCount: leg === 'HOVER' ? 5 : 12 + warn + crit, warningCount: warn, criticalCount: crit, tlogBytes: Math.round(durationS * 2900),
+      uploadedAt: ago(armedMin - durationS / 60 - 2), leg,
+    };
+  });
+}
+
+function filterFlightLogs(list, q) {
+  return list.filter((f) => (!q.droneCode || f.droneCode === q.droneCode) && (!q.endReason || f.endReason === q.endReason)
+    && (q.severity !== 'WARNING' || f.warningCount + f.criticalCount > 0) && (q.severity !== 'CRITICAL' || f.criticalCount > 0)
+    && (q.link !== 'LINKED' || f.orderId != null) && (q.link !== 'UNLINKED' || f.orderId == null));
+}
+
+/** Đường bay mỗi giây: cất cánh thẳng đứng, bay thẳng tới đích ở 60 m, hạ cánh. */
+function flightLogTrack(f) {
+  const [a, b] = f.leg === 'BA' ? [COORDS[2], COORDS[0]] : f.leg === 'AB' ? [COORDS[0], f.orderId === 970305 ? COORDS[4] : COORDS[2]]
+    : [COORDS[6], COORDS[6]];
+  const t0 = Date.parse(`${f.armedAt}Z`);
+  const total = Math.round(f.durationS);
+  const climb = 22;
+  const descend = 30;
+  const heading = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+  return Array.from({ length: total + 1 }, (_, s) => {
+    const cruise = Math.min(1, Math.max(0, (s - climb) / Math.max(1, total - climb - descend)));
+    const hover = f.leg === 'HOVER' ? 0.00012 * Math.sin(s / 9) : 0;
+    const alt = s < climb ? (s / climb) * f.maxRelativeAltM : s > total - descend ? ((total - s) / descend) * f.maxRelativeAltM : f.maxRelativeAltM;
+    const landed = s === 0 || s === total ? 'ON_GROUND' : s < climb ? 'TAKEOFF' : s > total - descend ? 'LANDING' : 'IN_AIR';
+    const battery = f.batteryEndPercent == null ? f.batteryStartPercent - Math.round((s / total) * 4)
+      : Math.round(f.batteryStartPercent - ((f.batteryStartPercent - f.batteryEndPercent) * s) / total);
+    const mode = s < 8 ? f.modes[0] : s > total - descend ? 'LAND' : f.modes[1];
+    return {
+      at: new Date(t0 + s * 1000).toISOString().slice(0, 23), lat: +(a[0] + (b[0] - a[0]) * cruise + hover).toFixed(7),
+      lng: +(a[1] + (b[1] - a[1]) * cruise + hover * 0.6).toFixed(7), altM: +Math.max(0, alt).toFixed(1),
+      headingDeg: f.leg === 'HOVER' ? (s * 4) % 360 : +((heading + 360) % 360).toFixed(0),
+      speedMs: landed === 'IN_AIR' ? (f.leg === 'HOVER' ? 1.4 : 12.4) : 0.3, battery, mode, landed, armed: s < total,
+    };
+  });
+}
+
+function flightLogDetail(f) {
+  const track = flightLogTrack(f);
+  const at = (s) => track[Math.min(track.length - 1, Math.max(0, Math.round(s)))].at;
+  const end = track.length - 1;
+  const ev = (k, s, type, severity, message, data = null) => ({ id: f.id * 100 + k, occurredAt: at(s), type, severity, message, data });
+  const events = f.leg === 'HOVER'
+    ? [ev(1, -0.5, 'AUTOPILOT_MESSAGE', 'INFO', 'EKF3 IMU0 is using GPS'), ev(2, 0, 'ARMED', 'INFO', `Drone arm (chế độ ${f.modes[0]})`),
+      ev(3, 2, 'LANDED_STATE', 'INFO', 'Đang cất cánh'), ev(4, end - 20, 'MODE_CHANGED', 'INFO', 'Đổi chế độ bay LOITER → LAND'),
+      ev(5, end, 'DISARMED', 'INFO', 'Drone disarm')]
+    : [
+      ev(1, -20, 'MISSION_ASSIGNED', 'INFO', `Nhận nhiệm vụ #${f.missionId}`, { missionId: f.missionId, orderId: f.orderId }),
+      ev(2, -5, 'AUTOPILOT_MESSAGE', 'INFO', 'EKF3 IMU0 is using GPS'),
+      ev(3, 0, 'ARMED', 'INFO', 'Drone arm (chế độ GUIDED)', { mode: 'GUIDED', batteryPercent: f.batteryStartPercent }),
+      ev(4, 2, 'LANDED_STATE', 'INFO', 'Đang cất cánh'),
+      ev(5, 8, 'MODE_CHANGED', 'INFO', 'Đổi chế độ bay GUIDED → AUTO'),
+      ev(6, 22, 'LANDED_STATE', 'INFO', 'Đang bay'),
+      ev(7, 23, 'DELIVERY_STATE', 'INFO', f.leg === 'BA' ? 'Bay về trạm' : 'Đang bay tới tủ nhận'),
+      ...(f.warningCount ? [ev(8, 96, 'AUTOPILOT_MESSAGE', 'WARNING', 'Vibration compensation ON', { mavSeverity: 'WARNING' })] : []),
+      ...(f.criticalCount ? [ev(9, end - 70, 'BATTERY_LOW', 'CRITICAL', 'Pin còn 19%', { percent: 19, threshold: 20 }),
+        ev(10, end - 68, 'MODE_CHANGED', 'INFO', 'Đổi chế độ bay AUTO → RTL')] : []),
+      ev(11, end - 30, 'LANDED_STATE', 'INFO', 'Đang hạ cánh'),
+      ev(12, end - 30, 'MODE_CHANGED', 'INFO', 'Đổi chế độ bay AUTO → LAND'),
+      ...(f.leg === 'AB' ? [ev(13, end - 12, 'PARCEL_RELEASE', 'INFO', 'Thả hàng xuống ô tủ', { ok: true })] : []),
+      ev(14, end - 1, 'LANDED_STATE', 'INFO', 'Đã chạm đất'),
+      ev(15, end, 'DISARMED', 'INFO', 'Drone disarm', { mode: 'LAND' }),
+      ev(16, end + 6, 'MISSION_CLEARED', 'INFO', 'Xong nhiệm vụ'),
+    ];
+  const sha = (n) => (f.id * 7919 * n).toString(16).padStart(8, '0').repeat(8).slice(0, 64);
+  return {
+    flight: f, maxClimbMs: 2.9, voltageMinV: 21.4 + (f.batteryMinPercent ?? 80) / 50, currentMaxA: f.leg === 'HOVER' ? 18.2 : 31.6,
+    minSatellites: 14, startLatitude: track[0].lat, startLongitude: track[0].lng, endLatitude: track[end].lat, endLongitude: track[end].lng,
+    messageCount: Math.round(f.durationS * 62), trackPoints: track.length, tlogRawBytes: f.tlogBytes * 3, tlogSha256: sha(1),
+    eventsSha256: sha(2), trackSha256: sha(3), recorderVersion: 1, events,
+  };
 }
