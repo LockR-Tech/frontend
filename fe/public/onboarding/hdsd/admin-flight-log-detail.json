@@ -1,0 +1,48 @@
+{
+  "image": "hdsd/admin-flight-log-detail.png",
+  "width": 1440,
+  "height": 1402,
+  "capturedAt": "2026-12-15",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "admin-flight-log-detail-title",
+      "x": 292,
+      "y": 145,
+      "w": 1116,
+      "h": 28
+    },
+    {
+      "n": 2,
+      "stepId": "admin-flight-log-detail-summary",
+      "x": 292,
+      "y": 193,
+      "w": 1116,
+      "h": 205
+    },
+    {
+      "n": 3,
+      "stepId": "admin-flight-log-detail-replay",
+      "x": 292,
+      "y": 418,
+      "w": 658,
+      "h": 608
+    },
+    {
+      "n": 4,
+      "stepId": "admin-flight-log-detail-events",
+      "x": 970,
+      "y": 418,
+      "w": 438,
+      "h": 608
+    },
+    {
+      "n": 5,
+      "stepId": "admin-flight-log-detail-files",
+      "x": 292,
+      "y": 1046,
+      "w": 1116,
+      "h": 308
+    }
+  ]
+}

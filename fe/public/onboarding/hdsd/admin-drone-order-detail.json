@@ -1,8 +1,8 @@
 {
   "image": "hdsd/admin-drone-order-detail.png",
   "width": 1440,
-  "height": 2225,
-  "capturedAt": "2026-12-10",
+  "height": 2294,
+  "capturedAt": "2026-12-15",
   "marks": [
     {
       "n": 1,
@@ -54,17 +54,25 @@
     },
     {
       "n": 7,
-      "stepId": "admin-drone-order-detail-camera",
+      "stepId": "admin-drone-order-detail-flight-logs",
       "x": 292,
       "y": 1669,
+      "w": 1116,
+      "h": 45
+    },
+    {
+      "n": 8,
+      "stepId": "admin-drone-order-detail-camera",
+      "x": 292,
+      "y": 1737,
       "w": 1116,
       "h": 386
     },
     {
-      "n": 8,
+      "n": 9,
       "stepId": "admin-drone-order-detail-close",
       "x": 292,
-      "y": 2079,
+      "y": 2147,
       "w": 1116,
       "h": 91
     }

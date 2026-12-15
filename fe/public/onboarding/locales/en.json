@@ -1203,6 +1203,14 @@
     "admin-cabinet-network": {
       "title": "Locker Wi-Fi and kiosk screen",
       "summary": "See which Wi-Fi the locker uses and how strong it is; switch networks, save new ones, turn on auto-switch to a stronger network; change the kiosk screen on the locker."
+    },
+    "admin-flight-logs": {
+      "title": "Flight black box",
+      "summary": "Every recorded drone flight: flight time, distance, warnings and the order it served."
+    },
+    "admin-flight-log-detail": {
+      "title": "Flight details",
+      "summary": "Flight figures, path replay, event timeline and the original files."
     }
   },
   "steps": {
@@ -7445,6 +7453,46 @@
     "admin-cabinet-network-kiosk": {
       "title": "Kiosk screen",
       "body": "Choose the customer screen, the technical status screen or out of service (with a message), then \"Apply\". Quick buttons: back to home, reload the kiosk, change language. The badge shows whether the kiosk is running and which screen it shows."
+    },
+    "admin-flight-logs-header": {
+      "title": "What the black box is",
+      "body": "From arm to disarm, the drone's onboard computer records all flight data, even without network. After landing the drone uploads it here."
+    },
+    "admin-flight-logs-stats": {
+      "title": "Overview cards",
+      "body": "Flights, total flight time, total distance, and flights with warnings, with critical events or without an order. Click a card to list exactly the flights it counts."
+    },
+    "admin-flight-logs-filters": {
+      "title": "Filter flights",
+      "body": "Filter by drone, how the recording ended (normal disarm, autopilot lost, interrupted) and date range. The cards count with the same filters."
+    },
+    "admin-flight-logs-table": {
+      "title": "Flight list",
+      "body": "Each row is one arm → disarm: drone, order, flight time, distance, max altitude, battery and warning count. Click a row to open it."
+    },
+    "admin-flight-log-detail-title": {
+      "title": "Flight",
+      "body": "Drone, arm time and how the recording ended. Red / amber tags mean the flight had critical events or warnings."
+    },
+    "admin-flight-log-detail-summary": {
+      "title": "Flight figures",
+      "body": "Linked order, time in air, distance, altitude, speed, max tilt, battery, voltage, current, satellites and the flight modes used."
+    },
+    "admin-flight-log-detail-replay": {
+      "title": "Flight replay",
+      "body": "Press Play or drag the time bar to see where the drone was, how high and how much battery it had, second by second. Amber / red dots mark where warnings happened."
+    },
+    "admin-flight-log-detail-events": {
+      "title": "Event timeline",
+      "body": "Arm, mode changes, low battery, GPS loss, autopilot messages, parcel release… in time order from arm. Click an event to jump the map to that moment."
+    },
+    "admin-flight-log-detail-files": {
+      "title": "Original files",
+      "body": "Download the .tlog to open in Mission Planner or QGroundControl for deep analysis, plus the event log and track as JSON."
+    },
+    "admin-drone-order-detail-flight-logs": {
+      "title": "Flight black box",
+      "body": "Recorded drone flights for this order (outbound and return). Click one to see its timeline and replay the path."
     }
   }
 }
