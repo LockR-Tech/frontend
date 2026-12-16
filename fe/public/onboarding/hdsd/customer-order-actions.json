@@ -1,14 +1,22 @@
 {
   "image": "hdsd/customer-order-actions.png",
   "width": 412,
-  "height": 1059,
-  "capturedAt": "2026-11-21",
+  "height": 1097,
+  "capturedAt": "2026-12-16",
   "marks": [
     {
       "n": 1,
-      "stepId": "customer-order-actions-track",
+      "stepId": "customer-order-actions-overtime-for-receiver",
       "x": 20,
-      "y": 973,
+      "y": 948,
+      "w": 372,
+      "h": 63
+    },
+    {
+      "n": 2,
+      "stepId": "customer-order-actions-extend",
+      "x": 20,
+      "y": 1011,
       "w": 372,
       "h": 58
     }
