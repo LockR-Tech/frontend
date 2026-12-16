@@ -1,8 +1,8 @@
 {
   "image": "hdsd/customer-receiver-detail.png",
   "width": 412,
-  "height": 505,
-  "capturedAt": "2026-11-21",
+  "height": 892,
+  "capturedAt": "2026-12-16",
   "marks": [
     {
       "n": 1,
@@ -10,31 +10,39 @@
       "x": 20,
       "y": 68,
       "w": 372,
-      "h": 76
+      "h": 146
     },
     {
       "n": 2,
       "stepId": "customer-receiver-detail-code",
       "x": 20,
-      "y": 189,
+      "y": 259,
       "w": 372,
-      "h": 60
+      "h": 367
     },
     {
       "n": 3,
-      "stepId": "customer-receiver-detail-track",
+      "stepId": "customer-receiver-detail-pay-overtime",
       "x": 20,
-      "y": 261,
+      "y": 638,
+      "w": 372,
+      "h": 63
+    },
+    {
+      "n": 4,
+      "stepId": "customer-receiver-detail-directions",
+      "x": 20,
+      "y": 759,
       "w": 372,
       "h": 58
     },
     {
-      "n": 4,
+      "n": 5,
       "stepId": "customer-receiver-detail-sender",
       "x": 20,
-      "y": 337,
+      "y": 835,
       "w": 372,
-      "h": 140
+      "h": 57
     }
   ]
 }
