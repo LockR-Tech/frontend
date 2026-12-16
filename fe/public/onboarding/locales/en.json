@@ -838,7 +838,7 @@
     },
     "customer-receiver-detail": {
       "title": "Incoming order details",
-      "summary": "Pickup code, opening, directions, drone tracking and sender info."
+      "summary": "Pickup code, opening, paying the overdue fee, directions, drone tracking and sender info."
     },
     "customer-order-detail": {
       "title": "Order details",
@@ -846,7 +846,7 @@
     },
     "customer-order-actions": {
       "title": "Order actions",
-      "summary": "Buttons in order details follow the state: pay, open, confirm, extend."
+      "summary": "Buttons in order details follow the state: pay, open, confirm, extend, pay the overdue fee for the receiver."
     },
     "customer-order-more": {
       "title": "PIN & help",
@@ -5466,6 +5466,10 @@
       "title": "Open to pick up",
       "body": "Open the box over Bluetooth next to the locker; otherwise scan the QR sticker or use the kiosk code."
     },
+    "customer-receiver-detail-pay-overtime": {
+      "title": "Pay the overdue fee & open",
+      "body": "The pickup is overdue, so the code is refused for now: tap “Pay overdue fee (…) & open”, check the amount and pay by VietQR; the app then opens the compartment (or enter the code at the kiosk again). The fee counts up to the moment you pay and keeps counting if you have not picked up after the grace period."
+    },
     "customer-receiver-detail-directions": {
       "title": "Directions to locker",
       "body": "Open navigation to the locker holding the parcel."
@@ -5529,6 +5533,10 @@
     "customer-order-actions-overtime": {
       "title": "Overtime fee",
       "body": "Overdue: “Pay (…) & complete pickup” pays and closes, or “Pay overtime fee (…) & open” to collect afterwards."
+    },
+    "customer-order-actions-overtime-for-receiver": {
+      "title": "Pay the overdue fee for the receiver",
+      "body": "A send order is overdue and the receiver has not picked up: tap “Pay the overdue fee for the receiver (…)” to pay by VietQR. You do not open the compartment; the receiver is notified and picks up with the same code."
     },
     "customer-order-actions-extend": {
       "title": "Extend",

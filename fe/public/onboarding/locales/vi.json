@@ -838,7 +838,7 @@
     },
     "customer-receiver-detail": {
       "title": "Chi tiết đơn nhận",
-      "summary": "Mã lấy hàng, mở ô, chỉ đường, theo dõi drone và thông tin người gửi."
+      "summary": "Mã lấy hàng, mở ô, trả phí quá hạn, chỉ đường, theo dõi drone và thông tin người gửi."
     },
     "customer-order-detail": {
       "title": "Chi tiết đơn",
@@ -846,7 +846,7 @@
     },
     "customer-order-actions": {
       "title": "Thao tác với đơn",
-      "summary": "Nút trong chi tiết đơn đổi theo trạng thái: thanh toán, mở ô, xác nhận, gia hạn."
+      "summary": "Nút trong chi tiết đơn đổi theo trạng thái: thanh toán, mở ô, xác nhận, gia hạn, trả phí quá hạn thay người nhận."
     },
     "customer-order-more": {
       "title": "Mã PIN & hỗ trợ",
@@ -5466,6 +5466,10 @@
       "title": "Mở ô lấy hàng",
       "body": "Mở ô qua Bluetooth khi đứng cạnh tủ; không được thì quét tem QR trên tủ hoặc dùng mã ở kiosk."
     },
+    "customer-receiver-detail-pay-overtime": {
+      "title": "Trả phí quá hạn & mở ô",
+      "body": "Hàng quá hạn lấy nên mã tạm bị từ chối: bấm “Trả phí quá hạn (…) & mở ô”, xem số tiền, chuyển khoản VietQR; trả xong app mở ô ngay (hoặc nhập lại mã ở kiosk). Phí tính tới lúc trả, quá thời gian ân hạn mà chưa lấy thì tính tiếp."
+    },
     "customer-receiver-detail-directions": {
       "title": "Chỉ đường tới tủ",
       "body": "Mở bản đồ dẫn đường tới tủ đang giữ hàng."
@@ -5529,6 +5533,10 @@
     "customer-order-actions-overtime": {
       "title": "Phí quá giờ",
       "body": "Đơn quá hạn: “Thanh toán (…) & Lấy đồ hoàn tất” trả phí rồi đóng đơn, hoặc “Thanh toán phí quá giờ (…) & Mở ô” để lấy đồ sau."
+    },
+    "customer-order-actions-overtime-for-receiver": {
+      "title": "Trả phí quá hạn thay người nhận",
+      "body": "Đơn gửi hàng quá hạn mà người nhận chưa lấy: bấm “Trả phí quá hạn thay người nhận (…)” để trả bằng VietQR. Bạn không mở ô; người nhận được báo và lấy hàng bằng mã cũ."
     },
     "customer-order-actions-extend": {
       "title": "Gia hạn",

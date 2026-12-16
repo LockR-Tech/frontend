@@ -13371,7 +13371,7 @@
     },
     {
       "id": "customer-order-actions",
-      "version": 3,
+      "version": 4,
       "order": 1340,
       "roles": [
         "CUSTOMER"
@@ -13424,6 +13424,17 @@
         {
           "id": "customer-order-actions-overtime",
           "anchor": "order-act-overtime",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/orders",
+          "via": "orders-first-item",
+          "optional": true
+        },
+        {
+          "id": "customer-order-actions-overtime-for-receiver",
+          "anchor": "order-act-overtime-for-receiver",
           "platforms": [
             "mobile"
           ],
@@ -13711,7 +13722,7 @@
     },
     {
       "id": "customer-receiver-detail",
-      "version": 2,
+      "version": 3,
       "order": 1410,
       "roles": [
         "CUSTOMER"
@@ -13753,6 +13764,17 @@
         {
           "id": "customer-receiver-detail-unlock",
           "anchor": "recv-detail-unlock",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/orders",
+          "via": "recv-card-head",
+          "optional": true
+        },
+        {
+          "id": "customer-receiver-detail-pay-overtime",
+          "anchor": "recv-detail-pay-overtime",
           "platforms": [
             "mobile"
           ],
