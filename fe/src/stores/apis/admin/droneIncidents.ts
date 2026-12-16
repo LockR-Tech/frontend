@@ -109,11 +109,35 @@ export interface DroneParcelIncident {
   recoveryStationDroneAvailable?: boolean | null;
   recoveryStationDispatchedAt?: string | null;
   disputeAllowed?: boolean;
+  /** F1-G30: PARCEL_DROP (rơi kiện) | DRONE_STALLED (drone dừng bất thường, hệ thống tự mở). */
+  incidentKind?: string | null;
+  /** STATIONARY (đứng yên một chỗ) | SIGNAL_LOST (mất tín hiệu, dùng vị trí cuối). */
+  stallReason?: string | null;
+  stalledSince?: string | null;
+  autoDetected?: boolean;
+  /** Bán kính (m) hệ thống đã báo việc cho KTV — 5 km, mở rộng 10 km khi không có ai. */
+  recoveryOfferRadiusM?: number | null;
+  recoveryOfferedAt?: string | null;
+  recoveryOffers?: DroneRecoveryOffer[];
   createdAt: string;
   updatedAt: string;
   evidence: DroneIncidentEvidence[];
   timeline: DroneIncidentTimelineItem[];
   proposals: DroneIncidentProposal[];
+}
+
+/** KTV được hệ thống báo việc trong bán kính; ai bấm "Nhận việc" trước thì được giao. */
+export interface DroneRecoveryOffer {
+  technicianId: number;
+  technicianType: string;
+  technicianName: string | null;
+  technicianImageUrl: string | null;
+  distanceM: number | null;
+  radiusM: number | null;
+  /** OFFERED | CLAIMED | WITHDRAWN */
+  status: string;
+  offeredAt: string;
+  respondedAt: string | null;
 }
 
 const TAG = "DroneIncidents" as const;

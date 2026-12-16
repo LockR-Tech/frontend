@@ -93,7 +93,8 @@ function getIncidentShortStatus(incident: DroneParcelIncident, t: TFunction): st
     return t("admin.orders.detail.extra.incidentStatus.recovered");
   if (incident.recoveryStatus === "SEARCHING") return t("admin.orders.detail.extra.incidentStatus.searching");
   if (incident.recoveryStatus === "ACCEPTED") return t("admin.orders.detail.extra.incidentStatus.techAccepted");
-  if (incident.recoveryStatus === "ASSIGNED") return t("admin.orders.detail.extra.incidentStatus.awaitingTech");
+  if (incident.recoveryStatus === "ASSIGNED" || incident.recoveryStatus === "OFFERED")
+    return t("admin.orders.detail.extra.incidentStatus.awaitingTech");
   if (incident.recoveryStatus === "AWAITING_ASSIGNMENT" || incident.status === "REPORTED" || incident.recoveryStatus === "OPEN")
     return t("admin.orders.detail.extra.incidentStatus.awaitingDispatch");
   return incident.status;

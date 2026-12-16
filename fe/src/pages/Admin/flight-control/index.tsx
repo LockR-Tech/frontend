@@ -50,6 +50,11 @@ const RULE_KEYS = [
   "app.order.drone-return-min-battery-percent",
   // F1-G19: quá hạn này sau khi thả hàng mà chưa xác nhận drone về trạm ⇒ drone chuyển lỗi + phiếu sự cố.
   "app.order.drone-return-timeout-minutes",
+  // F1-G30: drone đứng yên / mất tín hiệu quá số phút này giữa chuyến ⇒ tự mở sự cố "Drone dừng bất thường",
+  // báo mọi KTV đang trực trong bán kính (không ai thì mở rộng tới bán kính tối đa).
+  "app.order.drone-stall-minutes",
+  "app.order.drone-recovery-offer-radius-km",
+  "app.order.drone-recovery-offer-max-radius-km",
 ];
 
 /** Số lần chặn bay trên thẻ tính trong bấy nhiêu giờ gần nhất. */
