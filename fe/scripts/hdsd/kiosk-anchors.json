@@ -13,6 +13,11 @@
   "kiosk-open-error-msg": ".screen .msg.msg-error",
   "kiosk-open-busy-msg": ".screen .msg.msg-info",
   "kiosk-open-retry-btn": ".screen button.btn-primary:has-text(\"Thử lại\")",
+  "kiosk-open-overdue-pay": ".screen button.btn-primary:has-text(\"Trả phí quá hạn ngay tại đây\")",
+  "kiosk-overdue-qr": ".vietqr-pay .vietqr-code",
+  "kiosk-overdue-amount": ".vietqr-info .vietqr-field:has-text(\"Số tiền\")",
+  "kiosk-overdue-status": ".vietqr-info .polling-status",
+  "kiosk-overdue-back": ".vietqr-actions button:has-text(\"Quay lại nhập mã\")",
 
   "kiosk-rental-hint": ".screen > p.subtitle",
   "kiosk-rental-end": ".screen button.btn-primary:has-text(\"kết thúc thuê\")",

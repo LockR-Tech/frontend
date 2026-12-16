@@ -24,6 +24,7 @@ export const DEMO = {
   rentalPin: '482915', // mã của lượt thuê đang chạy ⇒ "Ô Tủ #3" hỏi kết thúc thuê hay dùng tiếp
   wrongCode: '111111', // mã sai ⇒ "Mã không hợp lệ hoặc đã hết hạn"
   busyCode: '222222', // hệ thống chưa tra được đơn ⇒ nút "Thử lại"
+  overdueCode: '333333', // đơn gửi đã quá hạn lấy, còn phụ phí ⇒ nút "Trả phí quá hạn ngay tại đây" (F2-G19)
   // Người nhận của đơn gửi hàng tạo ngay tại kiosk (F2-G16).
   receiverPhone: '0912345678',
   receiverEmail: 'nguoinhan@demo.lockr.test',
@@ -50,6 +51,7 @@ const MY_RENTAL = {
   isPaid: true, paymentStatus: 'PAID', totalPrice: 20000,
 };
 const NEW_ORDER_ID = 902100;
+const OVERDUE_ORDER_ID = 902060;
 const PAYMENT_ID = 970100;
 
 const RATES = { STANDARD: [5000, 40000], XL: [10000, 80000] };
@@ -174,12 +176,26 @@ export function kioskFixture({ path, method, body }, scenario = {}) {
       return denied('Hệ thống đang bận, chưa kiểm tra được mã. Vui lòng thử lại sau ít phút.', 'ORDER_LOOKUP_UNAVAILABLE');
     }
     if (code === DEMO.wrongCode) return denied('Mã không hợp lệ hoặc đã hết hạn');
+    if (code === DEMO.overdueCode) {
+      return denied('Đơn đã quá hạn lấy hàng. Trả phụ phí quá hạn tại kiosk của tủ hoặc trên ứng dụng Lock.R (người nhận '
+        + 'hay người gửi đều trả được) để mở ô.', 'OVERTIME_FEE_UNPAID');
+    }
     return ok({ accepted: true, nextStep: null, boxId: box(2), orderId: 902050 });
   }
   if (method === 'POST' && ['/api/iot/confirm-drop-with-code', '/api/iot/end-rental-with-code'].includes(path)) {
     if (scenario.doorLeftOpen) droppedWithDoorOpen.add(scenario);
     return ok({ accepted: true, message: 'Đã ghi nhận.' });
   }
+  // ── Trả phí quá hạn tại kiosk bằng mã lấy hàng (F2-G19): đơn gửi trễ 2 ngày, phí 24.000đ.
+  if (method === 'POST' && path === '/api/iot/overdue-fee/checkout') {
+    return ok({ accepted: true, paid: false, orderId: OVERDUE_ORDER_ID, orderCode: 'ORD-20261211-Q4H7ZM',
+      overtimeFee: 24000, amount: 24000, paymentId: PAYMENT_ID + 1, referenceId: `LOCKR${OVERDUE_ORDER_ID}`,
+      qrCodeUrl: `LOCKR-HDSD-DEMO|${OVERDUE_ORDER_ID}|khong-phai-ma-chuyen-khoan-that` });
+  }
+  if (method === 'POST' && path === '/api/iot/overdue-fee/status') {
+    return ok({ accepted: true, paid: false, orderId: OVERDUE_ORDER_ID, reasonCode: 'OVERTIME_FEE_UNPAID' });
+  }
+  if (method === 'POST' && path === '/api/iot/overdue-fee/simulate') return ok({ accepted: true, orderId: OVERDUE_ORDER_ID });
   if (method === 'POST' && /^\/api\/orders\/\d+\/pickup-storage$/.test(path)) return ok({ id: MY_RENTAL.id, status: 'COMPLETED' });
   if (method === 'POST' && path === '/api/iot/pickup') return ok({ accepted: true });
   return undefined;

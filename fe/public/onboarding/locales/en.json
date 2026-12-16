@@ -1211,6 +1211,14 @@
     "admin-flight-log-detail": {
       "title": "Flight details",
       "summary": "Flight figures, path replay, event timeline and the original files."
+    },
+    "kiosk-open-overdue": {
+      "title": "Overdue order: pay at the cabinet",
+      "summary": "The code is right but the pickup deadline has passed: pay the overdue surcharge at the kiosk and the box opens."
+    },
+    "kiosk-overdue-pay": {
+      "title": "Transfer the overdue fee",
+      "summary": "Scan the VietQR code to pay the overdue surcharge; once the money arrives the box opens with the code you entered."
     }
   },
   "steps": {
@@ -5944,7 +5952,7 @@
     },
     "kiosk-open-invalid-msg": {
       "title": "Why it was rejected",
-      "body": "The kiosk shows the reason here (wrong or expired code, unpaid order, overdue fee to pay in the app…) and clears the field after 2 seconds so you can retry."
+      "body": "The kiosk shows the reason here (wrong or expired code, unpaid order, overdue fee…) and clears the field after 2 seconds so you can retry. For an overdue order the kiosk keeps the code and lets you pay the fee right at the cabinet."
     },
     "kiosk-open-invalid-lockout": {
       "title": "Too many wrong tries",
@@ -7501,6 +7509,30 @@
     "admin-drone-order-detail-flight-logs": {
       "title": "Flight black box",
       "body": "Recorded drone flights for this order (outbound and return). Click one to see its timeline and replay the path."
+    },
+    "kiosk-open-overdue-msg": {
+      "title": "Pickup deadline has passed",
+      "body": "Your code is correct, but the order is overdue and has an unpaid overdue surcharge. The kiosk keeps your code in the field."
+    },
+    "kiosk-open-overdue-pay": {
+      "title": "\"Pay the overdue fee here\"",
+      "body": "Tap to pay the surcharge by VietQR right at the cabinet, no sign-in needed. The sender or the receiver can also pay in the Lock.R app."
+    },
+    "kiosk-overdue-pay-qr": {
+      "title": "VietQR code",
+      "body": "Open your banking app and scan this code. Keep the transfer note unchanged so the system can match it to the order."
+    },
+    "kiosk-overdue-pay-amount": {
+      "title": "Amount to pay",
+      "body": "The system works out the overdue surcharge from the hours late (with a cap). Transfer exactly this amount."
+    },
+    "kiosk-overdue-pay-status": {
+      "title": "Waiting for the payment",
+      "body": "The kiosk checks every few seconds. When the money arrives the box opens with the code you entered; if time runs out, tap \"Check again\"."
+    },
+    "kiosk-overdue-pay-back": {
+      "title": "\"Back to code entry\"",
+      "body": "Returns to the code screen. If you have already transferred, your pickup code still opens the box once the money arrives."
     }
   }
 }

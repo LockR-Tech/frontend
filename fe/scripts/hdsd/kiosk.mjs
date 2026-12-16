@@ -49,6 +49,7 @@ const OTP = [{ fill: 'kiosk-otp-input', value: DEMO.otp }];
 const KIOSK_FLOW = {
   'kiosk-open-invalid': { before: [{ fill: 'kiosk-open-input', value: DEMO.wrongCode }] },
   'kiosk-open-retry': { before: [{ fill: 'kiosk-open-input', value: DEMO.busyCode }] },
+  'kiosk-open-overdue': { before: [{ fill: 'kiosk-open-input', value: DEMO.overdueCode }] },
   'kiosk-rental-access': { before: [{ fill: 'kiosk-open-input', value: DEMO.rentalPin }] },
   'kiosk-login-email': { after: 'kiosk-login' },
   'kiosk-otp': { before: LOGIN_EMAIL },

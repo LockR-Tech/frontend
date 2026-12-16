@@ -10345,7 +10345,7 @@
     },
     {
       "id": "kiosk-open-invalid",
-      "version": 1,
+      "version": 2,
       "order": 1042,
       "roles": [
         "CUSTOMER"
@@ -10397,6 +10397,82 @@
           ],
           "placement": "auto",
           "via": "kiosk-open-submit"
+        }
+      ]
+    },
+    {
+      "id": "kiosk-open-overdue",
+      "version": 1,
+      "order": 1043.1,
+      "roles": [
+        "CUSTOMER"
+      ],
+      "manualOnly": true,
+      "steps": [
+        {
+          "id": "kiosk-open-overdue-msg",
+          "anchor": "kiosk-open-error-msg",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-open-submit"
+        },
+        {
+          "id": "kiosk-open-overdue-pay",
+          "anchor": "kiosk-open-overdue-pay",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-open-submit"
+        }
+      ]
+    },
+    {
+      "id": "kiosk-overdue-pay",
+      "version": 1,
+      "order": 1043.2,
+      "roles": [
+        "CUSTOMER"
+      ],
+      "manualOnly": true,
+      "steps": [
+        {
+          "id": "kiosk-overdue-pay-qr",
+          "anchor": "kiosk-overdue-qr",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-open-overdue-pay"
+        },
+        {
+          "id": "kiosk-overdue-pay-amount",
+          "anchor": "kiosk-overdue-amount",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-open-overdue-pay"
+        },
+        {
+          "id": "kiosk-overdue-pay-status",
+          "anchor": "kiosk-overdue-status",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-open-overdue-pay"
+        },
+        {
+          "id": "kiosk-overdue-pay-back",
+          "anchor": "kiosk-overdue-back",
+          "platforms": [
+            "kiosk"
+          ],
+          "placement": "auto",
+          "via": "kiosk-open-overdue-pay"
         }
       ]
     },

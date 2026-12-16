@@ -1211,6 +1211,14 @@
     "admin-flight-log-detail": {
       "title": "Chi tiết một chuyến bay",
       "summary": "Thông số chuyến bay, phát lại đường bay, dòng thời gian sự kiện và file gốc."
+    },
+    "kiosk-open-overdue": {
+      "title": "Đơn quá hạn: trả phí tại tủ",
+      "summary": "Mã đúng nhưng đơn đã quá hạn lấy hàng: trả phụ phí quá hạn ngay tại kiosk rồi tủ tự mở ô."
+    },
+    "kiosk-overdue-pay": {
+      "title": "Chuyển khoản phí quá hạn",
+      "summary": "Quét VietQR để trả phụ phí quá hạn; nhận được tiền là tủ tự mở ô bằng chính mã vừa nhập."
     }
   },
   "steps": {
@@ -5944,7 +5952,7 @@
     },
     "kiosk-open-invalid-msg": {
       "title": "Lý do từ chối",
-      "body": "Kiosk ghi lý do ở đây (mã sai hoặc hết hạn, đơn chưa thanh toán, quá hạn cần trả phụ phí trên app…) và tự xoá ô nhập sau 2 giây để bạn nhập lại."
+      "body": "Kiosk ghi lý do ở đây (mã sai hoặc hết hạn, đơn chưa thanh toán, đơn quá hạn còn phụ phí…) và tự xoá ô nhập sau 2 giây để bạn nhập lại. Đơn quá hạn thì kiosk giữ mã và cho trả phí ngay tại tủ."
     },
     "kiosk-open-invalid-lockout": {
       "title": "Nhập sai nhiều lần",
@@ -7501,6 +7509,30 @@
     "admin-drone-order-detail-flight-logs": {
       "title": "Hộp đen chuyến bay",
       "body": "Các chuyến bay drone đã ghi cho đơn này (chặng đi, chặng về). Bấm một chuyến để xem dòng thời gian và phát lại đường bay."
+    },
+    "kiosk-open-overdue-msg": {
+      "title": "Đơn đã quá hạn lấy hàng",
+      "body": "Mã của bạn đúng nhưng đơn đã quá hạn và còn phụ phí quá hạn. Kiosk giữ nguyên mã trong ô nhập."
+    },
+    "kiosk-open-overdue-pay": {
+      "title": "\"Trả phí quá hạn ngay tại đây\"",
+      "body": "Bấm để trả phụ phí bằng VietQR ngay tại tủ, không cần đăng nhập. Người gửi hoặc người nhận cũng có thể trả trên app Lock.R."
+    },
+    "kiosk-overdue-pay-qr": {
+      "title": "Mã VietQR",
+      "body": "Mở app ngân hàng và quét mã này. Giữ nguyên nội dung chuyển khoản để hệ thống nhận ra đơn."
+    },
+    "kiosk-overdue-pay-amount": {
+      "title": "Số tiền cần trả",
+      "body": "Phụ phí quá hạn do hệ thống tính theo số giờ trễ (có mức trần). Chuyển đúng số tiền này."
+    },
+    "kiosk-overdue-pay-status": {
+      "title": "Chờ nhận tiền",
+      "body": "Kiosk tự kiểm tra mỗi vài giây. Nhận được tiền là tủ mở ô bằng chính mã vừa nhập; hết giờ chờ thì bấm \"Kiểm tra lại\"."
+    },
+    "kiosk-overdue-pay-back": {
+      "title": "\"Quay lại nhập mã\"",
+      "body": "Về màn nhập mã. Nếu bạn đã chuyển khoản, mã lấy hàng vẫn mở được ô khi tiền tới."
     }
   }
 }
