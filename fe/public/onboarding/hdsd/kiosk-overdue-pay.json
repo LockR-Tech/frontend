@@ -1,0 +1,40 @@
+{
+  "image": "hdsd/kiosk-overdue-pay.png",
+  "width": 1024,
+  "height": 600,
+  "capturedAt": "2026-12-16",
+  "marks": [
+    {
+      "n": 1,
+      "stepId": "kiosk-overdue-pay-qr",
+      "x": 28,
+      "y": 135,
+      "w": 260,
+      "h": 260
+    },
+    {
+      "n": 2,
+      "stepId": "kiosk-overdue-pay-amount",
+      "x": 316,
+      "y": 262,
+      "w": 680,
+      "h": 61
+    },
+    {
+      "n": 3,
+      "stepId": "kiosk-overdue-pay-status",
+      "x": 316,
+      "y": 472,
+      "w": 680,
+      "h": 15
+    },
+    {
+      "n": 4,
+      "stepId": "kiosk-overdue-pay-back",
+      "x": 316,
+      "y": 497,
+      "w": 680,
+      "h": 56
+    }
+  ]
+}
