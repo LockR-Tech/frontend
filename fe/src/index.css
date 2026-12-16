@@ -326,6 +326,41 @@ body {
   top: 24px !important;
 }
 
+/* Bản đồ điều phối KTV sự cố drone (F1-G30): vòng quét radar quanh điểm sự cố. */
+.lockr-radar {
+  position: relative;
+  border-radius: 9999px;
+  border: 2px solid rgba(16, 185, 129, 0.55);
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 70%);
+  overflow: hidden;
+  pointer-events: none;
+}
+.lockr-radar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, rgba(16, 185, 129, 0) 0deg, rgba(16, 185, 129, 0) 290deg, rgba(16, 185, 129, 0.42) 360deg);
+  animation: lockr-radar-spin 3.2s linear infinite;
+}
+.lockr-radar::after {
+  content: "";
+  position: absolute;
+  inset: 25%;
+  border-radius: 9999px;
+  border: 1px dashed rgba(16, 185, 129, 0.45);
+}
+@keyframes lockr-radar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lockr-radar::before {
+    animation: none;
+  }
+}
+
 /* In sơ đồ quy trình xử lý (F3-G24, /admin/quy-trinh › "In sơ đồ"): chỉ in phần [data-print-root], khổ A4 dọc. */
 @media print {
   @page {

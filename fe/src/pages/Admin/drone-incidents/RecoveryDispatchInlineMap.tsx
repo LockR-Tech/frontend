@@ -48,7 +48,13 @@ import {
 import { useWebSocket } from "~/hooks/useWebSocket";
 import { formatDateTime } from "~/lib/datetime";
 import { distanceKm, kmLabel } from "../drone-orders/journey";
-import { droneIconSvg } from "~/components/shared/map/droneIconSvg";
+import { canAssignRecovery, isDroneStalled, recoveryOfferStatusLabel } from "./incident-labels";
+import { RadarSweep } from "./RadarSweep";
+import {
+  createTechAvatarIcon,
+  defaultRadiusKm,
+  radiusOptions,
+} from "./techAvatarMarker";
 
 export interface CandidateTech {
   id: number;
@@ -66,164 +72,12 @@ export interface CandidateTech {
   deviceInfo?: string | null;
   lastLocatedAt?: string | null;
   distanceKm: number | null;
+  imageUrl?: string | null;
+  /** Lời báo việc hệ thống đã gửi KTV này (OFFERED/CLAIMED/WITHDRAWN). */
+  offerStatus?: string | null;
 }
 
 const RADIUS_OPTIONS = [1, 2, 3, 5, 10, 0] as const;
-
-function getShortTechName(fullName: string): string {
-  const parts = fullName.trim().split(/\s+/);
-  if (parts.length <= 2) return fullName;
-  return `${parts[parts.length - 2]} ${parts[parts.length - 1]}`;
-}
-
-function createTechMarkerIcon(
-  role: "LOCKER_TECHNICIAN" | "DRONE_TECHNICIAN",
-  fullName: string,
-  distanceKm: number | null,
-  isSelected: boolean,
-  onDuty: boolean,
-) {
-  const isKiosk = role === "LOCKER_TECHNICIAN";
-  const shortName = getShortTechName(fullName);
-  const distLabel = distanceKm != null ? ` · ${kmLabel(distanceKm)}` : "";
-
-  // Màu gradient:
-  // KTV Kiosk: Xanh dương (#0284c7 -> #0369a1)
-  // KTV Drone: Cam (#f97316 -> #c2410c)
-  const bgGradient = isKiosk
-    ? "linear-gradient(135deg, #0284c7 0%, #0369a1 100%)"
-    : "linear-gradient(135deg, #f97316 0%, #c2410c 100%)";
-
-  const borderColor = isSelected ? "#10b981" : "#ffffff";
-  const ringShadow = isSelected
-    ? "box-shadow: 0 0 0 3.5px rgba(16, 185, 129, 0.5), 0 6px 14px rgba(0,0,0,0.35); transform: scale(1.08);"
-    : "box-shadow: 0 3px 8px rgba(0,0,0,0.25);";
-
-  // Sub-badge mini ở góc dưới phải:
-  // KTV Kiosk: 🏢 (tủ/kiosk)
-  // KTV Drone: icon drone
-  const subBadge = isKiosk
-    ? `<div style="
-        position:absolute;
-        bottom:-2px;
-        right:-3px;
-        width:16px;
-        height:16px;
-        border-radius:9999px;
-        background:#ffffff;
-        border:1.5px solid #0284c7;
-        box-shadow:0 1px 3px rgba(0,0,0,0.25);
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        font-size:9px;
-        line-height:1;
-      ">🏢</div>`
-    : `<div style="
-        position:absolute;
-        bottom:-2px;
-        right:-3px;
-        width:16px;
-        height:16px;
-        border-radius:9999px;
-        background:#ffffff;
-        border:1.5px solid #ea580c;
-        box-shadow:0 1px 3px rgba(0,0,0,0.25);
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        font-size:9px;
-        line-height:1;
-      ">${droneIconSvg(10, "#ea580c")}</div>`;
-
-  // Chấm trạng thái ca trực ở góc trên phải
-  const statusDot = onDuty
-    ? `<span style="
-        position:absolute;
-        top:-2px;
-        right:-2px;
-        width:9px;
-        height:9px;
-        border-radius:9999px;
-        background:#10b981;
-        border:1.5px solid #ffffff;
-        box-shadow:0 0 4px #10b981;
-      "></span>`
-    : `<span style="
-        position:absolute;
-        top:-2px;
-        right:-2px;
-        width:8px;
-        height:8px;
-        border-radius:9999px;
-        background:#94a3b8;
-        border:1.5px solid #ffffff;
-      "></span>`;
-
-  // Icon user SVG chính giữa avatar
-  const userSvg = `
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
-      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-      <circle cx="12" cy="7" r="4"></circle>
-    </svg>
-  `;
-
-  // Nhãn tên dạng pill gọn gàng bên dưới avatar
-  const pillStyle = isSelected
-    ? "background:#065f46; color:#a7f3d0; border:1px solid #10b981; font-weight:700;"
-    : "background:rgba(15,23,42,0.85); color:#ffffff; border:1px solid rgba(255,255,255,0.25); font-weight:600;";
-
-  return L.divIcon({
-    className: "",
-    iconSize: [120, 56],
-    iconAnchor: [60, 17],
-    popupAnchor: [0, -22],
-    html: `
-      <div style="
-        display:flex;
-        flex-direction:column;
-        align-items:center;
-        width:120px;
-        cursor:pointer;
-        user-select:none;
-      ">
-        <div style="
-          position:relative;
-          width:34px;
-          height:34px;
-          border-radius:9999px;
-          background:${bgGradient};
-          border:2px solid ${borderColor};
-          ${ringShadow}
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          transition:all 0.15s ease-in-out;
-        ">
-          ${userSvg}
-          ${subBadge}
-          ${statusDot}
-        </div>
-        <div style="
-          margin-top:2px;
-          padding:1px 6px;
-          border-radius:9999px;
-          ${pillStyle}
-          box-shadow:0 1.5px 4px rgba(0,0,0,0.25);
-          font-size:10px;
-          line-height:13px;
-          white-space:nowrap;
-          max-width:115px;
-          overflow:hidden;
-          text-overflow:ellipsis;
-          backdrop-filter:blur(3px);
-        ">
-          ${shortName}${distLabel}
-        </div>
-      </div>
-    `,
-  });
-}
 
 const DROP_PIN_ICON = L.divIcon({
   className: "",
@@ -283,7 +137,19 @@ export function RecoveryDispatchInlineMap({
   onAssigned,
 }: RecoveryDispatchInlineMapProps) {
   const { t } = useTranslation();
-  const [radiusKm, setRadiusKm] = useState<number>(3);
+  const incidentRadiusKm = defaultRadiusKm(incident.recoveryOfferRadiusM);
+  const [radiusKm, setRadiusKm] = useState<number>(incidentRadiusKm);
+  const radiusChoices = useMemo(
+    () => radiusOptions(RADIUS_OPTIONS, incidentRadiusKm),
+    [incidentRadiusKm],
+  );
+  const offerByTechId = useMemo(() => {
+    const map = new Map<number, string>();
+    for (const offer of incident.recoveryOffers ?? []) {
+      map.set(offer.technicianId, offer.status);
+    }
+    return map;
+  }, [incident.recoveryOffers]);
   const [dutyFilter, setDutyFilter] = useState<"ALL" | "ON_DUTY">("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTechId, setSelectedTechId] = useState<number | null>(
@@ -429,6 +295,7 @@ export function RecoveryDispatchInlineMap({
       email?: string | null;
       status?: string;
       roles?: string[];
+      imageUrl?: string | null;
     };
     const userList: RawUser[] = Array.isArray(raw)
       ? raw
@@ -512,6 +379,8 @@ export function RecoveryDispatchInlineMap({
         deviceInfo: presence?.deviceInfo ?? null,
         lastLocatedAt: presence?.lastLocatedAt ?? null,
         distanceKm: dist,
+        imageUrl: u.imageUrl ?? null,
+        offerStatus: offerByTechId.get(u.id) ?? null,
       });
     }
 
@@ -522,7 +391,7 @@ export function RecoveryDispatchInlineMap({
       if (b.distanceKm == null) return -1;
       return a.distanceKm - b.distanceKm;
     });
-  }, [usersData, presenceByUserId, lockerByTechId, dropLat, dropLng, t]);
+  }, [usersData, presenceByUserId, lockerByTechId, offerByTechId, dropLat, dropLng, t]);
 
   // Số lượng KTV đang trực
   const onDutyCount = useMemo(
@@ -564,8 +433,15 @@ export function RecoveryDispatchInlineMap({
   }, [visibleTechs]);
 
   const nearestTech = visibleTechs.find((t) => t.distanceKm != null);
-  const canAssign = ["OPEN", "AWAITING_ASSIGNMENT", "ASSIGNED"].includes(
-    incident.recoveryStatus,
+  const canAssign = canAssignRecovery(incident.recoveryStatus);
+  const stalled = isDroneStalled(incident);
+  // Số KTV đang trực trong vòng quét (không tính ô tìm kiếm) — con số hiện trên bản đồ.
+  const inRadiusCount = useMemo(
+    () =>
+      radiusKm > 0
+        ? candidateTechs.filter((c) => c.distanceKm != null && c.distanceKm <= radiusKm).length
+        : candidateTechs.filter((c) => c.distanceKm != null).length,
+    [candidateTechs, radiusKm],
   );
 
   const selectedTech =
@@ -680,6 +556,24 @@ export function RecoveryDispatchInlineMap({
         </div>
       )}
 
+      {/* Hệ thống đã báo việc cho cả vùng — chờ KTV đầu tiên bấm "Nhận việc" */}
+      {incident.recoveryStatus === "OFFERED" && (
+        <div className="p-3 rounded-lg bg-amber-50/90 border border-amber-200 text-amber-950 text-xs flex items-start gap-2.5">
+          <Radio className="h-4 w-4 text-amber-600 shrink-0 mt-0.5 animate-pulse" />
+          <div>
+            <p className="font-bold">
+              {t("admin.droneIncidents.recoveryDispatch.offeredTitle", {
+                count: (incident.recoveryOffers ?? []).filter((o) => o.status === "OFFERED").length,
+                radius: `${incidentRadiusKm} km`,
+              })}
+            </p>
+            <p className="text-amber-800 text-[11px] mt-0.5 leading-relaxed">
+              {t("admin.droneIncidents.recoveryDispatch.offeredHint")}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* 2. Thanh lọc bán kính R, Ca trực & Tìm kiếm */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-lg border border-slate-200 text-xs">
         <div className="flex flex-wrap items-center gap-3">
@@ -689,7 +583,7 @@ export function RecoveryDispatchInlineMap({
               {t("admin.droneIncidents.recoveryDispatch.radius")}
             </span>
             <div className="flex items-center gap-1">
-              {RADIUS_OPTIONS.map((r) => (
+              {radiusChoices.map((r) => (
                 <Button
                   key={r}
                   size="sm"
@@ -768,7 +662,9 @@ export function RecoveryDispatchInlineMap({
               <Popup>
                 <div className="text-xs space-y-1">
                   <p className="font-bold text-red-600 flex items-center gap-1">
-                    {t("admin.droneIncidents.recoveryDispatch.dropPinInline")}
+                    {stalled
+                    ? t("admin.droneIncidents.recoveryDispatch.stallPin")
+                    : t("admin.droneIncidents.recoveryDispatch.dropPinInline")}
                   </p>
                   <p>
                     {t("admin.droneIncidents.recoveryDispatch.incidentCode")}{" "}
@@ -784,32 +680,38 @@ export function RecoveryDispatchInlineMap({
               </Popup>
             </Marker>
 
-            {/* Vòng tròn bán kính R */}
+            {/* Vòng tròn bán kính R + vòng quét radar */}
             {radiusKm > 0 && (
               <Circle
                 center={[dropLat, dropLng]}
                 radius={radiusKm * 1000}
                 pathOptions={{
-                  color: "#ef4444",
-                  fillColor: "#ef4444",
-                  fillOpacity: 0.08,
+                  color: "#10b981",
+                  fillColor: "#10b981",
+                  fillOpacity: 0.04,
                   weight: 2,
                   dashArray: "6, 6",
                 }}
               />
             )}
+            {radiusKm > 0 && (
+              <RadarSweep lat={dropLat} lng={dropLng} radiusM={radiusKm * 1000} />
+            )}
 
-            {/* Markers KTV với Icon User phân biệt Kiosk vs Drone */}
+            {/* KTV: ảnh đại diện + tên bên dưới, viền theo chuyên môn / lời báo việc */}
             {mappableTechs.map((tech) => {
               const isKiosk = tech.role === "LOCKER_TECHNICIAN";
               const isSelected = selectedTech?.id === tech.id;
-              const icon = createTechMarkerIcon(
-                tech.role,
-                tech.fullName,
-                tech.distanceKm,
-                isSelected,
-                tech.onDuty,
-              );
+              const icon = createTechAvatarIcon({
+                role: tech.role,
+                fullName: tech.fullName,
+                imageUrl: tech.imageUrl,
+                distanceKm: tech.distanceKm,
+                selected: isSelected,
+                onDuty: tech.onDuty,
+                offerStatus: tech.offerStatus,
+                offerLabel: recoveryOfferStatusLabel(t, tech.offerStatus),
+              });
 
               return (
                 <Marker
@@ -870,7 +772,7 @@ export function RecoveryDispatchInlineMap({
                         {tech.distanceKm != null && (
                           <p className="text-emerald-700 font-semibold flex items-center gap-1">
                             <MapPin className="h-3.5 w-3.5" />
-                            {t("admin.droneIncidents.recoveryDispatch.fromDrop", {
+                            {t(stalled ? "admin.droneIncidents.recoveryDispatch.fromStall" : "admin.droneIncidents.recoveryDispatch.fromDrop", {
                               distance: kmLabel(tech.distanceKm),
                             })}
                           </p>
@@ -928,11 +830,29 @@ export function RecoveryDispatchInlineMap({
             })}
           </MapContainer>
 
+          {/* Kết quả quét: số KTV đang trực trong bán kính */}
+          <div
+            className="absolute top-2 left-12 z-[1000] bg-slate-900/85 text-white backdrop-blur-xs px-3 py-1.5 rounded-lg text-xs shadow-sm flex items-center gap-2 select-none"
+            data-testid="radar-count"
+          >
+            <Radio className="h-3.5 w-3.5 text-emerald-400 animate-pulse" />
+            {radiusKm > 0
+              ? t("admin.droneIncidents.recoveryDispatch.radarCount", {
+                  count: inRadiusCount,
+                  radius: `${radiusKm} km`,
+                })
+              : t("admin.droneIncidents.recoveryDispatch.radarCountAll", {
+                  count: inRadiusCount,
+                })}
+          </div>
+
           {/* Chú giải góc bản đồ theo màu sắc trực quan */}
           <div className="absolute bottom-2 left-2 z-[1000] bg-white/95 backdrop-blur-xs px-3 py-1.5 rounded-lg border border-slate-200 text-xs shadow-sm flex items-center gap-3.5 select-none">
             <span className="flex items-center gap-1.5 text-slate-700 font-medium">
               <span className="inline-block w-2.5 h-2.5 rounded-full bg-red-500 shadow-2xs"></span>
-              {t("admin.droneIncidents.recoveryDispatch.dropPoint")}
+              {stalled
+                ? t("admin.droneIncidents.recoveryDispatch.stallPoint")
+                : t("admin.droneIncidents.recoveryDispatch.dropPoint")}
             </span>
             <span className="flex items-center gap-1.5 text-slate-700 font-medium">
               <span className="inline-block w-2.5 h-2.5 rounded-full bg-sky-500 shadow-2xs"></span>
@@ -1038,6 +958,15 @@ export function RecoveryDispatchInlineMap({
                         {isNearest && (
                           <Badge className="bg-emerald-600 text-white text-[9px] px-1 py-0">
                             {t("admin.droneIncidents.recoveryDispatch.nearest")}
+                          </Badge>
+                        )}
+                        {(tech.offerStatus === "OFFERED" || tech.offerStatus === "CLAIMED") && (
+                          <Badge
+                            className={`text-white text-[9px] px-1 py-0 ${
+                              tech.offerStatus === "CLAIMED" ? "bg-emerald-600" : "bg-amber-600"
+                            }`}
+                          >
+                            {recoveryOfferStatusLabel(t, tech.offerStatus)}
                           </Badge>
                         )}
                       </div>
