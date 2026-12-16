@@ -2955,6 +2955,10 @@
         "droneIncidentResolutionProposed": "Incident Resolution Proposed",
         "droneParcelDropReported": "Parcel Drop Reported",
         "droneParcelRecoveryAssigned": "Parcel Recovery Assigned",
+        "droneStallIncidentOpened": "Drone stopped abnormally",
+        "droneParcelRecoveryOffered": "Nearby recovery job offered",
+        "droneParcelRecoveryClaimed": "Recovery job claimed",
+        "droneParcelRecoveryOfferWithdrawn": "Recovery job taken by another technician",
         "feedbackReply": "Feedback Reply"
       },
       "stats": {
@@ -4271,7 +4275,21 @@
           "manualDevice": "reporter device GPS",
           "flightPath": "flight path",
           "estimatedRoute": "estimated from route",
+          "lastTelemetry": "last position sent by the drone",
           "fallbackDefault": "default location"
+        },
+        "kind": {
+          "parcelDrop": "Parcel drop",
+          "droneStalled": "Drone stopped abnormally"
+        },
+        "stallReason": {
+          "stationary": "stationary for too long",
+          "signalLost": "signal lost"
+        },
+        "offerStatus": {
+          "offered": "Notified",
+          "claimed": "Claimed",
+          "withdrawn": "Withdrawn"
         },
         "outcome": {
           "found": "Found",
@@ -4403,6 +4421,7 @@
           "disputed": "Incident: Customer dispute",
           "manualInterventionRequired": "Incident: Intervention required",
           "reported": "Incident: Drop just reported",
+          "detected": "Incident: Just detected by the system",
           "other": "Incident: {{status}}"
         },
         "recoveryStatus": {
@@ -4413,12 +4432,14 @@
           "accepted": "Recovery: Technician accepted",
           "assigned": "Recovery: Assigned (awaiting technician)",
           "awaitingAssignment": "Recovery: Awaiting technician assignment",
+          "offered": "Recovery: Nearby technicians notified (awaiting claim)",
           "open": "Recovery: Pending",
           "other": "Recovery: {{status}}"
         },
         "parcelStatus": {
           "returnedToHub": "Parcel: Back at Hub",
           "dropReported": "Parcel: Dropped on site",
+          "onStalledDrone": "Parcel: Still on the drone (awaiting technician check)",
           "searching": "Parcel: Searching",
           "found": "Parcel: Found",
           "damaged": "Parcel: Damaged on site",
@@ -4542,11 +4563,33 @@
             "incidentResolved": {
               "label": "Incident handling completed"
             },
+            "droneStallDetected": {
+              "label": "System detected the drone stopped abnormally",
+              "description": "The drone stayed still or lost signal mid-flight for longer than allowed — the system opened the incident"
+            },
+            "recoveryOffered": {
+              "label": "Job offered to nearby technicians",
+              "description": "Every on-duty technician within the radius was notified; the first to claim gets the job"
+            },
+            "recoveryNoCandidates": {
+              "label": "No technician within the radius",
+              "description": "No on-duty technician within the maximum radius — waiting for an admin to assign on the map"
+            },
+            "recoveryClaimed": {
+              "label": "Technician claimed the job",
+              "description": "The first technician to tap Claim got the job; the others were told it was taken"
+            },
             "incidentClosed": {
               "label": "Incident case closed",
               "description": "The whole parcel drop incident process has ended"
             }
           }
+        },
+        "stall": {
+          "titleAuto": "Opened automatically: drone {{reason}}",
+          "title": "Drone stopped abnormally: {{reason}}",
+          "since": "Stopped since {{time}}",
+          "offered": "Notified {{count}} technician(s) within {{radius}} at {{time}}"
         },
         "hints": {
           "badlyDamaged": "(Parcel badly damaged)",
@@ -4574,10 +4617,12 @@
           "backToIncidents": "Back to incident list",
           "incidentCode": "Incident code: {{code}}",
           "reportedAt": "Drop reported at:",
+          "detectedAt": "Detected at:",
           "refresh": "Refresh data"
         },
         "kpi": {
           "dropTitle": "Drop location & Drone",
+          "stallTitle": "Where the drone stopped",
           "noCoordinates": "No coordinates yet",
           "gpsTelemetry": "GPS source: {{source}} · Telemetry:",
           "stale": "Stale data",
@@ -4906,6 +4951,7 @@
       "recoveryDispatch": {
         "modalTitle": "Technician map & search dispatch",
         "modalDescription": "Incident: <b>{{code}}</b> · Order: {{order}} · Drop point: {{lat}}, {{lon}}",
+        "modalDescriptionStalled": "Incident: <b>{{code}}</b> · Order: {{order}} · Drone stopped at: {{lat}}, {{lon}}",
         "assignNearestNow": "Assign nearest technician now ({{distance}})",
         "trackingBadge": "Technician accepted (tracking mode)",
         "lockedBanner": "<b>The technician has accepted the job.</b> The map is now in tracking mode, showing the technician's live location and the drop point. Admins can't reassign.",
@@ -4929,14 +4975,17 @@
         "onShiftCount": "Technicians on shift:",
         "mapCount": "On map: <b>{{count}}</b> technician(s)",
         "dropPoint": "Drop point",
+        "stallPoint": "Drone stop point",
         "dropPinModal": "🚨 Drone drop point",
         "dropPinInline": "🚨 Drone parcel drop point",
+        "stallPin": "🚨 Where the drone stopped",
         "incidentCode": "Incident code:",
         "coords": "Coordinates: {{lat}}, {{lon}}",
         "onDutyTag": "🟢 On duty",
         "offShiftTag": "⚪ Off shift",
         "distance": "Distance: {{distance}}",
         "fromDrop": "From drop point: {{distance}}",
+        "fromStall": "From the drone: {{distance}}",
         "shift": "Shift:",
         "onShiftLong": "On shift",
         "onShift": "On shift",
@@ -4965,11 +5014,16 @@
         "clickToSelect": "Click to select",
         "selected": "Selected",
         "selectedTech": "Selected technician:",
-        "selectPrompt": "Select a technician on the map or in the list to assign"
+        "selectPrompt": "Select a technician on the map or in the list to assign",
+        "radarCount": "{{count}} on-duty technician(s) within {{radius}}",
+        "radarCountAll": "{{count}} on-duty technician(s) with a location",
+        "offeredTitle": "{{count}} technician(s) within {{radius}} notified — waiting for the first to claim",
+        "offeredHint": "Technicians see the job in the app, tap Claim and get directions to the drone. Admins can still assign a technician directly on the map."
       },
       "process": {
         "open": "Open",
         "awaitingAssignment": "Awaiting assignment",
+        "offered": "Nearby technicians notified",
         "assigned": "Assigned",
         "accepted": "Accepted by technician",
         "searching": "Searching",

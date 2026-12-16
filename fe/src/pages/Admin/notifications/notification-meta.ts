@@ -27,6 +27,11 @@ const TYPE_LABEL_KEYS: Record<string, string> = {
   [NotificationType.DRONE_PARCEL_DROP_REPORTED]: "admin.notifications.type.droneParcelDropReported",
   [NotificationType.DRONE_PARCEL_RECOVERY_ASSIGNED]:
     "admin.notifications.type.droneParcelRecoveryAssigned",
+  [NotificationType.DRONE_STALL_INCIDENT_OPENED]: "admin.notifications.type.droneStallIncidentOpened",
+  [NotificationType.DRONE_PARCEL_RECOVERY_OFFERED]: "admin.notifications.type.droneParcelRecoveryOffered",
+  [NotificationType.DRONE_PARCEL_RECOVERY_CLAIMED]: "admin.notifications.type.droneParcelRecoveryClaimed",
+  [NotificationType.DRONE_PARCEL_RECOVERY_OFFER_WITHDRAWN]:
+    "admin.notifications.type.droneParcelRecoveryOfferWithdrawn",
   [NotificationType.FEEDBACK_REPLY]: "admin.notifications.type.feedbackReply",
 };
 
@@ -43,7 +48,11 @@ export function notificationTypeLabel(type: string | null | undefined): string {
 export function notificationTypeStyle(type: string | null | undefined): string {
   const t = type ?? "";
   if (t === NotificationType.OPEN_PROMOTION_TAB) return "bg-pink-50 text-pink-700";
-  if (t.startsWith("DRONE_INCIDENT") || t === NotificationType.DRONE_PARCEL_DROP_REPORTED)
+  if (
+    t.startsWith("DRONE_INCIDENT") ||
+    t === NotificationType.DRONE_PARCEL_DROP_REPORTED ||
+    t === NotificationType.DRONE_STALL_INCIDENT_OPENED
+  )
     return "bg-red-50 text-red-700";
   if (t.startsWith("DRONE_")) return "bg-amber-50 text-amber-700";
   if (t.startsWith("PAYMENT_") || t.startsWith("REFUND_")) return "bg-green-50 text-green-700";

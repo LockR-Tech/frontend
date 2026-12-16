@@ -2955,6 +2955,10 @@
         "droneIncidentResolutionProposed": "Đề xuất xử lý sự cố",
         "droneParcelDropReported": "Báo rơi kiện hàng",
         "droneParcelRecoveryAssigned": "Giao thu hồi kiện hàng",
+        "droneStallIncidentOpened": "Drone dừng bất thường",
+        "droneParcelRecoveryOffered": "Báo việc thu hồi quanh vùng",
+        "droneParcelRecoveryClaimed": "KTV đã nhận việc thu hồi",
+        "droneParcelRecoveryOfferWithdrawn": "Việc thu hồi đã có người nhận",
         "feedbackReply": "Phản hồi góp ý"
       },
       "stats": {
@@ -4271,7 +4275,21 @@
           "manualDevice": "GPS thiết bị người báo",
           "flightPath": "theo đường bay",
           "estimatedRoute": "ước theo chặng",
+          "lastTelemetry": "vị trí cuối cùng drone gửi",
           "fallbackDefault": "vị trí mặc định"
+        },
+        "kind": {
+          "parcelDrop": "Rơi kiện",
+          "droneStalled": "Drone dừng bất thường"
+        },
+        "stallReason": {
+          "stationary": "đứng yên một chỗ quá lâu",
+          "signalLost": "mất tín hiệu"
+        },
+        "offerStatus": {
+          "offered": "Đã báo",
+          "claimed": "Đã nhận",
+          "withdrawn": "Đã rút"
         },
         "outcome": {
           "found": "Tìm thấy",
@@ -4403,6 +4421,7 @@
           "disputed": "Sự cố: Khách khiếu nại",
           "manualInterventionRequired": "Sự cố: Cần can thiệp",
           "reported": "Sự cố: Mới báo rơi",
+          "detected": "Sự cố: Hệ thống mới phát hiện",
           "other": "Sự cố: {{status}}"
         },
         "recoveryStatus": {
@@ -4413,12 +4432,14 @@
           "accepted": "Thu hồi: KTV đã tiếp nhận",
           "assigned": "Thu hồi: Đã phân công (Chờ KTV nhận)",
           "awaitingAssignment": "Thu hồi: Chờ phân công KTV",
+          "offered": "Thu hồi: Đã báo KTV quanh vùng (chờ nhận việc)",
           "open": "Thu hồi: Chờ xử lý",
           "other": "Thu hồi: {{status}}"
         },
         "parcelStatus": {
           "returnedToHub": "Kiện hàng: Đã về kho Hub",
           "dropReported": "Kiện hàng: Rơi tại hiện trường",
+          "onStalledDrone": "Kiện hàng: Còn trên drone (chờ KTV tới kiểm tra)",
           "searching": "Kiện hàng: Đang tìm kiếm",
           "found": "Kiện hàng: Đã tìm thấy",
           "damaged": "Kiện hàng: Hư hại tại hiện trường",
@@ -4542,11 +4563,33 @@
             "incidentResolved": {
               "label": "Hoàn tất xử lý sự cố"
             },
+            "droneStallDetected": {
+              "label": "Hệ thống phát hiện drone dừng bất thường",
+              "description": "Drone đứng yên hoặc mất tín hiệu quá thời gian cho phép giữa chuyến — hệ thống tự mở sự cố"
+            },
+            "recoveryOffered": {
+              "label": "Báo việc cho KTV quanh vùng",
+              "description": "Mọi KTV đang trực trong bán kính đều nhận được thông báo; ai nhận trước thì được giao"
+            },
+            "recoveryNoCandidates": {
+              "label": "Không có KTV trong bán kính",
+              "description": "Không có KTV đang trực trong bán kính tối đa — chờ admin phân công trên bản đồ"
+            },
+            "recoveryClaimed": {
+              "label": "KTV đã nhận việc",
+              "description": "KTV bấm Nhận việc đầu tiên được giao; những người còn lại được báo đã có người nhận"
+            },
             "incidentClosed": {
               "label": "Đóng hồ sơ sự cố",
               "description": "Toàn bộ quy trình xử lý sự cố rơi kiện đã kết thúc"
             }
           }
+        },
+        "stall": {
+          "titleAuto": "Hệ thống tự mở sự cố: drone {{reason}}",
+          "title": "Drone dừng bất thường: {{reason}}",
+          "since": "Bắt đầu dừng lúc {{time}}",
+          "offered": "Đã báo {{count}} KTV trong bán kính {{radius}} lúc {{time}}"
         },
         "hints": {
           "badlyDamaged": "(Kiện hư nặng)",
@@ -4574,10 +4617,12 @@
           "backToIncidents": "Quay lại danh sách sự cố",
           "incidentCode": "Mã sự cố: {{code}}",
           "reportedAt": "Thời điểm báo rơi:",
+          "detectedAt": "Thời điểm phát hiện:",
           "refresh": "Làm mới dữ liệu"
         },
         "kpi": {
           "dropTitle": "Vị trí rơi & Drone",
+          "stallTitle": "Vị trí drone dừng",
           "noCoordinates": "Chưa có toạ độ",
           "gpsTelemetry": "Nguồn GPS: {{source}} · Telemetry:",
           "stale": "Dữ liệu cũ",
@@ -4906,6 +4951,7 @@
       "recoveryDispatch": {
         "modalTitle": "Bản đồ vị trí KTV & Điều phối tìm kiếm",
         "modalDescription": "Sự cố: <b>{{code}}</b> · Đơn: {{order}} · Điểm rơi: {{lat}}, {{lon}}",
+        "modalDescriptionStalled": "Sự cố: <b>{{code}}</b> · Đơn: {{order}} · Drone dừng tại: {{lat}}, {{lon}}",
         "assignNearestNow": "Gán ngay KTV gần nhất ({{distance}})",
         "trackingBadge": "KTV đã tiếp nhận (Chế độ theo dõi)",
         "lockedBanner": "<b>Kỹ thuật viên đã tiếp nhận nhiệm vụ.</b> Bản đồ hiện ở chế độ theo dõi vị trí thực tế của KTV và điểm rơi. Quản trị viên không thể phân công lại.",
@@ -4929,14 +4975,17 @@
         "onShiftCount": "KTV đang trong ca:",
         "mapCount": "Bản đồ: <b>{{count}}</b> KTV",
         "dropPoint": "Điểm rơi",
+        "stallPoint": "Vị trí drone dừng",
         "dropPinModal": "🚨 Điểm Drone rơi",
         "dropPinInline": "🚨 Điểm rơi kiện drone",
+        "stallPin": "🚨 Vị trí drone dừng bất thường",
         "incidentCode": "Mã sự cố:",
         "coords": "Tọa độ: {{lat}}, {{lon}}",
         "onDutyTag": "🟢 Đang trực",
         "offShiftTag": "⚪ Ngoài ca",
         "distance": "Khoảng cách: {{distance}}",
         "fromDrop": "Cách điểm rơi: {{distance}}",
+        "fromStall": "Cách drone: {{distance}}",
         "shift": "Ca trực:",
         "onShiftLong": "Đang trong ca trực",
         "onShift": "Đang trong ca",
@@ -4965,11 +5014,16 @@
         "clickToSelect": "Bấm để chọn KTV",
         "selected": "Đang chọn",
         "selectedTech": "KTV đang chọn:",
-        "selectPrompt": "Chọn một kỹ thuật viên trên bản đồ hoặc danh sách để phân công"
+        "selectPrompt": "Chọn một kỹ thuật viên trên bản đồ hoặc danh sách để phân công",
+        "radarCount": "Có {{count}} KTV đang trực trong bán kính {{radius}}",
+        "radarCountAll": "Có {{count}} KTV đang trực có vị trí",
+        "offeredTitle": "Đã báo {{count}} KTV trong bán kính {{radius}} — chờ người đầu tiên nhận việc",
+        "offeredHint": "KTV thấy phiếu trên app, bấm Nhận việc rồi chỉ đường tới chỗ drone. Admin vẫn có thể giao thẳng cho một KTV trên bản đồ."
       },
       "process": {
         "open": "Chờ xử lý",
         "awaitingAssignment": "Chờ phân công KTV",
+        "offered": "Đã báo KTV quanh vùng",
         "assigned": "Đã phân công",
         "accepted": "KTV đã nhận",
         "searching": "KTV đang tìm kiện",
