@@ -1,7 +1,14 @@
 import { useMemo, useRef, useState } from "react";
 import { OrderCode } from "~/components/shared/OrderRef";
 import { MapPointView } from "~/components/shared/map/MapPointView";
-import { gpsSourceLabel, parcelConditionLabel, recoveryOutcomeLabel } from "./incident-labels";
+import {
+  canAssignRecovery,
+  gpsSourceLabel,
+  incidentKindLabel,
+  isDroneStalled,
+  parcelConditionLabel,
+  recoveryOutcomeLabel,
+} from "./incident-labels";
 import { AppLoading } from "~/components/ui/app-loading";
 import { Link, useSearchParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
@@ -110,6 +117,7 @@ export const statusLabel: Record<string, string> = {
 const processStatusLabel: Record<string, string> = {
   OPEN: "admin.droneIncidents.process.open",
   AWAITING_ASSIGNMENT: "admin.droneIncidents.process.awaitingAssignment",
+  OFFERED: "admin.droneIncidents.process.offered",
   ASSIGNED: "admin.droneIncidents.process.assigned",
   ACCEPTED: "admin.droneIncidents.process.accepted",
   SEARCHING: "admin.droneIncidents.process.searching",
@@ -532,6 +540,16 @@ export default function DroneIncidentsPage() {
                         <AlertDot inline label={t("admin.droneIncidents.rowAlert")} className="mr-1.5 -mt-0.5" />
                       )}
                       {item.incidentCode}
+                      <Badge
+                        variant="outline"
+                        className={`ml-1.5 font-sans text-[10px] px-1.5 py-0 ${
+                          isDroneStalled(item)
+                            ? "bg-orange-50 text-orange-800 border-orange-300"
+                            : "bg-red-50 text-red-700 border-red-200"
+                        }`}
+                      >
+                        {incidentKindLabel(t, item.incidentKind)}
+                      </Badge>
                     </td>
                     <td className="px-4 py-3">
                       <Link
@@ -628,7 +646,7 @@ type CardKey = "open" | "recovering" | "review" | "closed";
 /** Điều kiện của từng thẻ số — dùng chung cho con số và danh sách khi bấm vào thẻ. */
 const CARD_FILTERS: Record<CardKey, (item: { status: string; recoveryStatus?: string | null }) => boolean> = {
   open: (item) => !["CLOSED", "RESOLVED"].includes(item.status),
-  recovering: (item) => ["ASSIGNED", "ACCEPTED", "SEARCHING"].includes(item.recoveryStatus ?? ""),
+  recovering: (item) => ["OFFERED", "ASSIGNED", "ACCEPTED", "SEARCHING"].includes(item.recoveryStatus ?? ""),
   review: (item) => item.status === "AWAITING_ADMIN_REVIEW",
   closed: (item) => ["CLOSED", "RESOLVED"].includes(item.status),
 };
@@ -1489,9 +1507,7 @@ export function AdminActions({ incident }: { incident: DroneParcelIncident }) {
     incident.recoveryAssignedToUserId?.toString() ?? "",
   );
   const atHub = incident.parcelStatus === "RETURNED_TO_HUB";
-  const canAssign = ["OPEN", "AWAITING_ASSIGNMENT", "ASSIGNED"].includes(
-    incident.recoveryStatus,
-  );
+  const canAssign = canAssignRecovery(incident.recoveryStatus);
   const suggested = suggestedCompensationOf(incident);
   // Mặc định hợp lệ với backend: kiện đã về hub → giao lại miễn phí (0đ); chưa về → chỉ
   // bồi thường theo mức đề xuất (nếu có).

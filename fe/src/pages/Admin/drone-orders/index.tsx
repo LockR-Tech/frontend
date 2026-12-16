@@ -126,7 +126,9 @@ function getIncidentReadableStatus(incident: DroneParcelIncident, t: TFunction):
   if (incident.recoveryStatus === "VERIFIED") return t("admin.droneOrders.page.incidentStatus.verified");
   if (incident.recoveryStatus === "SEARCHING") return t("admin.droneOrders.page.incidentStatus.searching");
   if (incident.recoveryStatus === "ACCEPTED") return t("admin.droneOrders.page.incidentStatus.accepted");
-  if (incident.recoveryStatus === "ASSIGNED") return t("admin.droneOrders.page.incidentStatus.assigned");
+  // OFFERED: hệ thống đã báo KTV quanh vùng, chờ một người bấm "Nhận việc" — như đã giao, chờ KTV nhận.
+  if (incident.recoveryStatus === "ASSIGNED" || incident.recoveryStatus === "OFFERED")
+    return t("admin.droneOrders.page.incidentStatus.assigned");
   if (incident.recoveryStatus === "AWAITING_ASSIGNMENT" || incident.recoveryStatus === "OPEN" || incident.status === "REPORTED")
     return t("admin.droneOrders.page.incidentStatus.awaitingDispatch");
   return incident.status;

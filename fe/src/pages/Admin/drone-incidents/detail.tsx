@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { OrderCode } from "~/components/shared/OrderRef";
-import { gpsSourceLabel, parcelConditionLabel, recoveryOutcomeLabel } from "./incident-labels";
+import {
+  canAssignRecovery,
+  gpsSourceLabel,
+  incidentKindLabel,
+  isDroneStalled,
+  parcelConditionLabel,
+  recoveryOutcomeLabel,
+  stallReasonLabel,
+} from "./incident-labels";
+import { defaultRadiusKm } from "./techAvatarMarker";
 import { AppLoading } from "~/components/ui/app-loading";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
@@ -90,6 +99,7 @@ function formatIncidentStatus(
   t: TFunction,
   status: string,
   recoveryStatus?: string,
+  stalled = false,
 ): { label: string; className: string } {
   if (status === "AWAITING_ADMIN_REVIEW" && ["VERIFIED", "CLOSED"].includes(recoveryStatus ?? "")) {
     return { label: t("admin.droneIncidents.detailPage.incidentStatus.awaitingPlan"), className: "bg-amber-100 text-amber-800 border-amber-300" };
@@ -118,7 +128,12 @@ function formatIncidentStatus(
     case "MANUAL_INTERVENTION_REQUIRED":
       return { label: t("admin.droneIncidents.detailPage.incidentStatus.manualInterventionRequired"), className: "bg-red-100 text-red-800 border-red-300" };
     case "REPORTED":
-      return { label: t("admin.droneIncidents.detailPage.incidentStatus.reported"), className: "bg-red-50 text-red-700 border-red-200" };
+      return {
+        label: stalled
+          ? t("admin.droneIncidents.detailPage.incidentStatus.detected")
+          : t("admin.droneIncidents.detailPage.incidentStatus.reported"),
+        className: "bg-red-50 text-red-700 border-red-200",
+      };
     default:
       return { label: t("admin.droneIncidents.detailPage.incidentStatus.other", { status }), className: "bg-slate-100 text-slate-800 border-slate-200" };
   }
@@ -141,6 +156,8 @@ function formatRecoveryStatus(t: TFunction, status: string): { label: string; cl
       return { label: t("admin.droneIncidents.detailPage.recoveryStatus.assigned"), className: "bg-amber-100 text-amber-800 border-amber-300" };
     case "AWAITING_ASSIGNMENT":
       return { label: t("admin.droneIncidents.detailPage.recoveryStatus.awaitingAssignment"), className: "bg-amber-50 text-amber-800 border-amber-300" };
+    case "OFFERED":
+      return { label: t("admin.droneIncidents.detailPage.recoveryStatus.offered"), className: "bg-amber-50 text-amber-800 border-amber-300" };
     case "OPEN":
       return { label: t("admin.droneIncidents.detailPage.recoveryStatus.open"), className: "bg-slate-100 text-slate-800 border-slate-300" };
     default:
@@ -149,7 +166,11 @@ function formatRecoveryStatus(t: TFunction, status: string): { label: string; cl
 }
 
 // Bảng tra cứu tình trạng Kiện hàng rõ ràng
-function formatParcelStatus(t: TFunction, status: string): { label: string; className: string } {
+function formatParcelStatus(t: TFunction, status: string, stalled = false): { label: string; className: string } {
+  // Drone dừng bất thường: kiện vẫn đang trên drone, KTV tới mới biết tình trạng.
+  if (stalled && (status === "DROP_REPORTED" || status === "RECOVERY_PENDING")) {
+    return { label: t("admin.droneIncidents.detailPage.parcelStatus.onStalledDrone"), className: "bg-orange-100 text-orange-800 border-orange-300" };
+  }
   switch (status) {
     case "RETURNED_TO_HUB":
       return { label: t("admin.droneIncidents.detailPage.parcelStatus.returnedToHub"), className: "bg-emerald-100 text-emerald-800 border-emerald-300" };
@@ -189,6 +210,22 @@ const TIMELINE_EVENT_INFO: Record<
   INCIDENT_REPORTED: {
     labelKey: "admin.droneIncidents.detailPage.timeline.events.incidentReported.label",
     descriptionKey: "admin.droneIncidents.detailPage.timeline.events.incidentReported.description",
+  },
+  DRONE_STALL_DETECTED: {
+    labelKey: "admin.droneIncidents.detailPage.timeline.events.droneStallDetected.label",
+    descriptionKey: "admin.droneIncidents.detailPage.timeline.events.droneStallDetected.description",
+  },
+  RECOVERY_OFFERED: {
+    labelKey: "admin.droneIncidents.detailPage.timeline.events.recoveryOffered.label",
+    descriptionKey: "admin.droneIncidents.detailPage.timeline.events.recoveryOffered.description",
+  },
+  RECOVERY_NO_CANDIDATES: {
+    labelKey: "admin.droneIncidents.detailPage.timeline.events.recoveryNoCandidates.label",
+    descriptionKey: "admin.droneIncidents.detailPage.timeline.events.recoveryNoCandidates.description",
+  },
+  RECOVERY_CLAIMED: {
+    labelKey: "admin.droneIncidents.detailPage.timeline.events.recoveryClaimed.label",
+    descriptionKey: "admin.droneIncidents.detailPage.timeline.events.recoveryClaimed.description",
   },
   RETURN_REQUEST: {
     labelKey: "admin.droneIncidents.detailPage.timeline.events.returnRequest.label",
@@ -442,16 +479,15 @@ export default function DroneIncidentDetailPage() {
     );
   }
 
-  const isTechAccepted = !["OPEN", "AWAITING_ASSIGNMENT", "ASSIGNED"].includes(
-    incident.recoveryStatus,
-  );
+  const isTechAccepted = !canAssignRecovery(incident.recoveryStatus);
   const canAssign = !isTechAccepted;
+  const stalled = isDroneStalled(incident);
   const canHandover =
     incident.recoveryStatus === "VERIFIED" && incident.recoveryOutcome === "FOUND";
 
-  const incStatus = formatIncidentStatus(t, incident.status, incident.recoveryStatus);
+  const incStatus = formatIncidentStatus(t, incident.status, incident.recoveryStatus, stalled);
   const recStatus = formatRecoveryStatus(t, incident.recoveryStatus);
-  const prcStatus = formatParcelStatus(t, incident.parcelStatus);
+  const prcStatus = formatParcelStatus(t, incident.parcelStatus, stalled);
   // Nơi nhận kiện: "trạm <tên>" khi đã điều phối trạm bay, ngược lại "Hub"
   const stationPlace = incident.recoveryStationName
     ? t("admin.droneIncidents.detailPage.place.station", { name: incident.recoveryStationName })
@@ -490,9 +526,23 @@ export default function DroneIncidentDetailPage() {
                 <Badge variant="outline" className="font-sans text-[11px] bg-slate-50 text-slate-600">
                   ID #{incident.id}
                 </Badge>
+                <Badge
+                  variant="outline"
+                  className={`font-sans text-[11px] font-semibold ${
+                    stalled
+                      ? "bg-orange-50 text-orange-800 border-orange-300"
+                      : "bg-red-50 text-red-700 border-red-200"
+                  }`}
+                  data-testid="incident-kind"
+                >
+                  {incidentKindLabel(t, incident.incidentKind)}
+                </Badge>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {t("admin.droneIncidents.detailPage.header.reportedAt")} <span className="font-medium text-slate-700">{formatDateTime(incident.createdAt)}</span>
+                {stalled
+                  ? t("admin.droneIncidents.detailPage.header.detectedAt")
+                  : t("admin.droneIncidents.detailPage.header.reportedAt")}{" "}
+                <span className="font-medium text-slate-700">{formatDateTime(incident.createdAt)}</span>
               </p>
             </div>
           </div>
@@ -591,6 +641,44 @@ export default function DroneIncidentDetailPage() {
         </div>
       </div> */}
 
+      {/* F1-G30: sự cố do hệ thống tự mở khi drone dừng bất thường giữa chuyến */}
+      {stalled && (
+        <div
+          className="flex items-start gap-3 p-3.5 rounded-xl border border-orange-200 bg-orange-50/80 text-orange-950 text-xs"
+          data-testid="stall-banner"
+        >
+          <DroneIcon className="h-5 w-5 text-orange-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-bold text-sm">
+              {incident.autoDetected
+                ? t("admin.droneIncidents.detailPage.stall.titleAuto", {
+                    reason: stallReasonLabel(t, incident.stallReason) ?? "—",
+                  })
+                : t("admin.droneIncidents.detailPage.stall.title", {
+                    reason: stallReasonLabel(t, incident.stallReason) ?? "—",
+                  })}
+            </p>
+            {incident.stalledSince && (
+              <p>
+                {t("admin.droneIncidents.detailPage.stall.since", {
+                  time: formatDateTime(incident.stalledSince),
+                })}
+              </p>
+            )}
+            <p className="text-orange-900/90 leading-relaxed">{incident.reason}</p>
+            {incident.recoveryOfferedAt && (
+              <p className="text-orange-900/90">
+                {t("admin.droneIncidents.detailPage.stall.offered", {
+                  count: incident.recoveryOffers?.length ?? 0,
+                  radius: `${defaultRadiusKm(incident.recoveryOfferRadiusM)} km`,
+                  time: formatDateTime(incident.recoveryOfferedAt),
+                })}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* 3. Top 4 KPI Metric Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-tour="drone-incident-kpis">
         {/* KPI 1: Vị trí rơi & Drone */}
@@ -599,7 +687,9 @@ export default function DroneIncidentDetailPage() {
             <div className="flex items-center justify-between text-muted-foreground text-xs">
               <span className="font-semibold uppercase tracking-wider flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-red-500" />
-                {t("admin.droneIncidents.detailPage.kpi.dropTitle")}
+                {stalled
+                  ? t("admin.droneIncidents.detailPage.kpi.stallTitle")
+                  : t("admin.droneIncidents.detailPage.kpi.dropTitle")}
               </span>
               <Badge variant="outline" className="text-[10px]">
                 {incident.droneCode}

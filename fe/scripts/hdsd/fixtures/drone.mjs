@@ -336,7 +336,28 @@ function incidents(h) {
       { id: 9604012, eventType: 'ORDER_BLOCKED', fromStatus: null, toStatus: null, actorUserId: null, note: 'Đơn dừng giao để thu hồi kiện', metadataJson: null, createdAt: ago(11) },
     ], proposals: [], ...extra,
   });
+  // F1-G30: drone đứng yên 11 phút giữa chuyến ⇒ hệ thống tự mở sự cố, báo mọi KTV đang trực trong 5 km.
+  const stallLat = 10.805;
+  const stallLng = 106.742;
+  const offer = (technicianId, technicianType, distanceM) => ({
+    technicianId, technicianType, technicianName: staffName(h, technicianId), technicianImageUrl: null, distanceM, radiusM: 5000,
+    status: 'OFFERED', offeredAt: ago(3), respondedAt: null,
+  });
+  const stalled = base(960405, 15, {
+    orderId: 970291, orderCode: `ORD-${today}-C4N7QE`, droneCode: 'DRN-002', droneUnitId: 800302, reportedByUserId: 0,
+    reason: `Drone DRN-002 đứng yên một chỗ 11 phút giữa chuyến (đang bay tới) tại ${stallLat.toFixed(5)}, ${stallLng.toFixed(5)} — hệ thống tự mở sự cố`,
+    dropLatitude: stallLat, dropLongitude: stallLng, gpsSource: 'TELEMETRY', parcelStatus: 'RECOVERY_PENDING', telemetryObservedAt: ago(4), recoveryStatus: 'OFFERED',
+    incidentKind: 'DRONE_STALLED', stallReason: 'STATIONARY', stalledSince: ago(15), autoDetected: true, recoveryOfferRadiusM: 5000,
+    recoveryOfferedAt: ago(3), recoveryOffers: [offer(800201, 'LOCKER_TECHNICIAN', 1350), offer(800203, 'DRONE_TECHNICIAN', 2380)],
+    createdAt: ago(3), updatedAt: ago(3),
+  });
+  stalled.timeline = [
+    { id: 9604051, eventType: 'DRONE_STALL_DETECTED', fromStatus: null, toStatus: 'REPORTED', actorUserId: null, note: stalled.reason, metadataJson: null, createdAt: ago(3) },
+    { id: 9604052, eventType: 'RECOVERY_OFFERED', fromStatus: 'AWAITING_ASSIGNMENT', toStatus: 'OFFERED', actorUserId: null,
+      note: 'Đã báo 2 KTV đang trực trong bán kính 5 km', metadataJson: null, createdAt: ago(3) },
+  ];
   return [
+    stalled,
     base(960401, 14, {}),
     base(960402, 11, { orderId: 970291, orderCode: `ORD-${today}-C4N7QE`, droneCode: 'DRN-002', droneUnitId: 800302, status: 'RECOVERY_IN_PROGRESS',
       recoveryStatus: 'SEARCHING', recoveryAssignedToUserId: 800201, recoveryTechnicianName: staffName(h, 800201), recoveryTechnicianPhone: h.phone(800201),
@@ -560,7 +581,7 @@ export default function ({ path, query, method }, h) {
   // ---- Sự cố rơi kiện
   if (path === '/api/admin/drone-incidents') return h.ok(incidents(h));
   if ((m = path.match(/^\/api\/admin\/drone-incidents\/(\d+)$/))) {
-    return h.ok(incidents(h).find((x) => x.id === Number(m[1])) ?? incidents(h)[0]);
+    return h.ok(incidents(h).find((x) => x.id === Number(m[1])) ?? incidents(h).find((x) => x.id === 960401));
   }
 
   // ---- Thời tiết & điều khiển bay
