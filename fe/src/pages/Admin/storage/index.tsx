@@ -254,6 +254,7 @@ export default function StoragePage() {
             onReceive={setReceiving}
             retrievalTickets={retrievalTickets}
             onReassign={setReassigning}
+            onIncidentUpdated={refetch}
           />
         </CardContent>
       </Card>

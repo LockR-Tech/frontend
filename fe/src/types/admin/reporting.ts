@@ -408,6 +408,9 @@ export interface AdminOrderDropIncident {
   returnedToHubByName: string | null;
   hubLockerId: number | null;
   hubName: string | null;
+  recoveryBoxNumber?: number | null;
+  recoveryBoxPin?: string | null;
+  recoveryStorageConfirmedAt?: string | null;
 }
 
 /** Lý do đơn nằm ở "Đồ lưu kho": quá hạn lấy (EXPIRED) hoặc kiện rơi đã niêm phong về hub. */

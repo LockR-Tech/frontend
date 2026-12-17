@@ -94,6 +94,36 @@ export interface DroneFlightLogTrackPoint {
   mode: string | null;
   landed: string | null;
   armed: boolean | null;
+  airspeedMs?: number | null;
+  climbMs?: number | null;
+  rollDeg?: number | null;
+  pitchDeg?: number | null;
+  voltageV?: number | null;
+  currentA?: number | null;
+  satellites?: number | null;
+  gpsFixType?: number | null;
+  gpsHdop?: number | null;
+  motorPwms?: number[] | null;
+  motorRpms?: number[] | null;
+  escTempC?: number | null;
+  escStatus?: string | null;
+  rcChannels?: number[] | null;
+  rcRssi?: number | null;
+  gyroX?: number | null;
+  gyroY?: number | null;
+  gyroZ?: number | null;
+  accelX?: number | null;
+  accelY?: number | null;
+  accelZ?: number | null;
+  pressureHpa?: number | null;
+  baroTempC?: number | null;
+  dataSource?: string | null;
+}
+
+export interface DemoFlightLogRequest {
+  droneCode?: string;
+  orderId?: number;
+  withIncident?: boolean;
 }
 
 export interface DroneFlightLogStats {
@@ -162,6 +192,14 @@ export const droneFlightLogsApi = baseApi.injectEndpoints({
           response.ok ? URL.createObjectURL(await response.blob()) : response.json().catch(() => null),
       }),
     }),
+    createDemoFlightLog: builder.mutation<ApiResponse<DroneFlightLogDetail>, DemoFlightLogRequest | void>({
+      query: (body) => ({
+        url: `${BASE}/demo`,
+        method: "POST",
+        body: body ?? {},
+      }),
+      invalidatesTags: [{ type: TAG, id: "list" }],
+    }),
   }),
 });
 
@@ -172,4 +210,5 @@ export const {
   useGetFlightLogQuery,
   useGetFlightLogTrackQuery,
   useDownloadFlightLogFileMutation,
+  useCreateDemoFlightLogMutation,
 } = droneFlightLogsApi;

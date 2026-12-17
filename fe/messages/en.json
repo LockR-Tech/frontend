@@ -1154,7 +1154,14 @@
         "incidentStatus": "Incident: {{status}}",
         "settledByIncident": "Money is handled by the incident resolution",
         "openIncident": "Handle incident",
-        "openIncidentTitle": "Open dropped-parcel incident {{code}}"
+        "openIncidentTitle": "Open dropped-parcel incident {{code}}",
+        "boxAndPin": "Custody cell #{{box}} · PIN: {{pin}}",
+        "storageConfirmed": "Storage custody confirmed",
+        "storagePending": "Awaiting storage custody confirmation",
+        "confirmStorage": "Confirm custody / receipt",
+        "transferToStorage": "Transfer to counter storage",
+        "storageConfirmedToast": "Custody receipt confirmed.",
+        "transferredToast": "Parcel transferred to counter storage handover flow."
       },
       "handOver": {
         "action": "Hand over & close",
@@ -4336,7 +4343,9 @@
         "compensationOverrideReasonRequired": "The compensation exceeds the policy amount — an override reason is required.",
         "recoveryNotVerified": "The recovery result has not been verified.",
         "parcelNotFound": "Only a found parcel can be handed over to the hub.",
-        "recoveryForbidden": "You are not allowed to confirm this handover."
+        "recoveryForbidden": "You are not allowed to confirm this handover.",
+        "storageReceiptNotConfirmed": "Storage/Admin must confirm custody receipt before proposing a resolution to the customer.",
+        "redeliveryAlreadyCreated": "Redelivery has already been created — cannot transfer to storage."
       },
       "validation": {
         "recoveryNotVerified": "Verify the recovery result before creating a resolution.",
@@ -4446,6 +4455,7 @@
           "lost": "Parcel: Lost",
           "redelivering": "Parcel: Redelivering",
           "redelivered": "Parcel: Redelivered successfully",
+          "transferredToStorage": "Parcel: Transferred to counter storage",
           "other": "Parcel: {{status}}"
         },
         "returnFlight": {
@@ -4506,6 +4516,26 @@
             "parcelReturnedToHub": {
               "label": "Parcel handed over to station",
               "description": "The technician brought the parcel safely back to the station / Hub"
+            },
+            "recoveryBoxAllocated": {
+              "label": "Custody cell reserved at station",
+              "description": "A standard locker cell and PIN were issued for recovery drop-off and drone loading"
+            },
+            "recoveryBoxUnavailable": {
+              "label": "No free standard locker cell",
+              "description": "Technician hands the parcel over directly to station staff"
+            },
+            "storageReceiptConfirmed": {
+              "label": "Storage custody confirmed",
+              "description": "Admin/Warehouse confirmed parcel custody, unlocking customer resolution proposals"
+            },
+            "parcelTransferredToStorage": {
+              "label": "Transferred to counter storage handover",
+              "description": "Parcel moved to Storage flow for counter handover to customer"
+            },
+            "recoveryHoldExpiredToStorage": {
+              "label": "Station hold expired",
+              "description": "Automatically moved parcel custody from station locker to counter storage"
             },
             "proposalCreated": {
               "label": "Resolution plan proposal created",
@@ -4602,6 +4632,8 @@
           "returnConfirmed": "Drone confirmed back at station",
           "verified": "Search result verified successfully!",
           "handoverConfirmed": "Parcel confirmed back at Hub!",
+          "storageReceiptConfirmed": "Storage custody confirmed!",
+          "transferredToStorage": "Parcel transferred to counter storage handover flow!",
           "redeliveryCompleted": "Redelivery confirmed and incident closed!",
           "compensationApproved": "Compensation refund ticket approved for the customer!"
         },
@@ -4694,7 +4726,15 @@
           "arrived": "Parcel was handed over safely to the Hub.",
           "confirmTitle": "Confirm parcel handover to {{place}}",
           "confirmButton": "Confirm parcel is at {{place}}",
-          "confirmHint": "The technician has brought the parcel to {{place}}. Confirm to unlock the free redelivery plan for the customer."
+          "confirmHint": "The technician has brought the parcel to {{place}}. Confirm to unlock the free redelivery plan for the customer.",
+          "custodyBox": "Custody cell: #{{box}}",
+          "custodyPin": "PIN: {{pin}}",
+          "holdUntil": "Hold until {{time}}",
+          "storageConfirmTitle": "Step 2: Confirm storage custody / receipt",
+          "storageConfirmButton": "Confirm custody",
+          "storageConfirmHint": "Confirm after verifying the parcel is secured in the station cell or warehouse to unlock customer resolution proposals.",
+          "storageConfirmedAt": "Storage custody confirmed at {{time}}",
+          "transferToStorageButton": "Transfer to counter storage"
         },
         "dispatch": {
           "waitingTitle": "Waiting for the technician to accept the task",
@@ -7119,6 +7159,8 @@
       },
       "endReason": {
         "DISARMED": "Disarmed normally",
+        "DROP_REPORTED": "Parcel drop incident",
+        "STALL_DETECTED": "Drone stalled",
         "AUTOPILOT_LOST": "Autopilot link lost",
         "INTERRUPTED": "Recording interrupted"
       },
@@ -7157,7 +7199,10 @@
         "DELIVERY_STATE": "Delivery state",
         "PARCEL_RELEASE": "Parcel release",
         "MQTT_CONNECTED": "Server connected",
-        "MQTT_DISCONNECTED": "Server disconnected"
+        "MQTT_DISCONNECTED": "Server disconnected",
+        "IMPACT_DETECTED": "Impact / Drop detected",
+        "RC_LOST": "RC signal lost",
+        "RC_RESTORED": "RC signal restored"
       },
       "units": {
         "seconds": "{{value}} s",
@@ -7210,7 +7255,52 @@
         "mode": "Mode",
         "landed": "State",
         "events": "Event timeline ({{count}})",
-        "noEvents": "This flight has no events."
+        "noEvents": "This flight has no events.",
+        "telemetryTitle": "9-Group Black-box Telemetry Snapshot",
+        "telemetryHint": "Scrub the timeline slider or click an event to inspect all telemetry groups at that timestamp.",
+        "groups": {
+          "gps": "GPS & Position",
+          "speed": "Flight Speed",
+          "orientation": "Orientation",
+          "motors": "Motors & ESC",
+          "battery": "Battery & Power",
+          "control": "RC Controls",
+          "sensors": "Sensors (IMU / Baro)",
+          "status": "System Status",
+          "incident": "Incidents & Alerts"
+        },
+        "fields": {
+          "coords": "Lat / Lng",
+          "satellites": "Satellites / Fix",
+          "hdop": "HDOP",
+          "groundSpeed": "Groundspeed",
+          "airspeed": "Airspeed",
+          "climb": "Climb rate",
+          "rollPitch": "Roll / Pitch",
+          "motorPwm": "Motor 1–4 PWM",
+          "motorRpm": "Motor RPM",
+          "escTemp": "ESC Temp & Status",
+          "voltageCurrent": "Voltage / Current",
+          "rcChans": "RC Channels 1–4",
+          "rcRssi": "RC RSSI",
+          "gyro": "Gyro (X/Y/Z rad/s)",
+          "accel": "Accel (X/Y/Z m/s²)",
+          "baro": "Barometer",
+          "armState": "Arm status",
+          "source": "Data source",
+          "alerts": "Warnings / Critical",
+          "latestIncident": "Anomaly event"
+        }
+      },
+      "source": {
+        "real": "Real drone",
+        "liveTelemetry": "Real drone (Telemetry)",
+        "demo": "Demo data",
+        "priorityBanner": "When a real drone is connected via Pi/MAVLink, real telemetry (.tlog or configurable live snapshot fallback) always takes priority. Demo black-box data is only generated when no real drone is online.",
+        "createDemoFlight": "Create demo flight",
+        "createDemoIncident": "Simulate incident log",
+        "demoCreated": "Demo flight black box created",
+        "demoFailed": "Failed to create demo flight black box"
       },
       "files": {
         "title": "Original files",

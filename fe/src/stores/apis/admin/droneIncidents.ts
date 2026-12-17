@@ -121,6 +121,13 @@ export interface DroneParcelIncident {
   recoveryOffers?: DroneRecoveryOffer[];
   /** Hành trình toạ độ GPS đã lưu của KTV trong quá trình nhận việc, di chuyển và thu hồi. */
   recoveryTrackPoints?: DroneRecoveryTrackPoint[];
+  /** Ô tủ & mã PIN được cấp ở trạm bay gần nhất (hoặc kiosk bàn giao) để KTV bỏ hàng / KTV drone mở lấy nạp. */
+  recoveryBoxId?: number | null;
+  recoveryBoxNumber?: number | null;
+  recoveryBoxPin?: string | null;
+  recoveryBoxDepositedAt?: string | null;
+  recoveryStorageConfirmedAt?: string | null;
+  recoveryStationHoldUntil?: string | null;
   createdAt: string;
   updatedAt: string;
   evidence: DroneIncidentEvidence[];
@@ -247,6 +254,36 @@ export const droneIncidentApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: (_result, _error, id) => [TAG, { type: TAG, id }],
     }),
+    confirmStorageReceipt: builder.mutation<
+      ApiResponse<DroneParcelIncident>,
+      { id: number; note?: string }
+    >({
+      query: ({ id, note }) => ({
+        url: `/api/admin/drone-incidents/${id}/confirm-storage-receipt`,
+        method: "POST",
+        body: note ? { note } : {},
+      }),
+      invalidatesTags: (_result, _error, { id }) => [
+        TAG,
+        { type: TAG, id },
+        "Orders",
+      ],
+    }),
+    transferIncidentToStorage: builder.mutation<
+      ApiResponse<DroneParcelIncident>,
+      { id: number; note?: string }
+    >({
+      query: ({ id, note }) => ({
+        url: `/api/admin/drone-incidents/${id}/transfer-to-storage`,
+        method: "POST",
+        body: note ? { note } : {},
+      }),
+      invalidatesTags: (_result, _error, { id }) => [
+        TAG,
+        { type: TAG, id },
+        "Orders",
+      ],
+    }),
   }),
 });
 
@@ -259,5 +296,7 @@ export const {
   useApproveDroneIncidentCompensationMutation,
   useCompleteDroneIncidentRedeliveryMutation,
   useConfirmDroneIncidentReturnMutation,
+  useConfirmStorageReceiptMutation,
+  useTransferIncidentToStorageMutation,
 } = droneIncidentApi;
 

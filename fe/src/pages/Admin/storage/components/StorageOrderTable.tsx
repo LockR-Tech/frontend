@@ -8,16 +8,22 @@ import {
   MapPin,
   PackageCheck,
   ShieldAlert,
+  ShieldCheck,
   UserRound,
   UserRoundCog,
   Warehouse,
 } from "lucide-react";
+import { toast } from "sonner";
 import { DataTable } from "~/components/shared/data-table";
 import { Button } from "~/components/ui/button";
 import { MetaBadge, orderTypeMeta } from "~/components/shared/reporting";
 import { formatDateTime } from "~/lib/datetime";
 import { EMPTY_VALUE } from "~/lib/report-format";
 import { cn } from "~/lib/utils";
+import {
+  useConfirmStorageReceiptMutation,
+  useTransferIncidentToStorageMutation,
+} from "~/stores/apis/admin/droneIncidents";
 import type { AdminOrder } from "~/types/admin/reporting";
 import type { LockerReportResponse } from "~/stores/apis/admin/lockerOps";
 import { isDropAtHub, storageStageOf, storedAtOf, storedDurationLabel, storedHours } from "../storage-utils";
@@ -44,6 +50,7 @@ interface StorageOrderTableProps {
   /** Phiếu "mang đồ quá hạn về kho" đang mở theo mã đơn. */
   retrievalTickets: Map<number, LockerReportResponse>;
   onReassign: (ticket: LockerReportResponse) => void;
+  onIncidentUpdated?: () => void;
 }
 
 /** Từ mốc này hiện màu cảnh báo / màu đỏ cho thời gian nằm kho. */
@@ -67,11 +74,36 @@ export function StorageOrderTable({
   onReceive,
   retrievalTickets,
   onReassign,
+  onIncidentUpdated,
 }: StorageOrderTableProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [confirmStorageReceipt, storageReceiptState] = useConfirmStorageReceiptMutation();
+  const [transferToStorage, transferStorageState] = useTransferIncidentToStorageMutation();
   const columnHelper = createColumnHelper<AdminOrder>();
   const now = Date.now();
+
+  const handleConfirmStorageReceipt = async (incidentId: number) => {
+    try {
+      await confirmStorageReceipt({ id: incidentId }).unwrap();
+      toast.success(t("admin.storage.drop.storageConfirmedToast"));
+      onIncidentUpdated?.();
+    } catch (error) {
+      const msg = (error as { data?: { message?: string } })?.data?.message;
+      toast.error(msg || t("admin.droneIncidents.detailPage.toast.actionFailed"));
+    }
+  };
+
+  const handleTransferToStorage = async (incidentId: number) => {
+    try {
+      await transferToStorage({ id: incidentId }).unwrap();
+      toast.success(t("admin.storage.drop.transferredToast"));
+      onIncidentUpdated?.();
+    } catch (error) {
+      const msg = (error as { data?: { message?: string } })?.data?.message;
+      toast.error(msg || t("admin.droneIncidents.detailPage.toast.actionFailed"));
+    }
+  };
 
   const columns = [
     columnHelper.accessor("orderCode", {
@@ -180,6 +212,26 @@ export function StorageOrderTable({
                   <span className="line-clamp-1">{t("admin.storage.drop.hub", { name: drop.hubName })}</span>
                 </p>
               )}
+              {drop.recoveryBoxNumber != null && (
+                <p className="text-[11px] font-medium text-indigo-800 dark:text-indigo-300">
+                  {t("admin.storage.drop.boxAndPin", {
+                    box: drop.recoveryBoxNumber,
+                    pin: drop.recoveryBoxPin ?? EMPTY_VALUE,
+                  })}
+                </p>
+              )}
+              <p
+                className={cn(
+                  "text-[11px] font-medium",
+                  drop.recoveryStorageConfirmedAt
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-amber-700 dark:text-amber-400",
+                )}
+              >
+                {drop.recoveryStorageConfirmedAt
+                  ? t("admin.storage.drop.storageConfirmed")
+                  : t("admin.storage.drop.storagePending")}
+              </p>
             </div>
           );
         }
@@ -249,21 +301,51 @@ export function StorageOrderTable({
         const order = row.original;
         const drop = isDropAtHub(order) ? order.dropIncident : null;
         if (drop) {
-          // Kiện rơi: không trao trả ở đây — mở trang sự cố rơi kiện để xử lý tiếp như trước.
           return (
-            <Button
-              size="sm"
-              className="gap-1.5 whitespace-nowrap"
-              title={t("admin.storage.drop.openIncidentTitle", { code: drop.incidentCode ?? `#${drop.id}` })}
-              onClick={(event) => {
-                event.stopPropagation();
-                navigate(`/admin/drone-incidents/${drop.id}`);
-              }}
-              data-tour={row.index === 0 ? "storage-first-incident" : undefined}
-            >
-              <ShieldAlert className="h-4 w-4" />
-              {t("admin.storage.drop.openIncident")}
-            </Button>
+            <div className="flex flex-col items-start gap-1.5">
+              {!drop.recoveryStorageConfirmedAt ? (
+                <Button
+                  size="sm"
+                  className="gap-1.5 whitespace-nowrap bg-amber-600 hover:bg-amber-700 text-white"
+                  disabled={storageReceiptState.isLoading}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void handleConfirmStorageReceipt(drop.id);
+                  }}
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  {t("admin.storage.drop.confirmStorage")}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1.5 whitespace-nowrap border-teal-300 text-teal-900 hover:bg-teal-50 dark:text-teal-200"
+                  disabled={transferStorageState.isLoading}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void handleTransferToStorage(drop.id);
+                  }}
+                >
+                  <PackageCheck className="h-4 w-4" />
+                  {t("admin.storage.drop.transferToStorage")}
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="secondary"
+                className="gap-1.5 whitespace-nowrap"
+                title={t("admin.storage.drop.openIncidentTitle", { code: drop.incidentCode ?? `#${drop.id}` })}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  navigate(`/admin/drone-incidents/${drop.id}`);
+                }}
+                data-tour={row.index === 0 ? "storage-first-incident" : undefined}
+              >
+                <ShieldAlert className="h-4 w-4" />
+                {t("admin.storage.drop.openIncident")}
+              </Button>
+            </div>
           );
         }
         const stage = storageStageOf(order);
