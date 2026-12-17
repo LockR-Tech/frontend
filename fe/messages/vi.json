@@ -4705,7 +4705,11 @@
           "noTechHint": "Vui lòng quan sát vị trí các kỹ thuật viên trên bản đồ bên dưới và bấm trực tiếp vào KTV gần nhất để phân công tìm kiếm.",
           "mapTitleReassign": "Phân công lại kỹ thuật viên tìm kiếm (Bản đồ tương tác)",
           "mapTitle": "Điều phối tìm kiếm & Phân công kỹ thuật viên (Bản đồ tương tác)",
-          "mapDescription": "Bản đồ hiển thị các điểm vị trí và tên kỹ thuật viên quanh điểm rơi. Admin bấm trực tiếp vào KTV trên bản đồ hoặc danh sách để phân công."
+          "mapDescription": "Bản đồ hiển thị các điểm vị trí và tên kỹ thuật viên quanh điểm rơi. Admin bấm trực tiếp vào KTV trên bản đồ hoặc danh sách để phân công.",
+          "mapTitleTracking": "Bản đồ theo dõi KTV tìm kiếm sự cố (Realtime)",
+          "mapDescriptionTracking": "Theo dõi liên tục vị trí thực tế của KTV, vùng quét tìm kiếm quanh điểm sự cố và tự động lưu lại hành trình di chuyển.",
+          "mapTitleHistory": "Bản đồ lịch sử quá trình tìm kiếm & thu hồi sự cố",
+          "mapDescriptionHistory": "Lưu giữ điểm sự cố, danh sách KTV được báo/nhận việc, hành trình di chuyển GPS, vị trí tìm thấy kiện và trạm bàn giao để đối soát lại."
         },
         "verifyDialog": {
           "title": "Xác nhận kết quả tìm hàng ({{code}})",
@@ -5018,7 +5022,21 @@
         "radarCount": "Có {{count}} KTV đang trực trong bán kính {{radius}}",
         "radarCountAll": "Có {{count}} KTV đang trực có vị trí",
         "offeredTitle": "Đã báo {{count}} KTV trong bán kính {{radius}} — chờ người đầu tiên nhận việc",
-        "offeredHint": "KTV thấy phiếu trên app, bấm Nhận việc rồi chỉ đường tới chỗ drone. Admin vẫn có thể giao thẳng cho một KTV trên bản đồ."
+        "offeredHint": "KTV thấy phiếu trên app, bấm Nhận việc rồi chỉ đường tới chỗ drone. Admin vẫn có thể giao thẳng cho một KTV trên bản đồ.",
+        "trackingTitle": "Bản đồ theo dõi hành trình KTV thu hồi kiện",
+        "trackingHint": "Hệ thống tự động ghi nhận toạ độ GPS liên tục trong quá trình KTV tiếp nhận và tìm kiếm để theo dõi trực tiếp và lưu lại đối soát.",
+        "historyTitle": "Bản đồ lịch sử quá trình thu hồi đã lưu",
+        "historyBadge": "Chế độ xem lại quá trình",
+        "historyHint": "Hiển thị toàn bộ dấu vết đã lưu: điểm sự cố, hành trình di chuyển của KTV ({{points}} mốc GPS), vị trí tìm thấy kiện và trạm tiếp nhận.",
+        "trackPointsCount": "Đã lưu {{count}} mốc hành trình GPS",
+        "recoveredPin": "✓ Vị trí xác nhận tìm thấy kiện",
+        "recoveredPoint": "Điểm tìm thấy",
+        "stationPin": "🏢 Trạm bay / Hub tiếp nhận",
+        "stationPoint": "Trạm tiếp nhận",
+        "trackPathLabel": "Hành trình KTV",
+        "trackWaypoint": "Mốc hành trình: {{source}}",
+        "recoveredFromDrop": "Cách điểm rơi/dừng: {{meters}} m",
+        "savedSnapshotCoord": "Vị trí đã lưu lại"
       },
       "process": {
         "open": "Chờ xử lý",

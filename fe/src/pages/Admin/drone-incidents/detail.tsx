@@ -1084,9 +1084,8 @@ export default function DroneIncidentDetailPage() {
           </CardContent>
         </Card>
       ) : (
-        /* KTV CHƯA BẤM NHẬN NHIỆM VỤ -> ADMIN CÓ QUYỀN ĐIỀU PHỐI / PHÂN CÔNG THỦ CÔNG */
-        <div className="space-y-4" data-tour="drone-incident-dispatch">
-          {/* Thông báo tình trạng điều phối hiện tại */}
+        /* KTV CHƯA BẤM NHẬN NHIỆM VỤ -> THÔNG BÁO CHỜ PHÂN CÔNG / ĐIỀU PHỐI */
+        <div className="space-y-4">
           {incident.recoveryStatus === "ASSIGNED" ? (
             <div className="rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50/60 p-4 text-xs text-amber-950 shadow-2xs">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1136,34 +1135,42 @@ export default function DroneIncidentDetailPage() {
               </div>
             </div>
           )}
-
-          {/* Bản đồ phân công / điều phối thủ công */}
-          <Card className="border-slate-200 shadow-2xs">
-            <CardHeader className="bg-slate-50/70 border-b pb-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Navigation className="h-4 w-4 text-primary" />
-                  <CardTitle className="text-base font-bold text-slate-900">
-                    {incident.recoveryStatus === "ASSIGNED"
-                      ? t("admin.droneIncidents.detailPage.dispatch.mapTitleReassign")
-                      : t("admin.droneIncidents.detailPage.dispatch.mapTitle")}
-                  </CardTitle>
-                </div>
-              </div>
-              <CardDescription className="text-xs">
-                {t("admin.droneIncidents.detailPage.dispatch.mapDescription")}
-              </CardDescription>
-            </CardHeader>
-
-            <CardContent className="p-4 space-y-4">
-              <RecoveryDispatchInlineMap
-                incident={incident}
-                onAssigned={() => refetch()}
-              />
-            </CardContent>
-          </Card>
         </div>
       )}
+
+      {/* Bản đồ quét tìm, theo dõi realtime & lưu lịch sử quá trình thu hồi (luôn hiển thị ở mọi trạng thái) */}
+      <Card className="border-slate-200 shadow-2xs" data-tour="drone-incident-dispatch">
+        <CardHeader className="bg-slate-50/70 border-b pb-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Navigation className="h-4 w-4 text-primary" />
+              <CardTitle className="text-base font-bold text-slate-900">
+                {canAssign
+                  ? incident.recoveryStatus === "ASSIGNED"
+                    ? t("admin.droneIncidents.detailPage.dispatch.mapTitleReassign")
+                    : t("admin.droneIncidents.detailPage.dispatch.mapTitle")
+                  : ["ACCEPTED", "SEARCHING"].includes(incident.recoveryStatus)
+                    ? t("admin.droneIncidents.detailPage.dispatch.mapTitleTracking")
+                    : t("admin.droneIncidents.detailPage.dispatch.mapTitleHistory")}
+              </CardTitle>
+            </div>
+          </div>
+          <CardDescription className="text-xs">
+            {canAssign
+              ? t("admin.droneIncidents.detailPage.dispatch.mapDescription")
+              : ["ACCEPTED", "SEARCHING"].includes(incident.recoveryStatus)
+                ? t("admin.droneIncidents.detailPage.dispatch.mapDescriptionTracking")
+                : t("admin.droneIncidents.detailPage.dispatch.mapDescriptionHistory")}
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent className="p-4 space-y-4">
+          <RecoveryDispatchInlineMap
+            incident={incident}
+            onAssigned={() => refetch()}
+          />
+        </CardContent>
+      </Card>
 
       {/* Modal xác nhận Admin Review */}
       <AlertDialog
