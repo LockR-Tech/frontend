@@ -122,9 +122,11 @@ const afterChange = (result: ApiResponse<Installation> | undefined) =>
         lockerInstallationTag(result.data.lockerId),
         { type: TAG, id: result.data.lockerId },
         { type: TAG, id: 'installations' },
+        { type: TAG, id: 'gateways' },
+        { type: TAG, id: 'device-status' },
         TAG,
       ]
-    : [TAG];
+    : [{ type: TAG, id: 'gateways' }, { type: TAG, id: 'device-status' }, TAG];
 
 export const installationsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
