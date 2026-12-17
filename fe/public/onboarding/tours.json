@@ -13745,7 +13745,7 @@
     },
     {
       "id": "customer-orders-incoming",
-      "version": 1,
+      "version": 2,
       "order": 1400,
       "roles": [
         "CUSTOMER"
@@ -13798,7 +13798,7 @@
     },
     {
       "id": "customer-receiver-detail",
-      "version": 3,
+      "version": 4,
       "order": 1410,
       "roles": [
         "CUSTOMER"
@@ -13851,6 +13851,28 @@
         {
           "id": "customer-receiver-detail-pay-overtime",
           "anchor": "recv-detail-pay-overtime",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/orders",
+          "via": "recv-card-head",
+          "optional": true
+        },
+        {
+          "id": "customer-receiver-detail-counter",
+          "anchor": "recv-detail-counter",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/orders",
+          "via": "recv-card-head",
+          "optional": true
+        },
+        {
+          "id": "customer-receiver-detail-pay-storage",
+          "anchor": "recv-detail-pay-storage",
           "platforms": [
             "mobile"
           ],

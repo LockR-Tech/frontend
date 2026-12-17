@@ -838,7 +838,7 @@
     },
     "customer-receiver-detail": {
       "title": "Chi tiết đơn nhận",
-      "summary": "Mã lấy hàng, mở ô, trả phí quá hạn, chỉ đường, theo dõi drone và thông tin người gửi."
+      "summary": "Mã lấy hàng, mở ô, trả phí quá hạn, nhận đồ tại quầy và trả phí lưu kho, chỉ đường, theo dõi drone và thông tin người gửi."
     },
     "customer-order-detail": {
       "title": "Chi tiết đơn",
@@ -5448,7 +5448,7 @@
     },
     "customer-orders-incoming-head": {
       "title": "Thẻ hàng nhận",
-      "body": "Mã đơn, trạng thái, người gửi, loại (gửi qua tủ hay giao drone), hạn lấy, tủ và ô. Bấm thẻ để mở chi tiết."
+      "body": "Mã đơn, trạng thái, người gửi, loại (gửi qua tủ hay giao drone), hạn lấy, tủ và ô. Xanh lá “Đã nhận hàng” là đã lấy xong; hổ phách “Chờ mang về quầy / Đang mang về quầy / Chờ nhận tại quầy” là quá hạn, hàng chuyển về quầy và bạn CHƯA nhận. Bấm thẻ để mở chi tiết."
     },
     "customer-orders-incoming-pin": {
       "title": "Mã lấy hàng",
@@ -5456,7 +5456,7 @@
     },
     "customer-orders-incoming-action": {
       "title": "Mở ô lấy hàng",
-      "body": "“Mở … lấy hàng” mở ô qua Bluetooth khi bạn đứng cạnh tủ (không được thì quét tem QR hoặc dùng mã ở kiosk); chưa sẵn sàng thì nút là “Chi tiết”."
+      "body": "“Mở … lấy hàng” mở ô qua Bluetooth khi bạn đứng cạnh tủ (không được thì quét tem QR hoặc dùng mã ở kiosk); hàng đã về quầy thì nút là “Thanh toán phí lưu kho” hoặc “Nhận đồ tại quầy”; chưa sẵn sàng thì nút là “Chi tiết”."
     },
     "customer-receiver-detail-open": {
       "title": "Mở chi tiết",
@@ -5468,7 +5468,7 @@
     },
     "customer-receiver-detail-code": {
       "title": "Mã lấy hàng",
-      "body": "PIN/QR để nhập tại kiosk, hoặc lời báo hàng chưa sẵn sàng, đã nhận, đã huỷ hay mã đã chuyển cho người lấy hộ."
+      "body": "PIN/QR để nhập tại kiosk, hoặc lời báo hàng chưa sẵn sàng, đã nhận, đã huỷ hay mã đã chuyển cho người lấy hộ. Hàng đã chuyển về quầy thì mục này đổi thành “Nhận đồ tại quầy”."
     },
     "customer-receiver-detail-unlock": {
       "title": "Mở ô lấy hàng",
@@ -5477,6 +5477,14 @@
     "customer-receiver-detail-pay-overtime": {
       "title": "Trả phí quá hạn & mở ô",
       "body": "Hàng quá hạn lấy nên mã tạm bị từ chối: bấm “Trả phí quá hạn (…) & mở ô”, xem số tiền, chuyển khoản VietQR; trả xong app mở ô ngay (hoặc nhập lại mã ở kiosk). Phí tính tới lúc trả, quá thời gian ân hạn mà chưa lấy thì tính tiếp."
+    },
+    "customer-receiver-detail-counter": {
+      "title": "Nhận đồ tại quầy",
+      "body": "Quá hạn lấy tại tủ quá lâu thì hàng được chuyển về quầy (thẻ màu hổ phách, không phải “Đã nhận hàng”). Khối này cho biết hàng đang chờ mang về, đang trên đường hay đã ở quầy, quầy nào, phí lưu kho còn thiếu và 4 số cuối SĐT người nhận cần đọc khi tới quầy. “Xem quầy & chỉ đường” mở bản đồ quầy."
+    },
+    "customer-receiver-detail-pay-storage": {
+      "title": "Trả phí lưu kho",
+      "body": "Người gửi chưa trả phí lưu kho thì bạn tự trả bằng VietQR ngay tại đây, không cần chờ; người gửi được báo là phí đã trả. Không muốn trả trên app thì trả tại quầy khi nhận hàng."
     },
     "customer-receiver-detail-directions": {
       "title": "Chỉ đường tới tủ",

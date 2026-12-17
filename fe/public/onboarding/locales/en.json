@@ -838,7 +838,7 @@
     },
     "customer-receiver-detail": {
       "title": "Incoming order details",
-      "summary": "Pickup code, opening, paying the overdue fee, directions, drone tracking and sender info."
+      "summary": "Pickup code, opening, paying the overdue fee, collecting at the counter and paying the storage fee, directions, drone tracking and sender info."
     },
     "customer-order-detail": {
       "title": "Order details",
@@ -5448,7 +5448,7 @@
     },
     "customer-orders-incoming-head": {
       "title": "Incoming card",
-      "body": "Order code, status, sender, type (locker or drone), deadline, locker and box. Tap the card for details."
+      "body": "Order code, status, sender, type (locker or drone), deadline, locker and box. Green “Received” means picked up; amber “Moving to counter / On the way to counter / Ready at counter” means it went overdue, was moved to the counter and you have NOT collected it yet. Tap the card for details."
     },
     "customer-orders-incoming-pin": {
       "title": "Pickup code",
@@ -5456,7 +5456,7 @@
     },
     "customer-orders-incoming-action": {
       "title": "Open to pick up",
-      "body": "“Open … to pick up” opens the box over Bluetooth next to the locker (or scan the QR sticker / use the kiosk code); before it is ready the button reads “Details”."
+      "body": "“Open … to pick up” opens the box over Bluetooth next to the locker (or scan the QR sticker / use the kiosk code); once moved to the counter it reads “Pay storage fee” or “Collect at counter”; before it is ready it reads “Details”."
     },
     "customer-receiver-detail-open": {
       "title": "Open details",
@@ -5468,7 +5468,7 @@
     },
     "customer-receiver-detail-code": {
       "title": "Pickup code",
-      "body": "The PIN/QR for the kiosk, or a note that the parcel is not ready, collected, cancelled or handed to a delegate."
+      "body": "The PIN/QR for the kiosk, or a note that the parcel is not ready, collected, cancelled or handed to a delegate. Once moved to the counter this becomes “Collect at the counter”."
     },
     "customer-receiver-detail-unlock": {
       "title": "Open to pick up",
@@ -5477,6 +5477,14 @@
     "customer-receiver-detail-pay-overtime": {
       "title": "Pay the overdue fee & open",
       "body": "The pickup is overdue, so the code is refused for now: tap “Pay overdue fee (…) & open”, check the amount and pay by VietQR; the app then opens the compartment (or enter the code at the kiosk again). The fee counts up to the moment you pay and keeps counting if you have not picked up after the grace period."
+    },
+    "customer-receiver-detail-counter": {
+      "title": "Collect at the counter",
+      "body": "If the parcel stays in the locker too long past the deadline it is moved to the counter (amber card, not “Received”). This block shows whether it is waiting to be moved, on the way or at the counter, which counter, any unpaid storage fee and the last 4 phone digits to give there. “Counter & directions” opens the counter map."
+    },
+    "customer-receiver-detail-pay-storage": {
+      "title": "Pay the storage fee",
+      "body": "If the sender hasn't paid the storage fee you can pay it here by VietQR without waiting; the sender is told it's paid. Or pay at the counter when you collect."
     },
     "customer-receiver-detail-directions": {
       "title": "Directions to locker",
