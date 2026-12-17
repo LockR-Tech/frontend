@@ -4705,7 +4705,11 @@
           "noTechHint": "Check the technicians' locations on the map below and click the nearest technician to assign the search.",
           "mapTitleReassign": "Reassign search technician (interactive map)",
           "mapTitle": "Search dispatch & technician assignment (interactive map)",
-          "mapDescription": "The map shows technician locations and names around the drop point. Click a technician on the map or in the list to assign."
+          "mapDescription": "The map shows technician locations and names around the drop point. Click a technician on the map or in the list to assign.",
+          "mapTitleTracking": "Live incident search & technician tracking map",
+          "mapDescriptionTracking": "Continuously tracks the assigned technician's live GPS location, search radius, and saved route during recovery.",
+          "mapTitleHistory": "Saved recovery process & incident history map",
+          "mapDescriptionHistory": "Preserves the incident point, notified/assigned technicians, GPS route trail, confirmed recovery spot, and receiving station for audit review."
         },
         "verifyDialog": {
           "title": "Confirm search result ({{code}})",
@@ -5018,7 +5022,21 @@
         "radarCount": "{{count}} on-duty technician(s) within {{radius}}",
         "radarCountAll": "{{count}} on-duty technician(s) with a location",
         "offeredTitle": "{{count}} technician(s) within {{radius}} notified — waiting for the first to claim",
-        "offeredHint": "Technicians see the job in the app, tap Claim and get directions to the drone. Admins can still assign a technician directly on the map."
+        "offeredHint": "Technicians see the job in the app, tap Claim and get directions to the drone. Admins can still assign a technician directly on the map.",
+        "trackingTitle": "Live parcel recovery tracking map",
+        "trackingHint": "The system continuously records GPS waypoints as the technician accepts and searches on site for real-time tracking and audit review.",
+        "historyTitle": "Saved recovery process & trail map",
+        "historyBadge": "Saved review mode",
+        "historyHint": "Displays the saved record: incident point, technician GPS route ({{points}} waypoints), recovered parcel spot, and receiving station.",
+        "trackPointsCount": "Saved {{count}} GPS track point(s)",
+        "recoveredPin": "✓ Confirmed parcel recovery point",
+        "recoveredPoint": "Recovered point",
+        "stationPin": "🏢 Receiving station / Hub",
+        "stationPoint": "Receiving station",
+        "trackPathLabel": "Tech route",
+        "trackWaypoint": "Route waypoint: {{source}}",
+        "recoveredFromDrop": "From drop/stall point: {{meters}} m",
+        "savedSnapshotCoord": "Saved location"
       },
       "process": {
         "open": "Open",
