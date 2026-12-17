@@ -514,10 +514,10 @@ export default function DroneIncidentDetailPage() {
   const incStatus = formatIncidentStatus(t, incident.status, incident.recoveryStatus, stalled);
   const recStatus = formatRecoveryStatus(t, incident.recoveryStatus);
   const prcStatus = formatParcelStatus(t, incident.parcelStatus, stalled);
-  // Nơi nhận kiện: "trạm <tên>" khi đã điều phối trạm bay, ngược lại "Hub"
+  // Nơi nhận kiện: "Kiosk <tên>" khi đã điều phối trạm bay, ngược lại "Kho lưu trữ"
   const stationPlace = incident.recoveryStationName
     ? t("admin.droneIncidents.detailPage.place.station", { name: incident.recoveryStationName })
-    : "Hub";
+    : t("admin.droneIncidents.detailPage.place.hubStation");
   const returnFlightLabelKey = RETURN_FLIGHT_LABEL_KEYS[incident.returnFlightStatus];
   const returnFlightLabel = returnFlightLabelKey
     ? t(returnFlightLabelKey)

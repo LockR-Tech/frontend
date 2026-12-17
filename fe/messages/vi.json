@@ -1146,10 +1146,15 @@
         "reassign": "Chuyển giao"
       },
       "drop": {
-        "badge": "Kiện rơi · đã về hub",
-        "atHubShort": "Về hub {{time}}",
-        "returnedBy": "KTV {{name}} niêm phong về hub",
-        "hub": "Hub: {{name}}",
+        "badge": "Kiện rơi · chờ xử lý",
+        "badgeAtKiosk": "Kiện rơi · giữ tại Kiosk",
+        "badgeAtWarehouse": "Kiện rơi · giữ tại Kho",
+        "atHubShort": "Tiếp nhận {{time}}",
+        "returnedBy": "KTV {{name}} bàn giao",
+        "hub": "Điểm giữ: {{name}}",
+        "kiosk": "Kiosk: {{name}}",
+        "warehouse": "Kho: {{name}}",
+        "warehouseDefault": "Kho lưu trữ",
         "incident": "Sự cố {{code}}",
         "incidentStatus": "Sự cố: {{status}}",
         "settledByIncident": "Tiền xử lý theo phương án sự cố",
@@ -4446,7 +4451,7 @@
           "other": "Thu hồi: {{status}}"
         },
         "parcelStatus": {
-          "returnedToHub": "Kiện hàng: Đã về kho Hub",
+          "returnedToHub": "Kiện hàng: Đã bàn giao về Kiosk / Kho",
           "dropReported": "Kiện hàng: Rơi tại hiện trường",
           "onStalledDrone": "Kiện hàng: Còn trên drone (chờ KTV tới kiểm tra)",
           "searching": "Kiện hàng: Đang tìm kiếm",
@@ -4718,12 +4723,12 @@
           "dispatchedAt": "Điều phối lúc {{time}}"
         },
         "place": {
-          "station": "trạm {{name}}",
-          "hubStation": "trạm Hub"
+          "station": "Kiosk {{name}}",
+          "hubStation": "Kho lưu trữ"
         },
         "hub": {
-          "arrivedAt": "Kiện hàng đã về {{place}} an toàn lúc: {{time}}",
-          "arrived": "Kiện hàng đã được bàn giao an toàn về trạm Hub.",
+          "arrivedAt": "Kiện hàng đã bàn giao tại {{place}} an toàn lúc: {{time}}",
+          "arrived": "Kiện hàng đã được bàn giao an toàn về Kho lưu trữ.",
           "confirmTitle": "Xác nhận bàn giao kiện về {{place}}",
           "confirmButton": "Xác nhận kiện đã về {{place}}",
           "confirmHint": "Kiện hàng đã được KTV vận chuyển về {{place}}. Bấm xác nhận để mở khoá phương án giao lại miễn phí cho khách hàng.",
