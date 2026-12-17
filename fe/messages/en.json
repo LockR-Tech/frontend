@@ -1146,10 +1146,15 @@
         "reassign": "Reassign"
       },
       "drop": {
-        "badge": "Dropped parcel · at hub",
-        "atHubShort": "At hub since {{time}}",
-        "returnedBy": "Sealed back to the hub by {{name}}",
-        "hub": "Hub: {{name}}",
+        "badge": "Dropped parcel · pending",
+        "badgeAtKiosk": "Dropped parcel · held at Kiosk",
+        "badgeAtWarehouse": "Dropped parcel · held in Warehouse",
+        "atHubShort": "Received {{time}}",
+        "returnedBy": "Handed over by {{name}}",
+        "hub": "Custody point: {{name}}",
+        "kiosk": "Kiosk: {{name}}",
+        "warehouse": "Warehouse: {{name}}",
+        "warehouseDefault": "Central Warehouse",
         "incident": "Incident {{code}}",
         "incidentStatus": "Incident: {{status}}",
         "settledByIncident": "Money is handled by the incident resolution",
@@ -4446,7 +4451,7 @@
           "other": "Recovery: {{status}}"
         },
         "parcelStatus": {
-          "returnedToHub": "Parcel: Back at Hub",
+          "returnedToHub": "Parcel: Handed over to Kiosk / Warehouse",
           "dropReported": "Parcel: Dropped on site",
           "onStalledDrone": "Parcel: Still on the drone (awaiting technician check)",
           "searching": "Parcel: Searching",
@@ -4718,12 +4723,12 @@
           "dispatchedAt": "Dispatched at {{time}}"
         },
         "place": {
-          "station": "station {{name}}",
-          "hubStation": "the Hub"
+          "station": "Kiosk {{name}}",
+          "hubStation": "Warehouse"
         },
         "hub": {
           "arrivedAt": "Parcel arrived safely at {{place}} at: {{time}}",
-          "arrived": "Parcel was handed over safely to the Hub.",
+          "arrived": "Parcel was handed over safely to the Warehouse.",
           "confirmTitle": "Confirm parcel handover to {{place}}",
           "confirmButton": "Confirm parcel is at {{place}}",
           "confirmHint": "The technician has brought the parcel to {{place}}. Confirm to unlock the free redelivery plan for the customer.",

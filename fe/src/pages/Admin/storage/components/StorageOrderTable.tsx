@@ -178,12 +178,12 @@ export function StorageOrderTable({
               ? "border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400"
               : "border-border bg-secondary text-foreground";
         if (drop) {
-          // Kiện rơi đã niêm phong về hub (F1-G27): không có giai đoạn lưu kho / hạn lấy; xử lý trên trang sự cố.
+          const atKiosk = drop.recoveryBoxNumber != null;
           return (
             <div className="min-w-[170px] space-y-1">
               <span className="inline-flex items-center gap-1 rounded-md border border-rose-500/20 bg-rose-500/10 px-2 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-400">
                 <ShieldAlert className="h-3 w-3 shrink-0" />
-                {t("admin.storage.drop.badge")}
+                {atKiosk ? t("admin.storage.drop.badgeAtKiosk") : t("admin.storage.drop.badgeAtWarehouse")}
               </span>
               {hours !== null && (
                 <span
@@ -206,12 +206,16 @@ export function StorageOrderTable({
                   </span>
                 </p>
               )}
-              {drop.hubName && (
-                <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                  <Warehouse className="h-3 w-3 shrink-0" />
-                  <span className="line-clamp-1">{t("admin.storage.drop.hub", { name: drop.hubName })}</span>
-                </p>
-              )}
+              <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                <Warehouse className="h-3 w-3 shrink-0" />
+                <span className="line-clamp-1">
+                  {drop.hubName
+                    ? t(atKiosk ? "admin.storage.drop.kiosk" : "admin.storage.drop.warehouse", {
+                        name: drop.hubName,
+                      })
+                    : t("admin.storage.drop.warehouseDefault")}
+                </span>
+              </p>
               {drop.recoveryBoxNumber != null && (
                 <p className="text-[11px] font-medium text-indigo-800 dark:text-indigo-300">
                   {t("admin.storage.drop.boxAndPin", {
