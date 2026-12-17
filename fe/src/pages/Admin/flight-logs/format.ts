@@ -1,7 +1,35 @@
 import i18n from "~/utils/i18n";
 import { parseBackendDateTime } from "~/lib/datetime";
 
-export const END_REASONS = ["DISARMED", "AUTOPILOT_LOST", "INTERRUPTED"] as const;
+export const END_REASONS = [
+  "DISARMED",
+  "DROP_REPORTED",
+  "STALL_DETECTED",
+  "AUTOPILOT_LOST",
+  "INTERRUPTED",
+] as const;
+
+export type FlightLogSourceKind = "DEMO" | "LIVE_TELEMETRY" | "REAL";
+
+export function sessionSource(sessionId: string | null | undefined): FlightLogSourceKind {
+  if (sessionId && sessionId.startsWith("demo-")) return "DEMO";
+  if (sessionId && sessionId.startsWith("live-")) return "LIVE_TELEMETRY";
+  return "REAL";
+}
+
+export function isDemoSession(sessionId: string | null | undefined): boolean {
+  return sessionSource(sessionId) === "DEMO";
+}
+
+export function sourceBadgeTone(kind: FlightLogSourceKind): string {
+  if (kind === "DEMO") {
+    return "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300";
+  }
+  if (kind === "LIVE_TELEMETRY") {
+    return "border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300";
+  }
+  return "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300";
+}
 
 /** Lý do phiên hộp đen kết thúc (Pi ghi). Mã lạ vẫn hiện nguyên văn. */
 export function endReasonLabel(reason: string | null | undefined): string {
@@ -11,7 +39,9 @@ export function endReasonLabel(reason: string | null | undefined): string {
 
 export function endReasonTone(reason: string | null | undefined): string {
   if (reason === "DISARMED") return "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300";
-  if (reason === "AUTOPILOT_LOST") return "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300";
+  if (reason === "AUTOPILOT_LOST" || reason === "DROP_REPORTED" || reason === "STALL_DETECTED") {
+    return "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300";
+  }
   return "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300";
 }
 

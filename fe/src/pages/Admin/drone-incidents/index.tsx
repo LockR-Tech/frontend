@@ -219,6 +219,10 @@ export const INCIDENT_ERRORS: Record<string, string> = {
   RECOVERY_NOT_VERIFIED: "admin.droneIncidents.errors.recoveryNotVerified",
   PARCEL_NOT_FOUND: "admin.droneIncidents.errors.parcelNotFound",
   RECOVERY_FORBIDDEN: "admin.droneIncidents.errors.recoveryForbidden",
+  STORAGE_RECEIPT_NOT_CONFIRMED:
+    "admin.droneIncidents.errors.storageReceiptNotConfirmed",
+  REDELIVERY_ALREADY_CREATED:
+    "admin.droneIncidents.errors.redeliveryAlreadyCreated",
 };
 
 export function formatCompensationRate(rate?: number | null): string {
@@ -2197,8 +2201,16 @@ export function AdminActions({ incident }: { incident: DroneParcelIncident }) {
           />
         </div>
 
-        {showProposalError && proposalError && (
-          <p className="text-xs text-red-600 font-medium">{proposalError}</p>
+        {!["VERIFIED", "CLOSED"].includes(incident.recoveryStatus) ? (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900 font-medium flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+            <span>{t("admin.droneIncidents.validation.recoveryNotVerified")}</span>
+          </div>
+        ) : (
+          showProposalError &&
+          proposalError && (
+            <p className="text-xs text-red-600 font-medium">{proposalError}</p>
+          )
         )}
           <Button
             disabled={

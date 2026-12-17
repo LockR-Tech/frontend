@@ -1154,7 +1154,14 @@
         "incidentStatus": "Sự cố: {{status}}",
         "settledByIncident": "Tiền xử lý theo phương án sự cố",
         "openIncident": "Xử lý sự cố",
-        "openIncidentTitle": "Mở trang sự cố rơi kiện {{code}}"
+        "openIncidentTitle": "Mở trang sự cố rơi kiện {{code}}",
+        "boxAndPin": "Ô giữ hàng #{{box}} · PIN: {{pin}}",
+        "storageConfirmed": "Kho đã xác nhận giữ hàng",
+        "storagePending": "Chờ kho xác nhận giữ hàng",
+        "confirmStorage": "Xác nhận giữ ô / nhận kiện",
+        "transferToStorage": "Chuyển về kho trao trả",
+        "storageConfirmedToast": "Đã xác nhận tiếp nhận kiện / giữ ô tại kho.",
+        "transferredToast": "Đã chuyển kiện sang luồng lưu kho trao trả trực tiếp."
       },
       "handOver": {
         "action": "Trao trả & chốt đơn",
@@ -4336,7 +4343,9 @@
         "compensationOverrideReasonRequired": "Mức bồi thường vượt mức chính sách — cần nhập lý do override.",
         "recoveryNotVerified": "Kết quả thu hồi chưa được xác minh.",
         "parcelNotFound": "Chỉ kiện đã tìm thấy mới bàn giao về hub được.",
-        "recoveryForbidden": "Bạn không có quyền xác nhận bàn giao này."
+        "recoveryForbidden": "Bạn không có quyền xác nhận bàn giao này.",
+        "storageReceiptNotConfirmed": "Cần Admin/Kho xác nhận đã nhận kiện / giữ ô tại Đồ lưu kho trước khi gửi phương án cho khách.",
+        "redeliveryAlreadyCreated": "Sự cố đã tạo đơn giao lại — không thể chuyển về kho trao trả."
       },
       "validation": {
         "recoveryNotVerified": "Cần xác minh kết quả thu hồi trước khi tạo phương án.",
@@ -4446,6 +4455,7 @@
           "lost": "Kiện hàng: Thất lạc",
           "redelivering": "Kiện hàng: Đang giao lại",
           "redelivered": "Kiện hàng: Đã giao lại thành công",
+          "transferredToStorage": "Kiện hàng: Đã chuyển về kho trao trả",
           "other": "Kiện hàng: {{status}}"
         },
         "returnFlight": {
@@ -4506,6 +4516,26 @@
             "parcelReturnedToHub": {
               "label": "Bàn giao kiện hàng về trạm",
               "description": "Kiện hàng đã được KTV vận chuyển về trạm / Hub an toàn"
+            },
+            "recoveryBoxAllocated": {
+              "label": "Cấp ô tủ giữ kiện tại trạm",
+              "description": "Hệ thống đã giữ một ô tủ thường và cấp mã PIN cho KTV bỏ hàng / đội bay lấy nạp"
+            },
+            "recoveryBoxUnavailable": {
+              "label": "Không còn ô tủ thường trống",
+              "description": "KTV bàn giao kiện trực tiếp với nhân viên tại trạm"
+            },
+            "storageReceiptConfirmed": {
+              "label": "Admin/Kho xác nhận giữ hàng",
+              "description": "Đã xác nhận tiếp nhận kiện / giữ ô tại trạm, mở khoá tạo phương án cho khách"
+            },
+            "parcelTransferredToStorage": {
+              "label": "Chuyển về kho trao trả trực tiếp",
+              "description": "Kiện được chuyển sang luồng Đồ lưu kho để KTV mang về quầy và trao trả trực tiếp"
+            },
+            "recoveryHoldExpiredToStorage": {
+              "label": "Hết hạn giữ ô tại trạm",
+              "description": "Hệ thống tự động chuyển kiện từ ô tủ trạm về kho trao trả"
             },
             "proposalCreated": {
               "label": "Tạo đề xuất phương án xử lý",
@@ -4602,6 +4632,8 @@
           "returnConfirmed": "Đã xác nhận drone về trạm",
           "verified": "Đã xác minh kết quả tìm hàng thành công!",
           "handoverConfirmed": "Đã xác nhận kiện hàng về Hub thành công!",
+          "storageReceiptConfirmed": "Đã xác nhận tiếp nhận kiện / giữ ô tại kho!",
+          "transferredToStorage": "Đã chuyển kiện sang luồng lưu kho trao trả trực tiếp!",
           "redeliveryCompleted": "Đã xác nhận giao lại thành công và đóng sự cố!",
           "compensationApproved": "Đã phê duyệt tạo phiếu hoàn tiền bồi thường cho khách!"
         },
@@ -4694,7 +4726,15 @@
           "arrived": "Kiện hàng đã được bàn giao an toàn về trạm Hub.",
           "confirmTitle": "Xác nhận bàn giao kiện về {{place}}",
           "confirmButton": "Xác nhận kiện đã về {{place}}",
-          "confirmHint": "Kiện hàng đã được KTV vận chuyển về {{place}}. Bấm xác nhận để mở khoá phương án giao lại miễn phí cho khách hàng."
+          "confirmHint": "Kiện hàng đã được KTV vận chuyển về {{place}}. Bấm xác nhận để mở khoá phương án giao lại miễn phí cho khách hàng.",
+          "custodyBox": "Ô giữ kiện: #{{box}}",
+          "custodyPin": "PIN: {{pin}}",
+          "holdUntil": "Giữ ô đến {{time}}",
+          "storageConfirmTitle": "Bước 2: Xác nhận giữ ô / tiếp nhận kiện tại kho",
+          "storageConfirmButton": "Xác nhận giữ hàng",
+          "storageConfirmHint": "Bấm xác nhận sau khi kiểm tra kiện đã vào ô giữ tại trạm hoặc đã về kho để mở khoá tạo phương án xử lý cho khách.",
+          "storageConfirmedAt": "Admin/Kho đã xác nhận giữ hàng lúc {{time}}",
+          "transferToStorageButton": "Chuyển về kho trao trả"
         },
         "dispatch": {
           "waitingTitle": "Đang chờ KTV bấm nhận nhiệm vụ",
@@ -7119,6 +7159,8 @@
       },
       "endReason": {
         "DISARMED": "Disarm bình thường",
+        "DROP_REPORTED": "Sự cố rơi kiện",
+        "STALL_DETECTED": "Sự cố dừng bay",
         "AUTOPILOT_LOST": "Mất tín hiệu autopilot",
         "INTERRUPTED": "Ghi bị gián đoạn"
       },
@@ -7157,7 +7199,10 @@
         "DELIVERY_STATE": "Trạng thái giao hàng",
         "PARCEL_RELEASE": "Thả hàng",
         "MQTT_CONNECTED": "Kết nối máy chủ",
-        "MQTT_DISCONNECTED": "Mất kết nối máy chủ"
+        "MQTT_DISCONNECTED": "Mất kết nối máy chủ",
+        "IMPACT_DETECTED": "Va chạm / Rơi kiện",
+        "RC_LOST": "Mất tín hiệu RC",
+        "RC_RESTORED": "Có lại tín hiệu RC"
       },
       "units": {
         "seconds": "{{value}} giây",
@@ -7210,7 +7255,52 @@
         "mode": "Chế độ",
         "landed": "Trạng thái",
         "events": "Dòng thời gian sự kiện ({{count}})",
-        "noEvents": "Chuyến này không có sự kiện nào."
+        "noEvents": "Chuyến này không có sự kiện nào.",
+        "telemetryTitle": "9 nhóm thông số hộp đen tại thời điểm phát lại",
+        "telemetryHint": "Kéo thanh thời gian hoặc bấm vào sự kiện để đối chiếu toàn bộ dữ liệu bay.",
+        "groups": {
+          "gps": "GPS & Định vị",
+          "speed": "Tốc độ bay",
+          "orientation": "Định hướng",
+          "motors": "Động cơ & ESC",
+          "battery": "Pin & Nguồn",
+          "control": "Điều khiển RC",
+          "sensors": "Cảm biến (IMU / Baro)",
+          "status": "Trạng thái hệ thống",
+          "incident": "Sự cố & Cảnh báo"
+        },
+        "fields": {
+          "coords": "Kinh độ / Vĩ độ",
+          "satellites": "Vệ tinh / Fix",
+          "hdop": "Sai số HDOP",
+          "groundSpeed": "Tốc độ mặt đất",
+          "airspeed": "Tốc độ gió (Airspeed)",
+          "climb": "Lên / xuống",
+          "rollPitch": "Góc nghiêng / chúi",
+          "motorPwm": "PWM Motor 1–4",
+          "motorRpm": "Vòng tua RPM",
+          "escTemp": "Nhiệt & ESC",
+          "voltageCurrent": "Điện áp / Dòng",
+          "rcChans": "Kênh RC 1–4",
+          "rcRssi": "Tín hiệu RC",
+          "gyro": "Gyro (X/Y/Z rad/s)",
+          "accel": "Accel (X/Y/Z m/s²)",
+          "baro": "Áp suất / Nhiệt",
+          "armState": "Trạng thái Arm",
+          "source": "Nguồn dữ liệu",
+          "alerts": "Cảnh báo / Nghiêm trọng",
+          "latestIncident": "Sự kiện bất thường"
+        }
+      },
+      "source": {
+        "real": "Drone thật",
+        "liveTelemetry": "Drone thật (Telemetry)",
+        "demo": "Dữ liệu Demo",
+        "priorityBanner": "Khi drone thật kết nối qua Pi/MAVLink, hệ thống tự động ưu tiên dữ liệu thật (.tlog hoặc snapshot telemetry dự phòng theo chu kỳ cấu hình). Khi không có kết nối thật, hệ thống mới dùng dữ liệu mô phỏng Demo.",
+        "createDemoFlight": "Tạo hộp đen Demo",
+        "createDemoIncident": "Mô phỏng hộp đen sự cố",
+        "demoCreated": "Đã tạo dữ liệu hộp đen Demo",
+        "demoFailed": "Không tạo được dữ liệu hộp đen Demo"
       },
       "files": {
         "title": "File gốc",

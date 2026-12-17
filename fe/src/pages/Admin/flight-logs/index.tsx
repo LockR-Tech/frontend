@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { AlertOctagon, AlertTriangle, Clock3, Drone as DroneIcon, RefreshCw, Route, Unlink } from "lucide-react";
+import { AlertOctagon, AlertTriangle, Clock3, Drone as DroneIcon, FlaskConical, Info, RefreshCw, Route, Unlink } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader } from "~/components/shared/page-header";
 import { CardFilterChip } from "~/components/shared/card-filter-chip";
 import { ReportStatCard } from "~/components/shared/reporting";
@@ -13,12 +14,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~
 import { formatDateTime } from "~/lib/datetime";
 import { scrollToList } from "~/lib/scroll-to-list";
 import {
+  useCreateDemoFlightLogMutation,
   useGetFlightLogStatsQuery,
   useGetFlightLogsQuery,
   type DroneFlightLogItem,
   type FlightLogFilters,
 } from "~/stores/apis/admin/droneFlightLogs";
-import { END_REASONS, batteryRange, clock, endReasonLabel, endReasonTone, hoursLabel, metersLabel, num } from "./format";
+import { END_REASONS, batteryRange, clock, endReasonLabel, endReasonTone, hoursLabel, metersLabel, num, sessionSource, sourceBadgeTone } from "./format";
 
 const ALL = "ALL";
 
@@ -58,7 +60,24 @@ export default function FlightLogsPage() {
   };
   const stats = useGetFlightLogStatsQuery(base, { pollingInterval: 60_000 });
   const list = useGetFlightLogsQuery({ ...base, ...CARD_FILTER[card], page, size }, { pollingInterval: 60_000 });
+  const [createDemoFlightLog, { isLoading: creatingDemo }] = useCreateDemoFlightLogMutation();
   const s = stats.data?.data;
+
+  const handleGenerateDemo = async (withIncident: boolean) => {
+    try {
+      const res = await createDemoFlightLog({
+        droneCode: droneCode === ALL ? undefined : droneCode,
+        withIncident,
+      }).unwrap();
+      toast.success(t("admin.flightLogs.source.demoCreated"));
+      if (res.data?.flight?.id) {
+        navigate(`/admin/flight-logs/${res.data.flight.id}`);
+      }
+    } catch (err: unknown) {
+      const msg = (err as { data?: { message?: string } })?.data?.message;
+      toast.error(msg || t("admin.flightLogs.source.demoFailed"));
+    }
+  };
   const result = list.data?.data;
   const rows = result?.content ?? [];
 
@@ -74,8 +93,35 @@ export default function FlightLogsPage() {
 
   return (
     <div className="space-y-5 pb-6">
-      <div data-tour="blackbox-header">
+      <div className="flex flex-wrap items-start justify-between gap-3" data-tour="blackbox-header">
         <PageHeader title={t("admin.flightLogs.title")} description={t("admin.flightLogs.description")} className="mb-0" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={creatingDemo}
+            onClick={() => handleGenerateDemo(false)}
+          >
+            <FlaskConical className="mr-1.5 h-3.5 w-3.5" />
+            {t("admin.flightLogs.source.createDemoFlight")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={creatingDemo}
+            onClick={() => handleGenerateDemo(true)}
+          >
+            <AlertTriangle className="mr-1.5 h-3.5 w-3.5 text-amber-600" />
+            {t("admin.flightLogs.source.createDemoIncident")}
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex items-start gap-2.5 rounded-lg border border-sky-200 bg-sky-50/70 px-3.5 py-2.5 text-xs text-sky-900 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-200">
+        <Info className="mt-0.5 h-4 w-4 shrink-0" />
+        <span>{t("admin.flightLogs.source.priorityBanner")}</span>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" data-tour="blackbox-stats">
@@ -269,7 +315,25 @@ function FlightRow({ row, first, onOpen }: { row: DroneFlightLogItem; first: boo
           {formatDateTime(row.armedAt ?? row.startedAt)}
         </Link>
       </TableCell>
-      <TableCell className="whitespace-nowrap font-mono text-xs">{row.droneCode}</TableCell>
+      <TableCell className="whitespace-nowrap font-mono text-xs">
+        {(() => {
+          const src = sessionSource(row.sessionId);
+          const labelKey =
+            src === "DEMO"
+              ? "admin.flightLogs.source.demo"
+              : src === "LIVE_TELEMETRY"
+                ? "admin.flightLogs.source.liveTelemetry"
+                : "admin.flightLogs.source.real";
+          return (
+            <span className="inline-flex items-center gap-1.5">
+              <span>{row.droneCode}</span>
+              <span className={`rounded border px-1.5 py-0.5 font-sans text-[10px] font-medium ${sourceBadgeTone(src)}`}>
+                {t(labelKey)}
+              </span>
+            </span>
+          );
+        })()}
+      </TableCell>
       <TableCell className="whitespace-nowrap text-sm">
         {row.orderId ? (
           <Link

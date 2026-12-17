@@ -31,11 +31,14 @@ import {
   metersLabel,
   missionLinkLabel,
   num,
+  sessionSource,
   severityDot,
   severityLabel,
   severityTone,
   sinceArm,
+  sourceBadgeTone,
 } from "./format";
+import { TelemetryGroupsPanel } from "./TelemetryGroupsPanel";
 
 const SPEEDS = [1, 5, 20, 60];
 const TICK_MS = 100;
@@ -174,6 +177,20 @@ function FlightLogView({
         <span className={`inline-flex rounded-md border px-2 py-0.5 text-xs font-medium ${endReasonTone(flight.endReason)}`}>
           {endReasonLabel(flight.endReason)}
         </span>
+        {(() => {
+          const src = sessionSource(flight.sessionId);
+          const labelKey =
+            src === "DEMO"
+              ? "admin.flightLogs.source.demo"
+              : src === "LIVE_TELEMETRY"
+                ? "admin.flightLogs.source.liveTelemetry"
+                : "admin.flightLogs.source.real";
+          return (
+            <span className={`inline-flex rounded-md border px-2 py-0.5 text-xs font-medium ${sourceBadgeTone(src)}`}>
+              {t(labelKey)}
+            </span>
+          );
+        })()}
         {flight.criticalCount > 0 && (
           <span className={`inline-flex rounded-md border px-2 py-0.5 text-xs font-medium ${severityTone("CRITICAL")}`}>
             {t("admin.flightLogs.table.critical", { count: flight.criticalCount })}
@@ -358,6 +375,8 @@ function FlightLogView({
           )}
         </section>
       </div>
+
+      {current && <TelemetryGroupsPanel current={current} detail={detail} />}
 
       <FilesCard detail={detail} />
     </div>

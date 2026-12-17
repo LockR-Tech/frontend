@@ -78,6 +78,8 @@ import {
   useCompleteDroneIncidentRedeliveryMutation,
   useConfirmDroneIncidentReturnMutation,
   useApproveDroneIncidentCompensationMutation,
+  useConfirmStorageReceiptMutation,
+  useTransferIncidentToStorageMutation,
   type DroneParcelIncident,
 } from "~/stores/apis/admin/droneIncidents";
 import { useConfirmDroneParcelHubHandoverMutation } from "./hubHandoverApi";
@@ -188,6 +190,8 @@ function formatParcelStatus(t: TFunction, status: string, stalled = false): { la
       return { label: t("admin.droneIncidents.detailPage.parcelStatus.redelivering"), className: "bg-indigo-100 text-indigo-800 border-indigo-300" };
     case "REDELIVERED":
       return { label: t("admin.droneIncidents.detailPage.parcelStatus.redelivered"), className: "bg-emerald-100 text-emerald-800 border-emerald-300" };
+    case "TRANSFERRED_TO_STORAGE":
+      return { label: t("admin.droneIncidents.detailPage.parcelStatus.transferredToStorage"), className: "bg-teal-100 text-teal-800 border-teal-300" };
     default:
       return { label: t("admin.droneIncidents.detailPage.parcelStatus.other", { status }), className: "bg-slate-100 text-slate-800 border-slate-200" };
   }
@@ -270,6 +274,26 @@ const TIMELINE_EVENT_INFO: Record<
   PARCEL_RETURNED_TO_HUB: {
     labelKey: "admin.droneIncidents.detailPage.timeline.events.parcelReturnedToHub.label",
     descriptionKey: "admin.droneIncidents.detailPage.timeline.events.parcelReturnedToHub.description",
+  },
+  RECOVERY_BOX_ALLOCATED: {
+    labelKey: "admin.droneIncidents.detailPage.timeline.events.recoveryBoxAllocated.label",
+    descriptionKey: "admin.droneIncidents.detailPage.timeline.events.recoveryBoxAllocated.description",
+  },
+  RECOVERY_BOX_UNAVAILABLE: {
+    labelKey: "admin.droneIncidents.detailPage.timeline.events.recoveryBoxUnavailable.label",
+    descriptionKey: "admin.droneIncidents.detailPage.timeline.events.recoveryBoxUnavailable.description",
+  },
+  STORAGE_RECEIPT_CONFIRMED: {
+    labelKey: "admin.droneIncidents.detailPage.timeline.events.storageReceiptConfirmed.label",
+    descriptionKey: "admin.droneIncidents.detailPage.timeline.events.storageReceiptConfirmed.description",
+  },
+  PARCEL_TRANSFERRED_TO_STORAGE: {
+    labelKey: "admin.droneIncidents.detailPage.timeline.events.parcelTransferredToStorage.label",
+    descriptionKey: "admin.droneIncidents.detailPage.timeline.events.parcelTransferredToStorage.description",
+  },
+  RECOVERY_HOLD_EXPIRED_TO_STORAGE: {
+    labelKey: "admin.droneIncidents.detailPage.timeline.events.recoveryHoldExpiredToStorage.label",
+    descriptionKey: "admin.droneIncidents.detailPage.timeline.events.recoveryHoldExpiredToStorage.description",
   },
   PROPOSAL_CREATED: {
     labelKey: "admin.droneIncidents.detailPage.timeline.events.proposalCreated.label",
@@ -367,6 +391,8 @@ export default function DroneIncidentDetailPage() {
   const [approveCompensation, approvalState] =
     useApproveDroneIncidentCompensationMutation();
   const [handover, handoverState] = useConfirmDroneParcelHubHandoverMutation();
+  const [confirmStorageReceipt, storageReceiptState] = useConfirmStorageReceiptMutation();
+  const [transferToStorage, transferStorageState] = useTransferIncidentToStorageMutation();
 
   const [showVerifyConfirm, setShowVerifyConfirm] = useState(false);
   const [confirmHandover, setConfirmHandover] = useState(false);
@@ -1042,23 +1068,105 @@ export default function DroneIncidentDetailPage() {
                       })}`
                     : ""}
                 </p>
+                {incident.recoveryBoxNumber != null && (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-current/20 bg-white/70 px-2.5 py-1.5 text-[11px]">
+                    <span className="font-bold">
+                      {t("admin.droneIncidents.detailPage.hub.custodyBox", {
+                        box: incident.recoveryBoxNumber,
+                      })}
+                    </span>
+                    {incident.recoveryBoxPin && (
+                      <span className="font-mono font-bold text-slate-900">
+                        {t("admin.droneIncidents.detailPage.hub.custodyPin", {
+                          pin: incident.recoveryBoxPin,
+                        })}
+                      </span>
+                    )}
+                    {incident.recoveryStationHoldUntil && (
+                      <span className="opacity-80">
+                        {t("admin.droneIncidents.detailPage.hub.holdUntil", {
+                          time: formatDateTime(incident.recoveryStationHoldUntil),
+                        })}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
             {/* Nút bàn giao về Hub khi đã xác minh */}
             {atHub ? (
-              <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50/70 text-xs text-emerald-950 flex items-center gap-2">
-                <PackageCheck className="h-4 w-4 text-emerald-600" />
-                <span>
-                  {incident.returnedToHubAt
-                    ? t("admin.droneIncidents.detailPage.hub.arrivedAt", {
-                        place: incident.recoveryStationName
-                          ? stationPlace
-                          : t("admin.droneIncidents.detailPage.place.hubStation"),
-                        time: formatDateTime(incident.returnedToHubAt),
-                      })
-                    : t("admin.droneIncidents.detailPage.hub.arrived")}
-                </span>
+              <div className="space-y-2">
+                <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50/70 text-xs text-emerald-950 flex items-center gap-2">
+                  <PackageCheck className="h-4 w-4 text-emerald-600 shrink-0" />
+                  <span>
+                    {incident.returnedToHubAt
+                      ? t("admin.droneIncidents.detailPage.hub.arrivedAt", {
+                          place: incident.recoveryStationName
+                            ? stationPlace
+                            : t("admin.droneIncidents.detailPage.place.hubStation"),
+                          time: formatDateTime(incident.returnedToHubAt),
+                        })
+                      : t("admin.droneIncidents.detailPage.hub.arrived")}
+                  </span>
+                </div>
+                {!incident.recoveryStorageConfirmedAt ? (
+                  <div className="p-3 rounded-lg border border-amber-300 bg-amber-50/80 text-xs space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-amber-950 flex items-center gap-1.5">
+                        <PackageCheck className="h-4 w-4 text-amber-600 shrink-0" />
+                        {t("admin.droneIncidents.detailPage.hub.storageConfirmTitle")}
+                      </span>
+                      <Button
+                        size="sm"
+                        disabled={storageReceiptState.isLoading}
+                        onClick={() =>
+                          void handleAction(
+                            () => confirmStorageReceipt({ id: incident.id }).unwrap(),
+                            t("admin.droneIncidents.detailPage.toast.storageReceiptConfirmed"),
+                          )
+                        }
+                        className="h-8 text-xs bg-amber-600 hover:bg-amber-700 text-white"
+                      >
+                        {storageReceiptState.isLoading && (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+                        )}
+                        {t("admin.droneIncidents.detailPage.hub.storageConfirmButton")}
+                      </Button>
+                    </div>
+                    <p className="text-amber-900 text-[11px]">
+                      {t("admin.droneIncidents.detailPage.hub.storageConfirmHint")}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="p-3 rounded-lg border border-teal-200 bg-teal-50/70 text-xs text-teal-950 flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <ShieldCheck className="h-4 w-4 text-teal-600 shrink-0" />
+                      {t("admin.droneIncidents.detailPage.hub.storageConfirmedAt", {
+                        time: formatDateTime(incident.recoveryStorageConfirmedAt),
+                      })}
+                    </span>
+                    {!incident.redeliveryOrderId && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={transferStorageState.isLoading}
+                        onClick={() =>
+                          void handleAction(
+                            () => transferToStorage({ id: incident.id }).unwrap(),
+                            t("admin.droneIncidents.detailPage.toast.transferredToStorage"),
+                          )
+                        }
+                        className="h-8 text-xs border-teal-300 bg-white text-teal-900 hover:bg-teal-100"
+                      >
+                        {transferStorageState.isLoading && (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+                        )}
+                        {t("admin.droneIncidents.detailPage.hub.transferToStorageButton")}
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
             ) : canHandover ? (
               <div className="p-3 rounded-lg border border-sky-200 bg-sky-50/70 text-xs space-y-2">
@@ -1714,8 +1822,16 @@ export default function DroneIncidentDetailPage() {
                 />
               </div>
 
-              {showProposalError && proposalError && (
-                <p className="text-xs text-red-600 font-medium">{proposalError}</p>
+              {!["VERIFIED", "CLOSED"].includes(incident.recoveryStatus) ? (
+                <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900 font-medium flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0" />
+                  <span>{t("admin.droneIncidents.validation.recoveryNotVerified")}</span>
+                </div>
+              ) : (
+                showProposalError &&
+                proposalError && (
+                  <p className="text-xs text-red-600 font-medium">{proposalError}</p>
+                )
               )}
 
               <Button
