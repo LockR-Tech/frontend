@@ -102,6 +102,8 @@ const EVENT_TONE: Record<string, string> = {
   TARGET_REQUEST: 'bg-slate-600',
   LID_OPENED: 'bg-blue-600',
   DROP_PHASE_STARTED: 'bg-amber-600',
+  RELEASE_HEIGHT_WAITING: 'bg-amber-500',
+  RELEASE_HEIGHT_REACHED: 'bg-emerald-600',
   LID_TEST_HOLD: 'bg-amber-500',
   DROP_PHASE_COMPLETED: 'bg-teal-600',
   CLOSE_LID_REQUESTED: 'bg-violet-600',

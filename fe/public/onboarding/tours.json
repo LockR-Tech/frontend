@@ -8619,7 +8619,7 @@
     },
     {
       "id": "admin-drone-detail-hardware",
-      "version": 1,
+      "version": 2,
       "order": 422,
       "roles": [
         "ADMIN"
@@ -8876,7 +8876,7 @@
     },
     {
       "id": "admin-drone-order-detail",
-      "version": 10,
+      "version": 11,
       "order": 431,
       "roles": [
         "ADMIN"
@@ -13073,7 +13073,7 @@
     },
     {
       "id": "customer-drone-tracking-route",
-      "version": 4,
+      "version": 5,
       "order": 1305,
       "roles": [
         "CUSTOMER"
@@ -17958,7 +17958,7 @@
     },
     {
       "id": "drone-tech-order-detail",
-      "version": 2,
+      "version": 3,
       "order": 3120,
       "roles": [
         "DRONE_TECHNICIAN"

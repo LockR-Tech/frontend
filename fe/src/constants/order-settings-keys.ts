@@ -39,6 +39,7 @@ export const OrderSettingsKeys = {
 
   DRONE_DEFAULT_PARCEL_WEIGHT: "app.order.drone-default-parcel-weight-grams",
   DRONE_MIN_PREFLIGHT_BATTERY: "app.order.drone-min-preflight-battery-percent",
+  DRONE_RELEASE_MAX_HEIGHT_CM: "app.drone.delivery.release-max-height-cm",
   DRONE_MAX_PICKUP_METERS: "app.order.drone-max-pickup-meters",
   DRONE_MAX_ROUTE_METERS: "app.order.drone-max-route-meters",
   DRONE_MIN_ROUTE_METERS: "app.order.drone-min-route-meters",

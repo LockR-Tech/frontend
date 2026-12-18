@@ -73,17 +73,48 @@ function servoReleaseParts(payload: Record<string, any> | null): string[] {
     const gpio = i18n.t('admin.droneLogs.message.servoGpio', { pin });
     parts.push(typeof payload.gpioBackend === 'string' && payload.gpioBackend ? `${gpio} (${payload.gpioBackend})` : gpio);
   }
+  // Điều kiện độ cao nhả hàng: độ cao tới mã ArUco lúc nhả / lần đo cuối khi hạ không tới.
+  const height = num(payload.releaseHeightM);
+  const max = num(payload.releaseMaxHeightM);
+  if (height !== null) parts.push(i18n.t('admin.droneLogs.message.releaseHeight', { height, max: max ?? '—' }));
+  const last = num(payload.lastHeightM);
+  if (last !== null) parts.push(i18n.t('admin.droneLogs.message.lastHeight', { height: last }));
   return parts;
+}
+
+/// Pi drone báo mốc độ cao nhả hàng (RELEASE_HEIGHT_WAITING / RELEASE_HEIGHT_REACHED) — dựng câu theo ngôn ngữ từ số liệu.
+function releaseHeightMessage(log: DroneLockerCommLog): string | null {
+  const payload = parseDroneCommLogPayload(log);
+  if (!payload) return null;
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const height = num(payload.heightM);
+  const max = num(payload.releaseMaxHeightM) ?? '—';
+  if (log.eventType === 'RELEASE_HEIGHT_REACHED') {
+    return i18n.t('admin.droneLogs.message.releaseHeightReached', { height: height ?? '—', max });
+  }
+  const parts = [i18n.t('admin.droneLogs.message.releaseHeightWaiting', { max })];
+  if (height !== null) parts.push(i18n.t('admin.droneLogs.message.releaseHeightNow', { height }));
+  const timeout = num(payload.timeoutSeconds);
+  if (timeout !== null) parts.push(i18n.t('admin.droneLogs.message.releaseHeightTimeout', { seconds: timeout }));
+  return parts.join(' · ');
 }
 
 export function describeDroneCommLog(log: DroneLockerCommLog): string {
   // Servo drone không nhả được hàng: câu cố định + mã lỗi Pi gửi (vd. SERVO_ERROR) + số liệu servo; bản tin lặp thì như thường.
+  // RELEASE_HEIGHT_NOT_REACHED: servo chưa quay — drone hạ không tới ngưỡng độ cao trong thời gian chờ.
   if (log.eventType === 'PARCEL_RELEASE_FAILED' && (log.processingStatus || '').toUpperCase() !== 'IGNORED') {
     const payload = parseDroneCommLogPayload(log);
     const code = payload?.errorCode;
-    const text = i18n.t('admin.droneLogs.message.parcelReleaseFailed');
+    const text = i18n.t(code === 'RELEASE_HEIGHT_NOT_REACHED'
+      ? 'admin.droneLogs.message.releaseHeightNotReached'
+      : 'admin.droneLogs.message.parcelReleaseFailed');
     return [typeof code === 'string' && code.trim() ? `${text} (${code})` : text, ...servoReleaseParts(payload)]
       .join(' · ');
+  }
+  if ((log.eventType === 'RELEASE_HEIGHT_WAITING' || log.eventType === 'RELEASE_HEIGHT_REACHED')
+    && !isDroneCommLogError(log)) {
+    const text = releaseHeightMessage(log);
+    if (text) return text;
   }
 
   // Khi có lỗi hoặc bị từ chối: hiển thị nguyên nhân lỗi cụ thể
@@ -158,7 +189,9 @@ export function describeDroneCommLog(log: DroneLockerCommLog): string {
         return translateRawMessage(log.errorMessage);
       }
       const payload = parseDroneCommLogPayload(log);
-      if (payload?.releaseMethod !== 'SERVO') return i18n.t('admin.droneLogs.message.dropPhaseCompleted');
+      if (payload?.releaseMethod !== 'SERVO') {
+        return [i18n.t('admin.droneLogs.message.dropPhaseCompleted'), ...servoReleaseParts(payload)].join(' · ');
+      }
       return [i18n.t('admin.droneLogs.message.dropPhaseCompletedServo'), ...servoReleaseParts(payload)].join(' · ');
     }
     case 'SERVO_TEST_REQUESTED':

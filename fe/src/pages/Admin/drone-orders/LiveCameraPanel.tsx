@@ -15,6 +15,7 @@ import {
   type DroneOrderTracking,
 } from "~/stores/apis/admin/droneOrders";
 import { stageProgress } from "./journey";
+import { ArucoHeightOverlay, ArucoHeightTile } from "~/components/shared/drone/ArucoHeightIndicator";
 
 type PlayerState = DroneCameraMetadata["status"];
 
@@ -30,8 +31,10 @@ const stateLabel: Record<PlayerState, string> = {
 
 export function LiveCameraPanel({ order }: { order: DroneOrderTracking }) {
   const { t } = useTranslation();
+  // 2 giây/lần: độ cao tới mã ArUco phải gần thời gian thực khi KTV hạ drone xuống nhả hàng (Pi gửi 1 lần/giây).
+  // Link xem camera giữ ổn định giữa các lần poll (useStableStreamUrl) nên luồng video không bị nối lại.
   const { data, isLoading, refetch } = useGetDroneCameraQuery(order.orderId, {
-    pollingInterval: 10_000,
+    pollingInterval: 2_000,
   });
   const camera = data?.data;
   const [reportOpen, setReportOpen] = useState(false);
@@ -176,8 +179,10 @@ function CameraPlayer({ camera, onRetry }: { camera: DroneCameraMetadata; onRetr
         <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white">
           <Radio className="mr-1 inline h-3 w-3 text-red-400" /> {t(stateLabel[playerState])}
         </span>
+        <ArucoHeightOverlay data={camera} className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)]" />
       </div>
-      <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3 lg:grid-cols-6">
+        <ArucoHeightTile data={camera} className="col-span-2 sm:col-span-1" />
         <Telemetry label="Drone" value={camera.droneCode} />
         <Telemetry label={t("admin.droneOrders.camera.battery")} value={camera.batteryPercent == null || camera.batteryPercent < 0 ? t("common.noData") : `${camera.batteryPercent}%`} icon={<Battery />} />
         <Telemetry label={t("admin.droneOrders.camera.flightMode")} value={camera.flightMode || t("common.noData")} />

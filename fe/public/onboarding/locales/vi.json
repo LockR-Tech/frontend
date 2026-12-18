@@ -1832,7 +1832,7 @@
     },
     "admin-drone-detail-hardware-camera": {
       "title": "Camera trực tiếp",
-      "body": "Xem luồng camera của drone; khi có luồng: tải lại, mở tab mới, phóng to. Không có luồng thì hiện lý do (dịch vụ camera tắt hoặc Pi mất kết nối)."
+      "body": "Xem luồng camera của drone; khi có luồng: tải lại, mở tab mới, phóng to. Góc dưới khung hình và ô bên dưới hiện độ cao tới mã ArUco camera đang thấy cùng ngưỡng nhả hàng (mặc định 0,5 m): xanh = đủ thấp, vàng = còn cao. Không có luồng thì hiện lý do (dịch vụ camera tắt hoặc Pi mất kết nối)."
     },
     "admin-drone-detail-hardware-assign": {
       "title": "Gán bộ điều khiển Pi",
@@ -1924,7 +1924,7 @@
     },
     "admin-drone-order-detail-camera": {
       "title": "Giám sát camera trực tiếp",
-      "body": "Luồng camera thật của drone khi đang bay; có nút thử kết nối lại và \"Báo rơi kiện\" kèm ảnh."
+      "body": "Luồng camera thật của drone khi đang bay, kèm độ cao tới mã ArUco của ô đích: nắp mở rồi drone chỉ nhả hàng khi độ cao này xuống dưới ngưỡng (mặc định 0,5 m, chỉnh ở cấu hình Giao hàng drone) — xanh = đủ thấp, vàng = còn cao. Có nút thử kết nối lại và \"Báo rơi kiện\" kèm ảnh."
     },
     "admin-drone-order-detail-return-flight": {
       "title": "Drone bay về trạm",
@@ -5700,7 +5700,7 @@
     },
     "drone-tech-order-detail-camera": {
       "title": "Giám sát camera trực tiếp",
-      "body": "Khi drone đang bay: xem telemetry (độ cao, tốc độ, pin, vị trí). Thấy kiện rơi thì bấm \"Báo rơi kiện\" kèm quan sát và ảnh — luồng giao sẽ dừng."
+      "body": "Khi drone đang bay: xem telemetry (độ cao, tốc độ, pin, vị trí) và độ cao tới mã ArUco của ô đích. Nắp ô mở rồi drone chỉ nhả hàng khi độ cao tới mã xuống dưới ngưỡng (mặc định 0,5 m) — hạ drone tới khi ô này chuyển xanh. Thấy kiện rơi thì bấm \"Báo rơi kiện\" kèm quan sát và ảnh — luồng giao sẽ dừng."
     },
     "drone-tech-order-detail-weather": {
       "title": "Thời tiết tuyến bay",
@@ -7136,7 +7136,7 @@
     },
     "customer-drone-tracking-route-camera": {
       "title": "Camera drone",
-      "body": "Trong lúc drone bay tới tủ nhận, xem trực tiếp camera của drone ở bất kỳ mạng nào. Link xem chỉ cấp cho người gửi và người nhận, tự làm mới khi sắp hết hạn."
+      "body": "Trong lúc drone bay tới tủ nhận, xem trực tiếp camera của drone ở bất kỳ mạng nào, kèm độ cao tới mã ArUco của ô khi drone hạ xuống nhả hàng. Link xem chỉ cấp cho người gửi và người nhận, tự làm mới khi sắp hết hạn."
     },
     "admin-drone-order-detail-pickup-checklist": {
       "title": "Checklist tại nhà người gửi",

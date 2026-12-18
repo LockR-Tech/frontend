@@ -105,6 +105,8 @@ const EVENT_TYPE_LABELS: Record<string, { labelKey: string; icon: React.ElementT
   PIXHAWK_DISCONNECTED: { labelKey: "admin.drones.hardware.iot.event.pixhawkDisconnected", icon: AlertTriangle },
   DETECT_TARGET: { labelKey: "admin.drones.hardware.iot.event.detectTarget", icon: Scan },
   MARKER_MISMATCH: { labelKey: "admin.drones.hardware.iot.event.markerMismatch", icon: AlertTriangle },
+  // Camera đo độ cao tới mã ArUco ô đích dưới ngưỡng ⇒ drone bắt đầu nhả hàng.
+  RELEASE_HEIGHT_REACHED: { labelKey: "admin.drones.hardware.iot.event.releaseHeightReached", icon: Scan },
   HOOK_ATTACH: { labelKey: "admin.drones.hardware.iot.event.hookAttach", icon: Package },
   HOOK_RELEASE: { labelKey: "admin.drones.hardware.iot.event.hookRelease", icon: Package },
   HOOK_JAMMED: { labelKey: "admin.drones.hardware.iot.event.hookJammed", icon: AlertTriangle },

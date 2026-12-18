@@ -41,6 +41,7 @@ import {
   useRegisterDroneDeviceMutation,
 } from "~/stores/apis/admin/drones";
 import { useGetGatewaysQuery } from "~/stores/apis/admin/lockerOps";
+import { ArucoHeightOverlay, ArucoHeightTile } from "~/components/shared/drone/ArucoHeightIndicator";
 
 const CAMERA_LINK_RENEW_BEFORE_MS = 60_000;
 
@@ -157,10 +158,10 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
   const gateways = useMemo(() => gatewaysData?.data ?? [], [gatewaysData]);
 
   // 2. Link stream camera HTTPS đã ký qua Cloudflare Tunnel (order-service) — xem được ở mọi mạng
-  const { data: cameraData, refetch: refetchCamera, isFetching: isFetchingCamera } =
+  const { data: cameraData, refetch: refetchCamera } =
     useGetDroneHardwareCameraQuery(droneCode, {
       skip: !droneCode,
-      pollingInterval: 10_000,
+      pollingInterval: 2_000, // độ cao tới mã ArUco gần thời gian thực; link camera giữ ổn định (useStableCameraUrl)
     });
   const cameraMeta = cameraData?.data;
 
@@ -527,9 +528,9 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
                 setStreamError(false);
                 setCameraReloadKey(Date.now());
               }}
-              disabled={isFetching || isFetchingCamera}
+              disabled={isFetching}
             >
-              <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isFetching || isFetchingCamera ? "animate-spin" : ""}`} />
+              <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isFetching ? "animate-spin" : ""}`} />
               {t("button.refresh")}
             </Button>
             {device && (
@@ -863,7 +864,15 @@ export function DroneHardwarePanel({ droneId, droneCode, onOperationLogged }: Dr
                     )}
                   </div>
                 )}
+                {cameraMeta && device.online && streamUrl && !streamError && (
+                  <ArucoHeightOverlay data={cameraMeta} className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)]" />
+                )}
               </div>
+              {cameraMeta && (
+                <div className="border-t p-2.5 text-xs">
+                  <ArucoHeightTile data={cameraMeta} />
+                </div>
+              )}
             </div>
           </>
         ) : (

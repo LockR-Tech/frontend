@@ -47,6 +47,8 @@ const RULE_KEYS = [
   "app.order.drone-flight-start-hour",
   "app.order.drone-flight-end-hour",
   "app.order.drone-min-preflight-battery-percent",
+  // Nắp ô đã mở nhưng drone chỉ nhả hàng khi camera đo độ cao tới mã ArUco ô đích ≤ ngưỡng này (mặc định 50 cm).
+  "app.drone.delivery.release-max-height-cm",
   "app.order.drone-return-min-battery-percent",
   // F1-G19: quá hạn này sau khi thả hàng mà chưa xác nhận drone về trạm ⇒ drone chuyển lỗi + phiếu sự cố.
   "app.order.drone-return-timeout-minutes",

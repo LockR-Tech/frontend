@@ -1,6 +1,7 @@
 import { baseApi } from "../../baseAPi";
 import type { ApiResponse } from "../../../types";
 import type { MediaUpload } from "../media";
+import type { ArucoHeightFields } from "~/components/shared/drone/ArucoHeightIndicator";
 
 // Hành trình giao hàng bằng drone (order-service, `DroneDeliveryQueryService`).
 // Cùng một read model với màn theo dõi của khách và của điều phối viên trên app,
@@ -248,7 +249,7 @@ export interface DroneTechnicianCandidate {
   locationAt: string | null;
 }
 
-export interface DroneCameraMetadata {
+export interface DroneCameraMetadata extends ArucoHeightFields {
   /** Link đã ký: hết hạn lúc này (ISO UTC); null = link không ký. */
   streamExpiresAt?: string | null;
   streamSigned?: boolean | null;

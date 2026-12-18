@@ -3356,6 +3356,17 @@
         "simulation": "Simulation & ArUco Test Mode"
       }
     },
+    "arucoHeight": {
+      "title": "Height to ArUco marker",
+      "marker": "marker #{{id}}",
+      "threshold": "release at ≤ {{max}} m",
+      "ok": "Low enough — the drone may release",
+      "tooHigh": "Too high — descend {{delta}} m more",
+      "notVisible": "Camera does not see an ArUco marker",
+      "otherMarker": "Not the target box marker #{{id}}",
+      "disabled": "Release height check is off",
+      "noData": "Drone Pi is not sending height (needs new drone-iot, camera on)"
+    },
     "droneOrders": {
       "title": "Drone Journeys",
       "rowAlert": "Drone in flight",
@@ -4221,6 +4232,7 @@
             "markerMismatch": "Box marker mismatch",
             "hookAttach": "Hook gripped parcel",
             "hookRelease": "Hook released parcel",
+            "releaseHeightReached": "Low enough over the ArUco marker to release",
             "hookJammed": "Cargo hook jammed",
             "manualOverride": "Manual override (user/technician)",
             "armed": "Motors armed (ARMED)",
@@ -7427,6 +7439,13 @@
         "releaseAttempts": "{{n}} attempt(s)",
         "releaseDuration": "took {{seconds}} s",
         "servoGpio": "GPIO{{pin}}",
+        "releaseHeight": "height to ArUco marker {{height}} m (≤ {{max}} m)",
+        "lastHeight": "last measured {{height}} m",
+        "releaseHeightWaiting": "Lid open — the drone waits to descend to ≤ {{max}} m above the ArUco marker before releasing",
+        "releaseHeightNow": "now {{height}} m",
+        "releaseHeightTimeout": "waits up to {{seconds}} s",
+        "releaseHeightReached": "Drone is down to {{height}} m above the ArUco marker (≤ {{max}} m) — releasing",
+        "releaseHeightNotReached": "Drone did not get low enough over the ArUco marker in time — not released, lid closing, parcel still on the drone",
         "closeLidRetry": "Resent box sliding lid close command (locker reconnected, attempt {{n}})",
         "closeLidSent": "Sent box sliding lid close request",
         "deliveryReady": "Delivery completed safely — parcel ready for customer pickup",
@@ -7444,6 +7463,8 @@
         "LID_OPENED": "Lid opened",
         "LID_OPEN_FAILED": "Lid open failed",
         "DROP_PHASE_STARTED": "Drop started",
+        "RELEASE_HEIGHT_WAITING": "Waiting to descend for release",
+        "RELEASE_HEIGHT_REACHED": "Low enough to release",
         "DROP_PHASE_COMPLETED": "Drop completed",
         "DROP_REPORT_TIMEOUT": "Drop report timed out",
         "PARCEL_RELEASE_FAILED": "Parcel release failed",

@@ -1,6 +1,7 @@
 import { baseApi } from "../../baseAPi";
 import type { ApiResponse } from "../../../types";
 import type { ReportAttachmentRequest } from "../media";
+import type { ArucoHeightFields } from "~/components/shared/drone/ArucoHeightIndicator";
 
 // Đội drone giao/nhận gắn với bãi đáp của tủ (locker-service).
 // Toàn bộ thao tác của trang ADMIN đi qua route admin. Route drone-technician
@@ -36,7 +37,7 @@ export interface DroneDeviceResponse {
   batteryPercentSource?: string | null;
 }
 
-export interface DroneHardwareCameraResponse {
+export interface DroneHardwareCameraResponse extends ArucoHeightFields {
   droneCode: string;
   piOnline: boolean;
   telemetryLive: boolean;

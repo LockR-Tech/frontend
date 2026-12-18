@@ -1832,7 +1832,7 @@
     },
     "admin-drone-detail-hardware-camera": {
       "title": "Live camera",
-      "body": "Watch the drone camera; with a stream: reload, open in a new tab, enlarge. Without one the reason is shown (camera service off or Pi offline)."
+      "body": "Watch the drone camera; with a stream: reload, open in a new tab, enlarge. The corner of the picture and the tile below show the height to the ArUco marker the camera sees and the release threshold (default 0.5 m): green = low enough, amber = too high. Without one the reason is shown (camera service off or Pi offline)."
     },
     "admin-drone-detail-hardware-assign": {
       "title": "Assign Pi controller",
@@ -1924,7 +1924,7 @@
     },
     "admin-drone-order-detail-camera": {
       "title": "Live camera",
-      "body": "The drone's real camera stream in flight; with reconnect and \"Report Parcel Drop\" with a snapshot."
+      "body": "The drone's real camera stream in flight, with the height to the target box's ArUco marker: once the lid is open the drone only releases when this height is below the threshold (default 0.5 m, set in Drone delivery settings) — green = low enough, amber = too high. With reconnect and \"Report Parcel Drop\" with a snapshot."
     },
     "admin-drone-order-detail-return-flight": {
       "title": "Drone return flight",
@@ -5700,7 +5700,7 @@
     },
     "drone-tech-order-detail-camera": {
       "title": "Live camera monitoring",
-      "body": "While the drone flies: see telemetry (altitude, speed, battery, position). If the parcel drops, tap \"Report parcel drop\" with your observation and a photo — the delivery stops."
+      "body": "While the drone flies: see telemetry (altitude, speed, battery, position) and the height to the target box's ArUco marker. Once the box lid is open the drone only releases when that height is below the threshold (default 0.5 m) — descend until the tile turns green. If the parcel drops, tap \"Report parcel drop\" with your observation and a photo — the delivery stops."
     },
     "drone-tech-order-detail-weather": {
       "title": "Route weather",
@@ -7136,7 +7136,7 @@
     },
     "customer-drone-tracking-route-camera": {
       "title": "Drone camera",
-      "body": "While the drone flies to the receiving locker, watch its camera live from any network. The viewing link is only issued to the sender and receiver and renews itself before it expires."
+      "body": "While the drone flies to the receiving locker, watch its camera live from any network, with the height to the box's ArUco marker as it descends to release. The viewing link is only issued to the sender and receiver and renews itself before it expires."
     },
     "admin-drone-order-detail-pickup-checklist": {
       "title": "Checklist at the sender's",

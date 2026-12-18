@@ -3356,6 +3356,17 @@
         "simulation": "Chế độ mô phỏng & Thử nghiệm ArUco"
       }
     },
+    "arucoHeight": {
+      "title": "Độ cao tới mã ArUco",
+      "marker": "mã #{{id}}",
+      "threshold": "nhả hàng khi ≤ {{max}} m",
+      "ok": "Đủ thấp — drone được nhả hàng",
+      "tooHigh": "Còn cao — hạ thêm {{delta}} m",
+      "notVisible": "Camera chưa thấy mã ArUco",
+      "otherMarker": "Không phải mã ô đích #{{id}}",
+      "disabled": "Đã tắt điều kiện độ cao nhả hàng",
+      "noData": "Pi drone chưa gửi độ cao (cần drone-iot bản mới, bật camera)"
+    },
     "droneOrders": {
       "title": "Hành trình drone",
       "rowAlert": "Drone đang bay",
@@ -4221,6 +4232,7 @@
             "markerMismatch": "Mã ô không khớp",
             "hookAttach": "Móc ngậm hàng",
             "hookRelease": "Móc thả hàng",
+            "releaseHeightReached": "Đủ thấp so với mã ArUco để nhả hàng",
             "hookJammed": "Kẹt móc treo hàng",
             "manualOverride": "Can thiệp thủ công (người dùng/KTV)",
             "armed": "Khởi động động cơ (ARMED)",
@@ -7424,6 +7436,13 @@
         "releaseAttempts": "{{n}} lần thử",
         "releaseDuration": "chạy {{seconds}} giây",
         "servoGpio": "GPIO{{pin}}",
+        "releaseHeight": "độ cao tới mã ArUco {{height}} m (≤ {{max}} m)",
+        "lastHeight": "lần đo cuối {{height}} m",
+        "releaseHeightWaiting": "Nắp đã mở — drone chờ hạ xuống ≤ {{max}} m so với mã ArUco mới nhả hàng",
+        "releaseHeightNow": "hiện {{height}} m",
+        "releaseHeightTimeout": "chờ tối đa {{seconds}} giây",
+        "releaseHeightReached": "Drone đã hạ còn {{height}} m so với mã ArUco (≤ {{max}} m) — bắt đầu nhả hàng",
+        "releaseHeightNotReached": "Drone chưa hạ đủ thấp so với mã ArUco trong thời gian chờ — không nhả hàng, tủ đóng nắp, kiện vẫn trên drone",
         "closeLidRetry": "Gửi lại lệnh đóng nắp trượt ô tủ (tủ đã kết nối lại, lần {{n}})",
         "closeLidSent": "Gửi lệnh yêu cầu đóng nắp trượt ô tủ",
         "deliveryReady": "Giao hàng hoàn tất an toàn — Kiện hàng sẵn sàng để khách nhận",
@@ -7441,6 +7460,8 @@
         "LID_OPENED": "Nắp đã mở",
         "LID_OPEN_FAILED": "Mở nắp thất bại",
         "DROP_PHASE_STARTED": "Bắt đầu thả hàng",
+        "RELEASE_HEIGHT_WAITING": "Chờ hạ độ cao nhả hàng",
+        "RELEASE_HEIGHT_REACHED": "Đủ thấp để nhả hàng",
         "DROP_PHASE_COMPLETED": "Thả hàng xong",
         "DROP_REPORT_TIMEOUT": "Quá hạn báo thả hàng",
         "PARCEL_RELEASE_FAILED": "Nhả kiện thất bại",
