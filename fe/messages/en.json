@@ -2905,7 +2905,7 @@
           },
           "lidTest": {
             "title": "Sliding lid test by ArUco",
-            "desc": "When the drone camera sees a test marker, the real cabinet lid opens and closes. Only turn on while testing the lid."
+            "desc": "When the drone camera sees a test marker, the real cabinet lid opens, the drone descends and its servo releases like a real order, then the lid closes. Only turn on while testing the lid."
           }
         }
       }
@@ -7358,14 +7358,14 @@
       "sentTo": "Sent to: {{name}}",
       "lidTest": {
         "title": "Sliding lid test mode by ArUco marker",
-        "description": "When on: as soon as the drone camera sees a listed ArUco marker, that box's sliding lid really opens; once the locker reports it open, it is held for {{seconds}} seconds and then really closed. No order needed and no order status changes; every message is still written to the log below.",
+        "description": "When on: as soon as the drone camera sees a listed ArUco marker, that box's sliding lid really opens. Once it is open the drone acts as for a real order: it descends below the height limit, then turns the servo to release. When the drone reports the release done (or failed), the lid is held open for {{seconds}} seconds and then really closed. No order needed and no order status changes; every message is still written to the log below.",
         "on": "On",
         "off": "Off",
         "running_one": "{{count}} test running",
         "running_other": "{{count}} tests running",
         "marker": "ArUco marker #{{id}}",
-        "hold": "held open {{seconds}} s",
-        "warning": "While on, the camera only tests lids and does not handle order deliveries. The lid turns a real motor — always have someone next to the locker. Move the marker out of view for at least 2 seconds before the next test.",
+        "hold": "held open {{seconds}} s after release",
+        "warning": "While on, the camera only tests lids and does not handle order deliveries. The lid and the drone servo really move — always have someone next to the locker and keep hands away from the latch. Move the marker out of view for at least 2 seconds before the next test.",
         "toastOn": "ArUco lid test mode turned on",
         "toastOff": "Lid test mode turned off",
         "toastError": "Could not change the lid test mode — try again",

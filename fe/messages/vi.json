@@ -2905,7 +2905,7 @@
           },
           "lidTest": {
             "title": "Thử nắp trượt theo mã ArUco",
-            "desc": "Camera drone thấy mã thử là nắp tủ thật mở rồi đóng. Chỉ bật khi đang thử nắp."
+            "desc": "Camera drone thấy mã thử là nắp tủ thật mở, drone hạ thấp rồi servo nhả hàng như đơn thật, sau đó nắp đóng. Chỉ bật khi đang thử nắp."
           }
         }
       }
@@ -7358,13 +7358,13 @@
       "sentTo": "Gửi tới: {{name}}",
       "lidTest": {
         "title": "Chế độ thử nắp trượt theo mã ArUco",
-        "description": "Khi bật: camera drone thấy đúng mã ArUco trong danh sách thì nắp trượt của ô tương ứng mở thật, tủ báo mở xong thì giữ {{seconds}} giây rồi đóng thật. Không cần đơn hàng, không đổi trạng thái đơn nào; mọi thông điệp vẫn ghi vào nhật ký bên dưới.",
+        "description": "Khi bật: camera drone thấy đúng mã ArUco trong danh sách thì nắp trượt của ô tương ứng mở thật. Nắp mở xong, drone làm như đơn thật: hạ xuống dưới ngưỡng độ cao rồi xoay servo nhả hàng. Drone báo nhả xong (hoặc không nhả được) thì giữ nắp mở {{seconds}} giây rồi đóng thật. Không cần đơn hàng, không đổi trạng thái đơn nào; mọi thông điệp vẫn ghi vào nhật ký bên dưới.",
         "on": "Đang bật",
         "off": "Đang tắt",
         "running": "{{count}} phiên đang thử",
         "marker": "mã ArUco #{{id}}",
-        "hold": "giữ mở {{seconds}} giây",
-        "warning": "Đang bật: camera chỉ thử nắp, không xử lý giao hàng của đơn. Nắp quay motor thật — luôn có người đứng cạnh tủ. Đưa mã ra khỏi camera ít nhất 2 giây trước khi thử lần tiếp theo.",
+        "hold": "nhả xong giữ mở {{seconds}} giây",
+        "warning": "Đang bật: camera chỉ thử nắp, không xử lý giao hàng của đơn. Nắp và servo trên drone quay thật — luôn có người đứng cạnh tủ, không để tay gần chốt. Đưa mã ra khỏi camera ít nhất 2 giây trước khi thử lần tiếp theo.",
         "toastOn": "Đã bật chế độ thử nắp theo mã ArUco",
         "toastOff": "Đã tắt chế độ thử nắp",
         "toastError": "Không đổi được chế độ thử nắp — thử lại",

@@ -9603,7 +9603,7 @@
     },
     {
       "id": "admin-drone-logs-lid",
-      "version": 1,
+      "version": 2,
       "order": 461,
       "roles": [
         "ADMIN"

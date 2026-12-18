@@ -7188,7 +7188,7 @@
     },
     "admin-drone-logs-lid-card": {
       "title": "Thử nắp trượt ArUco",
-      "body": "Bật để thử: camera thấy mã ArUco trong danh sách thì nắp ô mở thật vài giây rồi đóng, không cần đơn. Khi đang bật, các tab khác hiện dải nhắc. Motor quay thật — luôn có người cạnh tủ."
+      "body": "Bật để thử: camera thấy mã ArUco trong danh sách thì nắp ô mở thật, drone hạ thấp rồi xoay servo nhả hàng như đơn thật, nhả xong giữ nắp vài giây rồi đóng, không cần đơn. Khi đang bật, các tab khác hiện dải nhắc. Motor nắp và servo quay thật — luôn có người cạnh tủ."
     },
     "locker-tech-report-actions-cabinet-tools": {
       "title": "Điều khiển & nhật ký tủ",

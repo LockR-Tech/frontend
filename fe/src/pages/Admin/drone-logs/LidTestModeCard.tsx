@@ -17,8 +17,9 @@ interface Props {
   lockerLabel: (lockerId: number) => string;
 }
 
-/// Bật/tắt chế độ thử nắp trượt theo mã ArUco: camera thấy mã trong danh sách ⇒ nắp ô tương ứng mở (thật),
-/// giữ vài giây rồi đóng (thật). Không cần đơn; mọi thông điệp vẫn ghi vào nhật ký bên dưới.
+/// Bật/tắt chế độ thử nắp trượt theo mã ArUco: camera thấy mã trong danh sách ⇒ nắp ô tương ứng mở (thật), drone
+/// hạ độ cao + xoay servo nhả hàng như đơn thật, báo nhả xong ⇒ giữ vài giây rồi đóng (thật). Không cần đơn; mọi
+/// thông điệp vẫn ghi vào nhật ký bên dưới.
 export function LidTestModeCard({ lockerLabel }: Props) {
   const { t } = useTranslation();
   const { data, isLoading, refetch } = useGetLidTestStatusQuery(undefined, { pollingInterval: 5000 });

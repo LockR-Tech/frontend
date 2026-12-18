@@ -7188,7 +7188,7 @@
     },
     "admin-drone-logs-lid-card": {
       "title": "ArUco lid test",
-      "body": "Turn on to test: when the camera sees a listed ArUco marker the cell lid really opens for a few seconds, no order needed. Other tabs show a notice while it is on. Real motor — always stay by the locker."
+      "body": "Turn on to test: when the camera sees a listed ArUco marker the cell lid really opens, the drone descends and turns its servo to release like a real order, then the lid stays open a few seconds and closes, no order needed. Other tabs show a notice while it is on. Lid motor and servo really move — always stay by the locker."
     },
     "locker-tech-report-actions-cabinet-tools": {
       "title": "Locker controls & logs",
