@@ -116,6 +116,7 @@ export const SERVICE_CATALOG: ServiceDefinition[] = [
           OrderSettingsKeys.DRONE_DEFAULT_PARCEL_WEIGHT,
           OrderSettingsKeys.DRONE_MIN_PREFLIGHT_BATTERY,
           OrderSettingsKeys.DRONE_RELEASE_MAX_HEIGHT_CM,
+          OrderSettingsKeys.DRONE_RELEASE_HEIGHT_TIMEOUT_SECONDS,
         ],
       },
       {
