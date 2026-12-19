@@ -662,6 +662,10 @@
         "canceled": "Đã hủy"
       },
       "pageDescription": "Toàn bộ đơn gửi hàng, thuê ô và giao bằng drone — dữ liệu đồng bộ với app khách",
+      "overdueRetrieval": {
+        "title": "Đơn quá hạn chờ mang về kho ({{count}})",
+        "description": "Đơn quá hạn lấy hàng: đồ còn ở kiosk, KTV phụ trách tủ đang lấy ra và mang về kho. Bấm \"Chuyển giao\" để giao KTV khác, \"Xác nhận đã lưu kho\" khi KTV báo đã cho vào kho — xác nhận xong đơn chuyển sang trang Đồ lưu kho."
+      },
       "matchCount": "{{total}} đơn khớp bộ lọc",
       "noCode": "Đơn chưa có mã",
       "noCodeInline": "chưa có mã",
@@ -1090,8 +1094,8 @@
     },
     "storage": {
       "title": "Đồ lưu kho",
-      "description": "Đơn quá hạn lấy hàng được chuyển sang lưu kho: khách không lấy tại tủ được nữa, KTV phụ trách tủ mang đồ về quầy. Quầy nhận đồ rồi trao trả khi đã thu đủ số tiền còn thiếu.",
-      "descriptionWithHours": "Đơn quá hạn lấy hàng hơn {{hours}} giờ được chuyển sang lưu kho: khách không lấy tại tủ được nữa, KTV phụ trách tủ mang đồ về quầy. Quầy nhận đồ rồi trao trả khi đã thu đủ số tiền còn thiếu.",
+      "description": "Đồ của đơn quá hạn đã nằm trong kho (admin đã xác nhận lưu kho) và kiện rơi đã về hub. Trao trả khi đã thu đủ số tiền còn thiếu. Đơn quá hạn còn ở kiosk chờ KTV mang về nằm ở trang Đơn hàng.",
+      "descriptionWithHours": "Đơn quá hạn lấy hàng hơn {{hours}} giờ được chuyển sang lưu kho; KTV phụ trách tủ mang đồ về, admin xác nhận rồi đơn mới hiện ở đây. Trao trả khi đã thu đủ số tiền còn thiếu. Đơn còn ở kiosk chờ KTV mang về nằm ở trang Đơn hàng.",
       "searchPlaceholder": "Mã đơn, tên/SĐT người nhận, SĐT khách gửi",
       "matchCount": "{{total}} kiện đang lưu kho khớp bộ lọc",
       "stats": {
@@ -7175,6 +7179,7 @@
         "drone": "Drone",
         "order": "Đơn",
         "airborne": "Thời gian bay",
+        "stats": "Thông số bay",
         "distance": "Quãng đường",
         "maxAlt": "Cao nhất",
         "battery": "Pin",

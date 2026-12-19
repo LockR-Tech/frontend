@@ -408,6 +408,9 @@ export function PickupCodeCard({
 
 function PaymentRow({ payment, index, total }: { payment: AdminPayment; index: number; total: number }) {
   const { t } = useTranslation();
+  // Mã thanh toán / nội dung chuyển khoản mở thẳng chi tiết lần thanh toán đó ở trang Thanh toán.
+  const paymentLink = `/admin/payments?paymentId=${payment.id}`;
+  const linkClass = "inline-flex items-center gap-1 text-primary hover:underline break-all";
   return (
     <div className="space-y-2 rounded-lg border p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -418,13 +421,23 @@ function PaymentRow({ payment, index, total }: { payment: AdminPayment; index: n
       </div>
       {payment.description && <p className="text-xs text-muted-foreground">{payment.description}</p>}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <LabelValue label={t("admin.droneOrders.fields.paymentReference")} mono>{payment.referenceId}</LabelValue>
+        <LabelValue label={t("admin.droneOrders.fields.paymentReference")} mono>
+          {payment.referenceId ? (
+            <Link to={paymentLink} className={linkClass} data-tour="order-detail-payment-link">
+              {payment.referenceId}
+              <ExternalLink className="h-3 w-3 shrink-0" />
+            </Link>
+          ) : null}
+        </LabelValue>
         <LabelValue label={t("admin.droneOrders.fields.transactionId")} mono>{payment.referenceTransactionId}</LabelValue>
         <LabelValue label={t("admin.orders.detail.payment.createdAt")} mono>{at(payment.createdAt)}</LabelValue>
         <LabelValue label={t("admin.droneOrders.fields.paidAt")} mono>{at(payment.paidAt)}</LabelValue>
         {payment.content && (
           <LabelValue label={t("admin.orders.detail.payment.transferContent")} mono className="sm:col-span-2">
-            {payment.content}
+            <Link to={paymentLink} className={linkClass}>
+              {payment.content}
+              <ExternalLink className="h-3 w-3 shrink-0" />
+            </Link>
           </LabelValue>
         )}
         {Number(payment.refundedAmount ?? 0) > 0 && (

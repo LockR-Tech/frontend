@@ -10,7 +10,7 @@
     },
     "admin-orders": {
       "title": "Orders",
-      "summary": "Search, filter and sort every parcel, box rental and drone delivery order; open details or change the status from the row menu."
+      "summary": "Search, filter and sort every send, rental and drone order; open details or change status from the row menu. Overdue orders still at the kiosk waiting for a technician to bring them to storage have their own panel at the top."
     },
     "customer-home": {
       "title": "Lock.R home",
@@ -38,7 +38,7 @@
     },
     "admin-storage": {
       "title": "Stored items",
-      "summary": "Overdue orders move to storage; the locker technician in charge gets a ticket with an OTP (12 hours, late tickets count towards penalties), takes the items out and stores them; the admin confirms, then hands over once paid."
+      "summary": "Items of overdue orders an admin has confirmed stored, plus dropped parcels back at the hub; hand them over once the customer pays what is owed. Orders still at the kiosk waiting for a technician are on the Orders page."
     },
     "admin-refunds": {
       "title": "Refunds",
@@ -1360,7 +1360,7 @@
     },
     "admin-storage-stats": {
       "title": "Storage overview",
-      "body": "Items in storage in total and by stage: waiting for the technician, on the way to storage, waiting for confirmation, stored; the \"Dropped parcels at hub\" card (drone parcels the technician sealed back to the hub) and money still owed. Click a card to filter."
+      "body": "Items in storage, items stored (ready to hand over), \"Dropped parcels at hub\" (drone-order parcels the technician sealed back to the hub) and those still owing money. Click a card to filter."
     },
     "admin-storage-list": {
       "title": "Items in storage",
@@ -2032,7 +2032,7 @@
     },
     "admin-drone-incident-detail-kpis": {
       "title": "Four key cards",
-      "body": "Drop location & drone (open OpenStreetMap), search technician, parcel & hub (confirm the drone returned), compensation."
+      "body": "Drop location & drone (opens OpenStreetMap), search technician, parcel & hub, compensation. Return: the delivery technician confirms the drone is back at the station (or an admin does); the drone safety inspection ticket only opens after that."
     },
     "admin-drone-incident-detail-order": {
       "title": "Order information",
@@ -2040,7 +2040,7 @@
     },
     "admin-drone-incident-detail-tech": {
       "title": "Technician on the job",
-      "body": "Once accepted: name, phone, specialty, recovery status. When results come in use \"Approve the technician's search result\", then \"Confirm parcel is at …\"."
+      "body": "Once a technician claims it: name, phone, specialty, recovery status. A locker technician stores the parcel in a cell at the nearest kiosk and waits for the admin to confirm the hold; a drone technician keeps the parcel at the station and redelivers by drone, no cell needed."
     },
     "admin-drone-incident-detail-dispatch": {
       "title": "Search dispatch",
@@ -2160,7 +2160,7 @@
     },
     "admin-order-detail-side-transactions": {
       "title": "Payments",
-      "body": "Each payment attempt (Attempt 1, 2…): status, method, amount, payment reference, bank transaction id and transfer content."
+      "body": "Each charge (Attempt 1, Attempt 2…): status, method, amount, payment code, bank transaction ID and transfer content. Click the payment code or transfer content to open that payment on the Payments page."
     },
     "admin-order-detail-side-refunds": {
       "title": "Order refunds",
@@ -4444,7 +4444,7 @@
     },
     "customer-loyalty-history": {
       "title": "Points history",
-      "body": "Every point earned, spent, returned or reversed, per order. Pull down to refresh."
+      "body": "Every credit, debit, refund and reversal of points with the full order code (ORD-…); tap a row with an order to open that order. Pull down to refresh."
     },
     "customer-profile-detail-edit": {
       "title": "Edit profile",
@@ -5248,11 +5248,11 @@
     },
     "customer-rent-result-card": {
       "title": "Rental PIN",
-      "body": "Order code, status, payment and the reusable PIN/QR; once running it shows the end time and overtime policy. The screen updates by itself when you start or end the rental at the kiosk; the PIN is hidden once the rental is over."
+      "body": "Order code, status, payment and the Access PIN / QR, reusable throughout the rental; once started you see the end time and overtime policy. The screen updates when you start or end the rental at the kiosk; the code is hidden after the rental."
     },
     "customer-rent-result-open": {
       "title": "Open box to drop off",
-      "body": "Your box is held: tap to open it (Bluetooth, QR sticker or kiosk PIN) and put your things in; the rental starts now."
+      "body": "Your compartment is reserved: tap to open it (Bluetooth, the locker QR sticker or your Access PIN at the kiosk) and put your things in; the rental starts now."
     },
     "customer-rent-result-pay": {
       "title": "Pay the extension",
@@ -5540,7 +5540,7 @@
     },
     "customer-order-actions-open": {
       "title": "Open the box",
-      "body": "“Open … to drop off / pick up / return”: tries Bluetooth first; otherwise scan the QR sticker, use the OTP at the kiosk or retry."
+      "body": "“Open … to drop off / pick up / return & collect”: tries Bluetooth first; otherwise scan the QR sticker on the locker, enter the code at the kiosk (rentals: your reusable Access PIN) or try again."
     },
     "customer-order-actions-confirm": {
       "title": "Confirm",
@@ -5812,7 +5812,7 @@
     },
     "drone-tech-incidents-drop": {
       "title": "Parcel drop incidents",
-      "body": "Tap a card for the drop location and the drone's return status, and to open a search & recovery task. A warning banner shows when the drone must be flown back by hand."
+      "body": "Tap a card to see the drop location and the drone's return status. If you handled the delivery, tap \"Confirm drone is back at the station\" once it has landed — only then does the system open the post-drop drone safety inspection ticket."
     },
     "drone-tech-incidents-routed": {
       "title": "Sent directly to you",
@@ -7378,13 +7378,13 @@
       "title": "View handling procedure",
       "body": "A box fails when you drop off or pick up: where to report it, how your items are moved or handed over, and when you get a new code."
     },
-    "admin-storage-receive": {
+    "admin-orders-receive": {
       "title": "Confirm stored",
-      "body": "When the items are in storage, click \"Confirm stored\" (photo and note optional). The customer is told to come and \"Hand over\" becomes available."
+      "body": "Once the technician reports the items are in storage, click \"Confirm stored\" (photo and note optional). The customer is told to come and collect, and the order moves to the Storage page, where \"Hand over\" appears."
     },
-    "admin-storage-transfer": {
+    "admin-orders-transfer": {
       "title": "Technician ticket and reassignment",
-      "body": "Orders waiting for pickup show the ticket, the technician holding it and the deadline. A transfer request shows its reason; click \"Reassign\" to pick another technician — they get a new deadline and OTP."
+      "body": "Orders waiting for the technician show the ticket, who holds it and the deadline. A transfer request shows its reason; click \"Reassign\" to pick another technician — they get a new deadline and OTP."
     },
     "locker-tech-inspect-drone-returns": {
       "title": "Drones returning to your station",
@@ -7492,7 +7492,7 @@
     },
     "admin-flight-logs-table": {
       "title": "Flight list",
-      "body": "Each row is one arm → disarm: drone, order, flight time, distance, max altitude, battery and warning count. Click a row to open it."
+      "body": "Each row is one arm → disarm: the drone (with real / Demo data source), its order, a \"Flight stats\" cell with flight time, distance, max altitude and battery (hover an icon for its name), event count with warnings, and how the log ended. Click a row for details."
     },
     "admin-flight-log-detail-title": {
       "title": "Flight",
@@ -7541,6 +7541,18 @@
     "kiosk-overdue-pay-back": {
       "title": "\"Back to code entry\"",
       "body": "Returns to the code screen. If you have already transferred, your pickup code still opens the box once the money arrives."
+    },
+    "admin-orders-overdue-retrieval": {
+      "title": "Overdue orders awaiting storage",
+      "body": "Overdue pickups whose items are still at the kiosk: the locker technician has a ticket with an OTP to take the items out and bring them to storage. The panel only shows when there are such orders and updates live as the technician retrieves, stores or asks for a transfer."
+    },
+    "drone-tech-incidents-recovery-tab": {
+      "title": "Parcel recovery tab",
+      "body": "Parcel search & recovery jobs assigned or offered to you, as on the locker technician screen. A drone technician who finds the parcel keeps it at the nearest station and redelivers by drone, with no locker cell needed."
+    },
+    "locker-tech-report-actions-storage": {
+      "title": "Overdue item return ticket",
+      "body": "An \"Overdue item return\" ticket only has \"Retrieve & bring to storage\": enter the OTP on the locker to take the items out, take a photo, bring them to storage and tap \"Into storage\". Busy? Use \"Request transfer\" in that sheet; there is no lock, accept or release as with normal tickets."
     }
   }
 }

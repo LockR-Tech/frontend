@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { AlertOctagon, AlertTriangle, Clock3, Drone as DroneIcon, FlaskConical, Info, RefreshCw, Route, Unlink } from "lucide-react";
+import { AlertOctagon, AlertTriangle, ArrowUpToLine, BatteryMedium, Clock3, Drone as DroneIcon, FlaskConical, Info, RefreshCw, Route, Timer, Unlink } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "~/components/shared/page-header";
 import { CardFilterChip } from "~/components/shared/card-filter-chip";
@@ -245,13 +245,11 @@ export default function FlightLogsPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="whitespace-nowrap">{t("admin.flightLogs.table.armedAt")}</TableHead>
+                {/* 6 cột gộp để vừa màn hình laptop, không phải kéo ngang: thông số bay gộp một ô hai dòng. */}
+                <TableHead>{t("admin.flightLogs.table.armedAt")}</TableHead>
                 <TableHead>{t("admin.flightLogs.table.drone")}</TableHead>
                 <TableHead>{t("admin.flightLogs.table.order")}</TableHead>
-                <TableHead className="whitespace-nowrap text-right">{t("admin.flightLogs.table.airborne")}</TableHead>
-                <TableHead className="whitespace-nowrap text-right">{t("admin.flightLogs.table.distance")}</TableHead>
-                <TableHead className="whitespace-nowrap text-right">{t("admin.flightLogs.table.maxAlt")}</TableHead>
-                <TableHead className="whitespace-nowrap">{t("admin.flightLogs.table.battery")}</TableHead>
+                <TableHead>{t("admin.flightLogs.table.stats")}</TableHead>
                 <TableHead>{t("admin.flightLogs.table.events")}</TableHead>
                 <TableHead>{t("admin.flightLogs.table.endReason")}</TableHead>
               </TableRow>
@@ -259,13 +257,13 @@ export default function FlightLogsPage() {
             <TableBody>
               {list.isError ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="py-8 text-center text-sm text-red-700">
+                  <TableCell colSpan={6} className="py-8 text-center text-sm text-red-700">
                     {t("admin.flightLogs.loadFailed")}
                   </TableCell>
                 </TableRow>
               ) : rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={9} className="py-8 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={6} className="py-8 text-center text-sm text-muted-foreground">
                     {list.isFetching ? t("admin.flightLogs.loading") : t("admin.flightLogs.empty")}
                   </TableCell>
                 </TableRow>
@@ -305,7 +303,7 @@ function FlightRow({ row, first, onOpen }: { row: DroneFlightLogItem; first: boo
   const { t } = useTranslation();
   return (
     <TableRow className="cursor-pointer" onClick={onOpen}>
-      <TableCell className="whitespace-nowrap text-sm">
+      <TableCell className="text-sm">
         <Link
           to={`/admin/flight-logs/${row.id}`}
           className="font-medium text-primary hover:underline"
@@ -315,7 +313,7 @@ function FlightRow({ row, first, onOpen }: { row: DroneFlightLogItem; first: boo
           {formatDateTime(row.armedAt ?? row.startedAt)}
         </Link>
       </TableCell>
-      <TableCell className="whitespace-nowrap font-mono text-xs">
+      <TableCell className="font-mono text-xs">
         {(() => {
           const src = sessionSource(row.sessionId);
           const labelKey =
@@ -325,7 +323,7 @@ function FlightRow({ row, first, onOpen }: { row: DroneFlightLogItem; first: boo
                 ? "admin.flightLogs.source.liveTelemetry"
                 : "admin.flightLogs.source.real";
           return (
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex flex-col items-start gap-1">
               <span>{row.droneCode}</span>
               <span className={`rounded border px-1.5 py-0.5 font-sans text-[10px] font-medium ${sourceBadgeTone(src)}`}>
                 {t(labelKey)}
@@ -334,7 +332,7 @@ function FlightRow({ row, first, onOpen }: { row: DroneFlightLogItem; first: boo
           );
         })()}
       </TableCell>
-      <TableCell className="whitespace-nowrap text-sm">
+      <TableCell className="text-sm break-all">
         {row.orderId ? (
           <Link
             className="text-primary hover:underline"
@@ -347,27 +345,43 @@ function FlightRow({ row, first, onOpen }: { row: DroneFlightLogItem; first: boo
           <span className="text-muted-foreground">{t("admin.flightLogs.noOrder")}</span>
         )}
       </TableCell>
-      <TableCell className="text-right font-mono text-xs tabular-nums">{clock(row.airborneS ?? row.durationS)}</TableCell>
-      <TableCell className="text-right font-mono text-xs tabular-nums">{metersLabel(row.distanceM)}</TableCell>
-      <TableCell className="text-right font-mono text-xs tabular-nums">{num(row.maxRelativeAltM, 1, " m")}</TableCell>
-      <TableCell className="whitespace-nowrap font-mono text-xs tabular-nums">
-        {batteryRange(row.batteryStartPercent, row.batteryEndPercent) ?? "—"}
+      <TableCell className="font-mono text-xs tabular-nums">
+        <div className="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 w-max">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap" title={t("admin.flightLogs.table.airborne")}>
+            <Timer className="h-3 w-3 text-muted-foreground" />
+            {clock(row.airborneS ?? row.durationS)}
+          </span>
+          <span className="inline-flex items-center gap-1 whitespace-nowrap" title={t("admin.flightLogs.table.distance")}>
+            <Route className="h-3 w-3 text-muted-foreground" />
+            {metersLabel(row.distanceM)}
+          </span>
+          <span className="inline-flex items-center gap-1 whitespace-nowrap" title={t("admin.flightLogs.table.maxAlt")}>
+            <ArrowUpToLine className="h-3 w-3 text-muted-foreground" />
+            {num(row.maxRelativeAltM, 1, " m")}
+          </span>
+          <span className="inline-flex items-center gap-1 whitespace-nowrap" title={t("admin.flightLogs.table.battery")}>
+            <BatteryMedium className="h-3 w-3 text-muted-foreground" />
+            {batteryRange(row.batteryStartPercent, row.batteryEndPercent) ?? "—"}
+          </span>
+        </div>
       </TableCell>
-      <TableCell className="whitespace-nowrap text-xs">
-        <span className="text-muted-foreground">{row.eventCount}</span>
-        {row.warningCount > 0 && (
-          <span className="ml-2 rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 font-medium text-amber-800">
-            {t("admin.flightLogs.table.warnings", { count: row.warningCount })}
-          </span>
-        )}
-        {row.criticalCount > 0 && (
-          <span className="ml-1.5 rounded border border-red-300 bg-red-50 px-1.5 py-0.5 font-medium text-red-800">
-            {t("admin.flightLogs.table.critical", { count: row.criticalCount })}
-          </span>
-        )}
+      <TableCell className="text-xs">
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="text-muted-foreground">{row.eventCount}</span>
+          {row.warningCount > 0 && (
+            <span className="whitespace-nowrap rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 font-medium text-amber-800">
+              {t("admin.flightLogs.table.warnings", { count: row.warningCount })}
+            </span>
+          )}
+          {row.criticalCount > 0 && (
+            <span className="whitespace-nowrap rounded border border-red-300 bg-red-50 px-1.5 py-0.5 font-medium text-red-800">
+              {t("admin.flightLogs.table.critical", { count: row.criticalCount })}
+            </span>
+          )}
+        </div>
       </TableCell>
       <TableCell>
-        <span className={`inline-flex whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium ${endReasonTone(row.endReason)}`}>
+        <span className={`inline-flex rounded-md border px-2 py-0.5 text-xs font-medium ${endReasonTone(row.endReason)}`}>
           {endReasonLabel(row.endReason)}
         </span>
       </TableCell>

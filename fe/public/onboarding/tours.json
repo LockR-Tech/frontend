@@ -254,13 +254,43 @@
     },
     {
       "id": "admin-orders",
-      "version": 2,
+      "version": 3,
       "order": 30,
       "roles": [
         "ADMIN"
       ],
       "intro": true,
       "steps": [
+        {
+          "id": "admin-orders-overdue-retrieval",
+          "anchor": "orders-overdue-retrieval",
+          "webRoute": "/admin/orders",
+          "platforms": [
+            "web"
+          ],
+          "placement": "bottom",
+          "optional": true
+        },
+        {
+          "id": "admin-orders-transfer",
+          "anchor": "storage-first-ticket",
+          "webRoute": "/admin/orders",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left",
+          "optional": true
+        },
+        {
+          "id": "admin-orders-receive",
+          "anchor": "storage-first-receive",
+          "webRoute": "/admin/orders",
+          "platforms": [
+            "web"
+          ],
+          "placement": "left",
+          "optional": true
+        },
         {
           "id": "admin-orders-search",
           "anchor": "orders-search",
@@ -574,7 +604,7 @@
     },
     {
       "id": "admin-storage",
-      "version": 6,
+      "version": 7,
       "order": 70,
       "roles": [
         "ADMIN"
@@ -607,26 +637,6 @@
             "web"
           ],
           "placement": "top"
-        },
-        {
-          "id": "admin-storage-transfer",
-          "anchor": "storage-first-ticket",
-          "webRoute": "/admin/storage",
-          "platforms": [
-            "web"
-          ],
-          "placement": "left",
-          "optional": true
-        },
-        {
-          "id": "admin-storage-receive",
-          "anchor": "storage-first-receive",
-          "webRoute": "/admin/storage",
-          "platforms": [
-            "web"
-          ],
-          "placement": "left",
-          "optional": true
         },
         {
           "id": "admin-storage-handover",
@@ -2696,7 +2706,7 @@
     },
     {
       "id": "admin-order-detail-side",
-      "version": 2,
+      "version": 3,
       "order": 201,
       "roles": [
         "ADMIN"
@@ -9260,7 +9270,7 @@
     },
     {
       "id": "admin-flight-logs",
-      "version": 1,
+      "version": 2,
       "order": 445,
       "roles": [
         "ADMIN"
@@ -9412,7 +9422,7 @@
     },
     {
       "id": "admin-drone-incident-detail",
-      "version": 1,
+      "version": 2,
       "order": 451,
       "roles": [
         "ADMIN"
@@ -10601,7 +10611,7 @@
     },
     {
       "id": "kiosk-login-email",
-      "version": 2,
+      "version": 3,
       "order": 1047,
       "roles": [
         "CUSTOMER"
@@ -12758,7 +12768,7 @@
     },
     {
       "id": "customer-rent-result",
-      "version": 2,
+      "version": 3,
       "order": 1270,
       "roles": [
         "CUSTOMER"
@@ -13447,7 +13457,7 @@
     },
     {
       "id": "customer-order-actions",
-      "version": 4,
+      "version": 5,
       "order": 1340,
       "roles": [
         "CUSTOMER"
@@ -13918,7 +13928,7 @@
     },
     {
       "id": "customer-loyalty",
-      "version": 1,
+      "version": 2,
       "order": 1501,
       "roles": [
         "CUSTOMER"
@@ -16105,7 +16115,7 @@
     },
     {
       "id": "locker-tech-report-actions",
-      "version": 2,
+      "version": 3,
       "order": 2320,
       "roles": [
         "LOCKER_TECHNICIAN"
@@ -16125,6 +16135,17 @@
         {
           "id": "locker-tech-report-actions-claim",
           "anchor": "tech-report-claim",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "top",
+          "mobileRoute": "/technician-home",
+          "via": "tech-mine-first-report",
+          "optional": true
+        },
+        {
+          "id": "locker-tech-report-actions-storage",
+          "anchor": "tech-report-storage-flow",
           "platforms": [
             "mobile"
           ],
@@ -18304,7 +18325,7 @@
     },
     {
       "id": "drone-tech-incidents",
-      "version": 2,
+      "version": 3,
       "order": 3170,
       "roles": [
         "DRONE_TECHNICIAN"
@@ -18412,6 +18433,16 @@
           "placement": "auto",
           "mobileRoute": "/maintenance-home",
           "via": "drone-tab-incidents",
+          "optional": true
+        },
+        {
+          "id": "drone-tech-incidents-recovery-tab",
+          "anchor": "drone-tab-recovery",
+          "platforms": [
+            "mobile"
+          ],
+          "placement": "bottom",
+          "mobileRoute": "/maintenance-home",
           "optional": true
         }
       ]

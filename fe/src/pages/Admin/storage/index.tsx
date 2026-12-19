@@ -3,15 +3,11 @@ import { useTranslation } from "react-i18next";
 import {
   ArrowDownUp,
   CircleDollarSign,
-  ClipboardCheck,
   Info,
   PackageCheck,
   Search,
   ShieldAlert,
-  Truck,
-  UserRoundCog,
   Warehouse,
-  Wrench,
 } from "lucide-react";
 import { PageHeader } from "~/components/shared/page-header";
 import { Card, CardContent } from "~/components/ui/card";
@@ -105,27 +101,6 @@ export default function StoragePage() {
       icon: Warehouse,
     },
     {
-      key: "AWAITING_RETRIEVAL",
-      label: t("admin.storage.stats.awaiting"),
-      value: stats.awaiting,
-      hint: t("admin.storage.stats.awaitingHint"),
-      icon: Wrench,
-    },
-    {
-      key: "IN_TRANSIT",
-      label: t("admin.storage.stats.inTransit"),
-      value: stats.inTransit,
-      hint: t("admin.storage.stats.inTransitHint"),
-      icon: Truck,
-    },
-    {
-      key: "DELIVERED",
-      label: t("admin.storage.stats.delivered"),
-      value: stats.delivered,
-      hint: t("admin.storage.stats.deliveredHint"),
-      icon: ClipboardCheck,
-    },
-    {
       key: "IN_STORAGE",
       label: t("admin.storage.stats.atCounter"),
       value: stats.atCounter,
@@ -167,16 +142,10 @@ export default function StoragePage() {
         </div>
       </div>
 
-      {stats.transferRequests > 0 && (
-        <div className="flex gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-200">
-          <UserRoundCog className="mt-0.5 h-4 w-4 shrink-0" />
-          <p>{t("admin.storage.transferBanner", { count: stats.transferRequests })}</p>
-        </div>
-      )}
 
       {error && <ReportErrorState error={error} onRetry={refetch} />}
 
-      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-4" data-tour="storage-stats">
+      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-4 gap-4" data-tour="storage-stats">
         {statCards.map((card) => (
           <ReportStatCard
             key={card.key}

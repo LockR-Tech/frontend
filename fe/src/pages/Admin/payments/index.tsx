@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, RotateCcw, TrendingUp } from "lucide-react";
 import { PageHeader } from "~/components/shared/page-header";
@@ -45,7 +45,25 @@ export default function PaymentsPage() {
   } = usePayments();
   const { t } = useTranslation();
 
-  const [selectedPaymentId, setSelectedPaymentId] = useState<number | null>(null);
+  // `?paymentId=` (link từ chi tiết đơn hàng) ⇒ mở thẳng chi tiết thanh toán đó; đóng thì bỏ tham số khỏi URL.
+  const [urlParams, setUrlParams] = useSearchParams();
+  const linkedPaymentId = Number(urlParams.get("paymentId"));
+  const [selectedPaymentId, setSelectedPaymentIdState] = useState<number | null>(
+    Number.isFinite(linkedPaymentId) && linkedPaymentId > 0 ? linkedPaymentId : null,
+  );
+  const setSelectedPaymentId = (id: number | null) => {
+    setSelectedPaymentIdState(id);
+    if (id === null && urlParams.has("paymentId")) {
+      setUrlParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete("paymentId");
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  };
   const [entriesTarget, setEntriesTarget] = useState<RevenueEntriesTarget | null>(null);
   const tableRef = useRef<HTMLDivElement>(null);
 

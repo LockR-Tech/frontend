@@ -21,10 +21,15 @@ const DEFAULT_PAGE_SIZE = 20;
 /** Hạn lấy mới nhất trước ≈ mới vào kho đầu tiên. */
 export const DEFAULT_STORAGE_SORT = "pickupDeadline,desc";
 
-/** Bộ lọc dựng sẵn của các thẻ thống kê: theo giai đoạn lưu kho, kiện rơi về hub hoặc còn nợ tiền. */
-export type StorageView = "ALL" | StorageStage | "DRONE_DROP" | "UNPAID";
+/**
+ * Bộ lọc dựng sẵn của các thẻ thống kê. Trang chỉ gồm đồ ĐÃ vào kho (admin xác nhận nhận vào kho) và kiện rơi về hub:
+ * đơn quá hạn còn chờ KTV lấy đồ / đang mang về / chờ xác nhận nằm ở trang Đơn hàng (khung "chờ mang về kho").
+ */
+export type StorageView = "ALL" | "IN_STORAGE" | "DRONE_DROP" | "UNPAID";
 
-const VIEWS: StorageView[] = ["AWAITING_RETRIEVAL", "IN_TRANSIT", "DELIVERED", "IN_STORAGE", "DRONE_DROP", "UNPAID"];
+const VIEWS: StorageView[] = ["IN_STORAGE", "DRONE_DROP", "UNPAID"];
+/** Giai đoạn của đồ đã vào kho (null ở luồng cũ cũng tính IN_STORAGE phía máy chủ). */
+const STORED_STAGES: StorageStage[] = ["IN_STORAGE"];
 const OPEN_TICKET = new Set(["OPEN", "IN_PROGRESS"]);
 
 export interface StorageFilterState {
@@ -102,11 +107,11 @@ export function useStorageOrders() {
       ? filters.sort.replace("pickupDeadline", "createdAt")
       : filters.sort;
 
-  // "Tất cả" và "Kiện rơi về hub" lọc theo lý do lưu kho; các thẻ giai đoạn / còn nợ chỉ có đơn quá hạn (EXPIRED).
+  // "Tất cả" và "Kiện rơi về hub" lọc theo lý do lưu kho (máy chủ chỉ tính đơn quá hạn đã vào kho); "Đã lưu kho" /
+  // "Còn nợ" chỉ có đơn quá hạn đã vào kho.
   const view = filters.view;
   const byReason = view === "ALL" || view === "DRONE_DROP";
-  const stage: StorageStage | undefined =
-    view === "ALL" || view === "DRONE_DROP" || view === "UNPAID" ? undefined : view;
+  const stage: StorageStage[] | undefined = byReason ? undefined : STORED_STAGES;
   const list = useSearchAdminOrdersQuery({
     page,
     size: pageSize,
@@ -114,7 +119,7 @@ export function useStorageOrders() {
     storageReason: view === "ALL" ? ALL_STORAGE_REASONS : view === "DRONE_DROP" ? ["DRONE_DROP"] : undefined,
     type: filters.type.length > 0 ? filters.type : undefined,
     paymentStatus: view === "UNPAID" ? ["UNPAID"] : undefined,
-    storageStage: stage ? [stage] : undefined,
+    storageStage: stage,
     q: filters.q || undefined,
     sort: effectiveSort,
   });
@@ -130,31 +135,14 @@ export function useStorageOrders() {
     page: 0,
     size: 1,
     status: [STORED_STATUS],
+    storageStage: STORED_STAGES,
     paymentStatus: ["UNPAID"],
-  });
-  const awaiting = useSearchAdminOrdersQuery({
-    page: 0,
-    size: 1,
-    status: [STORED_STATUS],
-    storageStage: ["AWAITING_RETRIEVAL"],
-  });
-  const inTransit = useSearchAdminOrdersQuery({
-    page: 0,
-    size: 1,
-    status: [STORED_STATUS],
-    storageStage: ["IN_TRANSIT"],
-  });
-  const delivered = useSearchAdminOrdersQuery({
-    page: 0,
-    size: 1,
-    status: [STORED_STATUS],
-    storageStage: ["DELIVERED"],
   });
   const atCounter = useSearchAdminOrdersQuery({
     page: 0,
     size: 1,
     status: [STORED_STATUS],
-    storageStage: ["IN_STORAGE"],
+    storageStage: STORED_STAGES,
   });
 
   // Quy tắc "quá hạn bao nhiêu giờ thì dời vào kho" để giải thích trên đầu trang.
@@ -168,10 +156,7 @@ export function useStorageOrders() {
   const { refetch: refetchList } = list;
   const { refetch: refetchTotal } = total;
   const { refetch: refetchUnpaid } = unpaid;
-  const { refetch: refetchAwaiting } = awaiting;
-  const { refetch: refetchInTransit } = inTransit;
   const { refetch: refetchAtCounter } = atCounter;
-  const { refetch: refetchDelivered } = delivered;
   const { refetch: refetchDropAtHub } = dropAtHub;
 
   // Phiếu "mang đồ quá hạn về kho" đang mở (KTV giữ việc, hạn, yêu cầu chuyển giao) theo mã đơn.
@@ -186,28 +171,18 @@ export function useStorageOrders() {
     }
     return map;
   }, [reports.data]);
-  const transferRequests = useMemo(
-    () => [...retrievalTickets.values()].filter((report) => report.transferRequestedAt).length,
-    [retrievalTickets],
-  );
   const refetchAll = useCallback(() => {
     refetchList();
     refetchTotal();
     refetchUnpaid();
-    refetchAwaiting();
-    refetchInTransit();
     refetchAtCounter();
-    refetchDelivered();
     refetchDropAtHub();
     refetchReports();
   }, [
     refetchList,
     refetchTotal,
     refetchUnpaid,
-    refetchAwaiting,
-    refetchInTransit,
     refetchAtCounter,
-    refetchDelivered,
     refetchDropAtHub,
     refetchReports,
   ]);
@@ -248,19 +223,12 @@ export function useStorageOrders() {
       isLoading:
         total.isLoading ||
         unpaid.isLoading ||
-        awaiting.isLoading ||
-        inTransit.isLoading ||
-        delivered.isLoading ||
         atCounter.isLoading ||
         dropAtHub.isLoading,
       total: total.data?.data?.totalElements ?? 0,
       dropAtHub: dropAtHub.data?.data?.totalElements ?? 0,
       unpaid: unpaid.data?.data?.totalElements ?? 0,
-      awaiting: awaiting.data?.data?.totalElements ?? 0,
-      inTransit: inTransit.data?.data?.totalElements ?? 0,
       atCounter: atCounter.data?.data?.totalElements ?? 0,
-      delivered: delivered.data?.data?.totalElements ?? 0,
-      transferRequests,
     },
     retrievalTickets,
     releaseHours,
