@@ -4446,7 +4446,7 @@
           "investigating": "Incident: Coordinating recovery",
           "evidencePending": "Incident: Awaiting more evidence",
           "disputed": "Incident: Customer dispute",
-          "manualInterventionRequired": "Incident: Intervention required",
+          "manualInterventionRequired": "Incident: Investigating",
           "reported": "Incident: Drop just reported",
           "detected": "Incident: Just detected by the system",
           "other": "Incident: {{status}}"
@@ -4481,8 +4481,8 @@
           "commandAccepted": "Drone accepted the command",
           "returning": "Flying back to station",
           "completed": "Back at station",
-          "failed": "Return failed",
-          "manualInterventionRequired": "Drone must be retrieved manually"
+          "failed": "Waiting for the technician to bring the drone back",
+          "manualInterventionRequired": "Waiting for the technician to bring the drone back"
         },
         "timeline": {
           "title": "Incident timeline ({{count}} events)",
@@ -4647,7 +4647,8 @@
           "demoSuffix": "{{message}} (demo data)",
           "actionFailed": "Action failed. Please try again!",
           "proposalSent": "Compensation plan proposal sent to the customer!",
-          "returnConfirmed": "Drone confirmed back at station",
+          "returnConfirmed": "Drone confirmed back at station — safety inspection ticket opened",
+          "inspectionAwaitingReturn": "Drone inspection ticket: waiting for the delivery technician to confirm the drone is back",
           "verified": "Search result verified successfully!",
           "handoverConfirmed": "Parcel confirmed back at Hub!",
           "storageReceiptConfirmed": "Storage custody confirmed!",

@@ -4446,7 +4446,7 @@
           "investigating": "Sự cố: Đang điều phối thu hồi",
           "evidencePending": "Sự cố: Chờ bổ sung bằng chứng",
           "disputed": "Sự cố: Khách khiếu nại",
-          "manualInterventionRequired": "Sự cố: Cần can thiệp",
+          "manualInterventionRequired": "Sự cố: Đang điều tra",
           "reported": "Sự cố: Mới báo rơi",
           "detected": "Sự cố: Hệ thống mới phát hiện",
           "other": "Sự cố: {{status}}"
@@ -4481,8 +4481,8 @@
           "commandAccepted": "Drone đã nhận lệnh",
           "returning": "Đang bay về trạm",
           "completed": "Đã về trạm",
-          "failed": "Quay về thất bại",
-          "manualInterventionRequired": "Cần đưa drone về tay"
+          "failed": "Chờ KTV đưa drone về trạm",
+          "manualInterventionRequired": "Chờ KTV đưa drone về trạm"
         },
         "timeline": {
           "title": "Dòng thời gian sự cố ({{count}} sự kiện)",
@@ -4647,7 +4647,8 @@
           "demoSuffix": "{{message}} (Dữ liệu demo)",
           "actionFailed": "Thao tác thất bại. Vui lòng thử lại!",
           "proposalSent": "Đã gửi đề xuất phương án bồi thường cho khách hàng!",
-          "returnConfirmed": "Đã xác nhận drone về trạm",
+          "returnConfirmed": "Đã xác nhận drone về trạm — đã mở phiếu kiểm tra an toàn drone",
+          "inspectionAwaitingReturn": "Phiếu kiểm tra drone: chờ KTV giao hàng xác nhận drone về trạm",
           "verified": "Đã xác minh kết quả tìm hàng thành công!",
           "handoverConfirmed": "Đã xác nhận kiện hàng về Hub thành công!",
           "storageReceiptConfirmed": "Đã xác nhận tiếp nhận kiện / giữ ô tại kho!",

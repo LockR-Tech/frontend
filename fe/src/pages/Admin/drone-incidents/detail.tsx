@@ -845,6 +845,11 @@ export default function DroneIncidentDetailPage() {
               <span className="text-xs text-slate-600 font-medium">
                 {t("admin.droneIncidents.detailPage.kpi.returnFlight", { status: returnFlightLabel })}
               </span>
+              {!incident.inspectionReportId && incident.inspectionStatus === "AWAITING_DRONE_RETURN" && (
+                <p className="mt-1 text-[11px] font-medium text-amber-700">
+                  {t("admin.droneIncidents.detailPage.toast.inspectionAwaitingReturn")}
+                </p>
+              )}
               {["RETURN_REQUESTED", "COMMAND_ACCEPTED", "RETURNING", "FAILED", "MANUAL_INTERVENTION_REQUIRED"].includes(
                 incident.returnFlightStatus,
               ) && (
