@@ -7179,6 +7179,7 @@
         "drone": "Drone",
         "order": "Order",
         "airborne": "Flight time",
+        "stats": "Flight stats",
         "distance": "Distance",
         "maxAlt": "Max altitude",
         "battery": "Battery",

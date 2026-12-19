@@ -1616,9 +1616,9 @@
     {
       "id": "admin-drone-parcel-drop",
       "role": "ADMIN",
-      "version": 1,
+      "version": 2,
       "order": 60,
-      "updated": "2026-12-07",
+      "updated": "2026-12-20",
       "sources": [
         "quan-ly-drone-thoi-tiet-va-su-co-admin.md",
         "quy-trinh-bao-tri-sua-chua-va-drone.md"
@@ -1637,8 +1637,8 @@
           "en": "A new parcel-drop incident"
         },
         "body": {
-          "vi": "KTV drone bấm Báo rơi kiện trong lúc bay (từ cất cánh tới khi tới nơi). Drone chuyển sang lỗi và có phiếu kiểm tra.",
-          "en": "The drone technician taps Report Parcel Drop during the flight (from launch to arrival). The drone is set to Fault and an inspection ticket opens."
+          "vi": "KTV drone bấm Báo rơi kiện trong lúc bay (từ cất cánh tới khi tới nơi). Drone chuyển sang lỗi; phiếu kiểm tra an toàn drone chỉ mở khi KTV giao hàng (hoặc admin) xác nhận drone đã về trạm.",
+          "en": "The drone technician taps Report Parcel Drop during the flight (from launch to arrival). The drone is set to Fault; the drone safety inspection ticket only opens once the delivery technician (or an admin) confirms the drone is back at the station."
         }
       },
       "nodes": [
@@ -1758,8 +1758,8 @@
                     "en": "Confirm the parcel is at the station"
                   },
                   "body": {
-                    "vi": "Bạn hoặc KTV được giao bấm khi kiện tới nơi. Có bước này mới chọn được phương án giao lại.",
-                    "en": "You or the assigned technician tap it on arrival. Redelivery options need this step."
+                    "vi": "KTV tủ cất kiện vào ô ở kiosk gần nhất rồi bạn xác nhận giữ ô; KTV Drone giữ kiện trực tiếp tại trạm nên tự xác nhận, không cần ô tủ. Có bước này mới chọn được phương án giao lại.",
+                    "en": "A locker technician stores the parcel in a cell at the nearest kiosk and you confirm the hold; a drone technician keeps it at the station and confirms directly, no cell needed. Redelivery options need this step."
                   },
                   "recommended": true,
                   "screens": [
@@ -2757,9 +2757,9 @@
     {
       "id": "admin-storage-handover",
       "role": "ADMIN",
-      "version": 4,
+      "version": 5,
       "order": 100,
-      "updated": "2026-12-08",
+      "updated": "2026-12-20",
       "sources": [
         "van-hanh-hang-ngay-admin.md",
         "hoi-dap-nhanh-quan-tri-vien.md"
@@ -2797,29 +2797,6 @@
           }
         },
         {
-          "id": "open",
-          "kind": "step",
-          "actor": "ADMIN",
-          "title": {
-            "vi": "Mở Đồ lưu kho, tìm đơn",
-            "en": "Open Stored items, find the order"
-          },
-          "body": {
-            "vi": "Danh sách chỉ gồm đơn Quá hạn. Tìm theo mã đơn, tên / SĐT người nhận hoặc SĐT khách gửi.",
-            "en": "The list holds Expired orders only. Search by order code, receiver name / phone, or sender phone."
-          },
-          "screens": [
-            {
-              "label": {
-                "vi": "Đồ lưu kho",
-                "en": "Stored items"
-              },
-              "web": "/admin/storage"
-            }
-          ],
-          "tour": "admin-storage"
-        },
-        {
           "id": "receive",
           "kind": "step",
           "actor": "ADMIN",
@@ -2828,8 +2805,31 @@
             "en": "Tap Confirm stored"
           },
           "body": {
-            "vi": "Đồ đã nằm trong kho thì bấm Xác nhận đã lưu kho (ảnh, ghi chú tuỳ chọn). KTV xin chuyển giao thì bấm Chuyển giao chọn KTV khác.",
-            "en": "When the items are in storage, tap Confirm stored (photo, note optional). On a transfer request, tap Reassign and pick another technician."
+            "vi": "Đơn còn ở kiosk nằm ở trang Đơn hàng, khung “Đơn quá hạn chờ mang về kho”. KTV báo đã cho vào kho thì bấm Xác nhận đã lưu kho (ảnh, ghi chú tuỳ chọn); KTV xin chuyển giao thì bấm Chuyển giao chọn KTV khác.",
+            "en": "Orders still at the kiosk are on the Orders page, in the “Overdue orders awaiting storage” panel. When the technician reports the items are in storage, tap Confirm stored (photo, note optional); on a transfer request, tap Reassign and pick another technician."
+          },
+          "screens": [
+            {
+              "label": {
+                "vi": "Đơn hàng › Đơn quá hạn chờ mang về kho",
+                "en": "Orders › Overdue orders awaiting storage"
+              },
+              "web": "/admin/orders"
+            }
+          ],
+          "tour": "admin-orders"
+        },
+        {
+          "id": "open",
+          "kind": "step",
+          "actor": "ADMIN",
+          "title": {
+            "vi": "Mở Đồ lưu kho, tìm đơn",
+            "en": "Open Stored items, find the order"
+          },
+          "body": {
+            "vi": "Danh sách chỉ gồm đồ đã xác nhận lưu kho (và kiện rơi đã về hub). Tìm theo mã đơn, tên / SĐT người nhận hoặc SĐT khách gửi.",
+            "en": "The list only holds items confirmed stored (and dropped parcels back at the hub). Search by order code, receiver name / phone, or sender phone."
           },
           "screens": [
             {
@@ -6316,9 +6316,9 @@
     {
       "id": "dtech-parcel-drop",
       "role": "DRONE_TECHNICIAN",
-      "version": 1,
+      "version": 2,
       "order": 40,
-      "updated": "2026-12-07",
+      "updated": "2026-12-20",
       "sources": [
         "huong-dan-ktv-drone.md",
         "quy-trinh-bao-tri-sua-chua-va-drone.md",
@@ -6329,8 +6329,8 @@
         "en": "Parcel dropped in flight"
       },
       "summary": {
-        "vi": "Khi kiện rơi khỏi drone giữa chuyến: báo rơi kiện, đưa drone về trạm, rồi tìm và thu hồi kiện nếu bạn được giao.",
-        "en": "When the parcel falls off the drone mid-flight: report the drop, bring the drone back, then search for and recover the parcel if assigned."
+        "vi": "Khi kiện rơi khỏi drone giữa chuyến: báo rơi kiện, đưa drone về trạm và xác nhận đã về, rồi tìm và thu hồi kiện nếu bạn được giao.",
+        "en": "When the parcel falls off the drone mid-flight: report the drop, bring the drone back and confirm it, then search for and recover the parcel if assigned."
       },
       "start": {
         "title": {
@@ -6375,8 +6375,8 @@
             "en": "The system stops delivery and grounds the drone"
           },
           "body": {
-            "vi": "Đơn dừng giao, drone chuyển Lỗi. Hệ thống lưu vị trí rơi (theo tín hiệu drone, thiếu thì ước theo tuyến bay), tạo phiếu kiểm tra drone và giao việc tìm kiện cho KTV gần nhất đang trong ca.",
-            "en": "Delivery stops and the drone goes to Fault. The system saves the drop location (from telemetry, or estimated from the route), opens an inspection ticket and assigns the search to the nearest on-shift technician."
+            "vi": "Đơn dừng giao, drone chuyển Lỗi. Hệ thống lưu vị trí rơi (theo tín hiệu drone, thiếu thì ước theo tuyến bay) và giao việc tìm kiện cho KTV gần nhất đang trong ca. Phiếu kiểm tra drone chưa mở lúc này.",
+            "en": "Delivery stops and the drone goes to Fault. The system saves the drop location (from telemetry, or estimated from the route) and assigns the search to the nearest on-shift technician. The drone inspection ticket is not opened yet."
           }
         },
         {
@@ -6384,18 +6384,18 @@
           "kind": "step",
           "actor": "DRONE_TECHNICIAN",
           "title": {
-            "vi": "Đưa drone về trạm bằng tay",
-            "en": "Fly the drone back manually"
+            "vi": "Đưa drone về trạm",
+            "en": "Bring the drone back to the station"
           },
           "body": {
-            "vi": "Hệ thống chưa tự gọi drone quay về được: app hiện “Cần can thiệp tay / RTL thủ công”. Điều khiển drone về trạm bằng kênh điều khiển riêng của đội bay rồi báo quản trị viên.",
-            "en": "The system can't recall the drone yet: the app shows “Manual intervention / manual RTL needed”. Fly the drone back over the flight team's own control link, then tell an admin."
+            "vi": "Hệ thống gửi lệnh quay về (RTL) khi có tín hiệu drone; không gửi được thì điều khiển drone về bằng kênh điều khiển riêng của đội bay. Thẻ sự cố ghi trạng thái quay về.",
+            "en": "The system sends a return-to-launch command when it has telemetry; otherwise fly the drone back over the flight team's own control link. The incident card shows the return status."
           },
           "screens": [
             {
               "label": {
-                "vi": "Tab Sự cố › Cần can thiệp tay / RTL thủ công",
-                "en": "Incidents tab › Manual intervention / RTL"
+                "vi": "Tab Sự cố › Sự cố rơi kiện",
+                "en": "Incidents tab › Parcel drop incidents"
               },
               "mobile": "/maintenance-home"
             }
@@ -6405,15 +6405,25 @@
         {
           "id": "admin-confirm",
           "kind": "step",
-          "actor": "ADMIN",
+          "actor": "DRONE_TECHNICIAN",
           "title": {
-            "vi": "Admin xác nhận drone đã về trạm",
-            "en": "An admin confirms the drone is back"
+            "vi": "Xác nhận drone đã về trạm",
+            "en": "Confirm the drone is back at the station"
           },
           "body": {
-            "vi": "Làm trên web quản trị sau khi bạn báo.",
-            "en": "Done in the admin web after you report."
-          }
+            "vi": "KTV phụ trách chuyến giao bấm “Xác nhận drone đã về trạm” trên thẻ sự cố khi drone đã đáp. Lúc này hệ thống mới mở phiếu kiểm tra an toàn drone sau sự cố. Admin cũng xác nhận thay được trên web.",
+            "en": "The delivery technician taps “Confirm drone is back at the station” on the incident card once it has landed. Only then does the system open the post-drop drone safety inspection ticket. An admin can also confirm on the web."
+          },
+          "screens": [
+            {
+              "label": {
+                "vi": "Tab Sự cố › Xác nhận drone đã về trạm",
+                "en": "Incidents tab › Confirm drone is back"
+              },
+              "mobile": "/maintenance-home"
+            }
+          ],
+          "tour": "drone-tech-incidents"
         },
         {
           "id": "follow",
@@ -6484,14 +6494,14 @@
             "en": "Take the task, search, record the result"
           },
           "body": {
-            "vi": "Nhận nhiệm vụ › Bắt đầu tìm kiếm › Ghi nhận kết quả tìm kiếm: bật vị trí, chọn Đã tìm thấy / Không tìm thấy / Khu vực không an toàn để tìm, tình trạng, ghi chú, ít nhất 1 ảnh.",
-            "en": "Accept task › Start searching › Record search result: turn on location, choose Parcel found / Parcel not found / Area unsafe to search, the condition, a note and at least 1 photo."
+            "vi": "Mở tab Thu hồi kiện › Nhận nhiệm vụ › Bắt đầu tìm kiếm › Ghi nhận kết quả tìm kiếm: bật vị trí, chọn Đã tìm thấy / Không tìm thấy / Khu vực không an toàn để tìm, tình trạng, ghi chú, ít nhất 1 ảnh.",
+            "en": "Open the Parcel recovery tab › Accept task › Start searching › Record search result: turn on location, choose Parcel found / Parcel not found / Area unsafe to search, the condition, a note and at least 1 photo."
           },
           "screens": [
             {
               "label": {
-                "vi": "Mở nhiệm vụ tìm kiếm & thu hồi kiện",
-                "en": "Open search & recovery task"
+                "vi": "Tab Thu hồi kiện",
+                "en": "Parcel recovery tab"
               },
               "mobile": "/maintenance-home"
             }
@@ -6507,14 +6517,14 @@
             "en": "Send for admin verification, hand over"
           },
           "body": {
-            "vi": "Admin duyệt kết quả. Tìm thấy kiện thì sau khi duyệt, giao kiện tại trạm hoặc về Hub / kho và bấm nút xác nhận bàn giao tương ứng.",
-            "en": "An admin reviews your result. If found, after approval hand the parcel in at the station or the Hub / warehouse and tap the matching handover button."
+            "vi": "Admin duyệt kết quả. Tìm thấy kiện thì mang kiện tới trạm gần nhất và bấm xác nhận đã tới trạm — KTV Drone giữ kiện trực tiếp rồi bay giao lại, không mở hay gửi ô tủ.",
+            "en": "An admin reviews your result. If found, bring the parcel to the nearest station and confirm you are there — a drone technician keeps the parcel and redelivers by drone, without opening or using a locker cell."
           },
           "screens": [
             {
               "label": {
-                "vi": "Nhiệm vụ thu hồi › Gửi Admin xác minh",
-                "en": "Recovery task › Send for admin verification"
+                "vi": "Tab Thu hồi kiện › Gửi Admin xác minh",
+                "en": "Parcel recovery tab › Send for admin verification"
               },
               "mobile": "/maintenance-home"
             }

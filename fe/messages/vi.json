@@ -7179,6 +7179,7 @@
         "drone": "Drone",
         "order": "Đơn",
         "airborne": "Thời gian bay",
+        "stats": "Thông số bay",
         "distance": "Quãng đường",
         "maxAlt": "Cao nhất",
         "battery": "Pin",

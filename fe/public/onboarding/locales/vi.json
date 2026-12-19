@@ -10,7 +10,7 @@
     },
     "admin-orders": {
       "title": "Đơn hàng",
-      "summary": "Tìm, lọc, sắp xếp mọi đơn gửi hàng, thuê ô, giao bằng drone; mở chi tiết hoặc đổi trạng thái từ menu dòng."
+      "summary": "Tìm, lọc, sắp xếp mọi đơn gửi hàng, thuê ô, giao bằng drone; mở chi tiết hoặc đổi trạng thái từ menu dòng. Đơn quá hạn còn ở kiosk chờ KTV mang về kho nằm ở khung riêng đầu trang."
     },
     "customer-home": {
       "title": "Trang chủ Lock.R",
@@ -38,7 +38,7 @@
     },
     "admin-storage": {
       "title": "Đồ lưu kho",
-      "summary": "Đơn quá hạn lấy hàng chuyển sang lưu kho; KTV phụ trách tủ nhận phiếu kèm mã OTP (12 giờ, trễ hạn tính chế tài), lấy hàng và cho vào kho; admin xác nhận đã lưu kho rồi trao trả khi khách trả đủ tiền."
+      "summary": "Đồ của đơn quá hạn đã được admin xác nhận lưu kho và kiện rơi đã về hub; trao trả khi khách trả đủ tiền. Đơn còn ở kiosk chờ KTV mang về nằm ở trang Đơn hàng."
     },
     "admin-refunds": {
       "title": "Hoàn tiền",
@@ -1360,7 +1360,7 @@
     },
     "admin-storage-stats": {
       "title": "Tổng quan kho",
-      "body": "Tổng số kiện lưu kho và theo giai đoạn: chờ KTV lấy hàng, đang mang về kho, chờ xác nhận lưu kho, đã lưu kho; thẻ \"Kiện rơi về hub\" (kiện rơi của đơn drone KTV đã niêm phong về hub) và thẻ còn nợ tiền. Bấm thẻ để lọc."
+      "body": "Tổng số kiện đang lưu kho, số đã lưu kho (trao trả được), \"Kiện rơi về hub\" (kiện rơi của đơn drone KTV đã niêm phong về hub) và số còn nợ tiền. Bấm thẻ để lọc."
     },
     "admin-storage-list": {
       "title": "Kiện đang lưu kho",
@@ -2032,7 +2032,7 @@
     },
     "admin-drone-incident-detail-kpis": {
       "title": "Bốn thẻ chính",
-      "body": "Vị trí rơi & drone (mở OpenStreetMap), KTV tìm hàng, kiện hàng & Hub (xác nhận drone đã về trạm), mức bồi thường."
+      "body": "Vị trí rơi & drone (mở OpenStreetMap), KTV tìm hàng, kiện hàng & Hub, mức bồi thường. Mục quay về: KTV giao hàng xác nhận drone đã về trạm (hoặc admin xác nhận thay); phiếu kiểm tra an toàn drone chỉ mở sau bước này."
     },
     "admin-drone-incident-detail-order": {
       "title": "Thông tin Đơn hàng",
@@ -2040,7 +2040,7 @@
     },
     "admin-drone-incident-detail-tech": {
       "title": "KTV đã nhận nhiệm vụ",
-      "body": "Khi KTV đã nhận: tên, SĐT, chuyên môn, trạng thái thu hồi. Kết quả nộp lên thì \"Duyệt xác minh…\", rồi \"Xác nhận kiện đã về …\"."
+      "body": "Khi KTV đã nhận: tên, SĐT, chuyên môn, trạng thái thu hồi. KTV tủ mang kiện tới kiosk gần nhất, mở ô cất kiện và chờ admin xác nhận giữ ô; KTV Drone giữ kiện trực tiếp tại trạm rồi bay giao lại, không cần ô tủ."
     },
     "admin-drone-incident-detail-dispatch": {
       "title": "Điều phối tìm kiếm",
@@ -2160,7 +2160,7 @@
     },
     "admin-order-detail-side-transactions": {
       "title": "Các lần thanh toán",
-      "body": "Từng lần thu (Lần 1, Lần 2…): trạng thái, phương thức, số tiền, mã thanh toán, mã giao dịch ngân hàng, nội dung chuyển khoản."
+      "body": "Từng lần thu (Lần 1, Lần 2…): trạng thái, phương thức, số tiền, mã thanh toán, mã giao dịch ngân hàng, nội dung chuyển khoản. Bấm mã thanh toán hoặc nội dung chuyển khoản để mở chi tiết lần thanh toán đó ở trang Thanh toán."
     },
     "admin-order-detail-side-refunds": {
       "title": "Hoàn tiền của đơn",
@@ -4444,7 +4444,7 @@
     },
     "customer-loyalty-history": {
       "title": "Lịch sử điểm",
-      "body": "Các lần cộng, trừ, hoàn và thu hồi điểm theo từng đơn. Kéo xuống để làm mới."
+      "body": "Các lần cộng, trừ, hoàn và thu hồi điểm, ghi mã đơn đầy đủ (ORD-…); chạm một dòng có đơn để mở đúng đơn đó. Kéo xuống để làm mới."
     },
     "customer-profile-detail-edit": {
       "title": "Chỉnh sửa hồ sơ",
@@ -5248,11 +5248,11 @@
     },
     "customer-rent-result-card": {
       "title": "PIN thuê tủ",
-      "body": "Mã đơn, trạng thái, thanh toán và PIN/QR dùng nhiều lần trong kỳ thuê; khi đã bắt đầu thuê có giờ kết thúc và chính sách quá giờ. Màn hình tự cập nhật khi bạn bắt đầu hay kết thúc thuê ở kiosk; thuê xong thì ẩn PIN."
+      "body": "Mã đơn, trạng thái, thanh toán và Mã PIN mở ô / QR dùng nhiều lần trong kỳ thuê; khi đã bắt đầu thuê có giờ kết thúc và chính sách quá giờ. Màn hình tự cập nhật khi bạn bắt đầu hay kết thúc thuê ở kiosk; thuê xong thì ẩn mã."
     },
     "customer-rent-result-open": {
       "title": "Mở ô để bỏ đồ",
-      "body": "Ô đã được giữ: bấm để mở ô (Bluetooth, tem QR hoặc PIN ở kiosk) rồi bỏ đồ vào; kỳ thuê tính từ lúc này."
+      "body": "Ô đã được giữ: bấm để mở ô (Bluetooth, tem QR hoặc Mã PIN mở ô ở kiosk) rồi bỏ đồ vào; kỳ thuê tính từ lúc này."
     },
     "customer-rent-result-pay": {
       "title": "Trả phí gia hạn",
@@ -5540,7 +5540,7 @@
     },
     "customer-order-actions-open": {
       "title": "Mở ô",
-      "body": "“Mở … để bỏ đồ / lấy đồ / trả tủ & lấy đồ”: thử Bluetooth ngay; không được thì quét tem QR trên tủ, dùng mã OTP ở kiosk hoặc thử lại."
+      "body": "“Mở … để bỏ đồ / lấy đồ / trả tủ & lấy đồ”: thử Bluetooth ngay; không được thì quét tem QR trên tủ, dùng mã ở kiosk (đơn thuê ô: Mã PIN mở ô, dùng nhiều lần) hoặc thử lại."
     },
     "customer-order-actions-confirm": {
       "title": "Xác nhận",
@@ -5812,7 +5812,7 @@
     },
     "drone-tech-incidents-drop": {
       "title": "Sự cố rơi kiện",
-      "body": "Chạm thẻ để xem vị trí rơi, trạng thái drone quay về và mở nhiệm vụ tìm kiếm & thu hồi kiện. Băng cảnh báo hiện khi phải đưa drone về bằng tay."
+      "body": "Chạm thẻ để xem vị trí rơi và trạng thái drone quay về. Nếu bạn phụ trách chuyến giao, bấm \"Xác nhận drone đã về trạm\" khi drone đã đáp — lúc đó hệ thống mới mở phiếu kiểm tra an toàn drone sau sự cố."
     },
     "drone-tech-incidents-routed": {
       "title": "Gửi trực tiếp cho bạn",
@@ -6016,7 +6016,7 @@
     },
     "kiosk-login-email-input": {
       "title": "\"Email\"",
-      "body": "Nhập email để nhận mã OTP. Thuê bằng email thì mã mở ô và toàn bộ thông tin lượt thuê được gửi về hộp thư này."
+      "body": "Nhập email để nhận mã OTP. Thuê bằng email thì Mã PIN mở ô và toàn bộ thông tin lượt thuê được gửi về hộp thư này."
     },
     "kiosk-login-email-send": {
       "title": "\"Gửi mã OTP\"",
@@ -7378,13 +7378,13 @@
       "title": "Xem quy trình xử lý",
       "body": "Ô hỏng khi gửi hoặc nhận đồ: báo ở đâu, đồ của bạn được chuyển sang ô khác hay bàn giao thế nào, khi nào nhận mã mới."
     },
-    "admin-storage-receive": {
+    "admin-orders-receive": {
       "title": "Xác nhận đã lưu kho",
-      "body": "Khi đồ đã nằm trong kho, bấm \"Xác nhận đã lưu kho\" (ảnh, ghi chú tuỳ chọn). Khách được báo tới nhận và nút \"Trao trả\" mới hiện."
+      "body": "KTV báo đã cho vào kho thì bấm \"Xác nhận đã lưu kho\" (ảnh, ghi chú tuỳ chọn). Khách được báo tới nhận và đơn chuyển sang trang Đồ lưu kho, nơi có nút \"Trao trả\"."
     },
-    "admin-storage-transfer": {
+    "admin-orders-transfer": {
       "title": "Phiếu của KTV và chuyển giao",
-      "body": "Đơn chờ lấy hàng hiện phiếu, KTV đang giữ việc và hạn. KTV xin chuyển giao thì có lý do; bấm \"Chuyển giao\" chọn KTV khác — người mới nhận hạn và mã OTP mới."
+      "body": "Đơn chờ KTV lấy hàng hiện phiếu, KTV đang giữ việc và hạn. KTV xin chuyển giao thì có lý do; bấm \"Chuyển giao\" chọn KTV khác — người mới nhận hạn và mã OTP mới."
     },
     "locker-tech-inspect-drone-returns": {
       "title": "Drone đang bay về trạm",
@@ -7492,7 +7492,7 @@
     },
     "admin-flight-logs-table": {
       "title": "Danh sách chuyến bay",
-      "body": "Mỗi dòng là một lần arm → disarm: drone, đơn đi kèm, thời gian bay, quãng đường, độ cao lớn nhất, pin và số cảnh báo. Bấm một dòng để xem chi tiết."
+      "body": "Mỗi dòng là một lần arm → disarm: drone (kèm nguồn dữ liệu thật / Demo), đơn đi kèm, ô \"Thông số bay\" gồm thời gian bay, quãng đường, độ cao lớn nhất và pin (rê chuột lên biểu tượng để xem tên), số sự kiện kèm cảnh báo và lý do kết thúc. Bấm một dòng để xem chi tiết."
     },
     "admin-flight-log-detail-title": {
       "title": "Chuyến bay",
@@ -7541,6 +7541,18 @@
     "kiosk-overdue-pay-back": {
       "title": "\"Quay lại nhập mã\"",
       "body": "Về màn nhập mã. Nếu bạn đã chuyển khoản, mã lấy hàng vẫn mở được ô khi tiền tới."
+    },
+    "admin-orders-overdue-retrieval": {
+      "title": "Đơn quá hạn chờ mang về kho",
+      "body": "Đơn quá hạn lấy hàng mà đồ còn ở kiosk: KTV phụ trách tủ có phiếu kèm mã OTP để lấy đồ ra và mang về kho. Khung chỉ hiện khi có đơn như vậy và tự cập nhật khi KTV lấy hàng, cho vào kho hay xin chuyển giao."
+    },
+    "drone-tech-incidents-recovery-tab": {
+      "title": "Tab Thu hồi kiện",
+      "body": "Nhiệm vụ tìm & thu hồi kiện bạn được giao hoặc được mời nhận, như màn KTV tủ. KTV Drone tìm thấy kiện thì giữ kiện tại trạm gần nhất rồi bay giao lại, không cần mở / gửi ô tủ."
+    },
+    "locker-tech-report-actions-storage": {
+      "title": "Phiếu mang đồ quá hạn về kho",
+      "body": "Phiếu \"Mang đồ quá hạn về kho\" chỉ có nút \"Lấy đồ & mang về kho\": nhập mã OTP trên tủ để lấy đồ, chụp ảnh, mang về kho rồi bấm \"Đã cho vào kho\". Bận thì \"Xin chuyển giao\" ngay trong bảng đó; không có khoá ô, nghiệm thu hay trả phiếu như sự cố thường."
     }
   }
 }

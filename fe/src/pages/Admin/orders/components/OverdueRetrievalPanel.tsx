@@ -76,7 +76,7 @@ export function OverdueRetrievalPanel() {
   if (!list.isLoading && total === 0) return null;
 
   return (
-    <Card className="border-0 shadow-sm">
+    <Card className="border-0 shadow-sm" data-tour="orders-overdue-retrieval">
       <CardContent className="p-6 space-y-4">
         <div className="flex items-start gap-3">
           <Truck className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
