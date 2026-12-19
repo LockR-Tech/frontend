@@ -29,6 +29,10 @@ export interface CellResponse {
   arucoMarkerSizeCm?: number | null;
   arucoAssignedAt?: string | null;
   arucoAssignedBy?: number | null;
+  active?: boolean;
+  preFaultStatus?: string | null;
+  hasOpenReport?: boolean;
+  openReportCount?: number;
 }
 
 export interface BoxAccessLogResponse {

@@ -227,6 +227,7 @@ function CellTile({
   const doorOpen = isDoorOpen(cell);
   const hasOrder = orders.length > 0;
   const hasOpenReport = openReports.length > 0;
+  const openReportActiveWhileAvailable = hasOpenReport && cell.status === "AVAILABLE";
   // Lý do lấy từ ô (admin/KTV báo hỏng) hoặc từ phiếu (khách báo qua đơn).
   const reportReason = cell.faultReason ? null : openReports.find((r) => r.description)?.description ?? null;
 
@@ -348,12 +349,15 @@ function CellTile({
     }
   }
 
-  // Viền cảnh báo khi cửa mở; ô có phiếu sự cố mà vẫn đang dùng thì viền đỏ như app.
+  // Viền cảnh báo khi cửa mở; ô có phiếu sự cố mà vẫn đang dùng thì viền đỏ, còn ô đã gỡ giữ ô (AVAILABLE)
+  // thì chỉ hiện viền vàng nhạt để không gây hiểu nhầm ô đang hỏng so với app khách.
   const doorRingClass = doorOpen
     ? "ring-2 ring-amber-400 border-amber-400 dark:border-amber-500 shadow-md shadow-amber-400/20"
-    : hasOpenReport && cell.status !== "FAULT" && cell.status !== "PENDING_CHECK"
-      ? "ring-2 ring-rose-400/60 border-rose-400 dark:border-rose-600"
-      : "";
+    : openReportActiveWhileAvailable
+      ? "ring-1 ring-amber-400/60 border-amber-400/80 dark:border-amber-600"
+      : hasOpenReport && cell.status !== "FAULT" && cell.status !== "PENDING_CHECK"
+        ? "ring-2 ring-rose-400/60 border-rose-400 dark:border-rose-600"
+        : "";
 
   return (
     <div
@@ -475,11 +479,20 @@ function CellTile({
       {hasOpenReport && (
         <Link
           to={`/admin/kiosk-maintenance?reportId=${openReports[0].id}`}
-          className="z-10 mt-0.5 inline-flex items-center gap-1 self-start rounded border border-rose-300 bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+          className={
+            openReportActiveWhileAvailable
+              ? "z-10 mt-0.5 inline-flex items-center gap-1 self-start rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
+              : "z-10 mt-0.5 inline-flex items-center gap-1 self-start rounded border border-rose-300 bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300"
+          }
           title={openReports.map((r) => `RPT-${r.id}: ${r.title}`).join("\n")}
         >
           <AlertTriangle className="w-3 h-3" />
-          {t("admin.lockers.cell.openReports", { reports: openReports.map((r) => `RPT-${r.id}`).join(", ") })}
+          {t(
+            openReportActiveWhileAvailable
+              ? "admin.lockers.cell.openReportsReleased"
+              : "admin.lockers.cell.openReports",
+            { reports: openReports.map((r) => `RPT-${r.id}`).join(", ") },
+          )}
         </Link>
       )}
       {(cell.faultReason || reportReason) && (
@@ -818,10 +831,26 @@ export default function LockerLayoutPage() {
   };
   // Tải luôn (không chỉ khi tủ bảo trì): ô có phiếu khách báo qua đơn vẫn OCCUPIED,
   // chỉ phiếu mới cho biết ô đang hỏng như app khách thấy.
-  const { data: reportsData } = useGetAllAdminReportsQuery(undefined, {
+  const { data: reportsData, refetch: refetchReports } = useGetAllAdminReportsQuery(undefined, {
     skip: !Number.isFinite(id),
     pollingInterval: 30000,
   });
+
+  useEffect(() => {
+    if (!subscribe || !Number.isFinite(id)) return;
+    const subMaint = subscribe<any>("/topic/staff/maintenance", (msg) => {
+      if (
+        (msg?.entity === "REPORT" || msg?.entity === "LOCKER") &&
+        (!msg?.lockerId || Number(msg?.lockerId) === id)
+      ) {
+        refetch();
+        refetchReports();
+      }
+    });
+    return () => {
+      subMaint?.unsubscribe();
+    };
+  }, [subscribe, id, refetch, refetchReports]);
   const blockingReports = useMemo(
     () =>
       (reportsData?.data ?? []).filter(
@@ -833,7 +862,15 @@ export default function LockerLayoutPage() {
   const openReportsByBox = useMemo(() => {
     const byBox = new Map<number, LockerReportResponse[]>();
     for (const r of reportsData?.data ?? []) {
-      if (r.lockerId !== id || r.boxId == null || r.status === "RESOLVED" || r.status === "REJECTED") continue;
+      if (
+        r.lockerId !== id ||
+        r.boxId == null ||
+        r.status === "RESOLVED" ||
+        r.status === "REJECTED" ||
+        r.ticketType === "STORAGE_RETRIEVAL"
+      ) {
+        continue;
+      }
       byBox.set(r.boxId, [...(byBox.get(r.boxId) ?? []), r]);
     }
     return byBox;

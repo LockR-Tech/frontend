@@ -1742,6 +1742,7 @@
         "cannotDelete": "Không thể xóa ô đang chứa hàng hoặc đã giữ chỗ",
         "deleteBox": "Xóa ô tủ này",
         "openReports": "Có báo hỏng · {{reports}}",
+        "openReportsReleased": "Phiếu theo dõi · {{reports}}",
         "reportReason": "Lý do: {{reason}}",
         "holdingOrder": "Đơn đang chứa",
         "holdingOrdersCount": "{{count}} đơn đang chứa",
@@ -4751,7 +4752,14 @@
           "storageConfirmButton": "Xác nhận giữ hàng",
           "storageConfirmHint": "Bấm xác nhận sau khi kiểm tra kiện đã vào ô giữ tại trạm hoặc đã về kho để mở khoá tạo phương án xử lý cho khách.",
           "storageConfirmedAt": "Admin/Kho đã xác nhận giữ hàng lúc {{time}}",
-          "transferToStorageButton": "Chuyển về kho trao trả"
+          "transferToStorageButton": "Chuyển về kho trao trả",
+          "droneTechDirectCustody": "KTV Drone giữ kiện trực tiếp tại trạm gần nhất — không cần mở ô tủ",
+          "droneTechArrivedAt": "KTV Drone đã mang kiện tới {{place}} lúc {{time}} — sẵn sàng giao lại đơn",
+          "droneTechArrived": "KTV Drone đã mang kiện tới trạm gần nhất — sẵn sàng giao lại đơn.",
+          "droneTechNoStep2Hint": "Áp dụng luồng KTV Drone trực tiếp: không cần giữ ô tủ hay xác nhận Bước 2 — Admin có thể gửi phương án xử lý / giao lại ngay cho khách.",
+          "droneTechConfirmTitle": "Xác nhận KTV Drone đã mang kiện tới {{place}}",
+          "droneTechConfirmButton": "Xác nhận KTV đã tới {{place}}",
+          "droneTechConfirmHint": "KTV Drone giữ kiện trực tiếp tại {{place}} (không cần bỏ vào ô tủ). Bấm xác nhận để mở khoá phương án giao lại miễn phí ngay cho khách."
         },
         "dispatch": {
           "waitingTitle": "Đang chờ KTV bấm nhận nhiệm vụ",

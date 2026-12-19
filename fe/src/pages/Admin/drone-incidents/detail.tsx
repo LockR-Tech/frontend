@@ -507,6 +507,7 @@ export default function DroneIncidentDetailPage() {
 
   const isTechAccepted = !canAssignRecovery(incident.recoveryStatus);
   const canAssign = !isTechAccepted;
+  const isDroneTech = incident.recoveryTechnicianRole === "DRONE_TECHNICIAN";
   const stalled = isDroneStalled(incident);
   const canHandover =
     incident.recoveryStatus === "VERIFIED" && incident.recoveryOutcome === "FOUND";
@@ -1068,49 +1069,91 @@ export default function DroneIncidentDetailPage() {
                       })}`
                     : ""}
                 </p>
-                {incident.recoveryBoxNumber != null && (
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-current/20 bg-white/70 px-2.5 py-1.5 text-[11px]">
-                    <span className="font-bold">
-                      {t("admin.droneIncidents.detailPage.hub.custodyBox", {
-                        box: incident.recoveryBoxNumber,
-                      })}
-                    </span>
-                    {incident.recoveryBoxPin && (
-                      <span className="font-mono font-bold text-slate-900">
-                        {t("admin.droneIncidents.detailPage.hub.custodyPin", {
-                          pin: incident.recoveryBoxPin,
-                        })}
-                      </span>
-                    )}
-                    {incident.recoveryStationHoldUntil && (
-                      <span className="opacity-80">
-                        {t("admin.droneIncidents.detailPage.hub.holdUntil", {
-                          time: formatDateTime(incident.recoveryStationHoldUntil),
-                        })}
-                      </span>
-                    )}
+                {isDroneTech ? (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 rounded border border-current/20 bg-white/70 px-2.5 py-1.5 text-[11px] font-medium">
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                    <span>{t("admin.droneIncidents.detailPage.hub.droneTechDirectCustody")}</span>
                   </div>
+                ) : (
+                  incident.recoveryBoxNumber != null && (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-current/20 bg-white/70 px-2.5 py-1.5 text-[11px]">
+                      <span className="font-bold">
+                        {t("admin.droneIncidents.detailPage.hub.custodyBox", {
+                          box: incident.recoveryBoxNumber,
+                        })}
+                      </span>
+                      {incident.recoveryBoxPin && (
+                        <span className="font-mono font-bold text-slate-900">
+                          {t("admin.droneIncidents.detailPage.hub.custodyPin", {
+                            pin: incident.recoveryBoxPin,
+                          })}
+                        </span>
+                      )}
+                      {incident.recoveryStationHoldUntil && (
+                        <span className="opacity-80">
+                          {t("admin.droneIncidents.detailPage.hub.holdUntil", {
+                            time: formatDateTime(incident.recoveryStationHoldUntil),
+                          })}
+                        </span>
+                      )}
+                    </div>
+                  )
                 )}
               </div>
             )}
 
-            {/* Nút bàn giao về Hub khi đã xác minh */}
+            {/* Nút bàn giao về Hub / trạm khi đã xác minh */}
             {atHub ? (
               <div className="space-y-2">
                 <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50/70 text-xs text-emerald-950 flex items-center gap-2">
                   <PackageCheck className="h-4 w-4 text-emerald-600 shrink-0" />
                   <span>
-                    {incident.returnedToHubAt
-                      ? t("admin.droneIncidents.detailPage.hub.arrivedAt", {
-                          place: incident.recoveryStationName
-                            ? stationPlace
-                            : t("admin.droneIncidents.detailPage.place.hubStation"),
-                          time: formatDateTime(incident.returnedToHubAt),
-                        })
-                      : t("admin.droneIncidents.detailPage.hub.arrived")}
+                    {isDroneTech
+                      ? incident.returnedToHubAt
+                        ? t("admin.droneIncidents.detailPage.hub.droneTechArrivedAt", {
+                            place: incident.recoveryStationName
+                              ? stationPlace
+                              : t("admin.droneIncidents.detailPage.place.hubStation"),
+                            time: formatDateTime(incident.returnedToHubAt),
+                          })
+                        : t("admin.droneIncidents.detailPage.hub.droneTechArrived")
+                      : incident.returnedToHubAt
+                        ? t("admin.droneIncidents.detailPage.hub.arrivedAt", {
+                            place: incident.recoveryStationName
+                              ? stationPlace
+                              : t("admin.droneIncidents.detailPage.place.hubStation"),
+                            time: formatDateTime(incident.returnedToHubAt),
+                          })
+                        : t("admin.droneIncidents.detailPage.hub.arrived")}
                   </span>
                 </div>
-                {!incident.recoveryStorageConfirmedAt ? (
+                {isDroneTech ? (
+                  <div className="p-3 rounded-lg border border-teal-200 bg-teal-50/70 text-xs text-teal-950 flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <ShieldCheck className="h-4 w-4 text-teal-600 shrink-0" />
+                      {t("admin.droneIncidents.detailPage.hub.droneTechNoStep2Hint")}
+                    </span>
+                    {!incident.redeliveryOrderId && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={transferStorageState.isLoading}
+                        onClick={() =>
+                          void handleAction(
+                            () => transferToStorage({ id: incident.id }).unwrap(),
+                            t("admin.droneIncidents.detailPage.toast.transferredToStorage"),
+                          )
+                        }
+                        className="h-8 text-xs border-teal-300 bg-white text-teal-900 hover:bg-teal-100"
+                      >
+                        {transferStorageState.isLoading && (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
+                        )}
+                        {t("admin.droneIncidents.detailPage.hub.transferToStorageButton")}
+                      </Button>
+                    )}
+                  </div>
+                ) : !incident.recoveryStorageConfirmedAt ? (
                   <div className="p-3 rounded-lg border border-amber-300 bg-amber-50/80 text-xs space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-amber-950 flex items-center gap-1.5">
@@ -1173,7 +1216,12 @@ export default function DroneIncidentDetailPage() {
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-sky-950 flex items-center gap-1.5">
                     <PackageCheck className="h-4 w-4 text-sky-600" />
-                    {t("admin.droneIncidents.detailPage.hub.confirmTitle", { place: stationPlace })}
+                    {t(
+                      isDroneTech
+                        ? "admin.droneIncidents.detailPage.hub.droneTechConfirmTitle"
+                        : "admin.droneIncidents.detailPage.hub.confirmTitle",
+                      { place: stationPlace },
+                    )}
                   </span>
                   <Button
                     size="sm"
@@ -1181,11 +1229,21 @@ export default function DroneIncidentDetailPage() {
                     onClick={() => setConfirmHandover(true)}
                     className="h-8 text-xs bg-sky-600 hover:bg-sky-700 text-white"
                   >
-                    {t("admin.droneIncidents.detailPage.hub.confirmButton", { place: stationPlace })}
+                    {t(
+                      isDroneTech
+                        ? "admin.droneIncidents.detailPage.hub.droneTechConfirmButton"
+                        : "admin.droneIncidents.detailPage.hub.confirmButton",
+                      { place: stationPlace },
+                    )}
                   </Button>
                 </div>
                 <p className="text-sky-800 text-[11px]">
-                  {t("admin.droneIncidents.detailPage.hub.confirmHint", { place: stationPlace })}
+                  {t(
+                    isDroneTech
+                      ? "admin.droneIncidents.detailPage.hub.droneTechConfirmHint"
+                      : "admin.droneIncidents.detailPage.hub.confirmHint",
+                    { place: stationPlace },
+                  )}
                 </p>
               </div>
             ) : null}

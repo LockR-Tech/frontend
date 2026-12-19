@@ -1742,6 +1742,7 @@
         "cannotDelete": "Can't delete a box that is holding items or reserved",
         "deleteBox": "Delete this box",
         "openReports": "Fault reported · {{reports}}",
+        "openReportsReleased": "Follow-up ticket · {{reports}}",
         "reportReason": "Reason: {{reason}}",
         "holdingOrder": "Order inside",
         "holdingOrdersCount": "{{count}} orders inside",
@@ -4751,7 +4752,14 @@
           "storageConfirmButton": "Confirm custody",
           "storageConfirmHint": "Confirm after verifying the parcel is secured in the station cell or warehouse to unlock customer resolution proposals.",
           "storageConfirmedAt": "Storage custody confirmed at {{time}}",
-          "transferToStorageButton": "Transfer to counter storage"
+          "transferToStorageButton": "Transfer to counter storage",
+          "droneTechDirectCustody": "Drone technician keeps the parcel directly at the nearest station — no locker cell needed",
+          "droneTechArrivedAt": "Drone technician brought the parcel to {{place}} at {{time}} — ready for redelivery",
+          "droneTechArrived": "Drone technician brought the parcel to the nearest station — ready for redelivery.",
+          "droneTechNoStep2Hint": "Direct Drone Technician handover: no locker cell or Step 2 storage confirmation needed — you can send a resolution / redelivery plan right away.",
+          "droneTechConfirmTitle": "Confirm Drone Technician arrived at {{place}}",
+          "droneTechConfirmButton": "Confirm arrival at {{place}}",
+          "droneTechConfirmHint": "The drone technician keeps the parcel directly at {{place}} (no locker cell deposit). Confirm to unlock the free redelivery plan for the customer."
         },
         "dispatch": {
           "waitingTitle": "Waiting for the technician to accept the task",
