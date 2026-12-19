@@ -9,6 +9,7 @@ import { ReportErrorState } from "~/components/shared/reporting";
 import { OrderTable } from "./components/OrderTable";
 import { OrderFilters } from "./components/OrderFilters";
 import { OrderStatusUpdateModal } from "./components/OrderStatusUpdateModal";
+import { OverdueRetrievalPanel } from "./components/OverdueRetrievalPanel";
 import { useOrders } from "./hooks/useOrders";
 import { formatNumber } from "~/lib/report-format";
 import type { AdminOrder } from "~/types/admin/reporting";
@@ -60,6 +61,9 @@ export default function OrdersPage() {
       />
 
       {error && <ReportErrorState error={error} onRetry={refetch} />}
+
+      {/* Đơn quá hạn còn ở kiosk chờ KTV mang về kho — chuyển giao / xác nhận nhận vào kho ở đây. */}
+      <OverdueRetrievalPanel />
 
       <Card data-tour="orders-list" className="border-0 shadow-sm">
         <CardContent className="p-6 space-y-4">

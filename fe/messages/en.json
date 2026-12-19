@@ -662,6 +662,10 @@
         "canceled": "Canceled"
       },
       "pageDescription": "All send, box rental and drone delivery orders — data synced with the customer app",
+      "overdueRetrieval": {
+        "title": "Overdue orders awaiting return to storage ({{count}})",
+        "description": "Overdue pickups: the item is still at the kiosk and the locker technician is retrieving it and bringing it to storage. Use \"Reassign\" to give the job to another technician and \"Confirm stored\" once the technician reports it is in storage — after confirmation the order moves to the Storage page."
+      },
       "matchCount": "{{total}} order(s) match the filters",
       "noCode": "Order without code",
       "noCodeInline": "(no code)",
@@ -1090,8 +1094,8 @@
     },
     "storage": {
       "title": "Stored items",
-      "description": "Orders not picked up in time are moved to storage: they can no longer be collected at the locker and the locker technician in charge brings the items to the counter. The counter receives them, then hands them over once what is owed is collected.",
-      "descriptionWithHours": "Orders more than {{hours}} hours past their pickup deadline are moved to storage: they can no longer be collected at the locker and the locker technician in charge brings the items to the counter. The counter receives them, then hands them over once what is owed is collected.",
+      "description": "Items of overdue orders already in storage (an admin confirmed them stored) and dropped parcels back at the hub. Hand them over once what is owed is collected. Overdue orders still at the kiosk waiting for a technician are on the Orders page.",
+      "descriptionWithHours": "Orders more than {{hours}} hours past their pickup deadline are moved to storage; the locker technician brings the items back and they show up here once an admin confirms them stored. Hand them over once what is owed is collected. Orders still at the kiosk are on the Orders page.",
       "searchPlaceholder": "Order code, receiver name/phone, sender phone",
       "matchCount": "{{total}} stored parcels match the filters",
       "stats": {
