@@ -300,3 +300,24 @@ export const {
   useTransferIncidentToStorageMutation,
 } = droneIncidentApi;
 
+/** Tìm sự cố rơi kiện / dừng bất thường gắn với đơn (ưu tiên đơn gốc, sau đó đơn giao lại). */
+export function findDroneIncidentForOrder(
+  incidents: readonly DroneParcelIncident[],
+  orderId: number | null | undefined,
+  orderCode?: string | null,
+): DroneParcelIncident | null {
+  if (incidents.length === 0 || (orderId == null && !orderCode)) return null;
+  const direct = incidents.filter(
+    (inc) =>
+      (orderId != null && inc.orderId === orderId) ||
+      Boolean(orderCode && inc.orderCode === orderCode),
+  );
+  if (direct.length > 0) {
+    return [...direct].sort((a, b) => b.id - a.id)[0];
+  }
+  if (orderId == null) return null;
+  const redelivery = incidents.filter((inc) => inc.redeliveryOrderId === orderId);
+  if (redelivery.length === 0) return null;
+  return [...redelivery].sort((a, b) => b.id - a.id)[0];
+}
+

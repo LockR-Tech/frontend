@@ -547,8 +547,14 @@ function TicketDetails({ ticketId }: { ticketId: number }) {
   const { t } = useTranslation();
   const { data } = useGetMaintenanceReportsQuery(undefined, { pollingInterval: 15000 });
   const report = data?.data?.find(r => r.id === ticketId);
-  return <div className="flex items-center gap-2">
-    <span>{t("admin.droneOrders.incident.ticket", { id: ticketId })}{report ? ` · ${t(`admin.maintenance.status.${report.status === "RESOLVED" ? "resolved" : report.status === "IN_PROGRESS" ? "inProgress" : "openAwaitingTech"}`)}` : ""}</span>
+  return <div className="flex flex-wrap items-center gap-2">
+    <Link
+      to={`/admin/drone-maintenance?reportId=${ticketId}`}
+      className="font-medium underline underline-offset-2 hover:opacity-80"
+    >
+      {t("admin.droneOrders.incident.ticket", { id: ticketId })}
+    </Link>
+    {report ? <span>· {t(`admin.maintenance.status.${report.status === "RESOLVED" ? "resolved" : report.status === "IN_PROGRESS" ? "inProgress" : "openAwaitingTech"}`)}</span> : null}
     <RepairLogDialog reportId={ticketId} title={report?.title ?? `RPT-${ticketId}`} report={report} />
   </div>;
 }

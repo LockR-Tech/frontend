@@ -25,6 +25,7 @@ import {
 import { formatDateTime } from "~/lib/datetime";
 import { formatCurrency } from "~/lib/report-format";
 import {
+  findDroneIncidentForOrder,
   useGetDroneIncidentsQuery,
   type DroneParcelIncident,
 } from "~/stores/apis/admin/droneIncidents";
@@ -260,6 +261,10 @@ export default function DroneOrdersPage() {
     { includeFinished: scope !== "active" },
     { pollingInterval: LIST_POLL_MS },
   );
+  const { data: incidentResp } = useGetDroneIncidentsQuery(undefined, {
+    pollingInterval: LIST_POLL_MS,
+  });
+  const incidents = useMemo(() => incidentResp?.data ?? [], [incidentResp]);
 
   const { subscribe } = useWebSocket({ autoConnect: true });
 
@@ -432,7 +437,10 @@ export default function DroneOrdersPage() {
                 </tr>
               </thead>
               <tbody>
-                {visible.map((order, index) => (
+                {visible.map((order, index) => {
+                  const incident = findDroneIncidentForOrder(incidents, order.orderId, order.orderCode);
+                  const ticketId = order.block?.ticketId ?? order.failure?.ticketId ?? null;
+                  return (
                   <tr
                     key={order.orderId}
                     data-tour={index === 0 ? "drone-orders-first-row" : undefined}
@@ -457,13 +465,30 @@ export default function DroneOrdersPage() {
                     </td>
                     <td className="px-4 py-3">
                       <MetaBadge meta={stageMeta(order)} />
-                      {isDropReported(order) && (
+                      {incident ? (
+                        <Link
+                          to={`/admin/drone-incidents/${incident.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="mt-1 block text-[11px] font-medium text-red-700 hover:underline"
+                        >
+                          {incident.incidentCode} · {getIncidentReadableStatus(incident, t)}
+                        </Link>
+                      ) : isDropReported(order) ? (
                         <Link
                           to={incidentLink(order)}
                           onClick={(e) => e.stopPropagation()}
                           className="mt-1 block text-[11px] font-medium text-red-700 hover:underline"
                         >
                           {t("admin.droneOrders.list.handleDropIncident")}
+                        </Link>
+                      ) : null}
+                      {ticketId != null && (
+                        <Link
+                          to={`/admin/drone-maintenance?reportId=${ticketId}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="mt-1 block text-[11px] font-medium text-amber-700 hover:underline"
+                        >
+                          {t("admin.orders.detail.relocation.viewTicket", { code: `RPT-${ticketId}` })}
                         </Link>
                       )}
                     </td>
@@ -484,7 +509,8 @@ export default function DroneOrdersPage() {
                       {formatDateTime(order.updatedAt)}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </CardContent>
@@ -550,13 +576,7 @@ export function DroneOrderDetailContent({ orderId }: { orderId: number }) {
 
   const latestIncident = useMemo(() => {
     if (!order) return null;
-    const matches = incidents.filter(
-      (inc) =>
-        inc.orderId === order.orderId ||
-        (order.orderCode && inc.orderCode === order.orderCode),
-    );
-    if (matches.length === 0) return null;
-    return [...matches].sort((a, b) => b.id - a.id)[0];
+    return findDroneIncidentForOrder(incidents, order.orderId, order.orderCode);
   }, [incidents, order]);
 
   return (

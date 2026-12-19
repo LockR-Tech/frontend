@@ -26,6 +26,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Separator } from "~/components/ui/separator";
 import { Skeleton } from "~/components/ui/skeleton";
 import {
+  findDroneIncidentForOrder,
   useGetDroneIncidentsQuery,
   type DroneParcelIncident,
 } from "~/stores/apis/admin/droneIncidents";
@@ -766,13 +767,7 @@ export default function OrderDetailPage() {
   const extras = useOrderExtras(order?.id);
   const parcelDropIncident = useMemo(() => {
     if (!order) return null;
-    return (
-      incidents.find(
-        (inc) =>
-          inc.orderId === order.id ||
-          (order.orderCode && inc.orderCode === order.orderCode),
-      ) ?? null
-    );
+    return findDroneIncidentForOrder(incidents, order.id, order.orderCode);
   }, [incidents, order]);
 
   const hasBoxIncidentOrRelocation = useMemo(() => {
